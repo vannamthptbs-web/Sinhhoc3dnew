@@ -26,17 +26,31 @@ const Cell: React.FC<{ p: V3; r?: number; c?: string }> = ({ p, r = 0.45, c = '#
 
 /** Phân tử truyền tin phát sáng theo nhịp */
 const Pulse: React.FC<{ p: V3; i: number; on: boolean }> = ({ p, i, on }) => {
-  const ref = useRef<THREE.MeshStandardMaterial>(null);
+  const ref = useRef<THREE.MeshPhysicalMaterial>(null);
   useFrame(({ clock }) => {
     if (!ref.current) return;
     const t = clock.getElapsedTime() * 2.2 - i * 0.6;
-    ref.current.emissiveIntensity = on ? 0.25 + Math.max(0, Math.sin(t)) * 1.2 : 0.05;
+    ref.current.emissiveIntensity = on ? 0.35 + Math.max(0, Math.sin(t)) * 1.25 : 0.15;
   });
   return (
-    <mesh position={p}>
-      <sphereGeometry args={[0.2, 20, 14]} />
-      <meshStandardMaterial ref={ref} color="#38bdf8" emissive="#38bdf8" />
-    </mesh>
+    <group position={p}>
+      <mesh>
+        <sphereGeometry args={[0.21, 28, 20]} />
+        <meshPhysicalMaterial
+          ref={ref}
+          color="#38bdf8"
+          emissive="#38bdf8"
+          roughness={0.18}
+          clearcoat={0.85}
+        />
+      </mesh>
+      {on && (
+        <mesh>
+          <sphereGeometry args={[0.28, 16, 12]} />
+          <meshBasicMaterial color="#38bdf8" transparent opacity={0.22} depthWrite={false} />
+        </mesh>
+      )}
+    </group>
   );
 };
 

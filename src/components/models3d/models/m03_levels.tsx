@@ -1,157 +1,363 @@
-import React from 'react';
-import { ModelDef, Part, Label, Ball, Rod, Ring, Spin, Cyl, Caps, Tube, BoxM, Flow } from '../engine';
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { ModelDef, Part, Label, M, Ball, Rod, Ring, Spin, Cyl, Caps, Tube, Flow, Bob } from '../engine';
 
 type V3 = [number, number, number];
 
 const L = [
-  { id: 'atom', vi: 'Nguyên tử', en: 'Atom', ipa: '/ˈætəm/', c: '#94a3b8', basic: false, dv: 'Cấp tổ chức trung gian nhỏ nhất; mọi vật sống và không sống đều cấu tạo từ nguyên tố hoá học.', de: 'The smallest intermediate level; all matter is made of chemical elements.' },
+  { id: 'atom', vi: 'Nguyên tử', en: 'Atom', ipa: '/ˈætəm/', c: '#38bdf8', basic: false, dv: 'Cấp tổ chức trung gian nhỏ nhất; mọi vật sống và không sống đều cấu tạo từ nguyên tố hoá học (nhân proton/neutron và vỏ electron).', de: 'The smallest intermediate level; all matter is made of chemical elements.' },
   { id: 'molecule', vi: 'Phân tử', en: 'Molecule', ipa: '/ˈmɒlɪkjuːl/', c: '#60a5fa', basic: false, dv: 'Cấp trung gian; các phân tử sinh học chỉ thể hiện đặc tính sống khi được tổ chức trong tế bào.', de: 'An intermediate level; biomolecules show life only when organised inside a cell.' },
-  { id: 'organelle', vi: 'Bào quan', en: 'Organelle', ipa: '/ˌɔːɡəˈnel/', c: '#f87171', basic: false, dv: 'Cấp trung gian cấu thành nên tế bào (ví dụ ti thể).', de: 'An intermediate level that makes up the cell, e.g. a mitochondrion.' },
-  { id: 'cell', vi: 'Tế bào', en: 'Cell', ipa: '/sel/', c: '#22d3ee', basic: true, dv: 'Cấp cơ bản – đơn vị tổ chức nhỏ nhất có đầy đủ các đặc điểm của sự sống.', de: 'A basic level – the smallest unit with all the characteristics of life.' },
-  { id: 'tissue', vi: 'Mô', en: 'Tissue', ipa: '/ˈtɪʃuː/', c: '#f472b6', basic: false, dv: 'Cấp trung gian của cơ thể; gồm nhiều tế bào.', de: 'An intermediate level of the body made of many cells.' },
-  { id: 'organ', vi: 'Cơ quan, hệ cơ quan', en: 'Organ & organ system', ipa: '/ˈɔːɡən/', c: '#fb7185', basic: false, dv: 'Bậc cấu trúc trung gian của cơ thể đa bào.', de: 'Intermediate levels of a multicellular body.' },
-  { id: 'organism', vi: 'Cơ thể', en: 'Organism', ipa: '/ˈɔːɡənɪzəm/', c: '#22c55e', basic: true, dv: 'Cấp cơ bản; có các bậc trung gian là mô, cơ quan, hệ cơ quan.', de: 'A basic level with tissues, organs and organ systems inside.' },
-  { id: 'population', vi: 'Quần thể', en: 'Population', ipa: '/ˌpɒpjuˈleɪʃn/', c: '#a3e635', basic: true, dv: 'Tập hợp các cá thể cùng loài sống trong một khu vực địa lí nhất định, vào thời điểm nhất định.', de: 'Individuals of one species living in one area at the same time.' },
-  { id: 'community', vi: 'Quần xã', en: 'Community', ipa: '/kəˈmjuːnəti/', c: '#facc15', basic: true, dv: 'Các quần thể của nhiều loài khác nhau cùng tồn tại trong một khu vực ở cùng thời điểm.', de: 'Populations of different species living together in one area.' },
-  { id: 'ecosystem', vi: 'Hệ sinh thái', en: 'Ecosystem', ipa: '/ˈiːkəʊsɪstəm/', c: '#34d399', basic: true, dv: 'Các quần xã tương tác với nhau và với môi trường. Năng lượng chủ yếu đến từ Mặt Trời.', de: 'Communities interacting with each other and the environment; energy comes mainly from the Sun.' },
+  { id: 'organelle', vi: 'Bào quan', en: 'Organelle', ipa: '/ˌɔːɡəˈnel/', c: '#f87171', basic: false, dv: 'Cấp trung gian cấu thành nên tế bào, thực hiện chức năng chuyên biệt (ví dụ ti thể, lục lạp).', de: 'An intermediate level that makes up the cell, e.g. a mitochondrion.' },
+  { id: 'cell', vi: 'Tế bào', en: 'Cell', ipa: '/sel/', c: '#22d3ee', basic: true, dv: 'Cấp cơ bản – đơn vị tổ chức nhỏ nhất có đầy đủ các đặc điểm của sự sống (trao đổi chất, sinh trưởng, sinh sản, cảm ứng).', de: 'A basic level – the smallest unit with all the characteristics of life.' },
+  { id: 'tissue', vi: 'Mô', en: 'Tissue', ipa: '/ˈtɪʃuː/', c: '#f472b6', basic: false, dv: 'Cấp trung gian của cơ thể đa bào; tập hợp các tế bào cùng loại cùng thực hiện một chức năng nhất định.', de: 'An intermediate level of the body made of many similar cells.' },
+  { id: 'organ', vi: 'Cơ quan, hệ cơ quan', en: 'Organ & organ system', ipa: '/ˈɔːɡən/', c: '#fb7185', basic: false, dv: 'Bậc cấu trúc trung gian của cơ thể đa bào, phối hợp thực hiện các quá trình sinh lí sống còn.', de: 'Intermediate levels of a multicellular body working together.' },
+  { id: 'organism', vi: 'Cơ thể', en: 'Organism', ipa: '/ˈɔːɡənɪzəm/', c: '#22c55e', basic: true, dv: 'Cấp cơ bản; một cá thể sống độc lập có các bậc trung gian là mô, cơ quan, hệ cơ quan.', de: 'A basic level with tissues, organs and organ systems inside.' },
+  { id: 'population', vi: 'Quần thể', en: 'Population', ipa: '/ˌpɒpjuˈleɪʃn/', c: '#a3e635', basic: true, dv: 'Cấp cơ bản; tập hợp các cá thể cùng loài cùng sống trong một khu vực địa lí nhất định, vào thời điểm nhất định.', de: 'Individuals of one species living in one area at the same time.' },
+  { id: 'community', vi: 'Quần xã', en: 'Community', ipa: '/kəˈmjuːnəti/', c: '#facc15', basic: true, dv: 'Cấp cơ bản; các quần thể của nhiều loài khác nhau cùng tồn tại và tương tác trong một khu vực ở cùng thời điểm.', de: 'Populations of different species living together in one area.' },
+  { id: 'ecosystem', vi: 'Hệ sinh thái', en: 'Ecosystem', ipa: '/ˈiːkəʊsɪstəm/', c: '#34d399', basic: true, dv: 'Cấp cơ bản; quần xã sinh vật tương tác với nhau và với sinh cảnh (môi trường vô sinh). Năng lượng chủ yếu đến từ Mặt Trời.', de: 'Communities interacting with each other and the environment; energy comes mainly from the Sun.' },
 ];
 
 const parts: ModelDef['parts'] = [
-  ...L.map(l => ({ id: l.id, nameVi: l.vi, nameEn: l.en, ipa: l.ipa, color: l.c, descVi: `${l.basic ? '[Cấp cơ bản] ' : '[Cấp trung gian] '}${l.dv}`, descEn: l.de })),
-  { id: 'sun', nameVi: 'Mặt Trời – nguồn năng lượng', nameEn: 'The Sun – energy source', ipa: '/sʌn/', color: '#fbbf24', descVi: 'Năng lượng cung cấp cho thế giới sống chủ yếu đến từ Mặt Trời và được truyền qua các cấp độ cùng với sự chuyển hoá vật chất.', descEn: 'Energy for the living world comes mainly from the Sun and flows through the levels with matter.' },
+  ...L.map(l => ({
+    id: l.id,
+    nameVi: l.vi,
+    nameEn: l.en,
+    ipa: l.ipa,
+    color: l.c,
+    descVi: `${l.basic ? '[Cấp cơ bản] ' : '[Cấp trung gian] '}${l.dv}`,
+    descEn: l.de,
+  })),
+  {
+    id: 'sun',
+    nameVi: 'Mặt Trời – nguồn năng lượng',
+    nameEn: 'The Sun – energy source',
+    ipa: '/sʌn/',
+    color: '#fbbf24',
+    descVi: 'Năng lượng cung cấp cho thế giới sống chủ yếu đến từ Mặt Trời và được truyền qua các cấp độ cùng với sự chuyển hoá vật chất.',
+    descEn: 'Energy for the living world comes mainly from the Sun and flows through the levels with matter.',
+  },
 ];
 
+/** Bố trí xoắn ốc rộng (Golden Spiral) để 10 cấp độ không bị chồng lấp nhãn từ góc nhìn mặc định */
 const pos = (i: number): V3 => {
-  const t = i * 0.62;
-  return [Math.cos(t) * 2.6, -2.2 + i * 0.5, Math.sin(t) * 2.6];
+  // Góc quay 1.45 vòng từ dưới lên trên với bán kính tăng nhẹ theo cấp độ
+  const t = -2.35 + i * 0.56;
+  const radius = 2.75 + i * 0.08;
+  return [Math.cos(t) * radius, -2.35 + i * 0.48, Math.sin(t) * radius * 0.85];
 };
 
-const Tree: React.FC<{ p?: V3; s?: number; c?: string }> = ({ p = [0, 0, 0], s = 1, c = '#22c55e' }) => (
+/** Cây 3D tán lá đa tầng hiện đại (dùng PBR material <M />) */
+const LushTree: React.FC<{ p?: V3; s?: number; c?: string; c2?: string; pine?: boolean }> = ({
+  p = [0, 0, 0],
+  s = 1,
+  c = '#22c55e',
+  c2 = '#4ade80',
+  pine = false,
+}) => (
   <group position={p} scale={s}>
-    <Cyl p={[0, 0.15, 0]} rt={0.04} h={0.3} c="#92400e" />
-    <mesh position={[0, 0.42, 0]}>
-      <coneGeometry args={[0.18, 0.4, 10]} />
-      <meshStandardMaterial color={c} />
-    </mesh>
+    {/* Thân cây */}
+    <Cyl p={[0, 0.16, 0]} rt={0.035} rb={0.055} h={0.32} c="#92400e" />
+    {pine ? (
+      <>
+        <mesh position={[0, 0.34, 0]}>
+          <coneGeometry args={[0.22, 0.32, 20]} />
+          <M c={c} r={0.35} />
+        </mesh>
+        <mesh position={[0, 0.5, 0]}>
+          <coneGeometry args={[0.16, 0.28, 20]} />
+          <M c={c2} r={0.3} />
+        </mesh>
+      </>
+    ) : (
+      <>
+        <Ball p={[0, 0.42, 0]} r={0.2} c={c} />
+        <Ball p={[0.1, 0.36, 0.06]} r={0.14} c={c2} />
+        <Ball p={[-0.1, 0.37, -0.05]} r={0.15} c={c2} />
+        <Ball p={[0, 0.52, 0]} r={0.13} c="#86efac" />
+      </>
+    )}
   </group>
 );
 
+/** Đế Hologram riêng dưới mỗi cấp độ (vòng kép vàng cho Cấp cơ bản, vòng đơn cho Cấp trung gian) */
+const LevelPedestal: React.FC<{ color: string; basic: boolean }> = ({ color, basic }) => (
+  <group position={[0, -0.34, 0]}>
+    <Cyl p={[0, 0, 0]} rt={0.44} rb={0.36} h={0.05} c="#1e293b" o={0.85} />
+    <Ring p={[0, 0.03, 0]} R={0.45} r={basic ? 0.032 : 0.018} c={basic ? '#fbbf24' : color} rot={[Math.PI / 2, 0, 0]} />
+    {basic && (
+      <Ring p={[0, -0.03, 0]} R={0.52} r={0.015} c="#fde047" o={0.65} rot={[Math.PI / 2, 0, 0]} />
+    )}
+  </group>
+);
+
+/** Mô hình 3D chi tiết đại diện cho từng cấp độ tổ chức sống */
 const Icon: React.FC<{ id: string }> = ({ id }) => {
   switch (id) {
     case 'atom':
       return (
         <group>
-          <Ball r={0.1} c="#f87171" />
-          <Spin speed={2}><Ring R={0.28} r={0.012} c="#cbd5e1" rot={[1.2, 0, 0]} /><Ball p={[0.28, 0, 0]} r={0.04} c="#38bdf8" /></Spin>
-          <Spin speed={-1.5}><Ring R={0.28} r={0.012} c="#cbd5e1" rot={[0.3, 1, 0]} /></Spin>
+          {/* Hạt nhân gồm proton & neutron */}
+          <Ball p={[0.04, 0.02, 0]} r={0.075} c="#ef4444" />
+          <Ball p={[-0.04, -0.02, 0.03]} r={0.075} c="#38bdf8" />
+          <Ball p={[0, 0.04, -0.04]} r={0.07} c="#f87171" />
+          <Ball p={[-0.02, -0.04, -0.03]} r={0.07} c="#94a3b8" />
+          {/* 3 quỹ đạo electron 3D */}
+          <Spin speed={2.2}>
+            <Ring R={0.34} r={0.012} c="#7dd3fc" rot={[1.15, 0, 0]} />
+            <Ball p={[0.34, 0, 0]} r={0.045} c="#38bdf8" />
+          </Spin>
+          <Spin speed={-1.8}>
+            <Ring R={0.34} r={0.012} c="#38bdf8" rot={[0.35, 1.05, 0]} />
+            <Ball p={[0, 0.34, 0]} r={0.045} c="#67e8f9" />
+          </Spin>
+          <Spin speed={1.5} axis="z">
+            <Ring R={0.34} r={0.012} c="#bae6fd" rot={[0.6, -0.8, 0.4]} />
+            <Ball p={[-0.34, 0, 0]} r={0.045} c="#22d3ee" />
+          </Spin>
         </group>
       );
+
     case 'molecule':
       return (
-        <group>
-          <Ball r={0.15} c="#ef4444" />
-          <Ball p={[0.18, 0.12, 0]} r={0.09} c="#f8fafc" />
-          <Ball p={[-0.18, 0.12, 0]} r={0.09} c="#f8fafc" />
-        </group>
+        <Spin speed={0.5}>
+          <group>
+            {/* Cụm phân tử hữu cơ 3D (liên kết cộng hoá trị) */}
+            <Ball p={[0, 0.04, 0]} r={0.14} c="#3b82f6" />
+            <Ball p={[0.24, 0.16, 0.08]} r={0.11} c="#ef4444" />
+            <Ball p={[-0.24, 0.14, -0.06]} r={0.11} c="#ef4444" />
+            <Ball p={[0, -0.2, 0.14]} r={0.09} c="#f8fafc" />
+            <Ball p={[0.16, -0.16, -0.16]} r={0.09} c="#f8fafc" />
+            <Rod a={[0, 0.04, 0]} b={[0.24, 0.16, 0.08]} r={0.035} c="#cbd5e1" />
+            <Rod a={[0, 0.04, 0]} b={[-0.24, 0.14, -0.06]} r={0.035} c="#cbd5e1" />
+            <Rod a={[0, 0.04, 0]} b={[0, -0.2, 0.14]} r={0.03} c="#cbd5e1" />
+            <Rod a={[0, 0.04, 0]} b={[0.16, -0.16, -0.16]} r={0.03} c="#cbd5e1" />
+          </group>
+        </Spin>
       );
+
     case 'organelle':
       return (
-        <group rotation={[0, 0, 0.5]}>
-          <Caps len={0.3} r={0.13} c="#ef4444" rot={[0, 0, Math.PI / 2]} />
-          <Tube pts={[[-0.2, 0.06, 0.05], [-0.1, -0.06, 0.08], [0, 0.06, 0.1], [0.1, -0.06, 0.08], [0.2, 0.06, 0.05]]} r={0.015} c="#fecaca" />
+        <group rotation={[0.25, 0.3, 0.45]}>
+          {/* Ti thể cắt mở có màng ngoài + mào cristae gấp nếp */}
+          <Caps len={0.34} r={0.16} c="#ef4444" o={0.55} rot={[0, 0, Math.PI / 2]} />
+          <Tube
+            pts={[
+              [-0.22, 0.07, 0.03],
+              [-0.12, -0.08, 0.05],
+              [-0.02, 0.08, 0.06],
+              [0.08, -0.08, 0.05],
+              [0.18, 0.07, 0.03],
+            ]}
+            r={0.024}
+            c="#fde047"
+          />
+          <Ball p={[-0.08, 0, -0.04]} r={0.035} c="#fef08a" />
+          <Ball p={[0.1, 0.02, -0.03]} r={0.035} c="#fef08a" />
         </group>
       );
+
     case 'cell':
       return (
         <group>
-          <Ball r={0.32} c="#22d3ee" o={0.45} />
-          <Ball r={0.12} c="#4f46e5" />
+          {/* Tế bào nhân thực thu nhỏ với màng trong suốt, nhân, hạch nhân và bào quan */}
+          <Ball r={0.36} c="#22d3ee" o={0.34} />
+          <Ring R={0.36} r={0.015} c="#67e8f9" rot={[0.4, 0.2, 0]} />
+          <Ball p={[-0.04, 0.02, 0]} r={0.15} c="#6366f1" o={0.85} />
+          <Ball p={[-0.02, 0.04, 0.04]} r={0.06} c="#e0e7ff" />
+          <Caps p={[0.16, -0.08, 0.08]} len={0.08} r={0.045} c="#ef4444" rot={[0.5, 0.4, 0]} />
+          <Caps p={[-0.14, -0.14, 0.1]} len={0.07} r={0.04} c="#f59e0b" rot={[-0.3, 0.6, 0]} />
         </group>
       );
+
     case 'tissue':
       return (
         <group>
-          {[[-0.15, 0, 0], [0.15, 0, 0], [0, 0.15, 0], [0, -0.15, 0], [0, 0, 0.15]].map((p, i) => (
-            <Ball key={i} p={p as V3} r={0.13} c="#f472b6" o={0.8} />
+          {/* Mô biểu bì gồm cụm tế bào đa giác xếp khít nhau có nhân bên trong */}
+          <Cyl p={[0, -0.14, 0]} rt={0.36} h={0.04} c="#db2777" />
+          {[
+            [0, 0, 0],
+            [0.2, 0, 0],
+            [-0.2, 0, 0],
+            [0.1, 0, 0.17],
+            [-0.1, 0, 0.17],
+            [0.1, 0, -0.17],
+            [-0.1, 0, -0.17],
+          ].map((q, i) => (
+            <group key={i} position={q as V3}>
+              <Cyl rt={0.1} h={0.2} c="#f472b6" o={0.82} seg={6} />
+              <Ball p={[0, 0.04, 0]} r={0.045} c="#be185d" />
+            </group>
           ))}
         </group>
       );
+
     case 'organ':
       return (
-        <group>
-          <Ball p={[-0.09, 0.05, 0]} r={0.17} c="#e11d48" />
-          <Ball p={[0.09, 0.05, 0]} r={0.17} c="#e11d48" />
-          <mesh position={[0, -0.13, 0]} rotation={[Math.PI, 0, 0]}>
-            <coneGeometry args={[0.24, 0.3, 16]} />
-            <meshStandardMaterial color="#e11d48" />
-          </mesh>
-        </group>
+        <Bob amp={0.035} speed={3.2}>
+          <group>
+            {/* Trái tim giải phẫu 3D + động mạch chủ */}
+            <Ball p={[-0.1, 0.06, 0]} r={0.17} c="#e11d48" s={[1, 1.15, 0.9]} />
+            <Ball p={[0.1, 0.06, 0]} r={0.17} c="#f43f5e" s={[1, 1.15, 0.9]} />
+            <mesh position={[0, -0.12, 0]} rotation={[Math.PI, 0, 0]}>
+              <coneGeometry args={[0.25, 0.34, 28]} />
+              <M c="#e11d48" r={0.25} />
+            </mesh>
+            {/* Quai động mạch chủ & tĩnh mạch chủ */}
+            <Tube
+              pts={[
+                [-0.04, 0.16, 0],
+                [-0.02, 0.32, 0],
+                [0.1, 0.35, 0],
+              ]}
+              r={0.045}
+              c="#fb7185"
+            />
+            <Cyl p={[-0.12, 0.25, -0.04]} rt={0.035} h={0.18} c="#38bdf8" rot={[0, 0, 0.2]} />
+          </group>
+        </Bob>
       );
+
     case 'organism':
-      return <Tree s={1.3} />;
+      return <LushTree p={[0, -0.28, 0]} s={1.25} c="#16a34a" c2="#22c55e" />;
+
     case 'population':
       return (
-        <group>
-          {[[-0.25, 0, 0], [0, 0, 0.15], [0.25, 0, -0.05], [0.05, 0, -0.25]].map((p, i) => (
-            <Tree key={i} p={p as V3} s={0.8} />
-          ))}
+        <group position={[0, -0.28, 0]}>
+          <Cyl p={[0, 0.02, 0]} rt={0.4} h={0.04} c="#3f6212" />
+          <LushTree p={[0, 0.02, 0]} s={0.95} c="#22c55e" c2="#4ade80" />
+          <LushTree p={[-0.22, 0.02, 0.12]} s={0.75} c="#16a34a" c2="#4ade80" />
+          <LushTree p={[0.22, 0.02, 0.1]} s={0.78} c="#22c55e" c2="#86efac" />
+          <LushTree p={[-0.12, 0.02, -0.2]} s={0.68} c="#15803d" c2="#22c55e" />
+          <LushTree p={[0.16, 0.02, -0.18]} s={0.72} c="#16a34a" c2="#4ade80" />
         </group>
       );
+
     case 'community':
       return (
-        <group>
-          <Tree p={[-0.25, 0, 0]} s={0.8} />
-          <Tree p={[0.2, 0, 0.1]} s={0.6} c="#a3e635" />
-          <Ball p={[0.05, 0.08, -0.2]} r={0.08} c="#f59e0b" />
-          <Ball p={[0.28, 0.06, -0.2]} r={0.06} c="#78350f" />
+        <group position={[0, -0.28, 0]}>
+          <Cyl p={[0, 0.02, 0]} rt={0.42} h={0.05} c="#4d7c0f" />
+          {/* Loài cây lá rộng */}
+          <LushTree p={[-0.2, 0.03, -0.06]} s={0.88} c="#16a34a" c2="#4ade80" />
+          {/* Loài cây thông lá kim */}
+          <LushTree p={[0.18, 0.03, -0.1]} s={0.82} c="#0d9488" c2="#2dd4bf" pine />
+          {/* Cây bụi hoa */}
+          <Ball p={[-0.15, 0.1, 0.2]} r={0.09} c="#f472b6" />
+          {/* Động vật ăn cỏ (hươu/thỏ cách điệu) */}
+          <Caps p={[0.08, 0.13, 0.18]} len={0.1} r={0.055} c="#f59e0b" rot={[0, 0.4, Math.PI / 2]} />
+          <Ball p={[0.16, 0.2, 0.2]} r={0.045} c="#fbbf24" />
+          <Ball p={[-0.02, 0.38, 0.12]} r={0.04} c="#38bdf8" />
         </group>
       );
+
     default:
+      // Hệ sinh thái (Ecosystem): Đảo sinh quyển 3D có địa hình, núi, sông/hồ, thảm thực vật và mây
       return (
-        <group>
-          <Cyl rt={0.42} h={0.06} c="#65a30d" />
-          <Cyl p={[0.15, 0.04, 0.12]} rt={0.14} h={0.03} c="#0ea5e9" />
-          <Tree p={[-0.18, 0.02, -0.05]} s={0.7} />
-          <Tree p={[-0.02, 0.02, -0.22]} s={0.55} />
+        <group position={[0, -0.26, 0]}>
+          {/* Đế địa chất và thảm cỏ */}
+          <Cyl p={[0, 0, 0]} rt={0.46} rb={0.32} h={0.12} c="#78350f" />
+          <Cyl p={[0, 0.07, 0]} rt={0.46} h={0.04} c="#65a30d" />
+          {/* Hồ nước xanh */}
+          <Cyl p={[0.14, 0.085, 0.12]} rt={0.18} h={0.025} c="#0ea5e9" />
+          {/* Ngọn núi đá */}
+          <mesh position={[-0.16, 0.22, -0.14]}>
+            <coneGeometry args={[0.18, 0.3, 16]} />
+            <M c="#64748b" r={0.5} />
+          </mesh>
+          <mesh position={[-0.16, 0.33, -0.14]}>
+            <coneGeometry args={[0.07, 0.1, 16]} />
+            <M c="#f8fafc" r={0.2} />
+          </mesh>
+          {/* Rừng cây */}
+          <LushTree p={[0.06, 0.08, -0.16]} s={0.7} pine c="#059669" c2="#34d399" />
+          <LushTree p={[-0.22, 0.08, 0.12]} s={0.65} c="#16a34a" c2="#4ade80" />
+          {/* Đám mây nhỏ lơ lửng */}
+          <group position={[0.15, 0.48, -0.05]}>
+            <Ball p={[0, 0, 0]} r={0.07} c="#f8fafc" o={0.9} />
+            <Ball p={[0.06, -0.01, 0]} r={0.055} c="#f8fafc" o={0.9} />
+            <Ball p={[-0.06, -0.01, 0]} r={0.055} c="#f8fafc" o={0.9} />
+          </group>
         </group>
       );
   }
 };
 
 const Scene: ModelDef['Scene'] = () => {
-  const path = L.map((_, i) => pos(i));
+  const path = useMemo(() => L.map((_, i) => pos(i)), []);
+  const sunPos: V3 = [0, 3.25, 0];
+  const ecoPos = pos(9);
+
   return (
     <group>
-      <Tube pts={path} r={0.03} c="#475569" />
-      <Flow path={path} n={8} c="#fde047" r={0.06} speed={0.08} />
+      {/* Đường ống xoắn ốc dẫn truyền năng lượng & vật chất qua 10 cấp độ */}
+      <Tube pts={path} r={0.042} c="#0284c7" o={0.75} />
+      <Tube pts={path} r={0.085} c="#38bdf8" o={0.18} />
+      <Flow path={path} n={12} c="#fde047" r={0.065} speed={0.075} />
+
+      {/* 10 Cấp độ tổ chức sống */}
       {L.map((l, i) => {
         const p = pos(i);
+        // Đẩy nhãn ra phía ngoài tâm xoắn ốc một chút để không bao giờ đè lên nhau
+        const radialScale = 1.24;
+        const labelPos: V3 = [
+          p[0] * radialScale,
+          p[1] + (i % 2 === 0 ? 0.62 : 0.74),
+          p[2] * radialScale,
+        ];
         return (
-          <group key={l.id} position={p}>
-            {l.basic && <Ring p={[0, -0.32, 0]} R={0.42} r={0.03} c="#fbbf24" rot={[Math.PI / 2, 0, 0]} />}
-            <Part id={l.id}>
-              <Icon id={l.id} />
-            </Part>
+          <group key={l.id}>
+            <group position={p}>
+              <LevelPedestal color={l.c} basic={l.basic} />
+              <Part id={l.id}>
+                <Icon id={l.id} />
+              </Part>
+            </group>
+            <Label id={l.id} p={labelPos} />
           </group>
         );
       })}
-      <group position={[0, 3.2, 0]}>
+
+      {/* Mặt Trời rực rỡ – Nguồn năng lượng khởi nguyên */}
+      <group position={sunPos}>
         <Part id="sun">
-          <Ball r={0.45} c="#fbbf24" />
-          <Spin speed={0.5}>
-            {Array.from({ length: 10 }).map((_, i) => (
-              <Rod key={i} a={[Math.cos(i * 0.63) * 0.55, 0, Math.sin(i * 0.63) * 0.55]} b={[Math.cos(i * 0.63) * 0.8, 0, Math.sin(i * 0.63) * 0.8]} r={0.025} c="#fde047" />
-            ))}
+          {/* Lõi quang cầu rực sáng */}
+          <mesh>
+            <sphereGeometry args={[0.48, 40, 32]} />
+            <M c="#fbbf24" e={0.95} r={0.15} />
+          </mesh>
+          {/* Tầng nhật hoa (Corona) phát sáng đa lớp */}
+          <mesh>
+            <sphereGeometry args={[0.6, 32, 24]} />
+            <meshBasicMaterial color="#fde047" transparent opacity={0.28} depthWrite={false} />
+          </mesh>
+          <mesh>
+            <sphereGeometry args={[0.76, 32, 24]} />
+            <meshBasicMaterial color="#f59e0b" transparent opacity={0.12} depthWrite={false} />
+          </mesh>
+          {/* Các tia bức xạ Mặt Trời */}
+          <Spin speed={0.45}>
+            {Array.from({ length: 12 }).map((_, i) => {
+              const a = (i / 12) * Math.PI * 2;
+              return (
+                <Rod
+                  key={i}
+                  a={[Math.cos(a) * 0.54, 0, Math.sin(a) * 0.54]}
+                  b={[Math.cos(a) * 0.86, 0, Math.sin(a) * 0.86]}
+                  r={0.024}
+                  c="#fde047"
+                />
+              );
+            })}
+            <Ring R={0.68} r={0.016} c="#fef08a" rot={[Math.PI / 3, 0.4, 0]} />
+            <Ring R={0.68} r={0.016} c="#fbbf24" rot={[-Math.PI / 3, -0.4, 0]} />
           </Spin>
         </Part>
       </group>
-      <Rod a={[0, 2.7, 0]} b={pos(9)} r={0.015} c="#fde047" o={0.5} />
-      <BoxM p={[0, -2.75, 0]} s={[0.01, 0.01, 0.01]} c="#000" o={0} />
-      {L.map((l, i) => {
-        const p = pos(i);
-        return <Label key={l.id} id={l.id} p={[p[0], p[1] + 0.55, p[2]]} />;
-      })}
-      <Label id="sun" p={[0, 3.85, 0]} />
+
+      {/* Dòng photon năng lượng chiếu từ Mặt Trời xuống Hệ sinh thái */}
+      <Rod a={[0, 2.75, 0]} b={ecoPos} r={0.018} c="#fde047" o={0.45} />
+      <Flow path={[[0, 2.75, 0], [ecoPos[0] * 0.5, (2.75 + ecoPos[1]) * 0.5, ecoPos[2] * 0.5], ecoPos]} n={5} c="#fef08a" r={0.055} speed={0.35} />
+
+      <Label id="sun" p={[0, 4.05, 0]} />
     </group>
   );
 };
@@ -163,7 +369,7 @@ const def: ModelDef = {
   source: 'SGK Sinh học 10 KNTT – Bài 3, tr. 18–22',
   parts,
   Scene,
-  camera: [0, 1.2, 7.2],
+  camera: [0, 1.35, 8.2],
   autoRotate: true,
 };
 export default def;

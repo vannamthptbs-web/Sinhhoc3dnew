@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ModelDef, Part, Label, Ball, Rod, Damp, Tag, Spin, Bob } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Damp, Tag, Spin, Bob } from '../engine';
 
 type V3 = [number, number, number];
 const HX = 0.593, HY = -0.459;
@@ -109,8 +109,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         <Water tagged />
         <Part id="polarity">
           <mesh position={[0, -0.15, 0]} rotation={[0, 0, 0]}>
-            <torusGeometry args={[1.0, 0.012, 6, 48]} />
-            <meshStandardMaterial color="#f59e0b" transparent opacity={0.4} />
+            <torusGeometry args={[1.0, 0.018, 16, 64]} />
+            <M c="#f59e0b" o={0.55} e={0.4} />
           </mesh>
         </Part>
       </Damp>

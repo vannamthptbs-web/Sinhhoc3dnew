@@ -1,15 +1,18 @@
 /**
- * BioScene 3D engine – khung dùng chung cho các mô hình 3D Sinh học 10.
- * - Mỗi bộ phận (Part) bấm được, phát sáng khi chọn, có nhãn song ngữ Việt–Anh.
- * - Hỗ trợ các bước (stage) có chuyển động mượt.
- * - Trò chơi "Find the part": nghe/đọc tên tiếng Anh, bấm đúng bộ phận trên mô hình.
+ * BioScene 3D Engine (v2 Studio PBR) – khung dùng chung cho 19 mô hình 3D Sinh học 10.
+ * - Hệ thống vật liệu PBR (MeshPhysicalMaterial) với Clearcoat, Sheen, Iridescence & IBL RoomEnvironment.
+ * - Sân khấu khoa học 3D (Holographic Pedestal, hạt sinh học lơ lửng, 3 chế độ ánh sáng Studio / Kính hiển vi / Phòng Lab).
+ * - Nhãn 3D song ngữ Việt–Anh chống chồng lấp, có ghim định vị 3D (Pin Anchor) và phát âm trực tiếp.
+ * - Hỗ trợ phóng to toàn màn hình, chọn nhanh góc nhìn camera và trò chơi "Find the part".
  */
 import React, { createContext, useContext, useMemo, useRef, useState, useEffect, Suspense } from 'react';
-import { Canvas, useFrame, ThreeEvent, ThreeElements } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, ThreeEvent, ThreeElements } from '@react-three/fiber';
 import { OrbitControls, Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
-  Volume2, RotateCcw, Play, Pause, ChevronLeft, ChevronRight, Tags, Target, Trophy, Info, Box, MousePointerClick, X,
+  Volume2, RotateCcw, Play, Pause, ChevronLeft, ChevronRight, Tags, Target, Trophy, Info,
+  Box, MousePointerClick, X, Sparkles, Maximize2, Minimize2, Eye, Sun, Compass, Layers,
 } from 'lucide-react';
 import { speakEnglish } from '../../utils/speech';
 
@@ -54,7 +57,8 @@ export interface ModelDef {
   stageInterval?: number;
 }
 
-export type LabelMode = 'vi' | 'en' | 'both' | 'none';
+export type LabelMode = 'both' | 'vi' | 'en' | 'focus' | 'none';
+export type VisualTheme = 'studio' | 'microscope' | 'daylight';
 
 interface Ctx {
   selected: string | null;
@@ -88,39 +92,210 @@ function usePortal() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Primitive helpers                                                   */
+/* Studio Environment & Ambient Bio-Stage                              */
+/* ------------------------------------------------------------------ */
+const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
+  const { gl, scene } = useThree();
+
+  useEffect(() => {
+    gl.toneMapping = THREE.ACESFilmicToneMapping;
+    gl.toneMappingExposure = theme === 'daylight' ? 1.35 : theme === 'microscope' ? 1.3 : 1.22;
+    gl.outputColorSpace = THREE.SRGBColorSpace;
+
+    const pmrem = new THREE.PMREMGenerator(gl);
+    pmrem.compileEquirectangularShader();
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    pmrem.dispose();
+
+    return () => {
+      envTex.dispose();
+    };
+  }, [gl, scene, theme]);
+
+  return (
+    <>
+      <hemisphereLight
+        args={[
+          theme === 'daylight' ? '#ffffff' : theme === 'microscope' ? '#bae6fd' : '#e0f2fe',
+          theme === 'daylight' ? '#cbd5e1' : theme === 'microscope' ? '#082f49' : '#0f172a',
+          theme === 'daylight' ? 1.25 : 1.05,
+        ]}
+      />
+      {/* Key Light (Warm Sunlight) */}
+      <directionalLight
+        position={[6, 10, 7]}
+        intensity={theme === 'daylight' ? 2.0 : 1.85}
+        color={theme === 'microscope' ? '#e0f2fe' : '#fffbeb'}
+      />
+      {/* Cool Rim / Backlight */}
+      <directionalLight
+        position={[-7, 4, -6]}
+        intensity={theme === 'microscope' ? 1.4 : 0.95}
+        color={theme === 'microscope' ? '#22d3ee' : '#38bdf8'}
+      />
+      {/* Sub-surface Bottom Fill */}
+      <directionalLight
+        position={[0, -8, 4]}
+        intensity={0.55}
+        color={theme === 'daylight' ? '#93c5fd' : '#a78bfa'}
+      />
+      {/* Accent Specular Point Lights */}
+      <pointLight position={[4, 3, 5]} intensity={0.8} distance={18} color="#38bdf8" />
+      <pointLight position={[-4, -2, 4]} intensity={0.6} distance={16} color="#f472b6" />
+    </>
+  );
+};
+
+/** Hạt sinh học lơ lửng + Đế Hologram khoa học làm nền không gian 3D */
+const BioStageDecor: React.FC<{ theme: VisualTheme; showGrid: boolean }> = ({ theme, showGrid }) => {
+  const pointsRef = useRef<THREE.Points>(null);
+
+  const { positions, colors } = useMemo(() => {
+    const count = 90;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const palette = [
+      new THREE.Color('#38bdf8'),
+      new THREE.Color('#34d399'),
+      new THREE.Color('#a78bfa'),
+      new THREE.Color('#fbbf24'),
+    ];
+    for (let i = 0; i < count; i++) {
+      const r = 4.2 + Math.random() * 5.5;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 7.5;
+      pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      const c = palette[i % palette.length];
+      col[i * 3] = c.r;
+      col[i * 3 + 1] = c.g;
+      col[i * 3 + 2] = c.b;
+    }
+    return { positions: pos, colors: col };
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (pointsRef.current) {
+      pointsRef.current.rotation.y = clock.getElapsedTime() * 0.025;
+      pointsRef.current.position.y = Math.sin(clock.getElapsedTime() * 0.4) * 0.12;
+    }
+  });
+
+  const ringColor = theme === 'daylight' ? '#0284c7' : theme === 'microscope' ? '#06b6d4' : '#38bdf8';
+
+  return (
+    <group>
+      {/* Hạt vi sinh / phân tử lơ lửng trong không gian */}
+      <points ref={pointsRef}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          size={theme === 'daylight' ? 0.065 : 0.075}
+          vertexColors
+          transparent
+          opacity={theme === 'daylight' ? 0.35 : 0.55}
+          depthWrite={false}
+          sizeAttenuation
+        />
+      </points>
+
+      {/* Đế Hologram khoa học dưới đáy */}
+      {showGrid && (
+        <group position={[0, -3.15, 0]}>
+          {/* Đĩa nền mờ */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <circleGeometry args={[4.8, 64]} />
+            <meshBasicMaterial
+              color={theme === 'daylight' ? '#e2e8f0' : '#082f49'}
+              transparent
+              opacity={theme === 'daylight' ? 0.35 : 0.16}
+              depthWrite={false}
+            />
+          </mesh>
+          {/* Các vòng tròn đồng tâm định vị không gian */}
+          {[1.6, 2.9, 4.2, 4.78].map((radius, idx) => (
+            <mesh key={idx} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01 * (idx + 1), 0]}>
+              <ringGeometry args={[radius - (idx === 3 ? 0.03 : 0.015), radius, 64]} />
+              <meshBasicMaterial
+                color={ringColor}
+                transparent
+                opacity={idx === 3 ? 0.32 : 0.15}
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
+            </mesh>
+          ))}
+        </group>
+      )}
+    </group>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Primitive helpers (Nâng cấp MeshPhysicalMaterial & High-Poly)       */
 /* ------------------------------------------------------------------ */
 type V3 = [number, number, number];
 
-/** Vật liệu tự phát sáng khi bộ phận cha được chọn / rê chuột */
-export const M: React.FC<{ c: string; o?: number; r?: number; m?: number; e?: number; side?: THREE.Side; wire?: boolean }> = ({
-  c, o = 1, r = 0.45, m = 0.05, e = 0, side, wire,
-}) => {
+/** Vật liệu PBR sinh học cao cấp: có độ bóng màng (clearcoat), tán xạ nhẹ (sheen) & tự phát sáng khi chọn */
+export const M: React.FC<{
+  c: string;
+  o?: number;
+  r?: number;
+  m?: number;
+  e?: number;
+  side?: THREE.Side;
+  wire?: boolean;
+}> = ({ c, o = 1, r = 0.28, m = 0.08, e = 0, side, wire }) => {
   const { selected, hovered } = useContext(SceneCtx);
   const pid = useContext(PartIdCtx);
-  const active = pid && (selected === pid || hovered === pid);
-  const intensity = pid && selected === pid ? 0.65 : active ? 0.35 : e;
+  const isSelected = Boolean(pid && selected === pid);
+  const isHovered = Boolean(pid && hovered === pid);
+  const active = isSelected || isHovered;
+
+  // Tăng nhẹ độ tự phát sáng nền để màu sắc luôn tươi, không bị xỉn nâu trong vùng tối
+  const baseEmissive = e > 0 ? e : o < 0.65 ? 0.22 : 0.14;
+  const intensity = isSelected ? 0.78 : isHovered ? 0.48 : baseEmissive;
+  const isTranslucent = o < 1;
+
   return (
-    <meshStandardMaterial
+    <meshPhysicalMaterial
       color={c}
-      roughness={r}
+      roughness={active ? Math.max(0.1, r * 0.65) : r}
       metalness={m}
-      transparent={o < 1}
-      opacity={o}
-      depthWrite={o >= 0.95}
+      clearcoat={isTranslucent ? 0.95 : 0.65}
+      clearcoatRoughness={0.14}
+      sheen={0.35}
+      sheenRoughness={0.45}
+      sheenColor={c}
+      iridescence={isTranslucent ? 0.35 : 0.08}
+      iridescenceIOR={1.3}
+      reflectivity={0.9}
+      envMapIntensity={active ? 1.8 : 1.35}
+      transparent={isTranslucent}
+      opacity={isSelected && isTranslucent ? Math.min(0.92, o + 0.18) : o}
+      depthWrite={o >= 0.92}
       emissive={c}
       emissiveIntensity={intensity}
-      side={side}
+      side={side ?? (isTranslucent ? THREE.DoubleSide : THREE.FrontSide)}
       wireframe={wire}
     />
   );
 };
 
-/** Nhóm bộ phận bấm được */
-export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<ThreeElements['group'], 'id'>> = ({ id, children, ...rest }) => {
+/** Nhóm bộ phận bấm được với hiệu ứng phản hồi mượt khi chọn */
+export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<ThreeElements['group'], 'id'>> = ({
+  id,
+  children,
+  ...rest
+}) => {
   const { onPick, setHovered, partsById, stage } = useContext(SceneCtx);
   const info = partsById[id];
   if (info?.stages && !info.stages.includes(stage)) return null;
+
   return (
     <PartIdCtx.Provider value={id}>
       <group
@@ -145,63 +320,145 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
   );
 };
 
-/** Nhãn song ngữ gắn vào bộ phận */
+/** Nhãn 3D song ngữ hiện đại có ghim định vị (3D Anchor Pin) & chống đè nhãn */
 export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r' }> = ({ id, p }) => {
-  const { labelMode, quizActive, partsById, selected, stage, onPick } = useContext(SceneCtx);
+  const { labelMode, quizActive, partsById, selected, hovered, stage, onPick, setHovered } = useContext(SceneCtx);
   const info = partsById[id];
-  const hidden = !info || labelMode === 'none' || quizActive || (info.stages && !info.stages.includes(stage));
   const isSel = selected === id;
-  // Html luôn được gắn (tránh tạo/huỷ root React liên tục), chỉ ẩn nội dung
+  const isHov = hovered === id;
+
+  const hiddenByStage = !info || (info.stages && !info.stages.includes(stage));
+  const hiddenByMode =
+    labelMode === 'none' ||
+    quizActive ||
+    (labelMode === 'focus' && !isSel && !isHov);
+  const hidden = hiddenByStage || hiddenByMode;
+
   const portal = usePortal();
+
   return (
-    <Html portal={portal} position={p} center zIndexRange={[20, 0]} style={{ pointerEvents: hidden ? 'none' : 'auto' }}>
+    <group position={p}>
+      {/* Điểm neo 3D phát sáng tại vị trí nhãn */}
       {!hidden && info && (
-        <button
-          onClick={() => onPick(id)}
-          className={`whitespace-nowrap rounded-lg border px-1.5 py-0.5 text-[10px] font-bold leading-tight shadow-md transition ${
-            isSel ? 'bg-amber-400 text-slate-950 border-amber-200 scale-110' : 'bg-slate-950/80 text-white border-white/20 hover:bg-sky-600'
-          }`}
-          style={{ borderLeft: `3px solid ${info.color}` }}
-        >
-          {labelMode !== 'en' && <span className="block">{info.nameVi}</span>}
-          {labelMode !== 'vi' && <span className={`block ${labelMode === 'both' ? 'text-sky-300 font-semibold' : ''}`}>{info.nameEn}</span>}
-        </button>
+        <mesh scale={isSel ? 1.45 : isHov ? 1.2 : 1}>
+          <sphereGeometry args={[0.042, 16, 12]} />
+          <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} />
+        </mesh>
       )}
-    </Html>
+      <Html
+        portal={portal}
+        position={[0, 0.08, 0]}
+        center
+        zIndexRange={isSel ? [90, 60] : isHov ? [55, 35] : [25, 0]}
+        style={{ pointerEvents: hidden ? 'none' : 'auto' }}
+      >
+        {!hidden && info && (
+          <div className="flex flex-col items-center select-none">
+            <button
+              onClick={() => onPick(id)}
+              onMouseEnter={() => setHovered(id)}
+              onMouseLeave={() => setHovered(null)}
+              className={`group relative whitespace-nowrap rounded-lg px-2.5 py-1 text-left transition-all duration-150 ${
+                isSel
+                  ? 'bg-slate-950 text-white ring-2 ring-amber-400 shadow-lg shadow-amber-500/25 scale-110'
+                  : isHov
+                  ? 'bg-slate-900/95 text-white ring-1 ring-sky-400 shadow-md scale-105'
+                  : 'bg-slate-950/85 text-slate-100 border border-white/15 hover:border-sky-400/60 shadow-sm'
+              }`}
+            >
+              <div className="flex items-center gap-1.5">
+                <span
+                  className="h-2 w-2 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: info.color,
+                    boxShadow: `0 0 8px ${info.color}`,
+                  }}
+                />
+                <div>
+                  {labelMode !== 'en' && (
+                    <span className="block text-[10.5px] font-bold leading-tight tracking-tight text-white">
+                      {info.nameVi}
+                    </span>
+                  )}
+                  {labelMode !== 'vi' && (
+                    <span
+                      className={`block leading-tight ${
+                        labelMode === 'en'
+                          ? 'text-[10.5px] font-bold text-sky-300'
+                          : 'text-[9.5px] font-semibold text-sky-300/95'
+                      }`}
+                    >
+                      {info.nameEn}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </button>
+            {/* Chân kim nối xuống điểm 3D */}
+            <div
+              className="w-[1.5px] h-2 transition-colors"
+              style={{
+                background: `linear-gradient(to bottom, ${isSel ? '#fbbf24' : info.color}, transparent)`,
+              }}
+            />
+          </div>
+        )}
+      </Html>
+    </group>
   );
 };
 
-export const Ball: React.FC<{ p?: V3; r?: number; c: string; o?: number; seg?: number; s?: V3 }> = ({ p = [0, 0, 0], r = 0.2, c, o, seg = 24, s }) => (
+export const Ball: React.FC<{ p?: V3; r?: number; c: string; o?: number; seg?: number; s?: V3 }> = ({
+  p = [0, 0, 0],
+  r = 0.2,
+  c,
+  o,
+  seg = 36,
+  s,
+}) => (
   <mesh position={p} scale={s}>
-    <sphereGeometry args={[r, seg, Math.max(8, Math.round(seg * 0.66))]} />
+    <sphereGeometry args={[r, Math.max(16, seg), Math.max(12, Math.round(seg * 0.75))]} />
     <M c={c} o={o} />
   </mesh>
 );
 
 const UP = new THREE.Vector3(0, 1, 0);
 /** Thanh trụ nối 2 điểm */
-export const Rod: React.FC<{ a: V3; b: V3; r?: number; c: string; o?: number }> = ({ a, b, r = 0.04, c, o }) => {
+export const Rod: React.FC<{ a: V3; b: V3; r?: number; c: string; o?: number }> = ({
+  a,
+  b,
+  r = 0.04,
+  c,
+  o,
+}) => {
   const { pos, quat, len } = useMemo(() => {
     const va = new THREE.Vector3(...a);
     const vb = new THREE.Vector3(...b);
     const dir = vb.clone().sub(va);
-    const len = dir.length();
+    const len = Math.max(0.0001, dir.length());
     const quat = new THREE.Quaternion().setFromUnitVectors(UP, dir.clone().normalize());
     return { pos: va.add(vb).multiplyScalar(0.5), quat, len };
   }, [a[0], a[1], a[2], b[0], b[1], b[2]]);
   return (
     <mesh position={pos} quaternion={quat}>
-      <cylinderGeometry args={[r, r, len, 12]} />
+      <cylinderGeometry args={[r, r, len, 20]} />
       <M c={c} o={o} />
     </mesh>
   );
 };
 
-/** Ống cong qua các điểm */
-export const Tube: React.FC<{ pts: V3[]; r?: number; c: string; o?: number; closed?: boolean; seg?: number }> = ({ pts, r = 0.05, c, o, closed, seg }) => {
+/** Ống cong mượt qua các điểm */
+export const Tube: React.FC<{ pts: V3[]; r?: number; c: string; o?: number; closed?: boolean; seg?: number }> = ({
+  pts,
+  r = 0.05,
+  c,
+  o,
+  closed,
+  seg,
+}) => {
   const geo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q)), !!closed);
-    return new THREE.TubeGeometry(curve, seg || Math.max(24, pts.length * 12), r, 10, !!closed);
+    return new THREE.TubeGeometry(curve, seg || Math.max(36, pts.length * 16), r, 16, !!closed);
   }, [JSON.stringify(pts), r, closed, seg]);
   return (
     <mesh geometry={geo}>
@@ -210,44 +467,95 @@ export const Tube: React.FC<{ pts: V3[]; r?: number; c: string; o?: number; clos
   );
 };
 
-export const Caps: React.FC<{ p?: V3; len?: number; r?: number; c: string; o?: number; rot?: V3 }> = ({ p = [0, 0, 0], len = 1, r = 0.2, c, o, rot }) => (
+export const Caps: React.FC<{ p?: V3; len?: number; r?: number; c: string; o?: number; rot?: V3 }> = ({
+  p = [0, 0, 0],
+  len = 1,
+  r = 0.2,
+  c,
+  o,
+  rot,
+}) => (
   <mesh position={p} rotation={rot}>
-    <capsuleGeometry args={[r, len, 8, 16]} />
+    <capsuleGeometry args={[r, len, 14, 28]} />
     <M c={c} o={o} />
   </mesh>
 );
 
-export const BoxM: React.FC<{ p?: V3; s?: V3; c: string; o?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = [1, 1, 1], c, o, rot }) => (
+export const BoxM: React.FC<{ p?: V3; s?: V3; c: string; o?: number; rot?: V3 }> = ({
+  p = [0, 0, 0],
+  s = [1, 1, 1],
+  c,
+  o,
+  rot,
+}) => (
   <mesh position={p} rotation={rot}>
     <boxGeometry args={s} />
-    <M c={c} o={o} />
+    <M c={c} o={o} r={0.32} m={0.12} />
   </mesh>
 );
 
-export const Ring: React.FC<{ p?: V3; R?: number; r?: number; c: string; o?: number; rot?: V3; arc?: number }> = ({ p = [0, 0, 0], R = 1, r = 0.05, c, o, rot, arc }) => (
+export const Ring: React.FC<{
+  p?: V3;
+  R?: number;
+  r?: number;
+  c: string;
+  o?: number;
+  rot?: V3;
+  arc?: number;
+}> = ({ p = [0, 0, 0], R = 1, r = 0.05, c, o, rot, arc }) => (
   <mesh position={p} rotation={rot}>
-    <torusGeometry args={[R, r, 12, 48, arc ?? Math.PI * 2]} />
-    <M c={c} o={o} />
+    <torusGeometry args={[R, r, 18, 64, arc ?? Math.PI * 2]} />
+    <M c={c} o={o} e={0.22} />
   </mesh>
 );
 
-export const Cyl: React.FC<{ p?: V3; rt?: number; rb?: number; h?: number; c: string; o?: number; rot?: V3; seg?: number; open?: boolean }> = ({ p = [0, 0, 0], rt = 0.3, rb, h = 1, c, o, rot, seg = 24, open }) => (
+export const Cyl: React.FC<{
+  p?: V3;
+  rt?: number;
+  rb?: number;
+  h?: number;
+  c: string;
+  o?: number;
+  rot?: V3;
+  seg?: number;
+  open?: boolean;
+}> = ({ p = [0, 0, 0], rt = 0.3, rb, h = 1, c, o, rot, seg = 32, open }) => (
   <mesh position={p} rotation={rot}>
     <cylinderGeometry args={[rt, rb ?? rt, h, seg, 1, !!open]} />
     <M c={c} o={o} side={open ? THREE.DoubleSide : undefined} />
   </mesh>
 );
 
-/** Bán cầu/hình cầu cắt để nhìn vào bên trong tế bào */
-export const Shell: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; cut?: number }> = ({ p = [0, 0, 0], r = 1, c, o = 0.25, s, cut = 1.35 }) => (
-  <mesh position={p} scale={s} rotation={[0, 0.6, 0]}>
-    <sphereGeometry args={[r, 48, 32, cut, Math.PI * 2 - cut]} />
-    <M c={c} o={o} side={THREE.DoubleSide} r={0.6} />
-  </mesh>
+/** Bán cầu/hình cầu cắt để nhìn vào bên trong tế bào – nâng cấp độ mịn & độ bóng màng sinh chất */
+export const Shell: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; cut?: number }> = ({
+  p = [0, 0, 0],
+  r = 1,
+  c,
+  o = 0.26,
+  s,
+  cut = 1.35,
+}) => (
+  <group position={p} scale={s} rotation={[0, 0.6, 0]}>
+    <mesh>
+      <sphereGeometry args={[r, 64, 48, cut, Math.PI * 2 - cut]} />
+      <M c={c} o={o} side={THREE.DoubleSide} r={0.18} />
+    </mesh>
+    {/* Lớp màng trong tạo chiều sâu mặt cắt */}
+    <mesh scale={0.985}>
+      <sphereGeometry args={[r, 48, 32, cut, Math.PI * 2 - cut]} />
+      <M c={c} o={o * 0.55} side={THREE.BackSide} r={0.35} />
+    </mesh>
+  </group>
 );
 
 /** Nhóm tự chuyển động mượt tới vị trí/tỉ lệ/góc quay đích */
-export const Damp: React.FC<{ to?: V3; s?: number; rot?: V3; speed?: number; children: React.ReactNode }> = ({ to = [0, 0, 0], s = 1, rot = [0, 0, 0], speed = 3, children }) => {
+export const Damp: React.FC<{
+  to?: V3;
+  s?: number;
+  rot?: V3;
+  speed?: number;
+  children: React.ReactNode;
+}> = ({ to = [0, 0, 0], s = 1, rot = [0, 0, 0], speed = 3, children }) => {
   const ref = useRef<THREE.Group>(null);
   const tp = useMemo(() => new THREE.Vector3(...to), [to[0], to[1], to[2]]);
   const te = useMemo(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), [rot[0], rot[1], rot[2]]);
@@ -269,7 +577,12 @@ export const Damp: React.FC<{ to?: V3; s?: number; rot?: V3; speed?: number; chi
 };
 
 /** Nhóm quay liên tục */
-export const Spin: React.FC<{ speed?: number; axis?: 'x' | 'y' | 'z'; children: React.ReactNode } & ThreeElements['group']> = ({ speed = 0.4, axis = 'y', children, ...rest }) => {
+export const Spin: React.FC<{ speed?: number; axis?: 'x' | 'y' | 'z'; children: React.ReactNode } & ThreeElements['group']> = ({
+  speed = 0.4,
+  axis = 'y',
+  children,
+  ...rest
+}) => {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     if (ref.current) ref.current.rotation[axis] += dt * speed;
@@ -281,32 +594,50 @@ export const Spin: React.FC<{ speed?: number; axis?: 'x' | 'y' | 'z'; children: 
   );
 };
 
-/** Hạt chuyển động theo đường (vòng lặp) – dùng cho vận chuyển chất */
-export const Flow: React.FC<{ path: V3[]; n?: number; r?: number; c: string; speed?: number; offset?: number }> = ({ path, n = 6, r = 0.08, c, speed = 0.25, offset = 0 }) => {
+/** Hạt năng lượng / phân tử chuyển động theo đường (vòng lặp) – có hào quang phát sáng */
+export const Flow: React.FC<{
+  path: V3[];
+  n?: number;
+  r?: number;
+  c: string;
+  speed?: number;
+  offset?: number;
+}> = ({ path, n = 6, r = 0.08, c, speed = 0.25, offset = 0 }) => {
   const curve = useMemo(() => new THREE.CatmullRomCurve3(path.map(q => new THREE.Vector3(...q))), [JSON.stringify(path)]);
-  const refs = useRef<(THREE.Mesh | null)[]>([]);
+  const refs = useRef<(THREE.Group | null)[]>([]);
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime() * speed + offset;
-    refs.current.forEach((m, i) => {
-      if (!m) return;
+    refs.current.forEach((g, i) => {
+      if (!g) return;
       const u = (t + i / n) % 1;
-      m.position.copy(curve.getPointAt(u));
+      g.position.copy(curve.getPointAt(u));
     });
   });
   return (
     <group>
       {Array.from({ length: n }).map((_, i) => (
-        <mesh key={i} ref={el => (refs.current[i] = el)}>
-          <sphereGeometry args={[r, 12, 8]} />
-          <M c={c} e={0.25} />
-        </mesh>
+        <group key={i} ref={el => (refs.current[i] = el)}>
+          <mesh>
+            <sphereGeometry args={[r, 16, 12]} />
+            <M c={c} e={0.65} r={0.15} />
+          </mesh>
+          <mesh>
+            <sphereGeometry args={[r * 1.65, 12, 10]} />
+            <meshBasicMaterial color={c} transparent opacity={0.28} depthWrite={false} />
+          </mesh>
+        </group>
       ))}
     </group>
   );
 };
 
 /** Dao động nhẹ (bập bềnh) */
-export const Bob: React.FC<{ amp?: number; speed?: number; phase?: number; children: React.ReactNode }> = ({ amp = 0.08, speed = 1.2, phase = 0, children }) => {
+export const Bob: React.FC<{ amp?: number; speed?: number; phase?: number; children: React.ReactNode }> = ({
+  amp = 0.08,
+  speed = 1.2,
+  phase = 0,
+  children,
+}) => {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (ref.current) ref.current.position.y = Math.sin(clock.getElapsedTime() * speed + phase) * amp;
@@ -314,7 +645,7 @@ export const Bob: React.FC<{ amp?: number; speed?: number; phase?: number; child
   return <group ref={ref}>{children}</group>;
 };
 
-/** Mũi tên chỉ hướng */
+/** Mũi tên chỉ hướng 3D phát sáng */
 export const Arrow: React.FC<{ a: V3; b: V3; c?: string; r?: number }> = ({ a, b, c = '#fbbf24', r = 0.035 }) => {
   const { tip, quat } = useMemo(() => {
     const va = new THREE.Vector3(...a);
@@ -322,32 +653,47 @@ export const Arrow: React.FC<{ a: V3; b: V3; c?: string; r?: number }> = ({ a, b
     const dir = vb.clone().sub(va).normalize();
     return { tip: vb, quat: new THREE.Quaternion().setFromUnitVectors(UP, dir) };
   }, [a.join(), b.join()]);
-  const shaftEnd: V3 = [tip.x - (tip.x - a[0]) * 0.08, tip.y - (tip.y - a[1]) * 0.08, tip.z - (tip.z - a[2]) * 0.08];
+  const shaftEnd: V3 = [
+    tip.x - (tip.x - a[0]) * 0.08,
+    tip.y - (tip.y - a[1]) * 0.08,
+    tip.z - (tip.z - a[2]) * 0.08,
+  ];
   return (
     <group>
       <Rod a={a} b={shaftEnd} r={r} c={c} />
       <mesh position={tip} quaternion={quat}>
-        <coneGeometry args={[r * 3, r * 7, 12]} />
-        <M c={c} />
+        <coneGeometry args={[r * 3.2, r * 7.5, 20]} />
+        <M c={c} e={0.35} />
       </mesh>
     </group>
   );
 };
 
-/** Chữ nổi đơn giản trong không gian (không phải nhãn bộ phận) */
-export const Tag: React.FC<{ p: V3; children: React.ReactNode; tone?: 'amber' | 'sky' | 'rose' | 'emerald' | 'slate'; show?: boolean }> = ({ p, children, tone = 'slate', show = true }) => {
+/** Chữ nổi công thức / chú thích trong không gian */
+export const Tag: React.FC<{
+  p: V3;
+  children: React.ReactNode;
+  tone?: 'amber' | 'sky' | 'rose' | 'emerald' | 'slate';
+  show?: boolean;
+}> = ({ p, children, tone = 'slate', show = true }) => {
   const { labelMode } = useContext(SceneCtx);
   const tones: Record<string, string> = {
-    amber: 'bg-amber-400 text-slate-950',
-    sky: 'bg-sky-500 text-white',
-    rose: 'bg-rose-500 text-white',
-    emerald: 'bg-emerald-500 text-white',
-    slate: 'bg-white/90 text-slate-900',
+    amber: 'bg-amber-400/95 text-slate-950 border-amber-200',
+    sky: 'bg-sky-500/95 text-white border-sky-300/40',
+    rose: 'bg-rose-500/95 text-white border-rose-300/40',
+    emerald: 'bg-emerald-500/95 text-white border-emerald-300/40',
+    slate: 'bg-slate-900/90 text-slate-100 border-white/20',
   };
   const portal = usePortal();
   return (
-    <Html portal={portal} position={p} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-      {show && labelMode !== 'none' && <div className={`whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-extrabold shadow ${tones[tone]}`}>{children}</div>}
+    <Html portal={portal} position={p} center zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
+      {show && labelMode !== 'none' && (
+        <div
+          className={`whitespace-nowrap rounded-lg border px-2 py-0.5 text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}
+        >
+          {children}
+        </div>
+      )}
     </Html>
   );
 };
@@ -357,7 +703,7 @@ export function useStage() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Shell – khung giao diện quanh Canvas                               */
+/* Shell – Khung giao diện Studio 3D quanh Canvas                      */
 /* ------------------------------------------------------------------ */
 interface ShellProps {
   def: ModelDef;
@@ -368,6 +714,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const [overlayReady, setOverlayReady] = useState(false);
+
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -377,21 +724,30 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     overlayRef.current = d;
     setOverlayReady(true);
     return () => {
-      // Gỡ lớp phủ sau khi Canvas đã dọn xong các nhãn
       setTimeout(() => d.remove(), 1500);
     };
   }, []);
+
   const [stage, setStage] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [labelMode, setLabelMode] = useState<LabelMode>('both');
+  const [visualTheme, setVisualTheme] = useState<VisualTheme>('studio');
+  const [showGrid, setShowGrid] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [autoRotate, setAutoRotate] = useState(def.autoRotate ?? true);
   const [playing, setPlaying] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const controlsRef = useRef<any>(null);
 
   // Quiz
-  const [quiz, setQuiz] = useState<{ active: boolean; queue: string[]; idx: number; correct: number; feedback: null | { ok: boolean; picked: string } } | null>(null);
+  const [quiz, setQuiz] = useState<{
+    active: boolean;
+    queue: string[];
+    idx: number;
+    correct: number;
+    feedback: null | { ok: boolean; picked: string };
+  } | null>(null);
 
   const stages = def.stages || [];
   const partsById = useMemo(() => Object.fromEntries(def.parts.map(p => [p.id, p])), [def]);
@@ -402,10 +758,13 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     setStage(0);
     setSelected(null);
     setQuiz(null);
+    setAutoRotate(def.autoRotate ?? true);
   }, [def.id]);
 
   useEffect(() => {
-    if (selected && partsById[selected]?.stages && !partsById[selected].stages!.includes(stage)) setSelected(null);
+    if (selected && partsById[selected]?.stages && !partsById[selected].stages!.includes(stage)) {
+      setSelected(null);
+    }
   }, [stage]);
 
   useEffect(() => {
@@ -448,199 +807,506 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     }
   };
 
-  const ctx: Ctx = { selected, hovered, labelMode, quizActive: !!quiz?.active, partsById, stage, onPick, setHovered };
+  const setCameraPreset = (preset: 'default' | 'top' | 'side' | 'close') => {
+    const ctrl = controlsRef.current;
+    if (!ctrl?.object) return;
+    const baseCam = def.camera || [0, 1.5, 7];
+    const dist = Math.hypot(baseCam[0], baseCam[1], baseCam[2]) || 7.2;
+    ctrl.target.set(0, 0, 0);
+    if (preset === 'default') {
+      ctrl.object.position.set(baseCam[0], baseCam[1], baseCam[2]);
+    } else if (preset === 'top') {
+      ctrl.object.position.set(0, dist * 0.95, dist * 0.25);
+    } else if (preset === 'side') {
+      ctrl.object.position.set(dist * 0.85, dist * 0.25, dist * 0.45);
+    } else if (preset === 'close') {
+      ctrl.object.position.set(baseCam[0] * 0.68, baseCam[1] * 0.68, baseCam[2] * 0.68);
+    }
+    ctrl.update();
+  };
+
+  const ctx: Ctx = {
+    selected,
+    hovered,
+    labelMode,
+    quizActive: !!quiz?.active,
+    partsById,
+    stage,
+    onPick,
+    setHovered,
+  };
   const quizTarget = quiz?.active ? partsById[quiz.queue[quiz.idx]] : null;
 
+  const canvasBgClass =
+    visualTheme === 'daylight'
+      ? 'bg-[radial-gradient(ellipse_at_center,_#f8fafc_0%,_#cbd5e1_100%)]'
+      : visualTheme === 'microscope'
+      ? 'bg-[radial-gradient(ellipse_at_center,_#083344_0%,_#020617_82%)]'
+      : 'bg-[radial-gradient(ellipse_at_top,_#1e293b_0%,_#090d16_65%,_#020617_100%)]';
+
   return (
-    <div className="space-y-3">
-      {/* Title bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 p-3 rounded-2xl bg-slate-900 border border-slate-800">
-        <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-white shrink-0">
+    <div
+      className={`space-y-3 ${
+        isExpanded
+          ? 'fixed inset-0 z-50 bg-slate-950/98 p-3 sm:p-5 overflow-y-auto flex flex-col'
+          : ''
+      }`}
+    >
+      {/* Top Studio Header Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 p-3 rounded-2xl bg-slate-900 border border-slate-800 shadow-lg">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-sky-500 to-emerald-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-cyan-500/20">
             <Box className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm font-black text-white leading-tight">{def.titleVi}</div>
-            <div className="text-[11px] font-semibold text-cyan-300">{def.titleEn} · <span className="text-slate-400">{def.source}</span></div>
+            <div className="text-sm sm:text-base font-black text-white leading-tight">{def.titleVi}</div>
+            <div className="text-[11px] font-semibold text-cyan-300">
+              {def.titleEn} <span className="text-slate-500">·</span>{' '}
+              <span className="text-slate-400">{def.source}</span>
+            </div>
           </div>
         </div>
+
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-800">
-            <Tags className="h-3.5 w-3.5 text-slate-400 mx-1" />
-            {(['both', 'vi', 'en', 'none'] as LabelMode[]).map(m => (
+          {/* Chế độ nhãn */}
+          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <Tags className="h-3.5 w-3.5 text-cyan-400 mx-1.5" />
+            {(
+              [
+                { id: 'both', label: 'Song ngữ' },
+                { id: 'vi', label: 'Việt' },
+                { id: 'en', label: 'English' },
+                { id: 'focus', label: 'Gọn' },
+                { id: 'none', label: 'Ẩn' },
+              ] as { id: LabelMode; label: string }[]
+            ).map(m => (
               <button
-                key={m}
-                onClick={() => setLabelMode(m)}
-                className={`px-2 py-1 rounded-md font-bold ${labelMode === m ? 'bg-cyan-600 text-white' : 'text-slate-300 hover:text-white'}`}
+                key={m.id}
+                onClick={() => setLabelMode(m.id)}
+                className={`px-2 py-1 rounded-lg font-bold transition whitespace-nowrap ${
+                  labelMode === m.id
+                    ? 'bg-cyan-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
               >
-                {m === 'both' ? 'Song ngữ' : m === 'vi' ? 'Việt' : m === 'en' ? 'English' : 'Ẩn nhãn'}
+                {m.label}
               </button>
             ))}
           </div>
-          <button onClick={() => setAutoRotate(a => !a)} className={`px-2 py-1.5 rounded-lg font-bold ${autoRotate ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}`}>
+
+          {/* Môi trường ánh sáng 3D */}
+          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            {(
+              [
+                { id: 'studio', label: 'Studio', icon: Sparkles },
+                { id: 'microscope', label: 'Hiển vi', icon: Eye },
+                { id: 'daylight', label: 'Sáng', icon: Sun },
+              ] as { id: VisualTheme; label: string; icon: React.FC<{ className?: string }> }[]
+            ).map(t => {
+              const IconComp = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setVisualTheme(t.id)}
+                  className={`px-2 py-1 rounded-lg font-bold flex items-center gap-1 transition whitespace-nowrap ${
+                    visualTheme === t.id
+                      ? 'bg-sky-600 text-white'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <IconComp className="h-3 w-3" />
+                  <span className="hidden sm:inline">{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            onClick={() => setShowGrid(g => !g)}
+            title="Bật/tắt đế Hologram"
+            className={`px-2 py-1.5 rounded-xl font-bold flex items-center gap-1 border transition whitespace-nowrap ${
+              showGrid
+                ? 'bg-slate-800 text-cyan-300 border-cyan-500/30'
+                : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" /> Đế 3D
+          </button>
+
+          <button
+            onClick={() => setAutoRotate(a => !a)}
+            className={`px-2.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              autoRotate
+                ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-500/20'
+                : 'bg-slate-800 text-slate-300 hover:text-white'
+            }`}
+          >
             {autoRotate ? 'Đang xoay' : 'Tự xoay'}
           </button>
+
           <button
             onClick={() => {
               controlsRef.current?.reset?.();
               setResetKey(k => k + 1);
             }}
-            className="px-2 py-1.5 rounded-lg font-bold bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1 transition whitespace-nowrap"
           >
-            <RotateCcw className="h-3 w-3" /> Góc nhìn
+            <RotateCcw className="h-3 w-3" /> Đặt lại
+          </button>
+
+          <button
+            onClick={() => setIsExpanded(e => !e)}
+            className="px-2.5 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-200 hover:bg-sky-600 hover:text-white flex items-center gap-1 transition whitespace-nowrap"
+            title={isExpanded ? 'Thu nhỏ' : 'Toàn màn hình'}
+          >
+            {isExpanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{isExpanded ? 'Thu nhỏ' : 'Mở rộng'}</span>
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-3">
-        {/* Canvas */}
-        <div ref={hostRef} className="relative rounded-2xl overflow-hidden border border-slate-800 bg-[radial-gradient(ellipse_at_center,_#1e293b_0%,_#020617_75%)] h-[440px] sm:h-[520px]">
+      <div
+        className={`grid grid-cols-1 xl:grid-cols-[1fr_350px] gap-3 ${
+          isExpanded ? 'flex-1 min-h-0' : ''
+        }`}
+      >
+        {/* 3D Viewport Canvas */}
+        <div
+          ref={hostRef}
+          className={`relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl transition-colors duration-300 ${canvasBgClass} ${
+            isExpanded ? 'h-[calc(100vh-120px)]' : 'h-[480px] sm:h-[560px]'
+          }`}
+        >
           <SceneCtx.Provider value={ctx}>
             {overlayReady && (
-            <Canvas
-              key={resetKey}
-              dpr={[1, 1.75]}
-              camera={{ position: def.camera || [0, 1.5, 7], fov: def.fov || 45 }}
-              onPointerMissed={() => !quiz?.active && setSelected(null)}
-            >
-              <PortalCtx.Provider value={overlayRef}>
-              <SceneCtx.Provider value={ctx}>
-                <hemisphereLight args={['#e0f2fe', '#1e293b', 0.9]} />
-                <directionalLight position={[5, 8, 5]} intensity={1.4} />
-                <directionalLight position={[-6, -3, -4]} intensity={0.4} color="#a5b4fc" />
-                <Suspense fallback={null}>
-                  <def.Scene stage={stage} />
-                </Suspense>
-                <OrbitControls ref={controlsRef} makeDefault enablePan={false} autoRotate={autoRotate && !quiz?.active} autoRotateSpeed={0.6} minDistance={2} maxDistance={20} />
-              </SceneCtx.Provider>
-              </PortalCtx.Provider>
-            </Canvas>
+              <Canvas
+                key={resetKey}
+                dpr={[1, 2]}
+                gl={{ antialias: true, powerPreference: 'high-performance' }}
+                camera={{ position: def.camera || [0, 1.5, 7], fov: def.fov || 44 }}
+                onPointerMissed={() => !quiz?.active && setSelected(null)}
+              >
+                <PortalCtx.Provider value={overlayRef}>
+                  <SceneCtx.Provider value={ctx}>
+                    <StudioLighting theme={visualTheme} />
+                    <BioStageDecor theme={visualTheme} showGrid={showGrid} />
+                    <Suspense fallback={null}>
+                      <def.Scene stage={stage} />
+                    </Suspense>
+                    <OrbitControls
+                      ref={controlsRef}
+                      makeDefault
+                      enableDamping
+                      dampingFactor={0.07}
+                      enablePan={false}
+                      autoRotate={autoRotate && !quiz?.active}
+                      autoRotateSpeed={0.55}
+                      minDistance={2.2}
+                      maxDistance={18}
+                    />
+                  </SceneCtx.Provider>
+                </PortalCtx.Provider>
+              </Canvas>
             )}
           </SceneCtx.Provider>
 
-          <div className="absolute left-3 bottom-3 text-[10px] text-slate-400 flex items-center gap-1 bg-slate-950/70 px-2 py-1 rounded-lg pointer-events-none">
-            <MousePointerClick className="h-3 w-3" /> Kéo để xoay · cuộn để phóng to · bấm vào bộ phận để xem chi tiết
+          {/* Thanh chọn nhanh góc nhìn Camera (Bottom-Right) */}
+          <div className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl bg-slate-950/85 border border-white/10 p-1 text-[10px] font-bold text-slate-300 shadow-lg">
+            <Compass className="h-3.5 w-3.5 text-cyan-400 mx-1" />
+            <button
+              onClick={() => setCameraPreset('default')}
+              className="px-2 py-1 rounded-lg hover:bg-slate-800 hover:text-white transition"
+            >
+              Chuẩn
+            </button>
+            <button
+              onClick={() => setCameraPreset('close')}
+              className="px-2 py-1 rounded-lg hover:bg-slate-800 hover:text-white transition"
+            >
+              Cận cảnh
+            </button>
+            <button
+              onClick={() => setCameraPreset('top')}
+              className="px-2 py-1 rounded-lg hover:bg-slate-800 hover:text-white transition"
+            >
+              Từ trên
+            </button>
+            <button
+              onClick={() => setCameraPreset('side')}
+              className="px-2 py-1 rounded-lg hover:bg-slate-800 hover:text-white transition"
+            >
+              Góc nghiêng
+            </button>
           </div>
 
+          <div className="absolute left-3 bottom-3 z-10 text-[10.5px] text-slate-300 hidden sm:flex items-center gap-1.5 bg-slate-950/80 border border-white/10 px-2.5 py-1.5 rounded-xl pointer-events-none">
+            <MousePointerClick className="h-3.5 w-3.5 text-cyan-400" />
+            <span>Kéo để xoay 360° · Cuộn để phóng to · Bấm vào bộ phận hoặc nhãn để xem giải thích</span>
+          </div>
+
+          {/* Hộp thông tin nổi nhanh trên góc trái khi đang chọn bộ phận */}
+          {selInfo && !quiz?.active && (
+            <div className="absolute top-3 left-3 z-10 max-w-xs rounded-xl bg-slate-950/90 border border-white/15 p-2.5 text-white shadow-xl">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ background: selInfo.color, boxShadow: `0 0 8px ${selInfo.color}` }}
+                  />
+                  <span className="text-xs font-extrabold text-white">{selInfo.nameVi}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => speakEnglish(selInfo.nameEn)}
+                    className="p-1 rounded-md bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-white transition"
+                    title="Nghe phát âm tiếng Anh"
+                  >
+                    <Volume2 className="h-3 w-3" />
+                  </button>
+                  <button
+                    onClick={() => setSelected(null)}
+                    className="p-1 rounded-md text-slate-400 hover:text-white"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+              <div className="text-[11px] font-semibold text-sky-300 mt-0.5">
+                {selInfo.nameEn}{' '}
+                {selInfo.ipa && <span className="font-mono text-[10px] text-slate-400">{selInfo.ipa}</span>}
+              </div>
+            </div>
+          )}
+
           {quiz?.active && quizTarget && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md rounded-2xl bg-slate-950/90 border border-amber-500/60 p-3 text-center shadow-xl">
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md rounded-2xl bg-slate-950/95 border border-amber-500/60 p-3.5 text-center shadow-2xl">
               <div className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
                 Find the part · Câu {quiz.idx + 1}/{quiz.queue.length} · Đúng {quiz.correct}
               </div>
               <div className="flex items-center justify-center gap-2 mt-1">
                 <span className="text-lg font-black text-white">{quizTarget.nameEn}</span>
-                <button onClick={() => speakEnglish(quizTarget.nameEn)} className="p-1 rounded-md bg-amber-500 text-slate-950" title="Nghe lại">
+                <button
+                  onClick={() => speakEnglish(quizTarget.nameEn)}
+                  className="p-1.5 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition"
+                  title="Nghe lại"
+                >
                   <Volume2 className="h-3.5 w-3.5" />
                 </button>
               </div>
               {quizTarget.ipa && <div className="text-[11px] font-mono text-slate-400">{quizTarget.ipa}</div>}
               {!quiz.feedback ? (
-                <div className="text-[11px] text-slate-300 mt-1">Bấm vào bộ phận đúng trên mô hình 3D</div>
+                <div className="text-[11px] text-slate-300 mt-1">
+                  Bấm vào bộ phận tương ứng trên mô hình 3D
+                </div>
               ) : (
                 <div className="mt-2 space-y-1.5">
                   <div className={`text-xs font-bold ${quiz.feedback.ok ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {quiz.feedback.ok ? 'Correct! Chính xác.' : `Chưa đúng – em chọn “${partsById[quiz.feedback.picked]?.nameVi || '?'}”. Bộ phận đúng đang phát sáng.`}
+                    {quiz.feedback.ok
+                      ? 'Correct! Chính xác.'
+                      : `Chưa đúng – em chọn “${partsById[quiz.feedback.picked]?.nameVi || '?'}”. Bộ phận đúng đang phát sáng.`}
                   </div>
-                  <div className="text-[11px] text-slate-300">{quizTarget.nameEn} = {quizTarget.nameVi}</div>
-                  <button onClick={nextQuiz} className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">
+                  <div className="text-[11px] text-slate-300">
+                    {quizTarget.nameEn} = {quizTarget.nameVi}
+                  </div>
+                  <button
+                    onClick={nextQuiz}
+                    className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition"
+                  >
                     {quiz.idx + 1 >= quiz.queue.length ? 'Xem kết quả' : 'Tiếp →'}
                   </button>
                 </div>
               )}
-              <button onClick={() => setQuiz(null)} className="absolute top-2 right-2 text-slate-500 hover:text-white">
-                <X className="h-3.5 w-3.5" />
+              <button
+                onClick={() => setQuiz(null)}
+                className="absolute top-2.5 right-2.5 text-slate-500 hover:text-white"
+              >
+                <X className="h-4 w-4" />
               </button>
             </div>
           )}
         </div>
 
-        {/* Side panel */}
+        {/* Side Inspector Panel */}
         <div className="space-y-3">
           {stages.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-3 space-y-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2.5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black text-slate-500 uppercase">Bước {stage + 1}/{stages.length}</span>
+                <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">
+                  Giai đoạn {stage + 1}/{stages.length}
+                </span>
                 <div className="flex items-center gap-1">
-                  <button onClick={() => setStage(s => (s - 1 + stages.length) % stages.length)} className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200"><ChevronLeft className="h-3.5 w-3.5" /></button>
-                  <button onClick={() => setPlaying(p => !p)} className={`p-1.5 rounded-lg ${playing ? 'bg-amber-500 text-white' : 'bg-sky-600 text-white'}`}>{playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}</button>
-                  <button onClick={() => setStage(s => (s + 1) % stages.length)} className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200"><ChevronRight className="h-3.5 w-3.5" /></button>
+                  <button
+                    onClick={() => setStage(s => (s - 1 + stages.length) % stages.length)}
+                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setPlaying(p => !p)}
+                    className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1 text-xs font-bold transition ${
+                      playing ? 'bg-amber-500 text-white' : 'bg-sky-600 hover:bg-sky-500 text-white'
+                    }`}
+                  >
+                    {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                    <span>{playing ? 'Tạm dừng' : 'Mô phỏng'}</span>
+                  </button>
+                  <button
+                    onClick={() => setStage(s => (s + 1) % stages.length)}
+                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
               <div className="flex gap-1">
                 {stages.map((_, i) => (
-                  <button key={i} onClick={() => setStage(i)} className={`h-1.5 flex-1 rounded-full ${i === stage ? 'bg-sky-600' : i < stage ? 'bg-sky-300' : 'bg-slate-200'}`} />
+                  <button
+                    key={i}
+                    onClick={() => setStage(i)}
+                    className={`h-1.5 flex-1 rounded-full transition-all ${
+                      i === stage ? 'bg-sky-600' : i < stage ? 'bg-sky-300' : 'bg-slate-200'
+                    }`}
+                  />
                 ))}
               </div>
               <div>
                 <div className="text-sm font-extrabold text-slate-900">{stages[stage].titleVi}</div>
-                <div className="text-[11px] font-bold text-sky-600 flex items-center gap-1">
+                <div className="text-[11px] font-bold text-sky-600 flex items-center gap-1 mt-0.5">
                   {stages[stage].titleEn}
-                  <button onClick={() => speakEnglish(stages[stage].titleEn)} className="text-sky-500 hover:text-sky-700"><Volume2 className="h-3 w-3" /></button>
+                  <button
+                    onClick={() => speakEnglish(stages[stage].titleEn)}
+                    className="text-sky-500 hover:text-sky-700 p-0.5"
+                  >
+                    <Volume2 className="h-3 w-3" />
+                  </button>
                 </div>
                 <p className="text-xs text-slate-600 mt-1 leading-relaxed">{stages[stage].descVi}</p>
-                {stages[stage].descEn && <p className="text-[11px] text-slate-500 italic mt-1">{stages[stage].descEn}</p>}
+                {stages[stage].descEn && (
+                  <p className="text-[11px] text-slate-500 italic mt-1 leading-relaxed">
+                    {stages[stage].descEn}
+                  </p>
+                )}
               </div>
             </div>
           )}
 
           {selInfo && !quiz?.active ? (
-            <div className="rounded-2xl border-2 bg-white p-3 space-y-2" style={{ borderColor: selInfo.color }}>
+            <div
+              className="rounded-2xl border bg-white p-3.5 space-y-2 shadow-sm"
+              style={{ borderColor: selInfo.color }}
+            >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-sm font-black text-slate-900">{selInfo.nameVi}</div>
-                  <div className="text-xs font-bold text-sky-700">
-                    {selInfo.nameEn} {selInfo.ipa && <span className="font-mono font-normal text-slate-500">{selInfo.ipa}</span>}
+                <div className="flex items-start gap-2">
+                  <span
+                    className="h-3 w-3 rounded-full shrink-0 mt-1"
+                    style={{ background: selInfo.color, boxShadow: `0 0 8px ${selInfo.color}` }}
+                  />
+                  <div>
+                    <div className="text-sm font-black text-slate-900">{selInfo.nameVi}</div>
+                    <div className="text-xs font-bold text-sky-700">
+                      {selInfo.nameEn}{' '}
+                      {selInfo.ipa && (
+                        <span className="font-mono font-normal text-slate-500">{selInfo.ipa}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
-                <button onClick={() => speakEnglish(selInfo.nameEn)} className="p-1.5 rounded-lg bg-sky-600 text-white shrink-0" title="Nghe phát âm">
+                <button
+                  onClick={() => speakEnglish(selInfo.nameEn)}
+                  className="p-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shrink-0 transition shadow-sm"
+                  title="Nghe phát âm"
+                >
                   <Volume2 className="h-3.5 w-3.5" />
                 </button>
               </div>
               <p className="text-xs text-slate-700 leading-relaxed">{selInfo.descVi}</p>
-              <div className="flex items-start gap-1.5 text-[11px] text-slate-600 italic bg-slate-50 rounded-lg p-2 border border-slate-200">
-                <span className="flex-1">{selInfo.descEn}</span>
-                <button onClick={() => speakEnglish(selInfo.descEn)} className="text-sky-600 not-italic"><Volume2 className="h-3 w-3" /></button>
+              <div className="flex items-start gap-1.5 text-[11px] text-slate-600 italic bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                <span className="flex-1 leading-relaxed">{selInfo.descEn}</span>
+                <button
+                  onClick={() => speakEnglish(selInfo.descEn)}
+                  className="text-sky-600 hover:text-sky-800 not-italic p-0.5 shrink-0"
+                  title="Nghe câu tiếng Anh"
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                </button>
               </div>
             </div>
           ) : (
             !quiz?.active && (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500 flex items-start gap-2">
-                <Info className="h-4 w-4 shrink-0 text-sky-500" />
-                Bấm vào một bộ phận trên mô hình hoặc trong danh sách để xem mô tả song ngữ và nghe phát âm tiếng Anh.
+              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs text-slate-600 flex items-start gap-2.5 shadow-sm">
+                <Info className="h-4 w-4 shrink-0 text-sky-500 mt-0.5" />
+                <span>
+                  Bấm vào bất kỳ cấu trúc 3D nào trên mô hình hoặc chọn trong danh sách bên dưới để xem giải thích song ngữ Việt – Anh và nghe phát âm chuẩn.
+                </span>
               </div>
             )
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-3">
-            <div className="text-[11px] font-black text-slate-500 uppercase mb-2">Bộ phận / Parts ({visibleParts.length})</div>
-            <div className="max-h-[210px] overflow-y-auto space-y-1 pr-1">
-              {visibleParts.map(p => (
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-[11px] font-black text-slate-500 uppercase tracking-wider">
+                Cấu trúc / Parts ({visibleParts.length})
+              </div>
+              {selected && (
                 <button
-                  key={p.id}
-                  onClick={() => !quiz?.active && onPick(p.id)}
-                  className={`w-full text-left px-2 py-1.5 rounded-lg text-xs flex items-center gap-2 ${selected === p.id ? 'bg-amber-50 ring-1 ring-amber-300' : 'hover:bg-slate-50'}`}
+                  onClick={() => setSelected(null)}
+                  className="text-[10.5px] font-semibold text-sky-600 hover:text-sky-700"
                 >
-                  <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: p.color }} />
-                  <span className="font-bold text-slate-800">{quiz?.active ? '• • •' : p.nameVi}</span>
-                  <span className="text-slate-400 truncate">{quiz?.active ? '' : p.nameEn}</span>
+                  Bỏ chọn
                 </button>
-              ))}
+              )}
+            </div>
+            <div className="max-h-[220px] overflow-y-auto space-y-1 pr-1">
+              {visibleParts.map(p => {
+                const isActive = selected === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => !quiz?.active && onPick(p.id)}
+                    onMouseEnter={() => !quiz?.active && setHovered(p.id)}
+                    onMouseLeave={() => setHovered(null)}
+                    className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 transition ${
+                      isActive
+                        ? 'bg-sky-50 text-slate-900 ring-1 ring-sky-400 font-bold'
+                        : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full shrink-0"
+                      style={{ background: p.color, boxShadow: isActive ? `0 0 6px ${p.color}` : undefined }}
+                    />
+                    <span className="font-bold text-slate-800 truncate">
+                      {quiz?.active ? '• • •' : p.nameVi}
+                    </span>
+                    <span className="text-slate-400 text-[11px] truncate ml-auto">
+                      {quiz?.active ? '' : p.nameEn}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-black text-amber-800">
-              <Target className="h-4 w-4" /> Thử thách 3D song ngữ
+          <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-3.5 space-y-2 shadow-sm">
+            <div className="flex items-center gap-1.5 text-xs font-black text-amber-900">
+              <Target className="h-4 w-4 text-amber-600" /> Thử thách 3D song ngữ: Find the Part
             </div>
             {quiz && !quiz.active ? (
-              <div className="text-xs text-amber-900 flex items-center gap-2">
-                <Trophy className="h-4 w-4 text-amber-600" /> Kết quả: {quiz.correct}/{quiz.queue.length} bộ phận đúng.
+              <div className="text-xs text-amber-900 flex items-center gap-2 font-semibold">
+                <Trophy className="h-4 w-4 text-amber-600 shrink-0" /> Kết quả: {quiz.correct}/
+                {quiz.queue.length} bộ phận chính xác!
               </div>
             ) : (
-              <p className="text-[11px] text-amber-900">Nghe tên tiếng Anh của một bộ phận, rồi bấm đúng bộ phận đó trên mô hình (nhãn sẽ được ẩn).</p>
+              <p className="text-[11px] text-amber-800 leading-relaxed">
+                Nghe phát âm thuật ngữ Sinh học tiếng Anh và định vị đúng cấu trúc tương ứng trên mô hình 3D.
+              </p>
             )}
-            <button onClick={startQuiz} disabled={visibleParts.length < 2} className="w-full px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black disabled:opacity-40">
-              {quiz ? 'Chơi lại' : 'Bắt đầu: Find the part'}
+            <button
+              onClick={startQuiz}
+              disabled={visibleParts.length < 2}
+              className="w-full px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-sm disabled:opacity-40"
+            >
+              {quiz ? 'Chơi lại thử thách' : 'Bắt đầu: Find the part'}
             </button>
           </div>
         </div>
