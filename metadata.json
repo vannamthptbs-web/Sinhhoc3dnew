@@ -1,0 +1,8 @@
+{
+  "name": "BIOGEN 10 – Digital Biology Learning Hub",
+  "description": "Nền tảng học Sinh học 10 (SGK Kết nối tri thức): sinh học tế bào, vi sinh vật và virus, mô hình 3D song ngữ Việt – Anh, English Biology, luyện tập và đấu trường.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

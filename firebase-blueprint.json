@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role, school affiliation, and gamification metrics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 64 },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["teacher", "student", "admin"] },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "classIds": { "type": "array", "description": "IDs of classes enrolled in or managed" },
+        "currentClassId": { "type": "string", "maxLength": 128 },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "fullName", "role", "xp", "level", "createdAt"]
+    },
+    "ClassRoom": {
+      "title": "ClassRoom",
+      "description": "A biology class managed by a teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "maxLength": 32 },
+        "subject": { "type": "string", "maxLength": 64 },
+        "schoolYear": { "type": "string", "maxLength": 32 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "studentCount": { "type": "number" },
+        "studentIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "teacherId", "teacherName", "createdAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "A biology question for quizzes and challenges.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "topicId": { "type": "string", "maxLength": 64 },
+        "question": { "type": "string", "maxLength": 1000 },
+        "type": { "type": "string", "enum": ["mcq", "true_false", "matching", "fill_blank", "ordering", "image_question", "drag_drop"] },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "maxLength": 500 },
+        "explanation": { "type": "string", "maxLength": 2000 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "language": { "type": "string", "enum": ["vi", "en", "bilingual"] },
+        "englishTerm": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "under_review", "approved", "published"] },
+        "isAiGenerated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["topicId", "question", "type", "correctAnswer", "difficulty", "createdBy", "status", "createdAt"]
+    },
+    "TopicProgress": {
+      "title": "TopicProgress",
+      "description": "Student progress for a specific genetics topic.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "topicId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["locked", "available", "in_progress", "completed", "mastered"] },
+        "progressPercent": { "type": "number" },
+        "exploreCompleted": { "type": "boolean" },
+        "interactiveCompleted": { "type": "boolean" },
+        "knowledgeRead": { "type": "boolean" },
+        "englishBioScore": { "type": "number" },
+        "practiceScore": { "type": "number" },
+        "lastStudiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "topicId", "status", "progressPercent", "lastStudiedAt"]
+    },
+    "TopicVideo": {
+      "title": "TopicVideo",
+      "description": "Shared video lectures uploaded or linked by teachers via Google Drive or YouTube.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "topicId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 255 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "shareUrl": { "type": "string", "maxLength": 1000 },
+        "embedUrl": { "type": "string", "maxLength": 1000 },
+        "provider": { "type": "string", "enum": ["gdrive", "youtube", "direct"] },
+        "durationMinutes": { "type": "number" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "gradeLevel": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "viewsCount": { "type": "number" },
+        "keyTimestamps": { "type": "array" }
+      },
+      "required": ["topicId", "title", "shareUrl", "embedUrl", "provider", "authorName", "createdAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "User credential document allowing online cross-device sign-in.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 64 },
+        "password": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["teacher", "student"] },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 128 },
+        "classIds": { "type": "array" },
+        "currentClassId": { "type": "string", "maxLength": 64 },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "badges": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "role", "fullName", "createdAt"]
+    },
+    "TopicKnowledge": {
+      "title": "TopicKnowledge",
+      "description": "Customizable topic knowledge content edited by teachers and synchronized online for students.",
+      "type": "object",
+      "properties": {
+        "topicId": { "type": "string", "maxLength": 64 },
+        "sections": { "type": "array" },
+        "lastUpdatedBy": { "type": "string", "maxLength": 128 },
+        "lastUpdatedByName": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["topicId", "sections"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Digital biology worksheet and assignment assigned by teachers to classes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 255 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topicId": { "type": "string", "maxLength": 64 },
+        "topicTitle": { "type": "string", "maxLength": 255 },
+        "classIds": { "type": "array" },
+        "classNames": { "type": "array" },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "teacherCode": { "type": "string", "maxLength": 64 },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "maxScore": { "type": "number" },
+        "instructions": { "type": "string", "maxLength": 4000 },
+        "questions": { "type": "array" },
+        "tables": { "type": "array" },
+        "allowAttachment": { "type": "boolean" },
+        "attachments": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "teacherId", "teacherName", "dueDate", "maxScore", "status", "createdAt"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student submission of an assignment worksheet with answers, tables, attachments, and teacher grading.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "assignmentId": { "type": "string", "maxLength": 64 },
+        "assignmentTitle": { "type": "string", "maxLength": 255 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "studentUsername": { "type": "string", "maxLength": 64 },
+        "classId": { "type": "string", "maxLength": 64 },
+        "className": { "type": "string", "maxLength": 100 },
+        "answers": { "type": "object" },
+        "tableResponses": { "type": "object" },
+        "generalNotes": { "type": "string", "maxLength": 4000 },
+        "attachments": { "type": "array" },
+        "status": { "type": "string", "enum": ["in_progress", "submitted", "graded", "resubmit_requested"] },
+        "lastSavedAt": { "type": "string", "format": "date-time" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "score": { "type": "number" },
+        "feedback": { "type": "string", "maxLength": 2000 },
+        "gradedAt": { "type": "string", "format": "date-time" },
+        "gradedByTeacherId": { "type": "string", "maxLength": 128 },
+        "gradedByTeacherName": { "type": "string", "maxLength": 100 },
+        "allowResubmit": { "type": "boolean" }
+      },
+      "required": ["assignmentId", "studentId", "studentName", "status", "lastSavedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profile documents stored by UID."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/ClassRoom" },
+      "description": "Classes created and managed by teachers."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Central question bank including draft, reviewed, and published questions."
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "Cross-device user accounts and student credentials."
+    },
+    "/users/{userId}/progress/{topicId}": {
+      "schema": { "$ref": "#/entities/TopicProgress" },
+      "description": "Student progress records per topic."
+    },
+    "/topic_videos/{videoId}": {
+      "schema": { "$ref": "#/entities/TopicVideo" },
+      "description": "Shared learning videos linked by teachers from Google Drive or YouTube."
+    },
+    "/topic_knowledge/{topicId}": {
+      "schema": { "$ref": "#/entities/TopicKnowledge" },
+      "description": "Customized core scientific knowledge edited by teachers."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Assignments and worksheets created by teachers."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Student worksheet submissions with answers and grades."
+    }
+  }
+}
