@@ -14,7 +14,7 @@ import {
   Volume2, RotateCcw, Play, Pause, ChevronLeft, ChevronRight, Tags, Target, Trophy, Info,
   Box, MousePointerClick, X, Sparkles, Maximize2, Minimize2, Eye, Sun, Compass, Layers,
 } from 'lucide-react';
-import { speakEnglish } from '../../utils/speech';
+import { speakEnglish, useVoiceGender } from '../../utils/speech';
 
 /* ------------------------------------------------------------------ */
 /* Kiểu dữ liệu                                                        */
@@ -738,6 +738,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const [autoRotate, setAutoRotate] = useState(def.autoRotate ?? true);
   const [playing, setPlaying] = useState(false);
   const [resetKey, setResetKey] = useState(0);
+  const [voiceGender, setVoiceGender] = useVoiceGender();
   const controlsRef = useRef<any>(null);
 
   // Quiz
@@ -779,7 +780,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     setSelected(null);
     setPlaying(false);
     setQuiz({ active: true, queue, idx: 0, correct: 0, feedback: null });
-    if (queue[0]) setTimeout(() => speakEnglish(partsById[queue[0]].nameEn), 250);
+    if (queue[0]) setTimeout(() => speakEnglish(partsById[queue[0]].nameEn, voiceGender), 250);
   };
 
   const onPick = (id: string) => {
@@ -803,7 +804,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
       setQuiz({ ...quiz, active: false, idx: ni, feedback: null });
     } else {
       setQuiz({ ...quiz, idx: ni, feedback: null });
-      setTimeout(() => speakEnglish(partsById[quiz.queue[ni]].nameEn), 200);
+      setTimeout(() => speakEnglish(partsById[quiz.queue[ni]].nameEn, voiceGender), 200);
     }
   };
 
@@ -892,6 +893,35 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                 {m.label}
               </button>
             ))}
+          </div>
+
+          {/* Chọn giọng đọc Nữ (Aria) / Nam (Guy) */}
+          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <Volume2 className="h-3.5 w-3.5 text-rose-400 mx-1.5" />
+            <button
+              onClick={() => {
+                setVoiceGender('female');
+                speakEnglish(selInfo?.nameEn || def.titleEn, 'female');
+              }}
+              title="Giọng Nữ chuẩn Natural (Cô Aria / Sonia) – Trong trẻo, chậm rãi, rõ âm tiết"
+              className={`px-2 py-1 rounded-lg font-bold transition whitespace-nowrap ${
+                voiceGender === 'female' ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Nữ (Aria)
+            </button>
+            <button
+              onClick={() => {
+                setVoiceGender('male');
+                speakEnglish(selInfo?.nameEn || def.titleEn, 'male');
+              }}
+              title="Giọng Nam chuẩn Natural (Thầy Guy / Ryan) – Trầm ấm, đĩnh đạc, truyền cảm"
+              className={`px-2 py-1 rounded-lg font-bold transition whitespace-nowrap ${
+                voiceGender === 'male' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Nam (Guy)
+            </button>
           </div>
 
           {/* Môi trường ánh sáng 3D */}

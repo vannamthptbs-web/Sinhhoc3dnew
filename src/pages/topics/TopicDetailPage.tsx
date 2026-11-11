@@ -21,6 +21,7 @@ import { TopicEnglishLab } from '../../components/english/TopicEnglishLab';
 import { getChapter } from '../../data/bio10';
 import { syncProgressToGoogleSheet } from '../../services/googleSheetService';
 import { formatBioFormula } from '../../utils/formulaFormatter';
+import { speakEnglish, useVoiceGender } from '../../utils/speech';
 import {
   Compass,
   Play,
@@ -145,57 +146,11 @@ export const TopicDetailPage: React.FC = () => {
   const [uploadVisibility, setUploadVisibility] = useState<'PUBLIC' | 'CLASS' | 'PRIVATE'>('CLASS');
   const [uploadFileName, setUploadFileName] = useState('');
 
-  // Voice selection: Giọng Nam và Giọng Nữ for English Biology
-  const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
+  // Voice selection: Giọng Nam (Thầy Guy) và Giọng Nữ (Cô Aria) for English Biology
+  const [voiceGender, setVoiceGender] = useVoiceGender();
 
   const playPronunciation = (text: string, overrideGender?: 'female' | 'male') => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    const targetGender = overrideGender || voiceGender;
-
-    const voices = window.speechSynthesis.getVoices();
-    if (targetGender === 'female') {
-      utterance.pitch = 1.25; // Giọng nữ cao trong trẻo, tự nhiên
-      utterance.rate = 0.88; // Tốc độ vừa phải, phát âm tròn vành rõ chữ
-      const femaleVoice = voices.find(
-        v =>
-          v.lang.startsWith('en') &&
-          (v.name.toLowerCase().includes('female') ||
-            v.name.includes('Samantha') ||
-            v.name.includes('Zira') ||
-            v.name.includes('Victoria') ||
-            v.name.includes('Google US English') ||
-            v.name.includes('Karen') ||
-            v.name.includes('Moira') ||
-            v.name.includes('Jenny') ||
-            v.name.includes('Ava'))
-      );
-      if (femaleVoice) {
-        utterance.voice = femaleVoice;
-      }
-    } else {
-      utterance.pitch = 0.92; // Giọng nam trầm ấm, đĩnh đạc
-      utterance.rate = 0.88;
-      const maleVoice = voices.find(
-        v =>
-          v.lang.startsWith('en') &&
-          (v.name.toLowerCase().includes('male') ||
-            v.name.includes('David') ||
-            v.name.includes('Mark') ||
-            v.name.includes('Guy') ||
-            v.name.includes('Alex') ||
-            v.name.includes('Daniel') ||
-            v.name.includes('Oliver') ||
-            v.name.includes('Fred') ||
-            v.name.includes('George'))
-      );
-      if (maleVoice) {
-        utterance.voice = maleVoice;
-      }
-    }
-    window.speechSynthesis.speak(utterance);
+    speakEnglish(text, overrideGender || voiceGender);
   };
 
   const handleUploadSubmit = (e: React.FormEvent) => {

@@ -3,13 +3,14 @@ import { CHAPTERS } from '../../data/bio10';
 import { ENGLISH_BIO_TERMS } from '../../data/englishBioData';
 import { useAuth } from '../../hooks/useAuth';
 import { syncProgressToGoogleSheet } from '../../services/googleSheetService';
+import { speakEnglish, useVoiceGender } from '../../utils/speech';
 import { Sparkles, Volume2, Search, CheckCircle2, RotateCcw, Award, Play } from 'lucide-react';
 
 export const EnglishBioPage: React.FC = () => {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
+  const [voiceGender, setVoiceGender] = useVoiceGender();
 
   // Mini-game state (Section 13)
   const [gameActive, setGameActive] = useState(false);
@@ -28,55 +29,8 @@ export const EnglishBioPage: React.FC = () => {
     return matchesSearch && matchesCat;
   });
 
-  const playPronunciation = (text: string, overrideGender?: 'female' | 'male') => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      const activeGender = overrideGender || voiceGender;
-
-      const voices = window.speechSynthesis.getVoices();
-      if (activeGender === 'female') {
-        utterance.pitch = 1.25; // Giọng nữ cao trong trẻo, dễ nghe
-        utterance.rate = 0.88; // Tốc độ vừa vặn, rõ ràng âm tiết
-        const femaleVoice = voices.find(
-          v =>
-            v.lang.startsWith('en') &&
-            (v.name.toLowerCase().includes('female') ||
-              v.name.includes('Samantha') ||
-              v.name.includes('Zira') ||
-              v.name.includes('Victoria') ||
-              v.name.includes('Google US English') ||
-              v.name.includes('Karen') ||
-              v.name.includes('Moira') ||
-              v.name.includes('Jenny') ||
-              v.name.includes('Ava'))
-        );
-        if (femaleVoice) {
-          utterance.voice = femaleVoice;
-        }
-      } else {
-        utterance.pitch = 0.92; // Giọng nam trầm ấm, rõ ràng
-        utterance.rate = 0.88;
-        const maleVoice = voices.find(
-          v =>
-            v.lang.startsWith('en') &&
-            (v.name.toLowerCase().includes('male') ||
-              v.name.includes('David') ||
-              v.name.includes('Mark') ||
-              v.name.includes('Guy') ||
-              v.name.includes('Alex') ||
-              v.name.includes('Daniel') ||
-              v.name.includes('Oliver') ||
-              v.name.includes('Fred') ||
-              v.name.includes('George'))
-        );
-        if (maleVoice) {
-          utterance.voice = maleVoice;
-        }
-      }
-      window.speechSynthesis.speak(utterance);
-    }
+  const playPronunciation = (text: string, overrideGender?: 'female' | 'male', rate?: number) => {
+    speakEnglish(text, overrideGender || voiceGender, rate);
   };
 
   // Mini-game questions based on English terms
@@ -270,8 +224,8 @@ export const EnglishBioPage: React.FC = () => {
       )}
 
       {/* Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:max-w-md">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div className="relative w-full md:max-w-md">
           <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
           <input
             type="text"
@@ -282,18 +236,52 @@ export const EnglishBioPage: React.FC = () => {
           />
         </div>
 
-        <select
-          value={selectedCategory}
-          onChange={e => setSelectedCategory(e.target.value)}
-          className="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none shrink-0 self-start sm:self-center"
-        >
-          <option value="all">Tất cả chương ({ENGLISH_BIO_TERMS.length} thuật ngữ)</option>
-          {CHAPTERS.map(c => (
-            <option key={c.key} value={c.key}>
-              {c.titleVi} ({ENGLISH_BIO_TERMS.filter(t => t.category === c.key).length})
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Bộ chọn 2 giọng đọc truyền cảm */}
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+            <button
+              onClick={() => {
+                setVoiceGender('female');
+                playPronunciation('Biology', 'female');
+              }}
+              title="Giọng Nữ chuẩn Natural (Cô Aria / Sonia) – Trong trẻo, chậm rãi, rõ âm tiết"
+              className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                voiceGender === 'female'
+                  ? 'bg-rose-500 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Giọng Nữ (Aria)
+            </button>
+            <button
+              onClick={() => {
+                setVoiceGender('male');
+                playPronunciation('Biology', 'male');
+              }}
+              title="Giọng Nam chuẩn Natural (Thầy Guy / Ryan) – Trầm ấm, đĩnh đạc, truyền cảm"
+              className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                voiceGender === 'male'
+                  ? 'bg-sky-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Giọng Nam (Guy)
+            </button>
+          </div>
+
+          <select
+            value={selectedCategory}
+            onChange={e => setSelectedCategory(e.target.value)}
+            className="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none shrink-0"
+          >
+            <option value="all">Tất cả chương ({ENGLISH_BIO_TERMS.length} thuật ngữ)</option>
+            {CHAPTERS.map(c => (
+              <option key={c.key} value={c.key}>
+                {c.titleVi} ({ENGLISH_BIO_TERMS.filter(t => t.category === c.key).length})
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Glossary Term Cards */}

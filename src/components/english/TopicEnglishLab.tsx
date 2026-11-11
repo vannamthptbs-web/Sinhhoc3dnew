@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ENGLISH_BIO_TERMS } from '../../data/englishBioData';
-import { speakEnglish, VoiceGender, shuffle } from '../../utils/speech';
+import { speakEnglish, useVoiceGender, shuffle } from '../../utils/speech';
 import { EnglishVocabQuiz } from './EnglishVocabQuiz';
 import { Volume2, Layers, ListChecks, BookA, RotateCw, ChevronLeft, ChevronRight, Info, FileText } from 'lucide-react';
 import { getLesson } from '../../data/bio10';
@@ -18,7 +18,7 @@ export const TopicEnglishLab: React.FC<Props> = ({ topicId, topicTitleVi, titleE
   const lesson = getLesson(topicId);
   const summaryEn = lesson?.summaryEn || [];
   const [mode, setMode] = useState<'summary' | 'cards' | 'flash' | 'quiz'>(summaryEn.length ? 'summary' : 'cards');
-  const [voice, setVoice] = useState<VoiceGender>('female');
+  const [voice, setVoice] = useVoiceGender();
   const [showVi, setShowVi] = useState(true);
   const [deck, setDeck] = useState(terms);
   const [fi, setFi] = useState(0);
@@ -60,8 +60,30 @@ export const TopicEnglishLab: React.FC<Props> = ({ topicId, topicTitleVi, titleE
             {tabBtn('quiz', 'Luyện tập', ListChecks)}
           </div>
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-2xl border border-slate-200 text-xs">
-            <button onClick={() => setVoice('female')} className={`px-2.5 py-1.5 rounded-xl font-bold ${voice === 'female' ? 'bg-rose-500 text-white' : 'text-slate-600'}`}>Giọng nữ</button>
-            <button onClick={() => setVoice('male')} className={`px-2.5 py-1.5 rounded-xl font-bold ${voice === 'male' ? 'bg-sky-600 text-white' : 'text-slate-600'}`}>Giọng nam</button>
+            <button
+              onClick={() => {
+                setVoice('female');
+                speakEnglish(titleEn || 'Biology', 'female');
+              }}
+              title="Giọng Nữ chuẩn Natural (Cô Aria / Sonia) – Trong trẻo, chậm rãi, rõ âm tiết"
+              className={`px-2.5 py-1.5 rounded-xl font-bold transition ${
+                voice === 'female' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Giọng Nữ (Aria)
+            </button>
+            <button
+              onClick={() => {
+                setVoice('male');
+                speakEnglish(titleEn || 'Biology', 'male');
+              }}
+              title="Giọng Nam chuẩn Natural (Thầy Guy / Ryan) – Trầm ấm, đĩnh đạc, truyền cảm"
+              className={`px-2.5 py-1.5 rounded-xl font-bold transition ${
+                voice === 'male' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Giọng Nam (Guy)
+            </button>
           </div>
         </div>
       </div>
