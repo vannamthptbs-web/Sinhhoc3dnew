@@ -1,0 +1,73 @@
+import { LessonPack } from '../types';
+
+export const bai07: LessonPack = {
+  id: 'bai07_te_bao_nhan_so',
+  lesson: 7,
+  chapter: 'chuong2',
+  titleVi: 'Bài 7. Tế bào nhân sơ',
+  titleEn: 'Prokaryotic Cells',
+  pages: 'SGK tr. 44–47',
+  modelId: 'm07_prokaryote',
+  descriptionVi: 'Kích thước, đặc điểm chung, cấu tạo và chức năng các thành phần của tế bào nhân sơ (vi khuẩn): lông, roi, màng ngoài, thành tế bào, màng tế bào, tế bào chất, vùng nhân, plasmid.',
+  objectives: ['Mô tả được kích thước, cấu tạo và chức năng các thành phần của tế bào nhân sơ.'],
+  keyConcepts: ['Tỉ lệ S/V', 'Lông & roi', 'Thành peptidoglycan', 'Gram dương / Gram âm', 'Vùng nhân', 'Plasmid', 'Ribosome'],
+  sections: [
+    {
+      heading: 'I. Đặc điểm chung của tế bào nhân sơ',
+      paragraphs: [
+        'Tế bào nhân sơ điển hình có kích thước 1–5 µm, bằng khoảng 1/10 tế bào nhân thực. Kích thước nhỏ → tỉ lệ S/V (diện tích bề mặt/thể tích) lớn → trao đổi chất nhanh, chuyển hoá và sinh sản nhanh → thích nghi nhất trên Trái Đất.',
+        'Tế bào nhân sơ chưa có nhân hoàn chỉnh (chưa có màng nhân), chưa có hệ thống nội màng, chưa có bào quan có màng bao bọc và bộ khung xương tế bào. Hình dạng phổ biến: cầu, que, xoắn.',
+      ],
+    },
+    {
+      heading: 'II. Cấu tạo tế bào nhân sơ (vi khuẩn)',
+      bulletPoints: [
+        'Roi: bó sợi protein, cơ quan vận động; có một hoặc vài roi.',
+        'Lông: ngắn, nhiều hơn roi; giúp bám dính, tiếp hợp (VD: Helicobacter pylori bám niêm mạc dạ dày gây viêm loét).',
+        'Màng ngoài (một số vi khuẩn): chủ yếu lipopolysaccharide; bảo vệ vi khuẩn khỏi bạch cầu; khi tế bào chết có thể sinh nội độc tố.',
+        'Thành tế bào: dày 10–20 nm, cấu tạo bởi peptidoglycan; giữ ổn định hình dạng, bảo vệ tế bào. Gram dương (Gr+) thành dày, bắt màu tím; Gram âm (Gr–) thành mỏng, bắt màu đỏ. Penicillin ngăn vi khuẩn tạo thành tế bào.',
+        'Màng tế bào (màng sinh chất): lớp kép phospholipid và protein; trao đổi chất có chọn lọc, nơi diễn ra chuyển hoá vật chất và năng lượng.',
+        'Tế bào chất: bào tương dạng keo lỏng, hạt dự trữ, 10 000–100 000 ribosome (tổng hợp protein); nơi diễn ra phản ứng hoá sinh.',
+        'Vùng nhân: không có màng bao bọc, chứa một phân tử DNA vòng, mạch kép, mang thông tin di truyền điều khiển mọi hoạt động sống.',
+        'Plasmid: DNA nhỏ, vòng, mạch kép; thường mang gene kháng kháng sinh; truyền qua tiếp hợp; dùng làm vector trong kĩ thuật chuyển gene; thiếu plasmid vi khuẩn vẫn sinh trưởng bình thường.',
+      ],
+      highlightBox: 'Cơ chế kháng thuốc của vi khuẩn: bơm thuốc ra khỏi tế bào, giảm tính thấm, biến đổi phân tử đích của thuốc, tăng cường enzyme bất hoạt thuốc.',
+    },
+  ],
+  core: [
+    'Tế bào nhân sơ kích thước nhỏ, chưa có màng nhân, tế bào chất chỉ có ribosome, không có bào quan có màng bọc.',
+    'Thành phần chính: thành tế bào, màng tế bào, tế bào chất, vùng nhân; một số có thêm lông, roi, màng ngoài.',
+    'Tế bào nhân sơ sinh trưởng, phát triển nhanh, thích nghi với nhiều loại môi trường.',
+  ],
+  mcq: [
+    ['Kích thước điển hình của tế bào nhân sơ là', ['0,1–0,5 µm', '1–5 µm', '10–100 µm', '1–5 mm'], 1, 'SGK: tế bào nhân sơ điển hình 1–5 µm.'],
+    ['Kích thước nhỏ giúp tế bào nhân sơ', ['có tỉ lệ S/V lớn, trao đổi chất và sinh sản nhanh', 'có tỉ lệ S/V nhỏ, sống lâu hơn', 'có nhiều bào quan hơn', 'có màng nhân hoàn chỉnh'], 0, 'Tỉ lệ S/V lớn dẫn đến tốc độ trao đổi chất với môi trường nhanh.'],
+    ['Thành tế bào vi khuẩn được cấu tạo chủ yếu bởi', ['cellulose', 'chitin', 'peptidoglycan', 'phospholipid'], 2, 'Thành tế bào vi khuẩn dày 10–20 nm, cấu tạo bởi peptidoglycan.'],
+    ['Cấu trúc là cơ quan vận động của vi khuẩn là', ['lông', 'roi', 'plasmid', 'ribosome'], 1, 'Roi được cấu tạo từ bó sợi protein, là cơ quan vận động.'],
+    ['Vi khuẩn Gram dương khi nhuộm Gram bắt màu', ['đỏ', 'tím', 'xanh lục', 'vàng'], 1, 'Gr+ có thành dày bắt màu tím; Gr– thành mỏng bắt màu đỏ.'],
+    ['Thuốc kháng sinh penicillin diệt vi khuẩn bằng cách', ['phá huỷ DNA vùng nhân', 'ngăn vi khuẩn tạo thành tế bào', 'làm tan màng ngoài', 'ức chế roi'], 1, 'Penicillin ngăn không cho vi khuẩn tạo được thành tế bào, đặc biệt với Gr+.'],
+    ['Vùng nhân của vi khuẩn chứa', ['nhiều NST dạng thẳng có màng bao bọc', 'một phân tử DNA vòng, mạch kép, không có màng bao bọc', 'RNA mạch đơn', 'các plasmid lớn có màng nhân'], 1, 'Vùng nhân không có màng, hầu hết chứa một phân tử DNA vòng, mạch kép.'],
+    ['Bào quan duy nhất có trong tế bào chất của tế bào nhân sơ là', ['ti thể', 'lục lạp', 'ribosome', 'bộ máy Golgi'], 2, 'Tế bào chất nhân sơ chỉ có ribosome, không có bào quan có màng bọc.'],
+    ['Trong kĩ thuật chuyển gene, cấu trúc của vi khuẩn thường được dùng làm vector là', ['plasmid', 'roi', 'lông', 'thành tế bào'], 0, 'Plasmid thường được dùng làm vector để biến nạp gene tái tổ hợp.'],
+  ],
+  tf: [
+    ['Tế bào nhân sơ chưa có màng nhân ngăn cách giữa chất nhân và tế bào chất.', true, 'Đúng; vì vậy gọi là vùng nhân.'],
+    ['Nếu thiếu plasmid, vi khuẩn không thể sinh trưởng được.', false, 'Sai. Thiếu plasmid vi khuẩn vẫn sinh trưởng bình thường.'],
+    ['Lông giúp vi khuẩn bám dính, tiếp hợp hoặc bám vào bề mặt tế bào sinh vật khác.', true, 'Đúng; VD Helicobacter pylori bám niêm mạc dạ dày.'],
+    ['Màng tế bào nhân sơ được cấu tạo chủ yếu từ lớp kép phospholipid và protein.', true, 'Đúng theo SGK.'],
+    ['Tế bào nhân sơ có bộ khung xương tế bào và hệ thống nội màng phát triển.', false, 'Sai. Tế bào nhân sơ chưa có hệ thống nội màng và bộ khung xương tế bào.'],
+  ],
+  terms: [
+    ['prokaryotic cell', 'tế bào nhân sơ', '/ˌprəʊkæriˈɒtɪk sel/', 'A small cell without a true nucleus or membrane-bound organelles.', 'Tế bào nhỏ, chưa có nhân hoàn chỉnh và bào quan có màng.', 'Bacteria are made of prokaryotic cells.'],
+    ['flagellum', 'roi', '/fləˈdʒeləm/', 'A long protein structure used for movement.', 'Cấu trúc protein dài giúp di chuyển.', 'The bacterium moves with its flagellum.'],
+    ['pilus', 'lông (nhung mao)', '/ˈpaɪləs/', 'A short hair-like structure for attachment.', 'Cấu trúc ngắn giúp bám dính.', 'H. pylori uses pili to attach to the stomach lining.'],
+    ['cell wall', 'thành tế bào', '/sel wɔːl/', 'A rigid layer that keeps the cell’s shape and protects it.', 'Lớp cứng giữ hình dạng và bảo vệ tế bào.', 'Penicillin stops bacteria from making a cell wall.'],
+    ['peptidoglycan', 'peptidoglycan', '/ˌpeptɪdəʊˈɡlaɪkæn/', 'The main material of the bacterial cell wall.', 'Chất cấu tạo chính của thành tế bào vi khuẩn.', 'Gram-positive bacteria have a thick peptidoglycan layer.'],
+    ['Gram-positive', 'Gram dương', '/ˌɡræm ˈpɒzətɪv/', 'Bacteria with a thick wall that stain purple.', 'Vi khuẩn thành dày, bắt màu tím.', 'Gram-positive bacteria appear purple after staining.'],
+    ['plasma membrane', 'màng sinh chất', '/ˈplæzmə ˈmembreɪn/', 'The phospholipid–protein membrane that controls what enters and leaves.', 'Màng phospholipid–protein kiểm soát chất ra vào.', 'The plasma membrane is selectively permeable.'],
+    ['cytoplasm', 'tế bào chất', '/ˈsaɪtəʊplæzəm/', 'The jelly-like content between the membrane and the nucleoid.', 'Phần keo lỏng giữa màng và vùng nhân.', 'Many ribosomes are found in the cytoplasm.'],
+    ['nucleoid', 'vùng nhân', '/ˈnjuːkliɔɪd/', 'The region with circular DNA but no nuclear membrane.', 'Vùng chứa DNA vòng, không có màng nhân.', 'The nucleoid contains one circular DNA molecule.'],
+    ['plasmid', 'plasmid', '/ˈplæzmɪd/', 'A small circular DNA molecule outside the nucleoid.', 'Phân tử DNA vòng nhỏ ngoài vùng nhân.', 'Plasmids often carry antibiotic resistance genes.'],
+    ['ribosome', 'ribosome', '/ˈraɪbəsəʊm/', 'The site of protein synthesis.', 'Nơi tổng hợp protein.', 'A bacterium has thousands of ribosomes.'],
+  ],
+};

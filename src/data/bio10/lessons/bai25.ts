@@ -1,0 +1,116 @@
+import { LessonPack } from '../types';
+
+export const bai25: LessonPack = {
+  id: 'bai25_benh_do_virus',
+  lesson: 25,
+  chapter: 'chuong7',
+  titleVi: 'Bài 25. Một số bệnh do virus và các thành tựu nghiên cứu ứng dụng virus',
+  titleEn: 'Viral Diseases and Applications of Viruses',
+  pages: 'SGK tr. 145–154',
+  modelId: 'm25_hiv_flu',
+  descriptionVi: 'Cơ chế gây bệnh của virus; HIV/AIDS, bệnh cúm, bệnh virus ở thực vật – cấu tạo, nhân lên, lây truyền, phòng chống; thành tựu ứng dụng virus: vaccine, thuốc trừ sâu virus, vector chuyển gene.',
+  minutes: 40,
+  objectives: [
+    'Giải thích được cơ chế gây bệnh do virus.',
+    'Trình bày được phương thức lây truyền một số bệnh do virus ở người, thực vật, động vật (HIV, cúm…) và cách phòng chống.',
+    'Giải thích được các bệnh do virus thường lây lan nhanh, rộng và có nhiều biến thể.',
+    'Kể tên được một số thành tựu ứng dụng virus trong sản xuất chế phẩm sinh học, y học, nông nghiệp; sản xuất thuốc trừ sâu từ virus.',
+  ],
+  keyConcepts: ['Cơ chế gây bệnh', 'Biến thể virus RNA', 'HIV & tế bào T4', 'Ba giai đoạn AIDS', 'Virus cúm: gai H và N', 'Truyền ngang – truyền dọc ở thực vật', 'Vaccine & thuốc trừ sâu virus'],
+  sections: [
+    {
+      heading: 'I. Cơ chế gây bệnh chung của virus',
+      bulletPoints: [
+        'Nhân lên kiểu sinh tan → phá huỷ tế bào, mô (VD: poliovirus tổn hại tế bào thần kinh – không phân chia nữa nên hậu quả nặng nề).',
+        'Sản sinh độc tố; thành phần cấu tạo như protein vỏ ngoài cũng gây bệnh.',
+        'Nhân lên kiểu tiềm tan có thể gây đột biến gene tế bào chủ dẫn đến ung thư (viêm gan B → ung thư gan; HPV → ung thư tử cung). Khoảng trên 10% ca ung thư ở người do virus.',
+        'Thể thực khuẩn tiềm tan có thể biến vi khuẩn không gây bệnh thành gây bệnh (VD: Vibrio cholerae tạo độc tố gây tiêu chảy).',
+      ],
+      highlightBox: 'Khoảng 70% virus có vật chất di truyền là RNA; enzyme nhân bản RNA sao chép không chính xác, ít/không sửa sai → nhiều đột biến, nhiều chủng mới. Tái tổ hợp vật chất di truyền khi hai virus cùng ở trong một tế bào (VD: virus cúm người và vịt tái tổ hợp trong tế bào lợn).',
+    },
+    {
+      heading: 'II.1. Hội chứng suy giảm miễn dịch mắc phải (AIDS)',
+      paragraphs: [
+        'HIV (Human Immunodeficiency Virus) có vật chất di truyền là RNA; trong capsid có 2 phân tử RNA, 2 enzyme phiên mã ngược, enzyme integrase và enzyme phân giải protein; ngoài là vỏ ngoài phospholipid kép có gai glycoprotein liên kết thụ thể đặc hiệu trên bạch cầu.',
+        'HIV lây nhiễm và phá huỷ tế bào bạch cầu T4, đại thực bào; tạo rất nhiều biến thể mới.',
+      ],
+      bulletPoints: [
+        'Lây truyền: qua đường máu, qua đường tình dục, mẹ truyền sang con (nhau thai, sữa mẹ).',
+        'Giai đoạn sơ nhiễm (cửa sổ): 2 tuần – 3 tháng, không/rất nhẹ triệu chứng.',
+        'Giai đoạn không triệu chứng: 1–10 năm, tế bào T4 giảm dần.',
+        'Giai đoạn cuối (AIDS): bạch cầu giảm mạnh; bệnh cơ hội (tiêu chảy, lao, ung thư…) gây tử vong.',
+        'Phòng tránh: chưa có vaccine; quan hệ tình dục an toàn, không dùng chung kim tiêm, truyền máu an toàn; phụ nữ nhiễm HIV mang thai dùng thuốc kháng virus.',
+      ],
+    },
+    {
+      heading: 'II.2. Bệnh cúm ở người và động vật',
+      paragraphs: [
+        'Ba loại virus cúm A, B, C; cúm A là tác nhân chủ yếu gây đại dịch (VD: đại dịch 1918–1919). Vật chất di truyền gồm 7–8 đoạn RNA ngắn; có vỏ capsid và vỏ ngoài với gai glycoprotein H (nhận biết, liên kết thụ thể) và N (enzyme phá huỷ tế bào, giải phóng virus). Có 16 phân nhóm H và 9 phân nhóm N (VD: H1N1, H3N2).',
+        'Virus cúm chỉ nhân lên theo chu kì sinh tan; RNA được dùng như mRNA để dịch mã; virus giải phóng bằng xuất bào.',
+      ],
+      bulletPoints: [
+        'Lây qua giọt dịch khi hắt hơi, dịch tiết, bề mặt có virus.',
+        'Phòng: đeo khẩu trang, rửa tay, khử trùng, tránh nơi đông người, không ăn gia cầm chết do dịch, không săn bắt động vật hoang dã, tiêm vaccine định kì.',
+      ],
+    },
+    {
+      heading: 'II.3. Bệnh ở thực vật do virus',
+      bulletPoints: [
+        'Dấu hiệu: lá xoăn, vết nâu, trắng, vàng; cây sinh trưởng chậm; ít khi chết. Virus thực vật thường chỉ có vỏ capsid.',
+        'Truyền ngang: qua vết thương ở thành tế bào (côn trùng chích hút, dụng cụ cắt tỉa, cọ xát); lan qua cầu sinh chất. VD: virus sọc lá lúa (RSV) truyền từ rầy nâu.',
+        'Truyền dọc: từ cây mẹ sang cây con qua sinh sản hữu tính hoặc vô tính.',
+        'Phòng chống: tiêu huỷ cây bệnh, vệ sinh đồng ruộng, phòng trừ côn trùng, nhà kính, giống kháng virus, khử trùng dụng cụ.',
+      ],
+    },
+    {
+      heading: 'III. Thành tựu ứng dụng virus',
+      bulletPoints: [
+        'Thể thực khuẩn diệt vi khuẩn (Félix d’Hérelle, 1917).',
+        'Vaccine: Việt Nam sản xuất Jevax (viêm não Nhật Bản), Havax (viêm gan A), Gene-HBvax (viêm gan B); năm 2006 FDA cho phép vaccine HPV.',
+        'Thuốc trừ sâu virus: đặc hiệu với côn trùng hại, không diệt côn trùng có lợi (VD: virus Nucleopolyhedrosis diệt sâu khoang).',
+        'Virus làm vector chuyển gene, dùng trong liệu pháp gene.',
+      ],
+      highlightBox: 'Viroid: chỉ là phân tử RNA trần gây bệnh thực vật. Prion: protein gây bệnh (bò điên, Creutzfeldt-Jacob) – Stanley Prusiner nhận Nobel năm 1997.',
+    },
+  ],
+  core: [
+    'Virus gây bệnh bằng cách phá huỷ tế bào, sản sinh độc tố, gây đột biến tế bào chủ.',
+    'Cúm lây qua giọt bắn, tiếp xúc; HIV lây qua máu, tình dục không an toàn, mẹ sang con; virus thực vật lây qua vết thương hoặc qua sinh sản.',
+    'Phòng bệnh chủ yếu bằng vaccine, tránh nguồn lây, tăng sức đề kháng.',
+    'Ứng dụng: vaccine, thuốc trừ sâu virus, vector chuyển gene.',
+  ],
+  mcq: [
+    ['HIV tấn công chủ yếu loại tế bào nào?', ['Hồng cầu', 'Tế bào bạch cầu T4, đại thực bào', 'Tế bào thần kinh', 'Tế bào gan'], 1, 'HIV lây nhiễm và phá huỷ tế bào bạch cầu T4, đại thực bào.'],
+    ['Vật chất di truyền của HIV là', ['DNA mạch kép', 'RNA', 'protein', 'DNA mạch đơn'], 1, 'HIV có 2 phân tử RNA trong vỏ capsid.'],
+    ['Con đường nào KHÔNG lây truyền HIV?', ['Đường máu', 'Đường tình dục', 'Mẹ truyền sang con', 'Bắt tay, giao tiếp thông thường'], 3, 'HIV lây qua 3 con đường: máu, tình dục, mẹ sang con.'],
+    ['Giai đoạn cửa sổ (sơ nhiễm) của HIV thường kéo dài', ['2 tuần – 3 tháng', '1–10 năm', '1–2 ngày', 'trên 20 năm'], 0, 'Theo SGK.'],
+    ['Nguyên nhân tử vong của người mắc AIDS thực chất là do', ['HIV phá huỷ tim', 'các bệnh cơ hội', 'thiếu dinh dưỡng', 'sốt cao'], 1, 'Các bệnh cơ hội do vi sinh vật khác gây ra.'],
+    ['Gai glycoprotein H của virus cúm có chức năng', ['phá huỷ tế bào chủ, giải phóng virus', 'nhận biết và liên kết với thụ thể tế bào chủ', 'sao chép RNA', 'tạo vỏ capsid'], 1, 'Gai H liên kết thụ thể; gai N là enzyme giải phóng virus.'],
+    ['Vật chất di truyền của virus cúm gồm', ['1 phân tử DNA vòng', '7–8 đoạn RNA ngắn', '2 phân tử RNA', '1 phân tử RNA dài'], 1, 'Theo SGK.'],
+    ['Virus RNA dễ phát sinh chủng mới vì', ['enzyme nhân bản RNA sao chép không chính xác và ít sửa sai', 'RNA rất bền', 'virus RNA không có vỏ', 'virus RNA không nhân lên'], 0, 'Để lại nhiều đột biến.'],
+    ['Virus gây bệnh sọc lá lúa (RSV) được truyền sang lúa nhờ', ['gió', 'rầy nâu', 'nước tưới', 'hạt giống'], 1, 'Truyền ngang nhờ rầy nâu.'],
+    ['Vaccine Jevax do Việt Nam sản xuất dùng phòng bệnh', ['viêm gan A', 'viêm gan B', 'viêm não Nhật Bản', 'cúm'], 2, 'Jevax – viêm não Nhật Bản; Havax – viêm gan A; Gene-HBvax – viêm gan B.'],
+    ['Ưu điểm của thuốc trừ sâu virus so với thuốc hoá học là', ['diệt mọi loại côn trùng', 'tác dụng đặc hiệu lên côn trùng gây hại, không diệt côn trùng có lợi', 'rẻ hơn', 'tác dụng ngay tức thì'], 1, 'Theo SGK.'],
+  ],
+  tf: [
+    ['Hiện nay đã có vaccine phòng HIV hiệu quả.', false, 'Sai. HIV biến đổi rất nhanh nên chưa tìm ra vaccine.'],
+    ['Virus cúm nhân lên theo cả chu kì sinh tan và tiềm tan.', false, 'Sai. Virus cúm chỉ nhân lên theo chu kì sinh tan.'],
+    ['Có thể dùng kháng sinh để diệt virus cúm.', false, 'Sai. Kháng sinh tác động lên vi khuẩn, không chữa được bệnh do virus.'],
+    ['Viroid chỉ cấu tạo từ một phân tử RNA trần, không có vỏ protein.', true, 'Đúng theo mục "Em có biết".'],
+    ['Sốt cao khi nhiễm virus là do đáp ứng của hệ miễn dịch nhằm ngăn virus nhân lên.', true, 'Đúng theo SGK.'],
+  ],
+  terms: [
+    ['pathogen', 'mầm bệnh (tác nhân gây bệnh)', '/ˈpæθədʒən/', 'An agent that causes disease.', 'Tác nhân gây bệnh.', 'Viruses are common pathogens.'],
+    ['HIV', 'HIV', '/ˌeɪtʃ aɪ ˈviː/', 'Human Immunodeficiency Virus, which attacks immune cells.', 'Virus gây suy giảm miễn dịch ở người.', 'HIV infects T4 white blood cells.'],
+    ['AIDS', 'AIDS (hội chứng suy giảm miễn dịch mắc phải)', '/eɪdz/', 'The final stage of HIV infection with many opportunistic diseases.', 'Giai đoạn cuối nhiễm HIV với nhiều bệnh cơ hội.', 'People with AIDS suffer from opportunistic infections.'],
+    ['reverse transcriptase', 'enzyme phiên mã ngược', '/rɪˈvɜːs trænˈskrɪpteɪz/', 'An enzyme that makes DNA from an RNA template.', 'Enzyme tổng hợp DNA từ khuôn RNA.', 'HIV carries reverse transcriptase.'],
+    ['integrase', 'enzyme integrase', '/ˈɪntɪɡreɪz/', 'An enzyme that inserts viral DNA into the host genome.', 'Enzyme gắn DNA virus vào hệ gene tế bào chủ.', 'Integrase is a target of HIV drugs.'],
+    ['opportunistic infection', 'bệnh cơ hội', '/ˌɒpətjuːˈnɪstɪk ɪnˈfekʃn/', 'A disease that attacks when the immune system is weak.', 'Bệnh tấn công khi hệ miễn dịch suy yếu.', 'Tuberculosis is a common opportunistic infection.'],
+    ['influenza', 'bệnh cúm', '/ˌɪnfluˈenzə/', 'A respiratory disease caused by influenza viruses.', 'Bệnh hô hấp do virus cúm gây ra.', 'Influenza spreads through droplets.'],
+    ['haemagglutinin (H)', 'gai H', '/ˌhiːməˈɡluːtɪnɪn/', 'The flu spike that binds host cell receptors.', 'Gai virus cúm liên kết thụ thể tế bào chủ.', 'There are 16 subtypes of H.'],
+    ['neuraminidase (N)', 'gai N', '/ˌnjʊərəˈmɪnɪdeɪz/', 'The flu spike enzyme that releases new viruses.', 'Gai enzyme giúp giải phóng virus mới.', 'H1N1 has the N1 type.'],
+    ['vaccine', 'vaccine', '/ˈvæksiːn/', 'A preparation that trains the body to make antibodies.', 'Chế phẩm giúp cơ thể tạo kháng thể.', 'Vietnam produces several vaccines.'],
+    ['vector (in gene technology)', 'vector (thể truyền)', '/ˈvektə/', 'A carrier used to transfer genes into cells.', 'Phương tiện chuyển gene vào tế bào.', 'Some viruses are used as vectors.'],
+    ['transmission', 'sự lây truyền', '/trænzˈmɪʃn/', 'The spread of a disease from one host to another.', 'Sự lan truyền bệnh từ vật chủ này sang vật chủ khác.', 'Mask wearing reduces transmission.'],
+  ],
+};

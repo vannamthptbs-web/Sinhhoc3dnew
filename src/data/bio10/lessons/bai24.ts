@@ -1,0 +1,81 @@
+import { LessonPack } from '../types';
+
+export const bai24: LessonPack = {
+  id: 'bai24_khai_quat_virus',
+  lesson: 24,
+  chapter: 'chuong7',
+  titleVi: 'Bài 24. Khái quát về virus',
+  titleEn: 'Introduction to Viruses',
+  pages: 'SGK tr. 141–144',
+  modelId: 'm24_virus',
+  descriptionVi: 'Khái niệm, đặc điểm, cấu tạo virus (lõi nucleic acid, vỏ capsid, vỏ ngoài, gai glycoprotein); phổ vật chủ, ổ chứa; năm giai đoạn nhân lên; chu kì sinh tan và tiềm tan.',
+  objectives: [
+    'Nêu được khái niệm và các đặc điểm của virus. Trình bày được cấu tạo của virus.',
+    'Trình bày được các giai đoạn nhân lên của virus trong tế bào chủ.',
+  ],
+  keyConcepts: ['Virus – kí sinh nội bào bắt buộc', 'Lõi nucleic acid & vỏ capsid', 'Vỏ ngoài & gai glycoprotein', 'Virion', 'Phổ vật chủ', '5 giai đoạn nhân lên', 'Sinh tan – tiềm tan'],
+  sections: [
+    {
+      heading: 'I. Virus và các đặc điểm chung',
+      paragraphs: [
+        'Virus là thực thể chưa có cấu tạo tế bào, kích thước vô cùng nhỏ bé (khoảng 20–300 nm), chỉ được nhân lên trong tế bào của sinh vật sống. Virus (tiếng Latin: chất độc) được ghi nhận lần đầu năm 1728; đã xác định khoảng trên 2 000 loại.',
+        'Virus không sinh sản, không chuyển hoá khi ở ngoài tế bào → không được xem là vật sống hoàn chỉnh mà là vật kí sinh bắt buộc trong tế bào.',
+      ],
+      bulletPoints: [
+        'Cấu tạo: lõi nucleic acid và vỏ protein (vỏ capsid); một số virus động vật có thêm vỏ ngoài là lớp màng kép phospholipid với gai glycoprotein giúp tiếp cận tế bào chủ. Virus hoàn chỉnh gọi là virion (hạt virus).',
+        'Vật chất di truyền: DNA hoặc RNA, mạch kép hay mạch đơn; hệ gene từ 3 gene đến vài trăm, thậm chí 2 000 gene.',
+        'Hình dạng: xoắn (virus khảm thuốc lá), đa diện (Adenovirus), hình cầu (virus cúm), phức tạp (thể thực khuẩn).',
+        'Virus RNA thường mang thêm enzyme như enzyme sao chép ngược (tổng hợp DNA từ khuôn RNA), enzyme tích hợp hệ gene virus vào hệ gene tế bào chủ.',
+        'Phổ vật chủ: tập hợp các loài virus có thể lây nhiễm (rộng hoặc hẹp). Ổ chứa: nơi virus tồn tại ngoài tự nhiên.',
+      ],
+    },
+    {
+      heading: 'II. Quá trình nhân lên của virus',
+      bulletPoints: [
+        '(1) Hấp phụ: gai glycoprotein hoặc protein bề mặt virus tương tác đặc hiệu với thụ thể trên tế bào chủ (như chìa khoá – ổ khoá).',
+        '(2) Xâm nhập: thể thực khuẩn tiêm DNA vào, vỏ protein bỏ lại bên ngoài; virus động vật có vỏ ngoài đưa cả capsid vào rồi giải phóng nucleic acid; virus thực vật vào qua vết thương do côn trùng chích hút.',
+        '(3) Tổng hợp: dùng enzyme của tế bào phiên mã, dịch mã tạo protein virus và nhân bản vật chất di truyền (một số virus RNA dùng enzyme phiên mã ngược).',
+        '(4) Lắp ráp: lắp lõi nucleic acid vào vỏ protein tạo hạt virus hoàn chỉnh.',
+        '(5) Giải phóng: virus thoát ra khỏi tế bào chủ.',
+      ],
+      highlightBox: 'Chu kì sinh tan: 5 giai đoạn, phá vỡ tế bào. Chu kì tiềm tan: DNA virus tích hợp vào hệ gene tế bào chủ, nhân lên cùng sự phân chia tế bào; khi gặp stress, DNA virus tách ra, gene được biểu hiện → chuyển sang sinh tan.',
+    },
+  ],
+  core: [
+    'Virus là thực thể chưa có cấu tạo tế bào, rất nhỏ, chỉ nhân lên trong tế bào sống.',
+    'Virus gồm lõi nucleic acid và vỏ protein; một số có thêm vỏ ngoài.',
+    'Chu kì sinh tan: hấp phụ → xâm nhập → tổng hợp → lắp ráp → giải phóng. Chu kì tiềm tan: tích hợp → nhân lên cùng tế bào → thoát ra và biểu hiện.',
+  ],
+  mcq: [
+    ['Virus được coi là', ['sinh vật nhân sơ', 'vật kí sinh bắt buộc trong tế bào', 'sinh vật đơn bào', 'bào quan'], 1, 'Virus chưa có cấu tạo tế bào, chỉ nhân lên trong tế bào sống.'],
+    ['Kích thước của hầu hết các loại virus dao động trong khoảng', ['20–300 nm', '1–5 µm', '10–100 µm', '0,1–1 mm'], 0, 'SGK: 20 nm đến 300 nm.'],
+    ['Hai thành phần chính cấu tạo nên mọi virus là', ['lõi nucleic acid và vỏ capsid', 'màng tế bào và ribosome', 'vỏ ngoài và gai glycoprotein', 'DNA và RNA'], 0, 'Lõi nucleic acid và vỏ protein (capsid).'],
+    ['Thành phần giúp virus có vỏ ngoài tiếp cận tế bào chủ là', ['vỏ capsid', 'gai glycoprotein', 'ribosome', 'sợi đuôi'], 1, 'Gai glycoprotein trên vỏ ngoài.'],
+    ['Virus cúm có hình dạng', ['xoắn', 'đa diện', 'hình cầu', 'phức tạp'], 2, 'Hình 24.1c.'],
+    ['Giai đoạn virus bám vào tế bào chủ nhờ tương tác đặc hiệu với thụ thể là', ['hấp phụ', 'xâm nhập', 'tổng hợp', 'lắp ráp'], 0, 'Giai đoạn hấp phụ.'],
+    ['Ở thể thực khuẩn, trong giai đoạn xâm nhập', ['cả virus đi vào tế bào', 'DNA được tiêm vào, vỏ protein bỏ lại bên ngoài', 'vỏ protein đi vào, DNA ở ngoài', 'virus không xâm nhập'], 1, 'Theo SGK.'],
+    ['Thứ tự đúng các giai đoạn nhân lên của virus là', ['hấp phụ → xâm nhập → tổng hợp → lắp ráp → giải phóng', 'xâm nhập → hấp phụ → lắp ráp → tổng hợp → giải phóng', 'hấp phụ → tổng hợp → xâm nhập → giải phóng → lắp ráp', 'tổng hợp → hấp phụ → xâm nhập → lắp ráp → giải phóng'], 0, 'Năm giai đoạn theo SGK.'],
+    ['Tập hợp các loài sinh vật mà một loại virus có thể lây nhiễm được gọi là', ['ổ chứa', 'phổ vật chủ', 'quần thể', 'vật trung gian'], 1, 'Phổ vật chủ của virus.'],
+    ['Enzyme tổng hợp DNA từ mạch khuôn RNA là', ['DNA polymerase', 'enzyme sao chép ngược', 'amylase', 'ligase'], 1, 'Enzyme sao chép (phiên mã) ngược ở một số virus RNA.'],
+  ],
+  tf: [
+    ['Virus có khả năng sinh sản và chuyển hoá khi ở bên ngoài tế bào.', false, 'Sai. Ngoài tế bào virus không sinh sản, không chuyển hoá.'],
+    ['Vật chất di truyền của virus có thể là DNA hoặc RNA, mạch đơn hoặc mạch kép.', true, 'Đúng theo SGK.'],
+    ['Trong chu kì tiềm tan, DNA virus tích hợp vào hệ gene tế bào chủ và nhân lên cùng sự phân chia tế bào.', true, 'Đúng.'],
+    ['Mỗi loại virus có thể lây nhiễm cho tất cả các loài sinh vật.', false, 'Sai. Mỗi loại virus chỉ lây nhiễm cho một số loài nhất định.'],
+  ],
+  terms: [
+    ['virus', 'virus', '/ˈvaɪrəs/', 'A non-cellular infectious agent that multiplies only inside living cells.', 'Thực thể chưa có cấu tạo tế bào, chỉ nhân lên trong tế bào sống.', 'A virus cannot reproduce outside a host cell.'],
+    ['capsid', 'vỏ capsid', '/ˈkæpsɪd/', 'The protein coat of a virus.', 'Vỏ protein của virus.', 'The capsid protects the viral genome.'],
+    ['envelope', 'vỏ ngoài', '/ˈenvələʊp/', 'A phospholipid membrane outside the capsid of some viruses.', 'Lớp màng phospholipid ngoài capsid ở một số virus.', 'The influenza virus has an envelope.'],
+    ['spike glycoprotein', 'gai glycoprotein', '/spaɪk ˌɡlaɪkəʊˈprəʊtiːn/', 'Surface spikes that bind to host cell receptors.', 'Gai bề mặt liên kết với thụ thể tế bào chủ.', 'Spike glycoproteins help the virus attach.'],
+    ['virion', 'virion (hạt virus)', '/ˈvaɪriɒn/', 'A complete virus particle.', 'Hạt virus hoàn chỉnh.', 'Each virion contains nucleic acid and a capsid.'],
+    ['host range', 'phổ vật chủ', '/həʊst reɪndʒ/', 'The set of species a virus can infect.', 'Tập hợp loài mà virus có thể lây nhiễm.', 'Some viruses have a narrow host range.'],
+    ['bacteriophage', 'thể thực khuẩn', '/bækˈtɪəriəfeɪdʒ/', 'A virus that infects bacteria.', 'Virus kí sinh ở vi khuẩn.', 'A bacteriophage injects its DNA into the bacterium.'],
+    ['attachment', 'hấp phụ', '/əˈtætʃmənt/', 'The virus binds to receptors on the host cell.', 'Virus bám vào thụ thể tế bào chủ.', 'Attachment is the first stage of replication.'],
+    ['penetration', 'xâm nhập', '/ˌpenəˈtreɪʃn/', 'The viral genome enters the host cell.', 'Vật chất di truyền virus đi vào tế bào chủ.', 'During penetration the phage injects DNA.'],
+    ['assembly', 'lắp ráp', '/əˈsembli/', 'Putting nucleic acid into new capsids.', 'Lắp nucleic acid vào vỏ capsid mới.', 'New virions form during assembly.'],
+    ['lytic cycle', 'chu kì sinh tan', '/ˈlɪtɪk ˈsaɪkl/', 'A cycle that ends by bursting the host cell.', 'Chu kì kết thúc bằng phá vỡ tế bào chủ.', 'The lytic cycle has five stages.'],
+    ['lysogenic cycle', 'chu kì tiềm tan', '/ˌlaɪsəˈdʒenɪk ˈsaɪkl/', 'Viral DNA joins the host genome and is copied with it.', 'DNA virus tích hợp vào hệ gene chủ, nhân lên cùng tế bào.', 'Stress can switch the lysogenic cycle to the lytic cycle.'],
+  ],
+};

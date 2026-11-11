@@ -1,0 +1,102 @@
+import { LessonPack } from '../types';
+
+export const bai16: LessonPack = {
+  id: 'bai16_chu_ki_nguyen_phan',
+  lesson: 16,
+  chapter: 'chuong5',
+  titleVi: 'Bài 16. Chu kì tế bào và nguyên phân',
+  titleEn: 'The Cell Cycle and Mitosis',
+  pages: 'SGK tr. 97–103',
+  modelId: 'm16_mitosis',
+  descriptionVi: 'Khái niệm chu kì tế bào; kì trung gian (G1, S, G2) và điểm kiểm soát; diễn biến các kì nguyên phân, phân chia tế bào chất, ý nghĩa; cơ sở khoa học của bệnh ung thư, tình hình ở Việt Nam và cách phòng tránh.',
+  minutes: 35,
+  objectives: [
+    'Nêu được khái niệm chu kì tế bào; dựa vào sơ đồ trình bày các giai đoạn và mối quan hệ giữa các giai đoạn.',
+    'Dựa vào cơ chế nhân đôi và phân li của NST giải thích nguyên phân là cơ chế sinh sản của tế bào.',
+    'Giải thích được sự phân chia tế bào không bình thường có thể dẫn đến ung thư.',
+    'Trình bày một số thông tin về bệnh ung thư ở Việt Nam; nêu biện pháp phòng tránh ung thư.',
+  ],
+  keyConcepts: ['Chu kì tế bào', 'Kì trung gian: G1 – S – G2', 'Điểm kiểm soát', 'NST kép & chromatid', 'Kì đầu – giữa – sau – cuối', 'Ung thư'],
+  sections: [
+    {
+      heading: 'I. Chu kì tế bào ở sinh vật nhân thực',
+      paragraphs: [
+        'Chu kì tế bào là khoảng thời gian từ khi tế bào được sinh ra, lớn lên và phân chia thành hai tế bào con; gồm kì trung gian và quá trình nguyên phân.',
+        'Thời gian một chu kì rất khác nhau: tế bào phôi động vật khoảng 20 phút; nguyên bào sợi người nuôi cấy khoảng 24 giờ; tế bào gan người hơn một năm.',
+      ],
+      bulletPoints: [
+        'Pha G1: tăng kích thước tế bào, tổng hợp bào quan, tổng hợp và tích luỹ các chất.',
+        'Pha S: nhân đôi DNA dẫn đến nhân đôi NST tạo thành NST kép.',
+        'Pha G2: chuẩn bị cho phân chia.',
+        'Điểm kiểm soát G1/S: "quyết định" có nhân đôi DNA để bước vào phân bào hay không.',
+        'Điểm kiểm soát G2/M: "rà soát" DNA đã nhân đôi xong, sai sót đã được sửa chưa.',
+        'Điểm kiểm soát thoi phân bào: "rà soát" tất cả NST đã gắn vi ống của thoi phân bào chưa.',
+      ],
+    },
+    {
+      heading: 'II. Nguyên phân',
+      paragraphs: [
+        'Nguyên phân xảy ra ở tế bào sinh dưỡng và tế bào sinh dục sơ khai. Ở pha S, mỗi NST đơn nhân đôi thành NST kép gồm hai chromatid (nhiễm sắc tử chị em) đính với nhau ở tâm động.',
+      ],
+      bulletPoints: [
+        'Kì đầu: thoi phân bào bắt đầu hình thành; NST dần co xoắn; màng nhân và hạch nhân tiêu biến.',
+        'Kì giữa: NST co xoắn tối đa, nằm ở mặt phẳng xích đạo; vi ống thoi phân bào đính vào 2 phía tâm động.',
+        'Kì sau: hai chromatid của mỗi NST kép tách nhau thành hai NST đơn, đi về hai cực; là kì có thời gian ngắn nhất.',
+        'Kì cuối: NST dãn xoắn; màng nhân và hạch nhân tái xuất hiện, hình thành hai nhân mới; thoi phân bào tiêu biến.',
+        'Phân chia tế bào chất: tế bào động vật co thắt vùng giữa; tế bào thực vật hình thành vách ngăn ở mặt phẳng xích đạo.',
+      ],
+      highlightBox: 'Ý nghĩa: từ 1 tế bào mẹ tạo 2 tế bào con có bộ NST giống nhau và giống mẹ → duy trì ổn định vật chất di truyền. Đơn bào: hình thức sinh sản; đa bào: tăng số tế bào, thay thế tế bào già, tái sinh, sinh sản vô tính.',
+    },
+    {
+      heading: 'III. Bệnh ung thư',
+      paragraphs: [
+        'Tín hiệu kích thích phân bào quá nhiều, tín hiệu kìm hãm quá ít → tế bào phân chia quá mức → khối u. U lành tính: không phát tán; u ác tính (ung thư): tế bào tách khỏi vị trí ban đầu, di chuyển đến vị trí mới tạo nhiều khối u (di căn).',
+        'Tác nhân đột biến bên ngoài: khói thuốc lá, độc tố vi sinh vật trong thực phẩm mốc, tia tử ngoại, tia phóng xạ, chất độc da cam…; bên trong: virus viêm gan B, gốc tự do… Chỉ khoảng hơn 10% ung thư do gene đột biến truyền từ bố mẹ.',
+        'Năm 2020, Việt Nam xếp thứ 91/185 về tỉ lệ mắc ung thư mới (Bộ Y tế). Phổ biến: ung thư gan, phổi, dạ dày, đại trực tràng, tuyến tiền liệt (nam), tuyến vú (nữ).',
+      ],
+      bulletPoints: [
+        'Phòng tránh: hạn chế tiếp xúc tác nhân gây ung thư, thực phẩm an toàn, tập thể dục, ăn uống lành mạnh, khám sức khoẻ định kì, chữa trị triệt để viêm nhiễm mãn tính.',
+        'Chữa trị: phẫu thuật, chiếu xạ, hoá chất, tế bào gốc hỗ trợ, liệu pháp miễn dịch.',
+      ],
+    },
+  ],
+  core: [
+    'Chu kì tế bào gồm kì trung gian, phân chia vật chất di truyền và phân chia tế bào chất; được kiểm soát nghiêm ngặt.',
+    'Nguyên phân gồm phân chia nhân (kì đầu, giữa, sau, cuối) và phân chia tế bào chất.',
+    'Nhân đôi chính xác DNA và phân li đồng đều NST đảm bảo tế bào con có vật chất di truyền giống hệt nhau.',
+    'Ung thư hình thành do nguyên phân không được kiểm soát.',
+  ],
+  mcq: [
+    ['Pha nào của kì trung gian diễn ra sự nhân đôi DNA?', ['G1', 'S', 'G2', 'M'], 1, 'Pha S: nhân đôi DNA dẫn đến nhân đôi NST tạo NST kép.'],
+    ['Ở kì nào của nguyên phân, NST co xoắn tối đa và nằm ở mặt phẳng xích đạo?', ['Kì đầu', 'Kì giữa', 'Kì sau', 'Kì cuối'], 1, 'Kì giữa.'],
+    ['Ở kì sau của nguyên phân xảy ra sự kiện', ['màng nhân tiêu biến', 'hai chromatid tách nhau thành hai NST đơn đi về hai cực', 'NST bắt đầu co xoắn', 'màng nhân tái xuất hiện'], 1, 'Kì sau: các chromatid tách nhau, đi về hai cực.'],
+    ['Kì có thời gian ngắn nhất trong nguyên phân là', ['kì đầu', 'kì giữa', 'kì sau', 'kì cuối'], 2, 'SGK: kì sau là kì có thời gian ngắn nhất.'],
+    ['Ở tế bào thực vật, phân chia tế bào chất diễn ra bằng cách', ['co thắt vùng giữa tế bào', 'hình thành vách ngăn ở mặt phẳng xích đạo', 'nảy chồi', 'phân mảnh'], 1, 'Vách ngăn xuất hiện ở mặt phẳng xích đạo.'],
+    ['Từ 1 tế bào mẹ qua nguyên phân tạo ra', ['2 tế bào con có bộ NST giống nhau và giống tế bào mẹ', '4 tế bào con có bộ NST giảm một nửa', '2 tế bào con có bộ NST khác nhau', '1 tế bào con có bộ NST gấp đôi'], 0, 'Đây là kết quả của nguyên phân.'],
+    ['Điểm kiểm soát "rà soát" xem tất cả NST đã gắn vi ống của thoi phân bào chưa là', ['điểm kiểm soát G1/S', 'điểm kiểm soát G2/M', 'điểm kiểm soát thoi phân bào', 'điểm kiểm soát pha S'], 2, 'Điểm kiểm soát thoi phân bào.'],
+    ['Khối u có tế bào tách khỏi vị trí ban đầu và di chuyển tạo nhiều khối u mới được gọi là', ['u lành tính', 'u ác tính (ung thư)', 'polyp', 'mô sẹo'], 1, 'Đó là u ác tính hay ung thư.'],
+    ['Tế bào nào có chu kì tế bào kéo dài hơn một năm theo SGK?', ['Tế bào phôi động vật', 'Nguyên bào sợi người nuôi cấy', 'Tế bào gan người', 'Tế bào vi khuẩn'], 2, 'Tế bào gan người có chu kì kéo dài tới hơn một năm.'],
+  ],
+  tf: [
+    ['Mỗi NST kép gồm hai chromatid đính với nhau ở tâm động.', true, 'Đúng; mỗi chromatid chứa một phân tử DNA.'],
+    ['Hầu hết các bệnh ung thư đều di truyền từ bố mẹ sang con.', false, 'Sai. Chỉ khoảng hơn 10% bệnh ung thư do gene đột biến truyền từ bố mẹ.'],
+    ['Ở kì đầu, màng nhân và hạch nhân tiêu biến.', true, 'Đúng theo hình 16.4.'],
+    ['Voi hiếm khi chết vì ung thư vì có nhiều bản sao gene p53 hơn người.', true, 'Đúng theo mục "Em có biết": voi có 20 bản sao p53.'],
+    ['Nguyên phân chỉ xảy ra ở tế bào sinh dục chín.', false, 'Sai. Nguyên phân xảy ra ở tế bào sinh dưỡng và tế bào sinh dục sơ khai.'],
+  ],
+  terms: [
+    ['cell cycle', 'chu kì tế bào', '/sel ˈsaɪkl/', 'The time from a cell’s birth until it divides into two cells.', 'Thời gian từ khi tế bào sinh ra đến khi phân chia thành hai.', 'The cell cycle has interphase and mitosis.'],
+    ['interphase', 'kì trung gian', '/ˈɪntəfeɪz/', 'The growth stage of the cell cycle (G1, S, G2).', 'Giai đoạn sinh trưởng của chu kì (G1, S, G2).', 'DNA is copied during interphase.'],
+    ['checkpoint', 'điểm kiểm soát', '/ˈtʃekpɔɪnt/', 'A point where the cell decides to continue or stop the cycle.', 'Thời điểm tế bào quyết định đi tiếp hay dừng chu kì.', 'The G2/M checkpoint checks DNA replication.'],
+    ['mitosis', 'nguyên phân', '/maɪˈtəʊsɪs/', 'Cell division that makes two identical daughter cells.', 'Phân bào tạo hai tế bào con giống hệt nhau.', 'Mitosis helps the body grow and repair.'],
+    ['chromatid', 'chromatid (nhiễm sắc tử)', '/ˈkrəʊmətɪd/', 'One of the two identical halves of a duplicated chromosome.', 'Một trong hai nửa giống nhau của NST kép.', 'Sister chromatids separate in anaphase.'],
+    ['centromere', 'tâm động', '/ˈsentrəmɪə/', 'The point where sister chromatids are joined.', 'Vị trí hai chromatid đính nhau.', 'Spindle fibres attach to the centromere.'],
+    ['spindle', 'thoi phân bào', '/ˈspɪndl/', 'Microtubules that move chromosomes during division.', 'Vi ống kéo NST khi phân bào.', 'The spindle forms in prophase.'],
+    ['prophase', 'kì đầu', '/ˈprəʊfeɪz/', 'Chromosomes condense; the nuclear envelope breaks down.', 'NST co xoắn; màng nhân tiêu biến.', 'The spindle begins to form in prophase.'],
+    ['metaphase', 'kì giữa', '/ˈmetəfeɪz/', 'Chromosomes line up at the equator.', 'NST xếp ở mặt phẳng xích đạo.', 'Chromosomes are most condensed in metaphase.'],
+    ['anaphase', 'kì sau', '/ˈænəfeɪz/', 'Sister chromatids separate and move to opposite poles.', 'Chromatid tách nhau về hai cực.', 'Anaphase is the shortest phase.'],
+    ['telophase', 'kì cuối', '/ˈteləfeɪz/', 'Two new nuclei form; chromosomes uncoil.', 'Hình thành hai nhân mới; NST dãn xoắn.', 'The nuclear envelope reappears in telophase.'],
+    ['cytokinesis', 'phân chia tế bào chất', '/ˌsaɪtəʊkɪˈniːsɪs/', 'Division of the cytoplasm into two cells.', 'Phân chia tế bào chất thành hai tế bào.', 'Plant cells form a cell plate during cytokinesis.'],
+    ['malignant tumour', 'u ác tính', '/məˈlɪɡnənt ˈtjuːmə/', 'A tumour whose cells can spread to other parts of the body.', 'Khối u có tế bào phát tán tới nơi khác trong cơ thể.', 'Cancer is a malignant tumour.'],
+  ],
+};

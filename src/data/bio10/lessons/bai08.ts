@@ -1,0 +1,123 @@
+import { LessonPack } from '../types';
+
+export const bai08: LessonPack = {
+  id: 'bai08_te_bao_nhan_thuc',
+  lesson: 8,
+  chapter: 'chuong2',
+  titleVi: 'Bài 8. Tế bào nhân thực',
+  titleEn: 'Eukaryotic Cells',
+  pages: 'SGK tr. 48–60',
+  modelId: 'm08_eukaryote',
+  descriptionVi:
+    'Đặc điểm chung tế bào nhân thực; cấu trúc, chức năng của nhân, ribosome, lưới nội chất, bộ máy Golgi, lysosome, không bào, peroxysome, ti thể, lục lạp, khung xương tế bào, trung thể, màng tế bào, thành tế bào, lông – roi, chất nền ngoại bào, mối nối tế bào.',
+  minutes: 40,
+  objectives: [
+    'Nêu được cấu tạo và chức năng của tế bào chất.',
+    'Trình bày được cấu trúc của nhân tế bào và chức năng quan trọng của nhân.',
+    'Phân tích được mối quan hệ giữa cấu tạo và chức năng của các bào quan.',
+    'Phân tích được mối quan hệ phù hợp giữa cấu tạo và chức năng của màng sinh chất và thành tế bào thực vật.',
+    'Trình bày được cấu trúc và chức năng của lông, roi, chất nền ngoại bào và bộ phận kết nối các tế bào.',
+    'Lập được bảng so sánh tế bào nhân sơ và nhân thực, tế bào động vật và thực vật.',
+  ],
+  keyConcepts: ['Nhân tế bào', 'Hệ thống nội màng', 'Ti thể & lục lạp', 'Khung xương tế bào', 'Mô hình khảm động', 'Thành tế bào', 'Chất nền ngoại bào'],
+  sections: [
+    {
+      heading: 'I. Đặc điểm chung của tế bào nhân thực',
+      paragraphs: ['Tế bào nhân thực kích thước lớn, cấu tạo phức tạp: có nhân chính thức với màng nhân, bộ khung xương tế bào, hệ thống nội màng và nhiều bào quan có màng bao bọc.'],
+    },
+    {
+      heading: 'II. Nhân và các bào quan',
+      bulletPoints: [
+        'Nhân – trung tâm thông tin: thường hình cầu, đường kính khoảng 5 µm; màng kép (phospholipid và protein) có nhiều lỗ màng nhân; chứa chất nhiễm sắc (DNA) và hạch nhân (tổng hợp rRNA). Nhân điều khiển mọi hoạt động sống của tế bào.',
+        'Ribosome – "nhà máy" tổng hợp protein: không có màng, đường kính khoảng 150 Å, gồm rRNA (80–90%) và protein; 2 tiểu đơn vị lớn và nhỏ.',
+        'Lưới nội chất hạt: có ribosome bám, đưa protein vào túi vận chuyển tới bộ máy Golgi. Lưới nội chất trơn: không/ít ribosome; tổng hợp lipid, chuyển hoá đường, khử độc, dự trữ Ca²⁺ (phát triển mạnh ở tế bào gan).',
+        'Bộ máy Golgi: các túi dẹp song song tách rời; chế biến, lắp ráp, đóng gói, phân phối protein, lipid (VD: gắn đường tạo glycoprotein).',
+        'Lysosome: túi màng đơn chứa enzyme thuỷ phân; hình thành từ Golgi, có ở tế bào động vật; tái chế bào quan, tế bào hỏng; tiêu hoá thức ăn theo thực bào.',
+        'Không bào: màng đơn; không bào trung tâm ở tế bào thực vật điều hoà áp suất thẩm thấu, chứa sắc tố, chất dự trữ…; trùng giày có không bào co bóp và không bào tiêu hoá.',
+        'Peroxysome: hình cầu, màng đơn; chứa enzyme phân giải H₂O₂, khử độc (gan, thận), chuyển hoá lipid; ở thực vật có glioxysome.',
+      ],
+      highlightBox: 'Hệ thống nội màng: lưới nội chất, màng nhân, lysosome, bộ máy Golgi, không bào và màng tế bào – có thể kết nối trực tiếp hoặc trao đổi các đoạn màng cho nhau.',
+    },
+    {
+      heading: 'Ti thể và lục lạp',
+      bulletPoints: [
+        'Ti thể – "nhà máy điện": màng kép, màng ngoài trơn, màng trong gấp nếp tạo mào (cristae) chứa phức hệ enzyme tổng hợp ATP; khoảng giữa hai màng chứa H⁺; chất nền chứa enzyme hô hấp, DNA vòng nhỏ và ribosome → tự nhân đôi. Tế bào hoạt động càng nhiều càng nhiều ti thể.',
+        'Lục lạp: màng kép; bên trong có thylakoid chứa diệp lục, xếp chồng thành granum; chất nền (stroma) chứa enzyme cố định CO₂, DNA vòng và ribosome. Lục lạp và ti thể liên hệ mật thiết trong chuyển hoá năng lượng.',
+      ],
+    },
+    {
+      heading: 'Tế bào chất, khung xương tế bào và trung thể',
+      bulletPoints: [
+        'Tế bào chất gồm bào tương (dạng keo, chủ yếu nước và phân tử sinh học) và các bào quan; là nơi diễn ra hoạt động sống.',
+        'Khung xương tế bào: vi sợi, sợi trung gian, vi ống; nâng đỡ, duy trì hình dạng, neo giữ bào quan, hình thành trung thể, hỗ trợ di chuyển.',
+        'Trung thể (tế bào động vật): 2 trung tử vuông góc, mỗi trung tử gồm nhiều bộ ba vi ống; hình thành thoi phân bào.',
+      ],
+    },
+    {
+      heading: 'Màng tế bào – mô hình khảm động (Singer & Nicolson, 1972)',
+      paragraphs: [
+        'Thành phần chính: lớp kép phospholipid và protein. Phospholipid luôn di chuyển → màng linh hoạt; cholesterol (động vật) hoặc sterol (thực vật) điều chỉnh độ linh hoạt.',
+        'Protein xuyên màng và protein bám màng; liên kết đường tạo glycoprotein, liên kết lipid tạo lipoprotein. Chức năng protein màng: vận chuyển, xúc tác, thụ thể, nhận diện tế bào, mối nối, neo giữ.',
+      ],
+      bulletPoints: [
+        'Ngăn cách tế bào chất với môi trường ngoài.',
+        'Kiểm soát chất ra vào – tính thấm chọn lọc.',
+        'Tiếp nhận thông tin và truyền tín hiệu vào trong tế bào.',
+        'Quy định hình dạng tế bào.',
+      ],
+    },
+    {
+      heading: 'Thành tế bào, lông – roi, chất nền ngoại bào, mối nối',
+      bulletPoints: [
+        'Thành tế bào thực vật: cellulose (gia cố lignin); thành tế bào nấm: chitin; chức năng bảo vệ, định hình.',
+        'Lông và roi cấu tạo từ vi ống; roi dài, ít; lông ngắn, nhiều. VD: tinh trùng có roi; lông rung niêm mạc khí quản đẩy dịch nhầy; lông tế bào tai nhận tín hiệu âm thanh.',
+        'Chất nền ngoại bào (tế bào động vật): proteoglycan + sợi collagen, nối với khung xương qua integrin, fibronectin; điều khiển gene, phối hợp hoạt động tế bào trong mô.',
+        'Mối nối kín (VD: niêm mạc ruột – chất buộc đi qua màng); mối nối hở (truyền tin); cầu sinh chất ở tế bào thực vật.',
+      ],
+    },
+  ],
+  core: [
+    'Tế bào nhân thực có nhân chính thức (màng nhân, hạch nhân, chất nhiễm sắc) – trung tâm điều khiển.',
+    'Ribosome tổng hợp protein; lưới nội chất hạt tổng hợp protein, trơn tổng hợp lipid, khử độc; Golgi đóng gói, phân phối.',
+    'Ti thể và lục lạp có 2 màng, chứa DNA và ribosome, cùng sản xuất ATP.',
+    'Màng tế bào cấu tạo theo mô hình khảm động; kiểm soát trao đổi chất và truyền tin.',
+  ],
+  mcq: [
+    ['Nơi tổng hợp các phân tử rRNA trong nhân tế bào là', ['chất nhiễm sắc', 'hạch nhân', 'lỗ màng nhân', 'màng nhân'], 1, 'Hạch nhân (nhân con) là nơi tổng hợp rRNA.'],
+    ['Bào quan không có màng bao bọc, là nơi tổng hợp protein là', ['lysosome', 'ribosome', 'peroxysome', 'bộ máy Golgi'], 1, 'Ribosome không có màng, gồm rRNA và protein.'],
+    ['Lưới nội chất trơn KHÔNG có chức năng nào sau đây?', ['Tổng hợp lipid', 'Khử độc', 'Dự trữ Ca²⁺', 'Tổng hợp protein nhờ ribosome bám trên màng'], 3, 'Protein được tổng hợp ở ribosome trên lưới nội chất hạt.'],
+    ['Bào quan chế biến, lắp ráp, đóng gói và phân phối sản phẩm của tế bào là', ['lưới nội chất hạt', 'bộ máy Golgi', 'ti thể', 'không bào'], 1, 'Bộ máy Golgi là nơi phân loại, đóng gói và phân phối sản phẩm.'],
+    ['Lysosome được hình thành từ', ['nhân tế bào', 'bộ máy Golgi', 'ti thể', 'trung thể'], 1, 'Lysosome được hình thành từ bộ máy Golgi.'],
+    ['Màng trong của ti thể gấp nếp tạo thành', ['granum', 'thylakoid', 'mào (cristae)', 'stroma'], 2, 'Màng trong gấp nếp hình răng lược tạo nhiều mào (cristae).'],
+    ['Diệp lục và enzyme quang hợp nằm trên', ['màng ngoài lục lạp', 'màng thylakoid', 'chất nền ti thể', 'màng nhân'], 1, 'Màng thylakoid chứa diệp lục cùng enzyme và protein quang hợp.'],
+    ['Mô hình cấu trúc màng tế bào do Singer và Nicolson đưa ra năm 1972 là', ['mô hình xoắn kép', 'mô hình khảm động (khảm lỏng)', 'mô hình chìa khoá – ổ khoá', 'mô hình bán bảo tồn'], 1, 'Mô hình khảm lỏng (khảm động).'],
+    ['Thành tế bào nấm được cấu tạo chủ yếu từ', ['cellulose', 'peptidoglycan', 'chitin', 'lignin'], 2, 'Thành tế bào thực vật là cellulose; của nấm là chitin.'],
+    ['Trung thể gồm', ['hai trung tử nằm vuông góc với nhau', 'các túi dẹp xếp song song', 'hai tiểu đơn vị lớn và nhỏ', 'các thylakoid xếp chồng'], 0, 'Trung thể gồm hai trung tử vuông góc; mỗi trung tử gồm nhiều bộ ba vi ống.'],
+    ['Loại mối nối nối các tế bào thực vật, cho phép tế bào trao đổi chất cho nhau là', ['mối nối kín', 'cầu sinh chất', 'chất nền ngoại bào', 'synapse'], 1, 'Các tế bào thực vật được ghép nối bằng cầu sinh chất.'],
+    ['Bào quan chứa enzyme phân giải H₂O₂ là', ['peroxysome', 'lysosome', 'ribosome', 'không bào'], 0, 'Peroxysome chứa enzyme phân giải H₂O₂ (peroxide).'],
+  ],
+  tf: [
+    ['Ti thể và lục lạp đều có DNA và ribosome riêng nên có khả năng tự nhân đôi.', true, 'Đúng theo SGK.'],
+    ['Người uống nhiều rượu có lưới nội chất trơn ở tế bào gan phát triển hơn người không uống rượu.', true, 'Đúng; lưới nội chất trơn chứa enzyme khử độc rượu.'],
+    ['Tế bào thực vật và nấm có trung thể để hình thành thoi phân bào.', false, 'Sai. Tế bào thực vật và nấm không có trung thể nhưng vẫn có tổ chức vi ống tạo thoi phân bào.'],
+    ['Peroxysome có nguồn gốc từ hệ thống màng nội bào.', false, 'Sai. Peroxysome không có nguồn gốc từ hệ thống màng nội bào.'],
+    ['Màng tế bào có tính thấm chọn lọc, chỉ cho những chất nhất định ra vào tế bào.', true, 'Đúng.'],
+    ['Khói thuốc lá có thể làm liệt lông rung của tế bào niêm mạc đường hô hấp.', true, 'Đúng theo câu hỏi vận dụng trong SGK; lông rung giúp đẩy dịch nhầy ra khỏi đường hô hấp.'],
+  ],
+  terms: [
+    ['eukaryotic cell', 'tế bào nhân thực', '/juːˌkæriˈɒtɪk sel/', 'A cell with a true nucleus and membrane-bound organelles.', 'Tế bào có nhân chính thức và bào quan có màng.', 'Plant and animal cells are eukaryotic cells.'],
+    ['nucleus', 'nhân tế bào', '/ˈnjuːkliəs/', 'The control centre of the cell, containing DNA.', 'Trung tâm điều khiển của tế bào, chứa DNA.', 'The nucleus controls all activities of the cell.'],
+    ['nucleolus', 'hạch nhân (nhân con)', '/njuːˈkliːələs/', 'A region in the nucleus where rRNA is made.', 'Vùng trong nhân tổng hợp rRNA.', 'The nucleolus makes ribosomal RNA.'],
+    ['endoplasmic reticulum', 'lưới nội chất', '/ˌendəʊˈplæzmɪk rɪˈtɪkjələm/', 'A network of tubes and sacs; rough ER makes proteins, smooth ER makes lipids.', 'Mạng ống và túi dẹp; lưới hạt tổng hợp protein, lưới trơn tổng hợp lipid.', 'Liver cells have a lot of smooth endoplasmic reticulum.'],
+    ['Golgi apparatus', 'bộ máy Golgi', '/ˈɡɒldʒi ˌæpəˈreɪtəs/', 'Flattened sacs that modify, package and send out cell products.', 'Túi dẹp chế biến, đóng gói, phân phối sản phẩm.', 'Proteins are packaged in the Golgi apparatus.'],
+    ['lysosome', 'lysosome', '/ˈlaɪsəsəʊm/', 'A single-membrane sac of digestive enzymes.', 'Túi màng đơn chứa enzyme thuỷ phân.', 'Lysosomes recycle old organelles.'],
+    ['vacuole', 'không bào', '/ˈvækjuəʊl/', 'A membrane sac for storage and water balance.', 'Túi có màng dự trữ và điều hoà nước.', 'The central vacuole keeps plant cells firm.'],
+    ['mitochondrion', 'ti thể', '/ˌmaɪtəˈkɒndriən/', 'A double-membrane organelle that makes ATP by cellular respiration.', 'Bào quan màng kép tổng hợp ATP nhờ hô hấp tế bào.', 'Muscle cells contain many mitochondria.'],
+    ['chloroplast', 'lục lạp', '/ˈklɒrəplɑːst/', 'A double-membrane organelle where photosynthesis happens.', 'Bào quan màng kép thực hiện quang hợp.', 'Chloroplasts capture light energy.'],
+    ['thylakoid', 'thylakoid', '/ˈθaɪləkɔɪd/', 'A flattened membrane sac in the chloroplast that contains chlorophyll.', 'Túi màng dẹt trong lục lạp chứa diệp lục.', 'Thylakoids are stacked into grana.'],
+    ['cytoskeleton', 'khung xương tế bào', '/ˌsaɪtəʊˈskelɪtn/', 'A network of microfilaments, intermediate filaments and microtubules.', 'Mạng vi sợi, sợi trung gian và vi ống.', 'The cytoskeleton keeps the cell’s shape.'],
+    ['centrosome', 'trung thể', '/ˈsentrəsəʊm/', 'Two centrioles that organise microtubules in animal cells.', 'Hai trung tử tổ chức vi ống ở tế bào động vật.', 'The centrosome forms the spindle.'],
+    ['fluid mosaic model', 'mô hình khảm động', '/ˈfluːɪd məʊˈzeɪɪk ˈmɒdl/', 'A model of the membrane as a moving phospholipid bilayer with proteins.', 'Mô hình màng gồm lớp kép phospholipid linh động xen protein.', 'Singer and Nicolson proposed the fluid mosaic model.'],
+    ['extracellular matrix', 'chất nền ngoại bào', '/ˌekstrəˈseljələ ˈmeɪtrɪks/', 'A network of proteoglycans and collagen outside animal cells.', 'Mạng proteoglycan và collagen bên ngoài tế bào động vật.', 'The extracellular matrix links cells in a tissue.'],
+  ],
+};

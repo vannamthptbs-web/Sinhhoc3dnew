@@ -1,0 +1,108 @@
+import { LessonPack } from '../types';
+
+export const bai21: LessonPack = {
+  id: 'bai21_trao_doi_chat_sinh_truong_vsv',
+  lesson: 21,
+  chapter: 'chuong6',
+  titleVi: 'Bài 21. Trao đổi chất, sinh trưởng và sinh sản ở vi sinh vật',
+  titleEn: 'Metabolism, Growth and Reproduction of Microorganisms',
+  pages: 'SGK tr. 122–130',
+  modelId: 'm21_bacterial_growth',
+  descriptionVi: 'Tổng hợp và phân giải các chất ở vi sinh vật; sinh trưởng quần thể vi khuẩn (thời gian thế hệ, 4 pha trong nuôi cấy không liên tục, nuôi cấy liên tục); các yếu tố ảnh hưởng; kháng sinh; các hình thức sinh sản.',
+  minutes: 40,
+  objectives: [
+    'Nêu được một số ví dụ về quá trình tổng hợp và phân giải các chất ở vi sinh vật.',
+    'Nêu được khái niệm sinh trưởng ở vi sinh vật; trình bày đặc điểm các pha sinh trưởng của quần thể vi khuẩn.',
+    'Trình bày được các yếu tố ảnh hưởng đến sinh trưởng của vi sinh vật.',
+    'Trình bày được ý nghĩa của kháng sinh và tác hại của việc lạm dụng kháng sinh.',
+    'Phân biệt được các hình thức sinh sản ở vi sinh vật nhân sơ và nhân thực.',
+  ],
+  keyConcepts: ['Cố định nitrogen', 'Enzyme ngoại bào', 'Thời gian thế hệ (g)', 'Pha tiềm phát – luỹ thừa – cân bằng – suy vong', 'Nuôi cấy liên tục', 'Kháng sinh & kháng thuốc', 'Phân đôi, bào tử, nảy chồi'],
+  sections: [
+    {
+      heading: 'I. Tổng hợp và phân giải các chất ở vi sinh vật',
+      bulletPoints: [
+        'Tổng hợp carbohydrate: glucose qua quang hợp (vi khuẩn lam, tảo), quang khử (vi khuẩn lục, tía), hoá tổng hợp (vi khuẩn sắt, nitrate); từ glucose tạo chitin (thành tế bào nấm), peptidoglycan (thành vi khuẩn), cellulose (thành tảo lục).',
+        'Tổng hợp protein: phần lớn vi sinh vật tự tổng hợp được toàn bộ 20 amino acid (con người chỉ 11). Vi khuẩn lam, Rhizobium cố định N₂ thành NH₃ (cố định nitrogen).',
+        'Tổng hợp lipid từ acid béo và glycerol; nucleic acid từ nucleotide (dùng năng lượng ATP).',
+        'Phân giải: vi sinh vật dị dưỡng hoại sinh tiết enzyme ra ngoài phân giải chất phức tạp (protein → amino acid; đường đa → đường đơn; lipid → acid béo + glycerol; nucleic acid → nucleotide) rồi hấp thụ, tiếp tục phân giải bằng hô hấp hoặc lên men.',
+      ],
+    },
+    {
+      heading: 'II. Sinh trưởng của quần thể vi khuẩn',
+      paragraphs: [
+        'Sinh trưởng của quần thể vi sinh vật là sự tăng số lượng tế bào trong quần thể. Thời gian thế hệ (g) là thời gian từ khi tế bào sinh ra đến khi phân chia (số tế bào tăng gấp đôi). VD: E. coli g = 20 phút; vi khuẩn lao 12 giờ.',
+      ],
+      formulaBox: {
+        title: 'Số tế bào sau n lần phân chia (điều kiện lí tưởng)',
+        formulas: ['Nₜ = N₀ × 2ⁿ = N₀ × 2^(t/g)'],
+      },
+      bulletPoints: [
+        'Nuôi cấy không liên tục (không bổ sung dinh dưỡng, không lấy sản phẩm) – 4 pha:',
+        'Pha tiềm phát (lag): thích nghi môi trường, tổng hợp vật chất chuẩn bị phân chia.',
+        'Pha luỹ thừa (log): phân chia mạnh, số tế bào tăng theo luỹ thừa, cực đại cuối pha.',
+        'Pha cân bằng: dinh dưỡng giảm, chất độc tăng; số tế bào sinh ra bằng số tế bào chết.',
+        'Pha suy vong: số tế bào giảm do dinh dưỡng cạn kiệt, chất độc tích luỹ.',
+        'Nuôi cấy liên tục: thường xuyên bổ sung dinh dưỡng, loại bỏ sản phẩm → duy trì mật độ cân bằng, năng suất cao (sản xuất vitamin, enzyme, kháng sinh).',
+      ],
+    },
+    {
+      heading: 'III. Các yếu tố ảnh hưởng đến sinh trưởng',
+      bulletPoints: [
+        'Nhiệt độ: ưa lạnh (dưới 15 °C), ưa ấm (20–40 °C), ưa nhiệt (55–65 °C), siêu ưa nhiệt (75–100 °C).',
+        'Độ ẩm, pH (ưa acid, ưa kiềm, ưa trung tính), ánh sáng, áp suất thẩm thấu (ướp muối, ướp đường bảo quản thực phẩm).',
+        'Chất dinh dưỡng và nhân tố sinh trưởng; vi sinh vật khuyết dưỡng / nguyên dưỡng.',
+        'Chất ức chế: phenol, cồn 70–80%, iodine, clo, kim loại nặng, aldehyde, ethylene oxide, kháng sinh.',
+      ],
+      highlightBox: 'Kháng sinh ức chế hoặc tiêu diệt vi khuẩn (ức chế tổng hợp thành tế bào, protein, nucleic acid…). Lạm dụng kháng sinh (dùng không theo chỉ định, tự ý dùng, dùng trong chăn nuôi làm chất kích thích tăng trưởng) gây vi khuẩn kháng thuốc, đa kháng thuốc.',
+    },
+    {
+      heading: 'IV. Các hình thức sinh sản ở vi sinh vật',
+      bulletPoints: [
+        'Phân đôi: phổ biến nhất; vi khuẩn chỉ phân đôi vô tính; trùng giày có thể phân đôi hữu tính (tiếp hợp).',
+        'Bào tử: nấm sinh sản bằng bào tử vô tính hoặc hữu tính (bào tử đính, bào tử tiếp hợp); xạ khuẩn có ngoại bào tử, bào tử đốt. Nội bào tử (Bacillus, Clostridium) có vỏ dày chứa calcium dipicolinate – giúp chống chịu, không phải hình thức sinh sản.',
+        'Nảy chồi: vi khuẩn quang dưỡng màu tía, nấm men; một cá thể mẹ có thể nảy nhiều chồi.',
+      ],
+    },
+  ],
+  core: [
+    'Vi sinh vật tự tổng hợp các đại phân tử từ chất đơn giản; tiết enzyme phân giải chất hữu cơ phức tạp.',
+    'Sinh trưởng quần thể vi khuẩn là tăng số lượng tế bào; nuôi cấy không liên tục có 4 pha.',
+    'Sinh trưởng chịu ảnh hưởng của yếu tố vật lí, hoá học, kháng sinh…',
+    'Ba hình thức sinh sản chính: phân đôi, bào tử, nảy chồi.',
+  ],
+  mcq: [
+    ['Sinh trưởng của quần thể vi sinh vật được hiểu là', ['sự tăng kích thước tế bào', 'sự tăng số lượng tế bào trong quần thể', 'sự tăng khối lượng mỗi tế bào', 'sự hình thành bào tử'], 1, 'Theo SGK.'],
+    ['Trong nuôi cấy không liên tục, số lượng tế bào vi khuẩn tăng nhanh nhất ở pha', ['tiềm phát', 'luỹ thừa', 'cân bằng', 'suy vong'], 1, 'Câu luyện tập 1 trong SGK: pha luỹ thừa.'],
+    ['Ở pha cân bằng, số lượng tế bào vi khuẩn', ['tăng theo luỹ thừa', 'giảm mạnh', 'sinh ra bằng số chết đi', 'chưa phân chia'], 2, 'Lượng tế bào sinh ra bằng lượng tế bào chết đi.'],
+    ['Thời gian thế hệ của E. coli ở điều kiện tối ưu là', ['20 phút', '2 giờ', '12 giờ', '24 giờ'], 0, 'g = 20 phút; vi khuẩn lao 12 giờ.'],
+    ['Từ 10 tế bào E. coli ban đầu, sau 1 giờ ở điều kiện tối ưu (g = 20 phút) sẽ có', ['20 tế bào', '30 tế bào', '60 tế bào', '80 tế bào'], 3, 'n = 60/20 = 3 lần phân chia; Nₜ = 10 × 2³ = 80.'],
+    ['Vi sinh vật ưa ấm sinh trưởng tốt ở khoảng nhiệt độ', ['dưới 15 °C', '20–40 °C', '55–65 °C', '75–100 °C'], 1, 'Theo bảng 21.1.'],
+    ['Ướp muối, ướp đường bảo quản thực phẩm dựa trên ảnh hưởng của yếu tố', ['ánh sáng', 'áp suất thẩm thấu', 'pH', 'nhiệt độ'], 1, 'Áp suất thẩm thấu cao gây co nguyên sinh ở vi sinh vật.'],
+    ['Nội bào tử ở vi khuẩn có vai trò', ['là hình thức sinh sản chính', 'giúp vi khuẩn chống chịu điều kiện bất lợi', 'giúp vi khuẩn di chuyển', 'tổng hợp kháng sinh'], 1, 'Nội bào tử không phải hình thức sinh sản.'],
+    ['Hình thức sinh sản đặc trưng của nấm men là', ['nảy chồi', 'phân đôi hữu tính', 'nội bào tử', 'tiếp hợp'], 0, 'Nảy chồi ở nấm men Saccharomyces cerevisiae, vi khuẩn quang hợp tía.'],
+    ['Vi sinh vật có khả năng cố định N₂ trong khí quyển thành NH₃ là', ['vi khuẩn lam, Rhizobium', 'nấm men', 'E. coli', 'trùng giày'], 0, 'Vi khuẩn lam, vi khuẩn Rhizobium.'],
+  ],
+  tf: [
+    ['Trong nuôi cấy liên tục, môi trường thường xuyên được bổ sung chất dinh dưỡng và loại bỏ sản phẩm trao đổi chất.', true, 'Đúng.'],
+    ['Phần lớn vi sinh vật tự tổng hợp được toàn bộ 20 amino acid, còn con người chỉ tổng hợp được 11 amino acid.', true, 'Đúng theo SGK.'],
+    ['Tự ý dùng kháng sinh khi bị cảm lạnh là việc nên làm để tiết kiệm thời gian.', false, 'Sai. Dùng kháng sinh không theo chỉ định của bác sĩ là nguyên nhân chính gây kháng thuốc.'],
+    ['Vi khuẩn có thể sinh sản bằng phân đôi hữu tính giống trùng giày.', false, 'Sai. Vi khuẩn chỉ phân đôi vô tính.'],
+    ['Nội bào tử thường được tạo thành ở hai chi vi khuẩn Bacillus và Clostridium.', true, 'Đúng.'],
+  ],
+  terms: [
+    ['microbial growth', 'sinh trưởng của vi sinh vật', '/maɪˈkrəʊbiəl ɡrəʊθ/', 'An increase in the number of cells in a population.', 'Sự tăng số lượng tế bào trong quần thể.', 'Microbial growth is measured by counting cells.'],
+    ['generation time', 'thời gian thế hệ', '/ˌdʒenəˈreɪʃn taɪm/', 'The time for a population to double.', 'Thời gian để số tế bào tăng gấp đôi.', 'The generation time of E. coli is 20 minutes.'],
+    ['lag phase', 'pha tiềm phát', '/læɡ feɪz/', 'Cells adapt to the medium and prepare to divide.', 'Tế bào thích nghi, chuẩn bị phân chia.', 'There is no increase in cell number in the lag phase.'],
+    ['log (exponential) phase', 'pha luỹ thừa', '/lɒɡ feɪz/', 'Cells divide fastest; numbers increase exponentially.', 'Tế bào phân chia mạnh nhất, tăng theo luỹ thừa.', 'Bacteria grow fastest in the log phase.'],
+    ['stationary phase', 'pha cân bằng', '/ˈsteɪʃənri feɪz/', 'The number of new cells equals the number of dying cells.', 'Số tế bào sinh ra bằng số tế bào chết.', 'Nutrients run low in the stationary phase.'],
+    ['death phase', 'pha suy vong', '/deθ feɪz/', 'The number of cells decreases.', 'Số lượng tế bào giảm dần.', 'Toxic waste causes the death phase.'],
+    ['batch culture', 'nuôi cấy không liên tục', '/bætʃ ˈkʌltʃə/', 'A culture with no added nutrients or removed waste.', 'Nuôi cấy không bổ sung dinh dưỡng, không lấy sản phẩm.', 'A batch culture shows four growth phases.'],
+    ['continuous culture', 'nuôi cấy liên tục', '/kənˈtɪnjuəs ˈkʌltʃə/', 'A culture where nutrients are added and waste removed regularly.', 'Nuôi cấy thường xuyên bổ sung dinh dưỡng, loại sản phẩm.', 'Antibiotics are produced by continuous culture.'],
+    ['antibiotic', 'kháng sinh', '/ˌæntibaɪˈɒtɪk/', 'A substance that inhibits or kills bacteria.', 'Chất ức chế hoặc tiêu diệt vi khuẩn.', 'Only use antibiotics prescribed by a doctor.'],
+    ['antibiotic resistance', 'kháng kháng sinh', '/ˌæntibaɪˈɒtɪk rɪˈzɪstəns/', 'Bacteria no longer killed by an antibiotic.', 'Vi khuẩn không còn bị kháng sinh tiêu diệt.', 'Misuse of antibiotics causes antibiotic resistance.'],
+    ['binary fission', 'phân đôi', '/ˈbaɪnəri ˈfɪʃn/', 'One cell divides into two identical cells.', 'Một tế bào chia thành hai tế bào giống nhau.', 'Bacteria reproduce by binary fission.'],
+    ['budding', 'nảy chồi', '/ˈbʌdɪŋ/', 'A new individual grows out from one side of the parent.', 'Cá thể con mọc ra từ một phía cá thể mẹ.', 'Yeast reproduces by budding.'],
+    ['endospore', 'nội bào tử', '/ˈendəʊspɔː/', 'A thick-walled resistant structure formed inside some bacteria.', 'Cấu trúc vỏ dày chống chịu hình thành bên trong vi khuẩn.', 'Bacillus forms endospores in harsh conditions.'],
+  ],
+};
