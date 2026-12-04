@@ -7,7 +7,7 @@ const parts: ModelDef['parts'] = [
   { id: 'donor', nameVi: 'Tế bào tuyến vú (cừu A)', nameEn: 'Mammary cell (sheep A)', ipa: '/ˈmæməri sel/', color: '#f472b6', stages: [0], descVi: 'Lấy nhân của tế bào tuyến vú cừu cái A.', descEn: 'The nucleus is taken from a mammary gland cell of ewe A.' },
   { id: 'egg', nameVi: 'Tế bào trứng đã loại nhân (cừu B)', nameEn: 'Enucleated egg (sheep B)', ipa: '/ɪˈnjuːklieɪtɪd eɡ/', color: '#fde68a', stages: [0], descVi: 'Loại bỏ nhân tế bào trứng của cừu cái B rồi chuyển nhân tế bào tuyến vú vào.', descEn: 'The egg of ewe B has its nucleus removed, and the mammary nucleus is inserted.' },
   { id: 'embryo', nameVi: 'Phôi', nameEn: 'Embryo', ipa: '/ˈembriəʊ/', color: '#fb923c', stages: [0], descVi: 'Tế bào trứng chuyển nhân phát triển thành phôi rồi được cấy vào tử cung cừu C.', descEn: 'The egg with the new nucleus develops into an embryo implanted into ewe C.' },
-  { id: 'clone', nameVi: 'Cừu nhân bản (Dolly)', nameEn: 'Cloned sheep (Dolly)', ipa: '/kləʊnd ʃiːp/', color: '#e2e8f0', stages: [0], descVi: 'Cừu Dolly (1996) – động vật có vú nhân bản đầu tiên; giống cừu A về kiểu gene. Ở Việt Nam đã nhân bản thành công lợn Ỉ.', descEn: 'Dolly (1996), the first cloned mammal, is genetically identical to sheep A.' },
+  { id: 'clone', nameVi: 'Cừu nhân bản (Dolly)', nameEn: 'Cloned sheep (Dolly)', ipa: '/kləʊnd ʃiːp/', color: '#e2e8f0', stages: [0], descVi: 'Cừu Dolly (1996) – động vật có vú nhân bản đầu tiên; mặt trắng giống cừu A (cho nhân), không giống cừu B/C mặt đen, vì kiểu gene lấy từ cừu A. Ở Việt Nam đã nhân bản thành công lợn Ỉ.', descEn: 'Dolly (1996), the first cloned mammal, is genetically identical to sheep A.' },
   { id: 'stem', nameVi: 'Tế bào gốc', nameEn: 'Stem cell', ipa: '/stem sel/', color: '#22d3ee', stages: [1], descVi: 'Có thể phân chia và biệt hoá thành nhiều loại tế bào. Tế bào gốc phôi (vạn năng) → mọi loại tế bào; tế bào gốc trưởng thành (đa tiềm năng) → một số loại.', descEn: 'It can divide and differentiate into many cell types: embryonic stem cells into all types, adult ones into some.' },
   { id: 'neuron', nameVi: 'Tế bào thần kinh', nameEn: 'Nerve cell', ipa: '/nɜːv sel/', color: '#a78bfa', stages: [1], descVi: 'Liệu pháp tế bào gốc kì vọng chữa tổn thương tế bào thần kinh, bệnh parkinson.', descEn: 'Stem-cell therapy aims to repair damaged nerve cells, e.g. in Parkinson’s disease.' },
   { id: 'blood', nameVi: 'Tế bào máu', nameEn: 'Blood cells', ipa: '/blʌd selz/', color: '#ef4444', stages: [1], descVi: 'Tế bào gốc tuỷ xương được nuôi cấy rồi truyền lại để tái tạo tế bào máu, chữa ung thư máu.', descEn: 'Bone-marrow stem cells are grown and returned to rebuild blood cells.' },
@@ -21,10 +21,21 @@ const parts: ModelDef['parts'] = [
 
 const Sheep: React.FC<{ p: V3; s?: number; c?: string; face?: string }> = ({ p, s = 1, c = '#f1f5f9', face = '#1e293b' }) => (
   <group position={p} scale={s}>
-    <Ball r={0.45} c={c} s={[1.4, 0.9, 0.9]} />
-    <Ball p={[0.62, 0.22, 0]} r={0.2} c={face} s={[1.3, 1, 0.9]} />
-    {[[-0.35, -0.12], [0.35, -0.12], [-0.35, 0.12], [0.35, 0.12]].map(([x, z], i) => (
-      <Cyl key={i} p={[x, -0.5, z]} rt={0.05} h={0.4} c={face} />
+    {/* Thân lông xù */}
+    <Ball r={0.45} c={c} s={[1.4, 0.95, 0.95]} />
+    {[[-0.4, 0.28, 0.15], [-0.05, 0.4, -0.1], [0.3, 0.32, 0.18], [-0.25, 0.05, 0.38], [0.15, -0.05, -0.38]].map((q, i) => (
+      <Ball key={i} p={q as V3} r={0.2} c={c} />
+    ))}
+    {/* Đầu: mặt trắng hoặc đen rõ ràng + tai + mõm + mắt */}
+    <Ball p={[0.72, 0.26, 0]} r={0.28} c={face} s={[1.25, 1.05, 0.92]} />
+    <Ball p={[0.98, 0.13, 0]} r={0.14} c={face} s={[1.2, 0.8, 0.8]} />
+    <Ball p={[0.58, 0.34, 0.24]} r={0.11} c={face} s={[0.7, 0.45, 1.4]} />
+    <Ball p={[0.58, 0.34, -0.24]} r={0.11} c={face} s={[0.7, 0.45, 1.4]} />
+    <Ball p={[0.82, 0.32, 0.13]} r={0.035} c="#f8fafc" seg={8} />
+    <Ball p={[0.82, 0.32, -0.13]} r={0.035} c="#f8fafc" seg={8} />
+    <Ball p={[0.62, 0.48, 0]} r={0.14} c={c} />
+    {[[-0.35, -0.14], [0.35, -0.14], [-0.35, 0.14], [0.35, 0.14]].map(([x, z], i) => (
+      <Cyl key={i} p={[x, -0.52, z]} rt={0.05} h={0.42} c={face} />
     ))}
   </group>
 );
@@ -34,9 +45,9 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
     {/* Nhân bản vô tính */}
     <Damp s={stage === 0 ? 1 : 0}>
       <Sheep p={[-3.0, 1.3, 0]} s={0.75} face="#f8fafc" />
-      <Tag show={stage === 0} p={[-3.0, 2.1, 0]} tone="slate">Cừu A</Tag>
+      <Tag show={stage === 0} p={[-3.0, 2.15, 0]} tone="slate">Cừu A · mặt trắng (cho nhân)</Tag>
       <Sheep p={[-3.0, -1.3, 0]} s={0.75} face="#0f172a" />
-      <Tag show={stage === 0} p={[-3.0, -0.5, 0]} tone="slate">Cừu B</Tag>
+      <Tag show={stage === 0} p={[-3.0, -0.45, 0]} tone="slate">Cừu B · mặt đen (cho trứng)</Tag>
       <Part id="donor">
         <Ball p={[-1.6, 1.0, 0]} r={0.35} c="#f472b6" o={0.6} />
         <Ball p={[-1.6, 1.0, 0]} r={0.14} c="#7c3aed" />
@@ -57,11 +68,12 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
       </Part>
       <Arrow a={[0.55, 0, 0]} b={[1.4, 0, 0]} c="#fb923c" />
       <Sheep p={[2.0, -0.95, 0]} s={0.75} face="#0f172a" c="#cbd5e1" />
-      <Tag show={stage === 0} p={[2.0, -1.8, 0]} tone="slate">Cừu C mang thai hộ</Tag>
+      <Tag show={stage === 0} p={[2.0, -1.85, 0]} tone="slate">Cừu C · mặt đen (mang thai hộ)</Tag>
       <Arrow a={[2.4, -0.2, 0]} b={[2.8, 0.55, 0]} c="#e2e8f0" />
       <Part id="clone">
         <Bob amp={0.06}><Sheep p={[3.1, 1.2, 0]} s={0.7} face="#f8fafc" /></Bob>
       </Part>
+      <Tag show={stage === 0} p={[3.1, 0.45, 0]} tone="emerald">Dolly · mặt trắng giống cừu A</Tag>
     </Damp>
 
     {/* Tế bào gốc */}

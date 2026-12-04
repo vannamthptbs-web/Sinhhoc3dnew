@@ -21,6 +21,20 @@ const parts: ModelDef['parts'] = [
 
 const Mito: React.FC<{ full: boolean }> = ({ full }) => {
   const cristae = useMemo(() => Array.from({ length: 7 }, (_, i) => -1.2 + i * 0.4), []);
+  // Màng trong MỘT khối liền gấp nếp vào trong tạo mào (cristae) – không phải tấm rời
+  const innerGeo = useMemo(() => {
+    const pts: THREE.Vector2[] = [];
+    const folds = 6;
+    for (let i = 0; i <= 120; i++) {
+      const u = i / 120; // dọc trục ti thể
+      const x = -1.95 + u * 3.9;
+      const endTaper = Math.sin(Math.min(1, Math.min(u, 1 - u) * 4) * Math.PI / 2);
+      const fold = 0.5 + 0.5 * Math.cos(u * folds * Math.PI * 2); // 1 ở vành ngoài, 0 ở đáy nếp gấp
+      const r = (0.28 + 0.52 * fold) * Math.max(0.12, endTaper);
+      pts.push(new THREE.Vector2(Math.max(0.03, r), x));
+    }
+    return new THREE.LatheGeometry(pts, 40);
+  }, []);
   return (
     <group>
       <Part id="mito_outer">
@@ -30,9 +44,9 @@ const Mito: React.FC<{ full: boolean }> = ({ full }) => {
         </mesh>
       </Part>
       <Part id="cristae">
-        {cristae.map((x, i) => (
-          <BoxM key={i} p={[x, i % 2 ? 0.2 : -0.2, 0]} s={[0.07, 1.25, 1.2]} c="#ef4444" o={0.85} />
-        ))}
+        <mesh geometry={innerGeo} rotation={[0, 0, Math.PI / 2]}>
+          <M c="#ef4444" o={0.6} side={THREE.DoubleSide} />
+        </mesh>
         {full && cristae.map((x, i) => <Flow key={`f${i}`} path={[[x + 0.06, -0.6, 0.3], [x + 0.06, 0, 0.35], [x + 0.06, 0.6, 0.3]]} n={2} c="#fde047" r={0.04} speed={0.5} offset={i * 0.2} />)}
       </Part>
       {full && (
