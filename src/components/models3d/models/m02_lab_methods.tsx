@@ -16,6 +16,7 @@ const STEPS = [
 
 const parts: ModelDef['parts'] = [
   { id: 'microscope', nameVi: 'Kính hiển vi quang học', nameEn: 'Light microscope', ipa: '/laɪt ˈmaɪkrəskəʊp/', color: '#e2e8f0', stages: EQUIP, descVi: 'Dùng nguồn sáng điện hay ánh sáng mặt trời; phóng đại tối đa 1 500 lần, độ phân giải khoảng 200 nm. (Kính hiển vi điện tử dùng chùm electron, phóng đại tới 50 triệu lần.)', descEn: 'Uses electric light or sunlight; up to 1,500× magnification and about 200 nm resolution.' },
+  { id: 'eyepiece', nameVi: 'Thị kính', nameEn: 'Eyepiece', ipa: '/ˈaɪpiːs/', color: '#38bdf8', stages: EQUIP, descVi: 'Thấu kính ở đầu trên của ống kính, nơi mắt nhìn vào để quan sát mẫu vật (thường 10x).', descEn: 'The lens at the top of the tube that you look through (usually 10×).' },
   { id: 'objective', nameVi: 'Vật kính', nameEn: 'Objective lens', ipa: '/əbˈdʒektɪv lenz/', color: '#fbbf24', stages: EQUIP, descVi: 'Thấu kính gần mẫu vật (10x, 40x, 100x); khi quan sát dùng vật kính nhỏ trước rồi mới chuyển sang lớn.', descEn: 'The lens near the specimen (10×, 40×, 100×); start with low power, then switch to high power.' },
   { id: 'stage', nameVi: 'Bàn kính', nameEn: 'Stage', ipa: '/steɪdʒ/', color: '#64748b', stages: EQUIP, descVi: 'Nơi đặt tiêu bản (lam kính) để quan sát.', descEn: 'Where the slide is placed for observation.' },
   { id: 'slide', nameVi: 'Tiêu bản (lam kính)', nameEn: 'Slide', ipa: '/slaɪd/', color: '#7dd3fc', stages: EQUIP, descVi: 'Mẫu mô cắt lát đủ mỏng hoặc tiêu bản tươi NST (cố định, nhuộm, dầm ép) để quan sát dưới kính hiển vi.', descEn: 'A thin section or squash preparation placed on glass for viewing under the microscope.' },
@@ -32,6 +33,11 @@ const Microscope: React.FC = () => (
       <Rod a={[-0.3, 0.15, -0.2]} b={[-0.3, 1.6, -0.2]} r={0.09} c="#cbd5e1" />
       <Rod a={[-0.3, 1.6, -0.2]} b={[0.05, 1.9, -0.1]} r={0.08} c="#cbd5e1" />
       <Cyl p={[0.08, 2.15, -0.05]} rt={0.09} h={0.5} c="#94a3b8" rot={[0, 0, -0.35]} />
+    </Part>
+    <Part id="eyepiece">
+      <Cyl p={[0.17, 2.42, -0.05]} rt={0.11} h={0.22} c="#38bdf8" rot={[0, 0, -0.35]} />
+      <Cyl p={[0.21, 2.52, -0.05]} rt={0.13} h={0.06} c="#0c4a6e" rot={[0, 0, -0.35]} />
+      <Ball p={[0.22, 2.56, -0.05]} r={0.07} c="#bae6fd" s={[1, 0.45, 1]} />
       <Cyl p={[0.18, 1.62, 0]} rt={0.15} h={0.35} c="#cbd5e1" />
       <Ball p={[0.15, 0.35, 0]} r={0.12} c="#fef08a" />
     </Part>
@@ -77,11 +83,16 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           <Ball p={[-0.17, 1.1, 0]} r={0.09} c="#f472b6" />
         </Part>
       </group>
-      <group position={[2.0, 0.08, 0.6]}>
+      <group position={[2.05, 0.62, 0.65]}>
         <Part id="magnifier">
-          <Ring p={[0, 0.25, 0]} R={0.22} r={0.04} c="#a3e635" rot={[Math.PI / 2 - 0.3, 0, 0]} />
-          <Cyl p={[0, 0.25, 0]} rt={0.21} h={0.02} c="#e0f2fe" o={0.45} rot={[-0.3, 0, 0]} />
-          <Rod a={[0.15, 0.08, 0.15]} b={[0.45, -0.05, 0.45]} r={0.04} c="#3f6212" />
+          <Ring R={0.36} r={0.05} c="#65a30d" />
+          <mesh>
+            <circleGeometry args={[0.34, 36]} />
+            <M c="#e0f2fe" o={0.4} />
+          </mesh>
+          <Ball p={[-0.1, 0.12, 0.02]} r={0.05} c="#ffffff" o={0.8} s={[1.6, 0.5, 0.2]} />
+          <Rod a={[0.25, -0.25, 0]} b={[0.62, -0.62, 0]} r={0.055} c="#3f6212" />
+          <Ball p={[0.64, -0.64, 0]} r={0.07} c="#365314" />
         </Part>
       </group>
     </Damp>
@@ -103,13 +114,14 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
       <Flow path={[[-2.5, 0.6, 0.6], [-0.5, 1.3, 0.6], [1.5, 2.0, 0.6], [2.5, 2.4, 0.6]]} n={5} c="#fde047" r={0.06} speed={0.18} />
     </Damp>
 
-    <Label id="microscope" p={[-2.4, 3.3, 0]} />
-    <Label id="objective" p={[-0.9, 1.85, 0.4]} />
-    <Label id="stage" p={[-2.1, 1.25, 0.6]} />
-    <Label id="slide" p={[-1.0, 1.4, 0.7]} />
+    <Label id="microscope" p={[-1.35, 3.35, 0]} anchor={[-1.37, 2.6, 0]} />
+    <Label id="eyepiece" p={[-2.75, 2.85, 0.3]} anchor={[-1.45, 2.45, 0]} />
+    <Label id="objective" p={[-0.45, 1.5, 0.4]} anchor={[-1.35, 0.95, 0.1]} />
+    <Label id="stage" p={[-2.7, 0.85, 0.5]} anchor={[-1.85, 0.38, 0.25]} />
+    <Label id="slide" p={[-0.45, 0.75, 0.7]} anchor={[-1.3, 0.45, 0.1]} />
     <Label id="centrifuge" p={[0.9, 1.25, 0.2]} />
     <Label id="pipette" p={[2.0, 1.55, -0.4]} />
-    <Label id="magnifier" p={[2.2, 0.75, 0.9]} />
+    <Label id="magnifier" p={[2.15, 1.45, 0.8]} anchor={[2.05, 0.85, 0.65]} />
     {STEPS.map((s, i) => (
       <Label key={s.id} id={s.id} p={[-2.5 + i * 1.0, 0.2 + i * 0.35 + 0.75, 0.5]} />
     ))}

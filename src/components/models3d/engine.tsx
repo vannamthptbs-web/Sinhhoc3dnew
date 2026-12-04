@@ -749,6 +749,75 @@ interface ShellProps {
   onQuizFinish?: (correct: number, total: number) => void;
 }
 
+/** Tự fit khung hình theo bounding box của mô hình (+ lề cho nhãn) để vật/nhãn không bị cắt ở camera mặc định.
+ *  Chỉ lùi camera ra xa hơn vị trí tác giả đã đặt (không tiến gần hơn), giữ nguyên hướng nhìn. */
+const AutoFitCamera: React.FC<{
+  groupRef: React.RefObject<THREE.Group | null>;
+  stage: number;
+  defCamera: [number, number, number];
+  fov: number;
+  controlsRef: React.RefObject<any>;
+}> = ({ groupRef, stage, defCamera, fov, controlsRef }) => {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const fit = () => {
+      const g = groupRef.current;
+      if (!g || size.width < 50) return;
+      const box = new THREE.Box3();
+      let has = false;
+      g.traverse(o => {
+        const mesh = o as THREE.Mesh;
+        if (mesh.isMesh && mesh.geometry && mesh.visible) {
+          // bỏ qua vật đã thu nhỏ về 0 (giai đoạn khác)
+          const sc = new THREE.Vector3();
+          mesh.getWorldScale(sc);
+          if (Math.abs(sc.x) < 0.02) return;
+          mesh.geometry.computeBoundingBox();
+          if (!mesh.geometry.boundingBox) return;
+          const b = mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
+          // bỏ qua hộp quá lớn bất thường (mặt nền trang trí)
+          const sz = b.getSize(new THREE.Vector3());
+          if (sz.x > 30 || sz.y > 30) return;
+          box.union(b);
+          has = true;
+        }
+      });
+      if (!has || box.isEmpty()) return;
+      const center = box.getCenter(new THREE.Vector3());
+      const dims = box.getSize(new THREE.Vector3());
+      // lề cho nhãn HTML quanh mô hình
+      const w = dims.x + 2.4;
+      const h = dims.y + 2.0;
+      const aspect = size.width / size.height;
+      const vFov = (fov * Math.PI) / 180;
+      const distH = h / 2 / Math.tan(vFov / 2);
+      const distW = w / 2 / (Math.tan(vFov / 2) * aspect);
+      const needed = Math.max(distH, distW) + dims.z / 2;
+      const defDist = Math.hypot(defCamera[0], defCamera[1], defCamera[2]);
+      const dist = Math.min(17, Math.max(defDist, needed));
+      const dir = new THREE.Vector3(defCamera[0], defCamera[1], defCamera[2]).normalize();
+      // tâm nhìn: giữ gần gốc nhưng dịch theo tâm mô hình nếu lệch nhiều
+      const target = center.clone();
+      target.x = THREE.MathUtils.clamp(target.x, -1.2, 1.2);
+      target.y = THREE.MathUtils.clamp(target.y, -1.0, 1.0);
+      target.z = 0;
+      camera.position.copy(target).add(dir.multiplyScalar(dist));
+      const ctrl = controlsRef.current;
+      if (ctrl) {
+        ctrl.target.copy(target);
+        ctrl.update();
+      } else {
+        camera.lookAt(target);
+      }
+    };
+    const t1 = setTimeout(fit, 450);
+    const t2 = setTimeout(fit, 1400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, size.width, size.height]);
+  return null;
+};
+
 export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -810,6 +879,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const [voiceGender, setVoiceGender] = useVoiceGender();
   const voiceInfo = useVoiceInfo(voiceGender);
   const controlsRef = useRef<any>(null);
+  const sceneGroupRef = useRef<THREE.Group>(null);
 
   // Quiz
   const [quiz, setQuiz] = useState<{
@@ -1095,8 +1165,17 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                     <StudioLighting theme={visualTheme} />
                     <BioStageDecor theme={visualTheme} showGrid={showGrid} />
                     <Suspense fallback={null}>
-                      <def.Scene stage={stage} />
+                      <group ref={sceneGroupRef}>
+                        <def.Scene stage={stage} />
+                      </group>
                     </Suspense>
+                    <AutoFitCamera
+                      groupRef={sceneGroupRef}
+                      stage={stage}
+                      defCamera={def.camera || [0, 1.5, 7]}
+                      fov={def.fov || 44}
+                      controlsRef={controlsRef}
+                    />
                     <OrbitControls
                       ref={controlsRef}
                       makeDefault

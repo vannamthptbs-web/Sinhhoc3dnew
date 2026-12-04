@@ -24,7 +24,21 @@ export const ModelLoader: React.FC<Props> = ({ modelId, onQuizFinish }) => {
     }
     loader()
       .then(m => alive && setDef(m.default))
-      .catch(e => alive && setError(String(e?.message || e)));
+      .catch(e => {
+        const msg = String(e?.message || e);
+        // Tab cũ sau deploy: module mô hình cũ không còn -> tự tải lại trang một lần
+        if (/Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(msg)) {
+          try {
+            const last = Number(sessionStorage.getItem('chunk-reload-at') || 0);
+            if (Date.now() - last >= 60_000) {
+              sessionStorage.setItem('chunk-reload-at', String(Date.now()));
+              window.location.reload();
+              return;
+            }
+          } catch { /* bỏ qua */ }
+        }
+        if (alive) setError(msg);
+      });
     return () => {
       alive = false;
     };
@@ -38,8 +52,10 @@ export const ModelLoader: React.FC<Props> = ({ modelId, onQuizFinish }) => {
     );
   if (!def)
     return (
-      <div className="h-[520px] rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 text-sm gap-2">
-        <Loader2 className="h-5 w-5 animate-spin" /> Đang tải mô hình 3D…
+      <div className="h-[520px] rounded-2xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center text-slate-300 text-sm gap-3" role="status" aria-live="polite">
+        <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
+        <span className="font-semibold">Đang tải mô hình 3D…</span>
+        <span className="text-xs text-slate-400">Chờ một chút, mô hình sẽ hiện ngay khi tải xong.</span>
       </div>
     );
   return <ModelShell def={def} onQuizFinish={onQuizFinish} />;

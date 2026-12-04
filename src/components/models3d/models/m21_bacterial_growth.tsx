@@ -15,7 +15,7 @@ const parts: ModelDef['parts'] = [
   { id: 'continuous', nameVi: 'Nuôi cấy liên tục', nameEn: 'Continuous culture', ipa: '/kənˈtɪnjuəs ˈkʌltʃə/', color: '#0ea5e9', stages: [1], descVi: 'Thường xuyên bổ sung dinh dưỡng, loại bỏ sản phẩm → mật độ vi sinh vật giữ ở mức cân bằng, năng suất cao (sản xuất vitamin, enzyme, kháng sinh).', descEn: 'Nutrients are added and waste removed so the population stays at a productive level.' },
   { id: 'budding', nameVi: 'Nảy chồi (nấm men)', nameEn: 'Budding (yeast)', ipa: '/ˈbʌdɪŋ/', color: '#fde68a', stages: [2], descVi: 'Cá thể con hình thành ở một phía cá thể mẹ rồi tách ra; một cá thể mẹ có thể nảy nhiều chồi.', descEn: 'A new cell grows from one side of the parent and separates; one parent can form many buds.' },
   { id: 'spores', nameVi: 'Bào tử (vi nấm)', nameEn: 'Spores (mould)', ipa: '/spɔːz/', color: '#64748b', stages: [2], descVi: 'Nấm sinh sản bằng bào tử vô tính hoặc hữu tính (bào tử đính, bào tử tiếp hợp…).', descEn: 'Fungi reproduce by asexual or sexual spores.' },
-  { id: 'endospore', nameVi: 'Nội bào tử (bacillus)', nameEn: 'Endospore', ipa: '/ˈendəʊspɔː/', color: '#a855f7', stages: [2], descVi: 'Vỏ dày chứa calcium dipicolinate, giúp vi khuẩn sống tiềm sinh khi điều kiện bất lợi; KHÔNG phải hình thức sinh sản.', descEn: 'A thick-walled resistant form that helps bacteria survive harsh conditions; not a way of reproducing.' },
+  { id: 'endospore', nameVi: 'Nội bào tử (Bacillus)', nameEn: 'Endospore', ipa: '/ˈendəʊspɔː/', color: '#a855f7', stages: [2], descVi: 'Vỏ dày chứa calcium dipicolinate, giúp vi khuẩn sống tiềm sinh khi điều kiện bất lợi; KHÔNG phải hình thức sinh sản.', descEn: 'A thick-walled resistant form that helps bacteria survive harsh conditions; not a way of reproducing.' },
 ];
 
 const Rod2: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => <Caps p={p} len={0.32 * s} r={0.11 * s} c="#38bdf8" rot={[0, 0, Math.PI / 2]} />;
@@ -84,7 +84,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         <Part id="stationary"><Tube pts={seg(0.5, 0.76)} r={0.07} c="#f59e0b" /></Part>
         <Part id="death"><Tube pts={seg(0.75, 1)} r={0.07} c="#ef4444" /></Part>
         <Part id="continuous">
-          <group position={[2.4, 2.3, 0]} scale={0.5}>
+          <group position={[2.4, 1.95, 0]} scale={0.5}>
             <Cyl rt={0.7} h={1.4} c="#0ea5e9" o={0.35} />
             <Flow path={[[-1.6, 0.6, 0], [-0.8, 0.6, 0], [-0.3, 0.3, 0]]} n={3} c="#86efac" r={0.09} speed={0.4} />
             <Flow path={[[0.3, -0.3, 0], [0.9, -0.6, 0], [1.6, -0.6, 0]]} n={3} c="#fca5a5" r={0.09} speed={0.4} />
@@ -130,7 +130,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Label id="log" p={[-0.9, 0.2, 0]} />
       <Label id="stationary" p={[0.9, 1.75, 0]} />
       <Label id="death" p={[2.6, 0.85, 0]} />
-      <Label id="continuous" p={[2.4, 3.1, 0]} />
+      <Label id="continuous" p={[2.4, 2.75, 0]} anchor={[2.4, 2.3, 0]} />
       <Label id="budding" p={[-2.4, 1.2, 0]} />
       <Label id="spores" p={[0, 1.15, 0]} />
       <Label id="endospore" p={[2.4, 0.8, 0]} />
@@ -150,7 +150,7 @@ const def: ModelDef = {
     { titleVi: 'Nảy chồi, bào tử và nội bào tử', titleEn: 'Budding, spores and endospores', descVi: 'Ba hình thức sinh sản chính: phân đôi, bào tử, nảy chồi. Nội bào tử chỉ giúp vi khuẩn chống chịu, không phải sinh sản.', descEn: 'Three main ways: fission, spores and budding. Endospores help survival but are not reproduction.' },
   ],
   Scene,
-  camera: [0, 0.3, 8],
+  camera: [0, 0.3, 9.2],
   autoRotate: false,
 };
 export default def;

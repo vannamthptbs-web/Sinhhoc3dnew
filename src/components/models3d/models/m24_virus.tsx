@@ -189,19 +189,19 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Tag show={stage === 0} p={[3.1, -1.35, 0]} tone="slate">Hỗn hợp – thể thực khuẩn</Tag>
 
       {/* Thành phần chung: mọi virus đều có lõi nucleic acid + vỏ capsid */}
-      <Tag show={stage === 0} p={[0.05, 1.85, 0]} tone="sky">Mọi virus đều có: lõi nucleic acid + vỏ capsid</Tag>
-      <Label id="genome" p={[-3.0, 1.25, 0]} />
-      <Label id="capsid" p={[-3.0, -0.98, 0]} />
-      <Label id="capsid" p={[-1.0, 1.05, 0]} />
-      <Label id="genome" p={[-1.0, -0.98, 0]} />
-      <Label id="fibre" p={[-2.05, 0.3, 0.3]} />
-      <Label id="capsid" p={[1.1, -0.98, 0]} />
-      <Label id="genome" p={[0.1, 0.3, 0.35]} />
-      <Label id="capsid" p={[3.45, 1.6, 0]} />
-      <Label id="genome" p={[2.15, 0.95, 0.3]} />
-      <Label id="envelope" p={[1.1, 1.3, 0]} />
-      <Label id="spikes" p={[2.0, 0.35, 0.3]} />
-      <Label id="tail" p={[3.95, -0.6, 0]} />
+      <Tag show={stage === 0} p={[-0.2, 2.4, 0]} tone="sky">Mọi virus đều có: lõi nucleic acid + vỏ capsid</Tag>
+      <Label id="genome" p={[-3.55, 1.3, 0]} anchor={[-3.05, 0.7, 0]} />
+      <Label id="capsid" p={[-3.55, -0.75, 0]} anchor={[-3.15, -0.35, 0]} />
+      <Label id="capsid" p={[-1.45, 1.5, 0]} anchor={[-1.05, 0.6, 0]} />
+      <Label id="genome" p={[-1.0, -1.0, 0]} anchor={[-1.0, -0.35, 0]} />
+      <Label id="fibre" p={[-2.35, 0.8, 0.3]} anchor={[-1.55, 0.35, 0.2]} />
+      <Label id="capsid" p={[0.55, -1.05, 0]} anchor={[0.95, -0.35, 0]} />
+      <Label id="genome" p={[-0.1, 0.85, 0.35]} anchor={[0.78, 0.18, 0.2]} />
+      <Label id="capsid" p={[3.9, 1.75, 0]} anchor={[3.3, 1.0, 0]} />
+      <Label id="genome" p={[2.25, 1.35, 0.3]} anchor={[2.95, 0.75, 0.1]} />
+      <Label id="envelope" p={[0.95, 1.85, 0]} anchor={[1.2, 0.62, 0]} />
+      <Label id="spikes" p={[2.25, 0.15, 0.3]} anchor={[1.75, 0.25, 0.2]} />
+      <Label id="tail" p={[4.15, -0.55, 0]} anchor={[3.45, -0.35, 0]} />
       <Label id="bacterium" p={[-2.1, -1.2, 0]} />
       <Label id="phage" p={[1.25, 2.4, 0]} />
       <Label id="viral_dna" p={stage === 2 ? [-0.6, 0.55, 0.2] : [-1.5, -0.9, 0.3]} />
@@ -228,7 +228,7 @@ const def: ModelDef = {
     { titleVi: 'Chu kì tiềm tan', titleEn: 'Lysogenic cycle', descVi: 'DNA virus tích hợp vào hệ gene tế bào chủ, nhân lên cùng sự phân chia của tế bào; khi gặp stress, DNA virus tách ra, gene được biểu hiện → chuyển sang sinh tan.', descEn: 'Viral DNA joins the host genome and is copied with it; under stress it leaves and the lytic cycle begins.' },
   ],
   Scene,
-  camera: [0, 0.6, 8],
+  camera: [0.2, 0.6, 9.6],
   autoRotate: false,
 };
 export default def;
