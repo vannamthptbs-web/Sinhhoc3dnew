@@ -15,6 +15,14 @@ export type AppView =
   | 'live_battle'
   | 'student_assignments';
 
+/** Link hash thật cho một màn hình (copy/mở tab mới được) */
+export function hrefFor(view: AppView, params?: { topicId?: string; tab?: string }): string {
+  if (view === 'topic_detail' && params?.topicId) {
+    return `#/topic_detail/${params.topicId}/${params.tab || 'interactive'}`;
+  }
+  return `#/${view}`;
+}
+
 interface NavigationContextType {
   currentView: AppView;
   selectedTopicId: string | null;

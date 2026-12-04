@@ -336,7 +336,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
           <button
             onClick={onClose}
             className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-          >
+           aria-label="Đóng">
             <X className="h-5 w-5" />
           </button>
         </div>

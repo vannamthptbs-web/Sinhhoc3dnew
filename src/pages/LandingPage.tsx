@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigation } from '../hooks/useNavigation';
+import { useNavigation, hrefFor } from '../hooks/useNavigation';
 import { useAuth } from '../hooks/useAuth';
 import { ModelLoader } from '../components/models3d/ModelLoader';
 import { LESSONS, CHAPTERS, TOTAL_TERMS } from '../data/bio10';
@@ -51,7 +51,7 @@ const PARTS = [
 ];
 
 export const LandingPage: React.FC = () => {
-  const { navigate, openJoinClassModal, openTopic } = useNavigation();
+  const { openJoinClassModal } = useNavigation();
   const { user, role } = useAuth();
 
   return (
@@ -80,14 +80,14 @@ export const LandingPage: React.FC = () => {
 
             {/* Core Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={() => navigate('knowledge_map')}
+              <a
+                href={hrefFor('knowledge_map')}
                 className="px-6 py-3.5 rounded-2xl font-bold text-sm text-white bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-600 hover:to-cyan-700 shadow-lg shadow-sky-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>Bản đồ {LESSONS.length} bài học</span>
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </a>
 
               <button
                 onClick={openJoinClassModal}
@@ -98,12 +98,12 @@ export const LandingPage: React.FC = () => {
               </button>
 
               {!user && (
-                <button
-                  onClick={() => navigate('login')}
+                <a
+                  href={hrefFor('login')}
                   className="px-5 py-3.5 rounded-2xl font-bold text-sm text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition-all"
                 >
                   Đăng nhập
-                </button>
+                </a>
               )}
             </div>
 
@@ -159,9 +159,9 @@ export const LandingPage: React.FC = () => {
               </div>
               <div className="space-y-2 flex-1">
                 {LESSONS.filter(l => part.chapters.includes(l.chapter)).map(l => (
-                  <button
+                  <a
                     key={l.id}
-                    onClick={() => openTopic(l.id)}
+                    href={hrefFor('topic_detail', { topicId: l.id })}
                     className="w-full text-left text-xs font-semibold text-slate-700 hover:text-sky-700 bg-slate-50 hover:bg-sky-50/70 px-3.5 py-2.5 rounded-xl border border-slate-200/80 hover:border-sky-200 flex items-center justify-between gap-2 group transition-all"
                   >
                     <span>
@@ -169,7 +169,7 @@ export const LandingPage: React.FC = () => {
                       <span className="block text-[10px] font-medium text-slate-400 italic">{l.titleEn}</span>
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-sky-600 transition-colors" />
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>
@@ -221,12 +221,12 @@ export const LandingPage: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <button
-                onClick={() => navigate('student_dashboard')}
+              <a
+                href={hrefFor('student_dashboard')}
                 className="w-full py-3 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 shadow-md shadow-sky-600/25 transition-all"
               >
-                Vào Bảng Học Tập Học Sinh
-              </button>
+                Vào bảng học tập học sinh
+              </a>
             </div>
 
             {/* Teacher perspective */}
@@ -265,18 +265,18 @@ export const LandingPage: React.FC = () => {
                 </ul>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 pt-2">
-                <button
-                  onClick={() => navigate('register')}
+                <a
+                  href={hrefFor('register')}
                   className="flex-1 py-3 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-md shadow-purple-600/25 transition-all text-center"
-                >
-                  Đăng Ký Tài Khoản Giáo Viên
-                </button>
-                <button
-                  onClick={() => navigate('teacher_dashboard')}
+              >
+                Đăng ký tài khoản giáo viên
+              </a>
+                <a
+                  href={hrefFor('teacher_dashboard')}
                   className="py-3 px-4 rounded-xl text-xs font-bold text-purple-700 bg-purple-100/70 hover:bg-purple-200/70 transition-all text-center"
-                >
-                  Vào Bảng Điều Khiển
-                </button>
+              >
+                Vào bảng điều khiển
+              </a>
               </div>
             </div>
           </div>

@@ -66,7 +66,7 @@ export const EditClassModal: React.FC<EditClassModalProps> = ({
             <Layers className="h-5 w-5 text-sky-600" />
             <span>Chỉnh sửa thông tin lớp học</span>
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Đóng">
             <X className="h-5 w-5" />
           </button>
         </div>

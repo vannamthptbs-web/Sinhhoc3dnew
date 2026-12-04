@@ -47,7 +47,7 @@ export const JoinClassModal: React.FC = () => {
         <button
           onClick={closeJoinClassModal}
           className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800"
-        >
+         aria-label="Đóng">
           <X className="h-5 w-5" />
         </button>
 

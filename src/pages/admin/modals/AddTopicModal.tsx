@@ -67,7 +67,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
             <Plus className="h-5 w-5 text-indigo-600" />
             <span>Thêm chủ đề (bài học) mới</span>
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Đóng">
             <X className="h-5 w-5" />
           </button>
         </div>

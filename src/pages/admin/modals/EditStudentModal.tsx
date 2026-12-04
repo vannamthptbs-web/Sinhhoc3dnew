@@ -75,7 +75,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             <GraduationCap className="h-5 w-5 text-emerald-600" />
             <span>Chỉnh sửa thông tin học Sinh</span>
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Đóng">
             <X className="h-5 w-5" />
           </button>
         </div>

@@ -852,7 +852,7 @@ export const ChallengesPage: React.FC = () => {
                       onClick={handleCopyRoomCode}
                       className="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors shrink-0"
                       title="Sao chép mã phòng"
-                    >
+                     aria-label="Sao chép mã phòng">
                       {codeCopied ? <Check className="h-5 w-5 text-emerald-400" /> : <Copy className="h-5 w-5" />}
                     </button>
                   </div>

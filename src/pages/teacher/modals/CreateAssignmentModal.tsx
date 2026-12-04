@@ -302,7 +302,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-          >
+           aria-label="Đóng">
             <X className="h-5 w-5" />
           </button>
         </div>

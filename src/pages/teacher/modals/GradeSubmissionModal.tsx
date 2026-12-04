@@ -92,13 +92,13 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
               type="button"
               className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
               title="In bài làm / tải file"
-            >
+             aria-label="In bài làm / tải file">
               <Printer className="h-4 w-4" />
             </button>
             <button
               onClick={onClose}
               className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-            >
+             aria-label="Đóng">
               <X className="h-5 w-5" />
             </button>
           </div>

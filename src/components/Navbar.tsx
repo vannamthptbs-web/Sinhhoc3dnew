@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
-import { useNavigation } from '../hooks/useNavigation';
+import { useNavigation, hrefFor } from '../hooks/useNavigation';
 import {
   Dna,
   BookOpen,
@@ -32,8 +32,8 @@ export const Navbar: React.FC = () => {
       <div className="mx-auto flex min-h-14 py-1.5 max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2">
         {/* Brand */}
         <div className="flex items-center gap-3 sm:gap-4">
-          <button
-            onClick={() => navigate('landing')}
+          <a
+            href={hrefFor('landing')}
             className="flex items-center gap-2.5 text-left group focus:outline-none"
           >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-500 to-teal-500 shadow-sm shadow-sky-500/30 group-hover:scale-105 transition-transform">
@@ -48,12 +48,12 @@ export const Navbar: React.FC = () => {
                 Nội dung Sinh học 10: Thầy Nguyễn Văn Nam - THPT Bình Sơn
               </span>
             </div>
-          </button>
+          </a>
 
           {/* Compact Nav Links (Item 9) */}
           <nav className="hidden lg:flex items-center gap-1 shrink-0">
-            <button
-              onClick={() => navigate('knowledge_map')}
+            <a
+              href={hrefFor('knowledge_map')}
               className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'knowledge_map'
                   ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200/80 shadow-xs'
@@ -62,10 +62,10 @@ export const Navbar: React.FC = () => {
             >
               <BookOpen className="h-3.5 w-3.5 text-sky-500" />
               <span>Kiến thức</span>
-            </button>
+            </a>
 
-            <button
-              onClick={() => navigate('english_bio')}
+            <a
+              href={hrefFor('english_bio')}
               className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'english_bio'
                   ? 'bg-amber-50 text-amber-800 font-bold border border-amber-200 shadow-xs'
@@ -74,10 +74,10 @@ export const Navbar: React.FC = () => {
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-500" />
               <span>English Bio</span>
-            </button>
+            </a>
 
-            <button
-              onClick={() => navigate('challenges')}
+            <a
+              href={hrefFor('challenges')}
               className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'challenges' || currentView === 'live_battle'
                   ? 'bg-rose-50 text-rose-700 font-bold border border-rose-200 shadow-xs'
@@ -86,16 +86,10 @@ export const Navbar: React.FC = () => {
             >
               <Swords className="h-3.5 w-3.5 text-rose-500" />
               <span>Đấu trường</span>
-            </button>
+            </a>
 
-            <button
-              onClick={() => {
-                if (role === 'teacher') {
-                  navigate('teacher_dashboard', { tab: 'assignments' });
-                } else {
-                  navigate('student_assignments');
-                }
-              }}
+            <a
+              href={hrefFor(role === 'teacher' ? 'teacher_dashboard' : 'student_assignments')}
               className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'student_assignments' || (currentView === 'teacher_dashboard' && selectedTab === 'assignments')
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
@@ -104,10 +98,10 @@ export const Navbar: React.FC = () => {
             >
               <FileText className="h-3.5 w-3.5 text-sky-500" />
               <span>{role === 'teacher' ? 'Giao bài & chấm' : 'Phiếu bài tập'}</span>
-            </button>
+            </a>
 
-            <button
-              onClick={() => navigate('bio_bot')}
+            <a
+              href={hrefFor('bio_bot')}
               className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'bio_bot'
                   ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 shadow-xs'
@@ -116,7 +110,7 @@ export const Navbar: React.FC = () => {
             >
               <Bot className="h-3.5 w-3.5 text-emerald-500" />
               <span>Bio-Bot</span>
-            </button>
+            </a>
           </nav>
         </div>
 
@@ -263,19 +257,19 @@ export const Navbar: React.FC = () => {
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => navigate('login')}
+              <a
+                href={hrefFor('login')}
                 className="px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-sky-600 hover:bg-sky-50 rounded-xl transition-colors flex items-center gap-1"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Đăng nhập</span>
-              </button>
-              <button
-                onClick={() => navigate('register')}
+              </a>
+              <a
+                href={hrefFor('register')}
                 className="px-3 py-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-500 rounded-xl shadow-xs transition-colors hidden sm:block"
               >
                 Đăng ký
-              </button>
+              </a>
             </div>
           )}
 
@@ -283,7 +277,7 @@ export const Navbar: React.FC = () => {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden p-1.5 text-slate-600 hover:text-slate-900 rounded-lg focus:outline-none"
-            aria-label="Toggle menu"
+            aria-label="Mở hoặc đóng menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -324,64 +318,50 @@ export const Navbar: React.FC = () => {
             )}
           </div>
 
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              navigate('knowledge_map');
-            }}
+          <a
+            href={hrefFor('knowledge_map')}
+            onClick={() => setMobileMenuOpen(false)}
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl transition-colors"
           >
             <BookOpen className="h-4 w-4 text-sky-500" />
             <span>Bản đồ kiến thức</span>
-          </button>
+          </a>
 
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              navigate('english_bio');
-            }}
+          <a
+            href={hrefFor('english_bio')}
+            onClick={() => setMobileMenuOpen(false)}
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-amber-50 hover:text-amber-700 rounded-xl transition-colors"
           >
             <Sparkles className="h-4 w-4 text-amber-500" />
             <span>English Biology</span>
-          </button>
+          </a>
 
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              navigate('challenges');
-            }}
+          <a
+            href={hrefFor('challenges')}
+            onClick={() => setMobileMenuOpen(false)}
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-rose-50 hover:text-rose-700 rounded-xl transition-colors"
           >
             <Swords className="h-4 w-4 text-rose-500" />
             <span>Đấu trường trực tiếp</span>
-          </button>
+          </a>
 
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              if (role === 'teacher') {
-                navigate('teacher_dashboard', { tab: 'assignments' });
-              } else {
-                navigate('student_assignments');
-              }
-            }}
+          <a
+            href={hrefFor(role === 'teacher' ? 'teacher_dashboard' : 'student_assignments')}
+            onClick={() => setMobileMenuOpen(false)}
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl transition-colors"
           >
             <FileText className="h-4 w-4 text-sky-500" />
             <span>{role === 'teacher' ? 'Giao bài & chấm điểm' : 'Phiếu học tập & bài tập'}</span>
-          </button>
+          </a>
 
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              navigate('bio_bot');
-            }}
+          <a
+            href={hrefFor('bio_bot')}
+            onClick={() => setMobileMenuOpen(false)}
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl transition-colors"
           >
             <Bot className="h-4 w-4 text-emerald-500" />
             <span>Bio-Bot</span>
-          </button>
+          </a>
 
           <button
             onClick={() => {

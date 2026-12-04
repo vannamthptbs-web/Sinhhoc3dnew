@@ -1,6 +1,6 @@
 import React from 'react';
 import { GeneticsTopic, TopicStatus } from '../types/genetics';
-import { useNavigation } from '../hooks/useNavigation';
+import { hrefFor } from '../hooks/useNavigation';
 import { ProgressBar } from './ProgressBar';
 import { getChapter } from '../data/bio10';
 import { Dna, Clock, Sparkles, ChevronRight, Lock, CheckCircle2, Play } from 'lucide-react';
@@ -16,7 +16,6 @@ export const TopicCard: React.FC<TopicCardProps> = ({
   status = 'available',
   progressPercent = 0,
 }) => {
-  const { openTopic } = useNavigation();
 
   const isLocked = status === 'locked';
   const isCompleted = status === 'completed' || status === 'mastered';
@@ -106,9 +105,9 @@ export const TopicCard: React.FC<TopicCardProps> = ({
             </span>
           </div>
 
-          <button
-            onClick={() => !isLocked && openTopic(topic.id)}
-            disabled={isLocked}
+          <a
+            href={isLocked ? undefined : hrefFor('topic_detail', { topicId: topic.id })}
+            aria-disabled={isLocked}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition-all ${
               isLocked
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
@@ -117,7 +116,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
           >
             <span>{isCompleted ? 'Ôn tập' : progressPercent > 0 ? 'Tiếp tục' : 'Bắt đầu'}</span>
             <ChevronRight className="h-3.5 w-3.5" />
-          </button>
+          </a>
         </div>
       </div>
     </div>

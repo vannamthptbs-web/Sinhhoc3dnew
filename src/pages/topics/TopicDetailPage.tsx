@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigation } from '../../hooks/useNavigation';
+import { useNavigation, hrefFor } from '../../hooks/useNavigation';
 import { useAuth } from '../../hooks/useAuth';
 import { GENETICS_TOPICS, useGeneticsTopics, getEquivalentTopicIds, topicShortTitle } from '../../data/topicsData';
 import { ENGLISH_BIO_TERMS } from '../../data/englishBioData';
@@ -381,8 +381,9 @@ export const TopicDetailPage: React.FC = () => {
         ].map(tab => {
           const Icon = tab.icon;
           return (
-            <button
+            <a
               key={tab.key}
+              href={hrefFor('topic_detail', { topicId: topic.id, tab: tab.key })}
               onClick={() => setActiveTab(tab.key)}
               className={`px-2.5 py-2 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-xs text-center ${
                 (activeTab === tab.key || (!VALID_TABS.includes(activeTab) && tab.key === 'interactive'))
@@ -392,7 +393,7 @@ export const TopicDetailPage: React.FC = () => {
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{tab.label}</span>
-            </button>
+            </a>
           );
         })}
       </div>

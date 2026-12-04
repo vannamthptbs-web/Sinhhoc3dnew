@@ -316,7 +316,7 @@ export const AssignmentManagementTab: React.FC = () => {
             disabled={isSyncing}
             className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-emerald-600/30 transition-all cursor-pointer disabled:opacity-50"
             title="Đồng bộ ngay toàn bộ phiếu bài tập & bài làm học sinh sang Google Sheets (14 Sheet)"
-          >
+           aria-label="Đồng bộ ngay toàn bộ phiếu bài tập & bài làm học sinh sang Google Sheets (14 Sheet)">
             <FileSpreadsheet className="h-4 w-4 text-emerald-200" />
             <span>{isSyncing ? 'Đang đồng bộ...' : 'Đồng bộ 14 Sheet'}</span>
           </button>

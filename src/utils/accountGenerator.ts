@@ -1,4 +1,5 @@
-import * as XLSX from 'xlsx';
+// xlsx chỉ tải khi thật sự nhập/xuất Excel (không nằm trong chunk chính)
+const loadXlsx = () => import('xlsx');
 
 /**
  * Utilities for Vietnamese text processing, username and password generation,
@@ -221,10 +222,11 @@ export interface StudentExportItem {
 /**
  * Exports students to a true Microsoft Excel (.xlsx) file with styled columns
  */
-export function exportStudentsToExcel(
+export async function exportStudentsToExcel(
   students: StudentExportItem[],
   fileName = 'Danh_sach_hoc_sinh.xlsx'
-): void {
+): Promise<void> {
+  const XLSX = await loadXlsx();
   const rows = students.map((s, idx) => ({
     'STT': s.stt ?? idx + 1,
     'Mã học sinh': s.studentCode || '',
@@ -262,7 +264,8 @@ export function exportStudentsToExcel(
 /**
  * Downloads a sample Excel file (.xlsx) template for teachers to fill in
  */
-export function exportSampleStudentExcelTemplate(): void {
+export async function exportSampleStudentExcelTemplate(): Promise<void> {
+  const XLSX = await loadXlsx();
   const sampleData = [
     {
       'STT': 1,
@@ -316,6 +319,7 @@ export function exportSampleStudentExcelTemplate(): void {
 export async function parseExcelOrCsvFile(file: File): Promise<ParsedStudent[]> {
   const isExcel = file.name.endsWith('.xlsx') || file.name.endsWith('.xls');
   if (isExcel) {
+    const XLSX = await loadXlsx();
     const arrayBuffer = await file.arrayBuffer();
     const workbook = XLSX.read(arrayBuffer, { type: 'array' });
     const firstSheetName = workbook.SheetNames[0];

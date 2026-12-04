@@ -73,7 +73,7 @@ export const EditTopicModal: React.FC<EditTopicModalProps> = ({
               Mã định danh (ID): <code className="font-mono text-indigo-700 font-bold">{topic.id}</code>
             </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Đóng">
             <X className="h-5 w-5" />
           </button>
         </div>

@@ -2,18 +2,21 @@ import React from 'react';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { NavigationProvider, useNavigation } from './hooks/useNavigation';
 import { MainLayout } from './layouts/MainLayout';
-import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { StudentDashboard } from './pages/student/StudentDashboard';
-import { TeacherDashboard } from './pages/teacher/TeacherDashboard';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { KnowledgeMapPage } from './pages/topics/KnowledgeMapPage';
-import { TopicDetailPage } from './pages/topics/TopicDetailPage';
-import { EnglishBioPage } from './pages/english-bio/EnglishBioPage';
-import { BioBotPage } from './pages/ai-tutor/BioBotPage';
-import { ChallengesPage } from './pages/challenges/ChallengesPage';
-import { StudentAssignmentsSection } from './pages/student/components/StudentAssignmentsSection';
+// Tách chunk theo trang: học sinh chỉ tải trang đang mở, không tải cả cổng giáo viên/quản trị
+const LandingPage = React.lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
+const LoginPage = React.lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
+const RegisterPage = React.lazy(() => import('./pages/RegisterPage').then(m => ({ default: m.RegisterPage })));
+const StudentDashboard = React.lazy(() => import('./pages/student/StudentDashboard').then(m => ({ default: m.StudentDashboard })));
+const TeacherDashboard = React.lazy(() => import('./pages/teacher/TeacherDashboard').then(m => ({ default: m.TeacherDashboard })));
+const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
+const KnowledgeMapPage = React.lazy(() => import('./pages/topics/KnowledgeMapPage').then(m => ({ default: m.KnowledgeMapPage })));
+const TopicDetailPage = React.lazy(() => import('./pages/topics/TopicDetailPage').then(m => ({ default: m.TopicDetailPage })));
+const EnglishBioPage = React.lazy(() => import('./pages/english-bio/EnglishBioPage').then(m => ({ default: m.EnglishBioPage })));
+const BioBotPage = React.lazy(() => import('./pages/ai-tutor/BioBotPage').then(m => ({ default: m.BioBotPage })));
+const ChallengesPage = React.lazy(() => import('./pages/challenges/ChallengesPage').then(m => ({ default: m.ChallengesPage })));
+const StudentAssignmentsSection = React.lazy(() =>
+  import('./pages/student/components/StudentAssignmentsSection').then(m => ({ default: m.StudentAssignmentsSection }))
+);
 
 const AppRouter: React.FC = () => {
   const { currentView } = useNavigation();
@@ -60,7 +63,15 @@ const AppRouter: React.FC = () => {
   const view = renderView();
   return (
     <MainLayout>
-      {DARK_VIEWS.includes(currentView) ? <div className="bg-slate-950 min-h-[calc(100vh-4rem)]">{view}</div> : view}
+      <React.Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm font-semibold text-slate-500">
+            Đang tải trang…
+          </div>
+        }
+      >
+        {DARK_VIEWS.includes(currentView) ? <div className="bg-slate-950 min-h-[calc(100vh-4rem)]">{view}</div> : view}
+      </React.Suspense>
     </MainLayout>
   );
 };
