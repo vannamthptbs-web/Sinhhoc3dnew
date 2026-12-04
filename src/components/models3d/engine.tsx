@@ -302,6 +302,7 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
         {...rest}
         onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
+          if (e.delta > 6) return; // vừa kéo xoay xong, không tính là bấm chọn
           onPick(id);
         }}
         onPointerOver={(e: ThreeEvent<PointerEvent>) => {
@@ -321,7 +322,7 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
 };
 
 /** Nhãn 3D song ngữ hiện đại có ghim định vị (3D Anchor Pin) & chống đè nhãn */
-export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r' }> = ({ id, p }) => {
+export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3 }> = ({ id, p, anchor }) => {
   const { labelMode, quizActive, partsById, selected, hovered, stage, onPick, setHovered } = useContext(SceneCtx);
   const info = partsById[id];
   const isSel = selected === id;
@@ -336,8 +337,31 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r' }> = ({ id, p
 
   const portal = usePortal();
 
+  const leader = useMemo(() => {
+    if (!anchor) return null;
+    const from = new THREE.Vector3(0, 0, 0);
+    const to = new THREE.Vector3(anchor[0] - p[0], anchor[1] - p[1], anchor[2] - p[2]);
+    const len = to.length();
+    if (len < 0.05) return null;
+    const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().normalize());
+    return { pos: from.add(to).multiplyScalar(0.5), quat, len, end: to };
+  }, [anchor?.[0], anchor?.[1], anchor?.[2], p[0], p[1], p[2]]);
+
   return (
     <group position={p}>
+      {/* Đường dẫn từ nhãn tới đúng bộ phận */}
+      {!hidden && info && leader && (
+        <>
+          <mesh position={leader.pos} quaternion={leader.quat} raycast={() => null}>
+            <cylinderGeometry args={[0.012, 0.012, leader.len, 6]} />
+            <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} transparent opacity={0.85} />
+          </mesh>
+          <mesh position={leader.end} raycast={() => null}>
+            <sphereGeometry args={[0.045, 12, 10]} />
+            <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} />
+          </mesh>
+        </>
+      )}
       {/* Điểm neo 3D phát sáng tại vị trí nhãn */}
       {!hidden && info && (
         <mesh scale={isSel ? 1.45 : isHov ? 1.2 : 1}>
@@ -358,7 +382,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r' }> = ({ id, p
               onClick={() => onPick(id)}
               onMouseEnter={() => setHovered(id)}
               onMouseLeave={() => setHovered(null)}
-              className={`group relative whitespace-nowrap rounded-lg px-2.5 py-1 text-left transition-all duration-150 ${
+              className={`group relative max-w-[44vw] whitespace-normal break-words sm:max-w-none sm:whitespace-nowrap rounded-lg px-2 py-1 sm:px-2.5 text-left transition-all duration-150 ${
                 isSel
                   ? 'bg-slate-950 text-white ring-2 ring-amber-400 shadow-lg shadow-amber-500/25 scale-110'
                   : isHov
@@ -376,7 +400,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r' }> = ({ id, p
                 />
                 <div>
                   {labelMode !== 'en' && (
-                    <span className="block text-[10.5px] font-bold leading-tight tracking-tight text-white">
+                    <span className="block text-[9.5px] sm:text-[10.5px] font-bold leading-tight tracking-tight text-white">
                       {info.nameVi}
                     </span>
                   )}
@@ -536,12 +560,12 @@ export const Shell: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3
   cut = 1.35,
 }) => (
   <group position={p} scale={s} rotation={[0, 0.6, 0]}>
-    <mesh>
+    <mesh raycast={() => null}>
       <sphereGeometry args={[r, 64, 48, cut, Math.PI * 2 - cut]} />
       <M c={c} o={o} side={THREE.DoubleSide} r={0.18} />
     </mesh>
     {/* Lớp màng trong tạo chiều sâu mặt cắt */}
-    <mesh scale={0.985}>
+    <mesh scale={0.985} raycast={() => null}>
       <sphereGeometry args={[r, 48, 32, cut, Math.PI * 2 - cut]} />
       <M c={c} o={o * 0.55} side={THREE.BackSide} r={0.35} />
     </mesh>
@@ -689,7 +713,7 @@ export const Tag: React.FC<{
     <Html portal={portal} position={p} center zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
       {show && labelMode !== 'none' && (
         <div
-          className={`whitespace-nowrap rounded-lg border px-2 py-0.5 text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}
+          className={`max-w-[82vw] whitespace-normal text-center sm:max-w-none sm:whitespace-nowrap rounded-lg border px-2 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}
         >
           {children}
         </div>
@@ -735,7 +759,9 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const [visualTheme, setVisualTheme] = useState<VisualTheme>('studio');
   const [showGrid, setShowGrid] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(def.autoRotate ?? true);
+  const [autoRotate, setAutoRotate] = useState(false); // mặc định đứng yên để bấm nhãn/bộ phận cho trúng
+  const [hoverPause, setHoverPause] = useState(false);
+  const [zoomActive, setZoomActive] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [voiceGender, setVoiceGender] = useVoiceGender();
@@ -760,7 +786,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     setStage(0);
     setSelected(null);
     setQuiz(null);
-    setAutoRotate(def.autoRotate ?? true);
+    setAutoRotate(false);
+    setZoomActive(false);
   }, [def.id]);
 
   useEffect(() => {
@@ -1004,6 +1031,10 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
         {/* 3D Viewport Canvas */}
         <div
           ref={hostRef}
+          onPointerEnter={() => setHoverPause(true)}
+          onPointerLeave={() => { setHoverPause(false); setZoomActive(false); }}
+          onPointerDown={() => setZoomActive(true)}
+          onWheelCapture={e => { if (e.ctrlKey) { if (controlsRef.current) controlsRef.current.enableZoom = true; setZoomActive(true); } }}
           className={`relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl transition-colors duration-300 ${canvasBgClass} ${
             isExpanded ? 'h-[calc(100vh-120px)]' : 'h-[480px] sm:h-[560px]'
           }`}
@@ -1030,7 +1061,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       enableDamping
                       dampingFactor={0.07}
                       enablePan={false}
-                      autoRotate={autoRotate && !quiz?.active}
+                      enableZoom={zoomActive}
+                      autoRotate={autoRotate && !hoverPause && !quiz?.active}
                       autoRotateSpeed={0.55}
                       minDistance={2.2}
                       maxDistance={18}
@@ -1072,7 +1104,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
           <div className="absolute left-3 bottom-3 z-10 text-[10.5px] text-slate-300 hidden sm:flex items-center gap-1.5 bg-slate-950/80 border border-white/10 px-2.5 py-1.5 rounded-xl pointer-events-none">
             <MousePointerClick className="h-3.5 w-3.5 text-cyan-400" />
-            <span>Kéo để xoay 360° · Cuộn để phóng to · Bấm vào bộ phận hoặc nhãn để xem giải thích</span>
+            <span>Kéo để xoay 360° · Bấm vào khung rồi cuộn (hoặc giữ Ctrl + cuộn) để phóng to · Bấm bộ phận/nhãn để xem giải thích</span>
           </div>
 
           {/* Hộp thông tin nổi nhanh trên góc trái khi đang chọn bộ phận */}

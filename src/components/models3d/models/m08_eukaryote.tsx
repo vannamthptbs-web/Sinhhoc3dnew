@@ -92,9 +92,9 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Damp to={plant ? [0.9, 1.4, -0.4] : [1.5, 0.9, 0.2]} rot={[0.3, 0.4, 0.2]}>
         <Part id="golgi">
           {[0, 1, 2, 3, 4].map(i => (
-            <mesh key={i} position={[0, i * 0.12 - 0.24, 0]} scale={[1, 0.35, 1]}>
-              <torusGeometry args={[0.55 - i * 0.04, 0.07, 10, 32, Math.PI * 1.2]} />
-              <M c="#f59e0b" />
+            <mesh key={i} position={[(i - 2) * 0.05, i * 0.13 - 0.26, 0]} scale={[1 - i * 0.07, 0.16, 0.62 - i * 0.04]}>
+              <sphereGeometry args={[0.58, 28, 18]} />
+              <M c={i % 2 ? '#fbbf24' : '#f59e0b'} />
             </mesh>
           ))}
           <Ball p={[0.7, 0.35, 0.2]} r={0.08} c="#fcd34d" />
@@ -125,6 +125,9 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
 
       {/* Ribosome tự do */}
       <Part id="ribosome">
+        {[[-2.0, 0.35, 1.25], [-1.88, 0.48, 1.32], [-2.12, 0.5, 1.18], [-1.95, 0.22, 1.38]].map((p, i) => (
+          <Ball key={`anchor-${i}`} p={p as [number, number, number]} r={0.055} c="#f8fafc" seg={8} />
+        ))}
         {freeRibos.map((p, i) => (
           <Ball key={i} p={p} r={0.04} c="#e2e8f0" seg={6} />
         ))}
@@ -164,21 +167,21 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         ))}
       </Part>
 
-      <Label id="membrane" p={[-2.3, 1.9, 0.9]} />
-      <Label id="wall" p={[3.6, -1.6, 0.6]} />
-      <Label id="nucleus" p={[nucPos[0] - 0.4, nucPos[1] + 1.05, nucPos[2]]} />
-      <Label id="nucleolus" p={[nucPos[0] + 0.2, nucPos[1] - 0.15, nucPos[2] + 0.4]} />
-      <Label id="rer" p={[nucPos[0] - 1.3, nucPos[1] - 0.5, nucPos[2] + 0.6]} />
-      <Label id="ser" p={[1.6, -1.35, 0.8]} />
-      <Label id="golgi" p={plant ? [0.9, 2.0, -0.4] : [1.9, 1.45, 0.2]} />
-      <Label id="mito" p={[1.2, -0.95, -1.2]} />
-      <Label id="lysosome" p={[0.6, -1.55, 1.3]} />
-      <Label id="peroxisome" p={[0.2, -1.95, -0.6]} />
-      <Label id="ribosome" p={[-1.9, 0.2, 1.2]} />
-      <Label id="centrosome" p={[1.1, 0.6, 1.5]} />
-      <Label id="cytoskeleton" p={[-2.2, -1.9, 0.4]} />
-      <Label id="vacuole" p={[0.7, -0.2, 1.4]} />
-      <Label id="chloroplast" p={[2.5, 1.35, 0.6]} />
+      <Label id="membrane" p={[-2.45, 2.1, 0.9]} anchor={[-2.05, 1.55, 0.95]} />
+      <Label id="wall" p={[2.9, -1.85, 0.6]} anchor={[3.35, -1.35, 0.6]} />
+      <Label id="nucleus" p={[nucPos[0] - 1.05, nucPos[1] + 1.35, nucPos[2]]} anchor={[nucPos[0] - 0.45, nucPos[1] + 0.75, nucPos[2]]} />
+      <Label id="nucleolus" p={[nucPos[0] + 1.15, nucPos[1] - 0.55, nucPos[2] + 0.5]} anchor={[nucPos[0] + 0.15, nucPos[1] - 0.05, nucPos[2] + 0.35]} />
+      <Label id="rer" p={[nucPos[0] - 1.55, nucPos[1] - 0.85, nucPos[2] + 0.7]} anchor={[nucPos[0] - 1.15, nucPos[1] - 0.35, nucPos[2] + 0.55]} />
+      <Label id="ser" p={[1.75, -1.7, 0.8]} anchor={[1.35, -1.15, 0.75]} />
+      <Label id="golgi" p={plant ? [0.9, 2.15, -0.4] : [2.45, 1.65, 0.2]} anchor={plant ? [0.9, 1.55, -0.4] : [1.65, 1.05, 0.25]} />
+      <Label id="mito" p={[-1.55, -2.0, 1.1]} anchor={[-0.85, -1.35, 1.05]} />
+      <Label id="lysosome" p={[0.75, -1.85, 1.35]} anchor={[0.6, -1.25, 1.32]} />
+      <Label id="peroxisome" p={[-0.15, -2.15, -0.5]} anchor={[0.15, -1.65, -0.55]} />
+      <Label id="ribosome" p={[-2.55, 0.75, 1.3]} anchor={[-2.0, 0.4, 1.28]} />
+      <Label id="centrosome" p={[1.35, 0.75, 1.55]} anchor={[0.98, 0.28, 1.45]} />
+      <Label id="cytoskeleton" p={[-2.35, -1.75, 0.4]} anchor={[-1.9, -1.25, 0.45]} />
+      <Label id="vacuole" p={[0.7, -0.15, 1.55]} anchor={[0.65, -0.3, 1.35]} />
+      <Label id="chloroplast" p={[2.55, 1.5, 0.6]} anchor={[2.42, 0.95, 0.62]} />
     </group>
   );
 };
