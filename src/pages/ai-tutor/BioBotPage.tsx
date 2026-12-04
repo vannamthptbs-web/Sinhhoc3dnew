@@ -32,6 +32,8 @@ export const BioBotPage: React.FC = () => {
   ]);
 
   const [pendingQuiz, setPendingQuiz] = useState<{ q: McqTuple; label: string; pages: string } | null>(null);
+  // Nội dung đầy đủ chờ học sinh tự thử trước (chế độ hướng dẫn tư duy)
+  const [pendingReveal, setPendingReveal] = useState<string | null>(null);
 
   const answerFromSgk = (text: string): string => {
     const lower = text.toLowerCase();
@@ -45,7 +47,16 @@ export const BioBotPage: React.FC = () => {
           : `❌ Chưa đúng. Đáp án đúng là ${'ABCD'[correct]}.`
         : `Đáp án đúng: ${'ABCD'[correct]}. ${opts[correct]}`;
       setPendingQuiz(null);
-      return `${verdict}\n\nCâu hỏi: ${question}\nGiải thích: ${explanation}\n\n📖 Nguồn: ${pendingQuiz.label} (${pendingQuiz.pages}).`;
+      const full = pendingReveal ? `\n\n— Nội dung đầy đủ —\n${pendingReveal}` : '';
+      setPendingReveal(null);
+      return `${verdict}\n\nCâu hỏi: ${question}\nGiải thích: ${explanation}\n\n📖 Nguồn: ${pendingQuiz.label} (${pendingQuiz.pages}).${full}`;
+    }
+
+    // Học sinh đã thử suy luận, giờ muốn xem nội dung đầy đủ
+    if (pendingReveal && /(đáp án|kết quả|giải thích|xem nội dung|cho xem|đáp an)/i.test(lower.trim()) && !pendingQuiz) {
+      const full = pendingReveal;
+      setPendingReveal(null);
+      return full;
     }
 
     const hit = searchSgk(text);
@@ -57,14 +68,27 @@ export const BioBotPage: React.FC = () => {
     const terms = relatedTerms(chunk);
     const termLine = terms.map(t => `${t[0]} ${t[2]} – ${t[1]}`).join('\n');
 
-    const lines = relevantLines(chunk, text, mode === 'guided' ? 3 : 5).join('\n');
+    const lines = relevantLines(chunk, text, 5).join('\n');
     if (mode === 'guided') {
+      // Hướng dẫn tư duy: KHÔNG đưa nội dung/đáp án trước — chỉ gợi mở,
+      // gợi ý trang SGK và câu hỏi dẫn dắt; nội dung đầy đủ chờ học sinh
+      // tự thử rồi gõ "đáp án"/"giải thích" (hoặc trả lời câu gợi mở).
+      setPendingReveal(
+        `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học 10 (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`,
+      );
       const q = pickGuideQuestion(chunk.lesson, text);
+      const hint = `💡 Gợi ý: nội dung này nằm ở ${label}, mục "${chunk.heading}" (${chunk.lesson.pages}). Hãy mở SGK đọc mục đó và thử tự trả lời trước nhé.`;
       if (!q) {
-        return `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học 10 (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`;
+        setPendingQuiz(null);
+        const lead = /vì sao|tại sao/i.test(text)
+          ? 'Hãy nghĩ về nguyên nhân: điều gì thay đổi, và thay đổi đó dẫn tới kết quả gì?'
+          : /mấy|bao nhiêu/i.test(text)
+            ? 'Hãy thử liệt kê từng ý một theo thứ tự trong bài.'
+            : 'Hãy thử nói lại bằng lời của bạn: khái niệm này gồm những ý chính nào?';
+        return `${hint}\n\n❓ ${lead}\n\nGõ suy luận của bạn để mình góp ý, hoặc gõ "đáp án" khi muốn xem nội dung đầy đủ.`;
       }
       setPendingQuiz({ q, label, pages: chunk.lesson.pages });
-      return `📘 ${label} – ${chunk.heading} (${chunk.lesson.pages})\n\n${lines}\n\nThử sức với câu hỏi liên quan:\n\n❓ ${q[0]}\n${q[1].map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\n\nGõ A/B/C/D để kiểm tra, hoặc gõ "đáp án" để xem lời giải.\n\n🔤 English Biology:\n${termLine}`;
+      return `${hint}\n\nThử sức với câu hỏi gợi mở:\n\n❓ ${q[0]}\n${q[1].map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\n\nGõ A/B/C/D để kiểm tra, hoặc gõ "đáp án" để xem lời giải kèm nội dung đầy đủ.`;
     }
 
     return `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học 10 (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`;
@@ -112,7 +136,7 @@ export const BioBotPage: React.FC = () => {
             <span>TRỢ LÝ HỌC TẬP SINH HỌC 10</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Bio-Bot – Trợ Lý Học Tập Sinh Học 10
+            Bio-Bot – Trợ lý học tập Sinh học 10
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Hỗ trợ giải đáp thắc mắc, phân tích bản chất cơ chế sinh học theo nội dung SGK Sinh học 10

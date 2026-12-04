@@ -102,7 +102,7 @@ export const SUMMARIES_EN: Record<string, string[]> = {
   bai24_khai_quat_virus: [
     'A virus is a very small, non-cellular entity that can only multiply inside living cells.',
     'A virus consists of a nucleic acid core and a protein coat (capsid); some viruses also have an envelope with glycoprotein spikes.',
-    'Viruses have three structural types: helical (tobacco mosaic virus), polyhedral (adenovirus, which also has fibre spikes) and complex (bacteriophages; influenza virus has a helical nucleocapsid inside an envelope).',
+    'Viruses have three structural types: helical (tobacco mosaic virus; influenza virus, whose helical nucleocapsid sits inside an envelope), polyhedral (adenovirus, which also has fibre spikes) and complex (bacteriophages, with a polyhedral head and a helical tail).',
     'Each virus can infect only certain host species (its host range) and persists in nature in a reservoir.',
     'In the lytic cycle the virus attaches, penetrates, is synthesised and assembled, and is then released, bursting the host cell. In the lysogenic cycle viral DNA integrates into the host genome and is copied with it; under stress it can leave the genome and switch to the lytic cycle.',
   ],
