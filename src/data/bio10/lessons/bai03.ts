@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai03: LessonPack = {
   id: 'bai03_cap_do_to_chuc',
   lesson: 3,
-  chapter: 'mo_dau',
+  chapter: 'chuong1',
   titleVi: 'Bài 3. Các cấp độ tổ chức của thế giới sống',
   titleEn: 'Levels of Organisation of the Living World',
   pages: 'SGK tr. 18–22',

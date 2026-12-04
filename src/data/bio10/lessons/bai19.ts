@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai19: LessonPack = {
   id: 'bai19_cong_nghe_te_bao',
   lesson: 19,
-  chapter: 'chuong5',
+  chapter: 'chuong4',
   titleVi: 'Bài 19. Công nghệ tế bào',
   titleEn: 'Cell Technology',
   pages: 'SGK tr. 110–114',
@@ -47,6 +47,8 @@ export const bai19: LessonPack = {
   core: [
     'Công nghệ tế bào động vật nuôi cấy tế bào gốc để phân chia, biệt hoá; giúp nhân bản động vật, tạo tế bào thay thế tế bào bệnh.',
     'Công nghệ tế bào thực vật dùng môi trường dinh dưỡng có hormone để tế bào tái sinh thành cây; nhân nhanh giống quý, tạo cây lai khác loài, cây đồng hợp tử.',
+    'Tế bào gốc phôi (vạn năng) biệt hoá được thành mọi loại tế bào; tế bào gốc trưởng thành (đa tiềm năng) chỉ biệt hoá thành một số loại nhất định.',
+    'Nuôi cấy mô thực vật đưa tế bào chuyên hoá về mô sẹo (callus) chưa phân hoá rồi tái sinh thành cây con có kiểu gene giống nhau.',
   ],
   mcq: [
     ['Nguyên lí của công nghệ tế bào động vật là', ['lai hai tế bào sinh dưỡng khác loài', 'nuôi cấy tế bào gốc để chúng phân chia rồi biệt hoá thành các loại tế bào', 'chuyển gene từ vi khuẩn', 'gây đột biến nhân tạo'], 1, 'Theo SGK.'],

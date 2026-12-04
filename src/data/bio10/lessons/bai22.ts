@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai22: LessonPack = {
   id: 'bai22_vai_tro_ung_dung_vsv',
   lesson: 22,
-  chapter: 'chuong6',
+  chapter: 'chuong5',
   titleVi: 'Bài 22. Vai trò và ứng dụng của vi sinh vật',
   titleEn: 'Roles and Applications of Microorganisms',
   pages: 'SGK tr. 131–137',

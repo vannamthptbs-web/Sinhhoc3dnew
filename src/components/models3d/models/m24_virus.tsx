@@ -7,10 +7,11 @@ const SHAPES = [0];
 const CYCLE = [1, 2, 3, 4, 5, 6];
 
 const parts: ModelDef['parts'] = [
-  { id: 'capsid', nameVi: 'Vỏ capsid', nameEn: 'Capsid', ipa: '/ˈkæpsɪd/', color: '#38bdf8', stages: SHAPES, descVi: 'Vỏ protein bao bọc lõi nucleic acid – thành phần có ở mọi virus. Hình dạng đa dạng: xoắn, đa diện, cầu, phức tạp.', descEn: 'The protein coat around the nucleic acid core, found in all viruses; shapes vary.' },
-  { id: 'genome', nameVi: 'Lõi nucleic acid', nameEn: 'Nucleic acid core', ipa: '/njuːˌkliːɪk ˈæsɪd kɔː/', color: '#ef4444', stages: SHAPES, descVi: 'Vật chất di truyền là DNA hoặc RNA, mạch đơn hoặc mạch kép; hệ gene từ 3 đến khoảng 2 000 gene.', descEn: 'DNA or RNA, single- or double-stranded; from 3 to about 2,000 genes.' },
+  { id: 'capsid', nameVi: 'Vỏ capsid', nameEn: 'Capsid', ipa: '/ˈkæpsɪd/', color: '#38bdf8', stages: SHAPES, descVi: 'Vỏ protein bao bọc lõi nucleic acid – thành phần có ở mọi virus. Ba kiểu cấu trúc: xoắn, khối, hỗn hợp.', descEn: 'The protein coat around the nucleic acid core, found in all viruses. Three structural types: helical, polyhedral and complex.' },
+  { id: 'genome', nameVi: 'Lõi nucleic acid', nameEn: 'Nucleic acid core', ipa: '/njuːˌkliːɪk ˈæsɪd kɔː/', color: '#ef4444', stages: SHAPES, descVi: 'Thành phần có ở mọi virus. Vật chất di truyền là DNA hoặc RNA, mạch đơn hoặc mạch kép; hệ gene từ 3 đến khoảng 2 000 gene.', descEn: 'DNA or RNA, single- or double-stranded; from 3 to about 2,000 genes.' },
   { id: 'envelope', nameVi: 'Vỏ ngoài', nameEn: 'Envelope', ipa: '/ˈenvələʊp/', color: '#a78bfa', stages: SHAPES, descVi: 'Ở một số virus động vật: lớp màng kép phospholipid bên ngoài capsid.', descEn: 'In some animal viruses, a phospholipid membrane outside the capsid.' },
   { id: 'spikes', nameVi: 'Gai glycoprotein', nameEn: 'Glycoprotein spikes', ipa: '/ˌɡlaɪkəʊˈprəʊtiːn spaɪks/', color: '#facc15', stages: SHAPES, descVi: 'Trên vỏ ngoài, giúp virus tiếp cận và bám vào thụ thể của tế bào chủ.', descEn: 'On the envelope; they help the virus reach and bind host-cell receptors.' },
+  { id: 'fibre', nameVi: 'Sợi gai fibre (Adenovirus)', nameEn: 'Fibre spikes', ipa: '/ˈfaɪbə spaɪks/', color: '#fb923c', stages: SHAPES, descVi: 'Các sợi gai nhô ra từ capsid đa diện của Adenovirus, giúp virus bám vào thụ thể của tế bào chủ.', descEn: 'Spikes projecting from the adenovirus capsid that help it attach to host-cell receptors.' },
   { id: 'tail', nameVi: 'Đuôi và sợi đuôi (thể thực khuẩn)', nameEn: 'Tail and tail fibres', ipa: '/teɪl ənd teɪl ˈfaɪbəz/', color: '#94a3b8', stages: SHAPES, descVi: 'Bộ phận chuyên biệt của thể thực khuẩn dùng để bám và tiêm DNA vào vi khuẩn.', descEn: 'Special parts of a bacteriophage used to attach and inject DNA into a bacterium.' },
   { id: 'bacterium', nameVi: 'Tế bào vi khuẩn (vật chủ)', nameEn: 'Host bacterium', ipa: '/həʊst bækˈtɪəriəm/', color: '#22c55e', stages: CYCLE, descVi: 'Virus chỉ nhân lên được trong tế bào sống; mỗi virus chỉ lây nhiễm một số loài nhất định (phổ vật chủ).', descEn: 'Viruses multiply only inside living cells; each virus infects certain hosts (host range).' },
   { id: 'phage', nameVi: 'Thể thực khuẩn', nameEn: 'Bacteriophage', ipa: '/bækˈtɪəriəfeɪdʒ/', color: '#38bdf8', stages: [1, 2, 3, 4, 5], descVi: 'Virus kí sinh ở vi khuẩn.', descEn: 'A virus that infects bacteria.' },
@@ -61,7 +62,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             </Part>
           </Spin>
         </group>
-        {/* Adenovirus – đa diện */}
+        {/* Adenovirus – cấu trúc khối (đa diện) */}
         <group position={[-1.0, 0, 0]}>
           <Part id="capsid">
             <mesh>
@@ -72,14 +73,27 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           <Part id="genome">
             <Ball r={0.3} c="#ef4444" />
           </Part>
+          <Part id="fibre">
+            {spikes.slice(0, 12).map((v, i) => (
+              <group key={i}>
+                <Rod a={[v.x * 0.55, v.y * 0.55, v.z * 0.55]} b={[v.x * 0.92, v.y * 0.92, v.z * 0.92]} r={0.018} c="#fb923c" />
+                <Ball p={[v.x * 0.95, v.y * 0.95, v.z * 0.95]} r={0.045} c="#fdba74" seg={8} />
+              </group>
+            ))}
+          </Part>
         </group>
-        {/* Virus cúm – cầu, có vỏ ngoài */}
+        {/* Virus cúm – cấu trúc hỗn hợp: nucleocapsid xoắn trong vỏ ngoài */}
         <group position={[1.1, 0, 0]}>
           <Part id="envelope">
             <Ball r={0.62} c="#a78bfa" o={0.55} />
           </Part>
+          <Part id="capsid">
+            {[0, 1, 2, 3].map(i => (
+              <Tube key={i} pts={Array.from({ length: 13 }, (_, k) => [-0.24 + k * 0.04, -0.2 + i * 0.13 + Math.sin(k * 1.4) * 0.045, Math.cos(k * 1.4) * 0.045] as V3)} r={0.055} c="#38bdf8" o={0.75} />
+            ))}
+          </Part>
           <Part id="genome">
-            {[0, 1, 2, 3].map(i => <Tube key={i} pts={[[-0.2, -0.2 + i * 0.12, 0], [0, -0.15 + i * 0.12, 0.1], [0.2, -0.2 + i * 0.12, 0]]} r={0.03} c="#ef4444" />)}
+            {[0, 1, 2, 3].map(i => <Tube key={i} pts={[[-0.24, -0.2 + i * 0.13, 0], [0, -0.2 + i * 0.13, 0], [0.24, -0.2 + i * 0.13, 0]]} r={0.028} c="#ef4444" />)}
           </Part>
           <Part id="spikes">
             {spikes.map((v, i) => (
@@ -90,7 +104,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             ))}
           </Part>
         </group>
-        {/* Thể thực khuẩn – phức tạp */}
+        {/* Thể thực khuẩn – cấu trúc hỗn hợp */}
         <group position={[3.1, -0.1, 0]}>
           <Part id="capsid">
             <mesh position={[0, 0.65, 0]}>
@@ -170,12 +184,21 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       </Damp>
 
       <Tag show={stage === 0} p={[-3.0, -1.35, 0]} tone="slate">Xoắn – khảm thuốc lá</Tag>
-      <Tag show={stage === 0} p={[-1.0, -1.35, 0]} tone="slate">Đa diện – Adenovirus</Tag>
-      <Tag show={stage === 0} p={[1.1, -1.35, 0]} tone="slate">Cầu – virus cúm</Tag>
-      <Tag show={stage === 0} p={[3.1, -1.35, 0]} tone="slate">Phức tạp – thể thực khuẩn</Tag>
+      <Tag show={stage === 0} p={[-1.0, -1.35, 0]} tone="slate">Khối – Adenovirus</Tag>
+      <Tag show={stage === 0} p={[1.1, -1.35, 0]} tone="slate">Hỗn hợp – virus cúm</Tag>
+      <Tag show={stage === 0} p={[3.1, -1.35, 0]} tone="slate">Hỗn hợp – thể thực khuẩn</Tag>
 
-      <Label id="capsid" p={[-1.0, 0.95, 0]} />
+      {/* Thành phần chung: mọi virus đều có lõi nucleic acid + vỏ capsid */}
+      <Tag show={stage === 0} p={[0.05, 1.85, 0]} tone="sky">Mọi virus đều có: lõi nucleic acid + vỏ capsid</Tag>
       <Label id="genome" p={[-3.0, 1.25, 0]} />
+      <Label id="capsid" p={[-3.0, -0.98, 0]} />
+      <Label id="capsid" p={[-1.0, 1.05, 0]} />
+      <Label id="genome" p={[-1.0, -0.98, 0]} />
+      <Label id="fibre" p={[-1.85, 0.62, 0.3]} />
+      <Label id="capsid" p={[1.1, -0.98, 0]} />
+      <Label id="genome" p={[0.35, 0.62, 0.35]} />
+      <Label id="capsid" p={[3.1, 1.45, 0]} />
+      <Label id="genome" p={[2.35, 0.72, 0.3]} />
       <Label id="envelope" p={[1.1, 1.05, 0]} />
       <Label id="spikes" p={[1.75, 0.55, 0.3]} />
       <Label id="tail" p={[3.75, -0.3, 0]} />
@@ -196,7 +219,7 @@ const def: ModelDef = {
   source: 'SGK Sinh học 10 KNTT – Bài 24, tr. 141–144',
   parts,
   stages: [
-    { titleVi: 'Cấu tạo và hình dạng virus', titleEn: 'Virus structure and shapes', descVi: 'Mọi virus gồm lõi nucleic acid và vỏ capsid; một số có vỏ ngoài với gai glycoprotein. Hình dạng: xoắn, đa diện, cầu, phức tạp. Kích thước 20–300 nm.', descEn: 'All viruses have a nucleic acid core and a capsid; some have an envelope with spikes. Size: 20–300 nm.' },
+    { titleVi: 'Cấu tạo và hình dạng virus', titleEn: 'Virus structure and shapes', descVi: 'Mọi virus gồm lõi nucleic acid và vỏ capsid; một số có vỏ ngoài với gai glycoprotein. Ba kiểu cấu trúc: xoắn (khảm thuốc lá), khối (Adenovirus, có sợi gai fibre), hỗn hợp (thể thực khuẩn; virus cúm có nucleocapsid xoắn trong vỏ ngoài). Kích thước 20–300 nm.', descEn: 'All viruses have a nucleic acid core and a capsid; some have an envelope with spikes. Three structural types: helical, polyhedral and complex. Size: 20–300 nm.' },
     { titleVi: '(1) Hấp phụ', titleEn: '(1) Attachment', descVi: 'Virus bám vào tế bào chủ nhờ gai glycoprotein/protein bề mặt tương tác đặc hiệu với thụ thể (như chìa khoá – ổ khoá).', descEn: 'The virus binds specific receptors on the host cell (lock and key).' },
     { titleVi: '(2) Xâm nhập', titleEn: '(2) Penetration', descVi: 'Thể thực khuẩn tiêm DNA vào tế bào vi khuẩn, vỏ protein bỏ lại bên ngoài.', descEn: 'A bacteriophage injects its DNA; the protein coat stays outside.' },
     { titleVi: '(3) Tổng hợp', titleEn: '(3) Synthesis', descVi: 'DNA virus thu hút enzyme của tế bào phiên mã, dịch mã tạo protein virus và nhân bản vật chất di truyền.', descEn: 'Viral DNA uses host enzymes to make viral proteins and copies of its genome.' },

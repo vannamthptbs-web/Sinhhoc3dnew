@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai13: LessonPack = {
   id: 'bai13_chuyen_hoa_nang_luong',
   lesson: 13,
-  chapter: 'chuong4',
+  chapter: 'chuong3',
   titleVi: 'Bài 13. Khái quát về chuyển hoá vật chất và năng lượng',
   titleEn: 'Overview of Metabolism and Energy',
   pages: 'SGK tr. 78–84',

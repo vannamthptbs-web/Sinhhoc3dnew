@@ -42,7 +42,9 @@ export const bai12: LessonPack = {
     },
   ],
   core: [
-    'Các tế bào có thể truyền cho nhau phân tử tín hiệu theo nhiều cách khác nhau.',
+    'Các tế bào có thể truyền cho nhau phân tử tín hiệu theo nhiều cách khác nhau: trực tiếp qua mối nối hở, cận tiết, nội tiết qua máu và qua synapse.',
+    'Cùng một tín hiệu có thể gây đáp ứng khác nhau ở các tế bào khác nhau, do khác nhau về thụ thể, con đường truyền tin và protein đáp ứng.',
+    'Tế bào có thể điều chỉnh mức độ tiếp nhận tín hiệu bằng cách thay đổi số lượng hoặc độ nhạy của thụ thể.',
     'Tín hiệu được thụ thể tiếp nhận, chuyển đổi qua chuỗi protein tới protein đích, gây đáp ứng: đóng/mở gene, thay đổi chuyển hoá, vận động hoặc phân bào.',
   ],
   mcq: [

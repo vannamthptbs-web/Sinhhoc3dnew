@@ -76,7 +76,7 @@ export const TOTAL_QUESTIONS = LESSONS.reduce((n, l) => n + l.mcq.length + l.tf.
 /** Nhóm lớn dùng cho thống kê: A = Mở đầu + Phần một (Sinh học tế bào); B = Phần hai (Vi sinh vật & virus) */
 export type PartKey = 'A' | 'B';
 export function partOf(chapter: ChapterKey | string): PartKey {
-  return chapter === 'chuong6' || chapter === 'chuong7' ? 'B' : 'A';
+  return chapter === 'chuong5' || chapter === 'chuong6' ? 'B' : 'A';
 }
 export const PART_LABELS: Record<PartKey, { short: string; full: string }> = {
   A: { short: 'Mở đầu & Sinh học tế bào', full: 'Phần mở đầu + Phần một: Sinh học tế bào' },

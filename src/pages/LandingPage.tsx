@@ -33,7 +33,7 @@ const PARTS = [
   {
     title: 'Phần một',
     subtitle: 'Sinh học tế bào (Cell Biology)',
-    chapters: ['chuong1', 'chuong2', 'chuong3', 'chuong4', 'chuong5'],
+    chapters: ['chuong1', 'chuong2', 'chuong3', 'chuong4'],
     icon: Atom,
     iconBg: 'bg-gradient-to-tr from-emerald-500 to-teal-500',
     accent: 'text-emerald-600',
@@ -42,7 +42,7 @@ const PARTS = [
   {
     title: 'Phần hai',
     subtitle: 'Sinh học vi sinh vật và virus (Microbiology & Viruses)',
-    chapters: ['chuong6', 'chuong7'],
+    chapters: ['chuong5', 'chuong6'],
     icon: Boxes,
     iconBg: 'bg-gradient-to-tr from-rose-500 to-pink-500',
     accent: 'text-rose-600',

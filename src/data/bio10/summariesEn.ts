@@ -36,6 +36,7 @@ export const SUMMARIES_EN: Record<string, string[]> = {
     'Prokaryotic cells are small, have no nuclear membrane, and their cytoplasm contains only ribosomes, with no membrane-bound organelles.',
     'Their main parts are the cell wall, the cell membrane, the cytoplasm and the nucleoid; some also have pili, flagella or an outer membrane.',
     'Prokaryotic cells grow and develop quickly and can adapt to many kinds of environments.',
+    'Their small size gives a large surface-area-to-volume ratio, so they exchange substances with the environment very quickly.',
   ],
   bai08_te_bao_nhan_thuc: [
     'Eukaryotic cells have a true nucleus (nuclear envelope, nucleolus and chromatin), which is the control centre of the cell.',
@@ -49,8 +50,10 @@ export const SUMMARIES_EN: Record<string, string[]> = {
     'Large molecules are moved by pinocytosis, phagocytosis and exocytosis through changes in the shape of the membrane, which also need energy.',
   ],
   bai12_truyen_tin_te_bao: [
-    'Cells can send signal molecules to each other in several different ways.',
+    'Cells can send signal molecules to each other in several different ways: directly through gap junctions, by paracrine signalling to nearby cells, by endocrine signalling through the blood, and across synapses.',
     'A signal is received by a receptor, transduced through a chain of proteins to target proteins, and then causes a response: turning genes on or off, changing metabolism, movement or cell division.',
+    'The same signal can cause different responses in different cells, because their receptors, signalling pathways and response proteins differ.',
+    'Cells can adjust how strongly they respond by changing the number or the sensitivity of their receptors.',
   ],
   bai13_chuyen_hoa_nang_luong: [
     'Chemical energy is the main form of energy that cells store and use for life activities.',
@@ -76,6 +79,8 @@ export const SUMMARIES_EN: Record<string, string[]> = {
   bai19_cong_nghe_te_bao: [
     'Animal cell technology grows stem cells so that they divide and differentiate; it is used to clone animals and to make cells that replace diseased cells.',
     'Plant cell technology uses nutrient media containing hormones so that cells regenerate into whole plants; it helps to propagate valuable varieties quickly and to create interspecific hybrid plants and homozygous plants.',
+    'Embryonic stem cells are pluripotent and can differentiate into every cell type, whereas adult stem cells can form only a limited range of cell types.',
+    'In plant tissue culture, specialised cells first form an undifferentiated callus and then regenerate into plantlets with identical genotypes.',
   ],
   bai20_da_dang_vi_sinh_vat: [
     'Microorganisms are very small organisms that can usually be seen only under a microscope.',
@@ -95,9 +100,11 @@ export const SUMMARIES_EN: Record<string, string[]> = {
     'Applications are based on their biological features, through fermentation technology and product recovery technology.',
   ],
   bai24_khai_quat_virus: [
-    'A virus is a non-cellular entity, very small, that can only multiply inside living cells.',
-    'A virus consists of a nucleic acid core and a protein coat (capsid); some viruses also have an envelope.',
-    'Lytic cycle: attachment → penetration → synthesis → assembly → release. Lysogenic cycle: integration → replication together with the host cell → excision and expression.',
+    'A virus is a very small, non-cellular entity that can only multiply inside living cells.',
+    'A virus consists of a nucleic acid core and a protein coat (capsid); some viruses also have an envelope with glycoprotein spikes.',
+    'Viruses have three structural types: helical (tobacco mosaic virus), polyhedral (adenovirus, which also has fibre spikes) and complex (bacteriophages; influenza virus has a helical nucleocapsid inside an envelope).',
+    'Each virus can infect only certain host species (its host range) and persists in nature in a reservoir.',
+    'In the lytic cycle the virus attaches, penetrates, is synthesised and assembled, and is then released, bursting the host cell. In the lysogenic cycle viral DNA integrates into the host genome and is copied with it; under stress it can leave the genome and switch to the lytic cycle.',
   ],
   bai25_benh_do_virus: [
     'Viruses cause disease by destroying cells, producing toxins or causing mutations in host cells.',

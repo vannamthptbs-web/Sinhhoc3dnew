@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai21: LessonPack = {
   id: 'bai21_trao_doi_chat_sinh_truong_vsv',
   lesson: 21,
-  chapter: 'chuong6',
+  chapter: 'chuong5',
   titleVi: 'Bài 21. Trao đổi chất, sinh trưởng và sinh sản ở vi sinh vật',
   titleEn: 'Metabolism, Growth and Reproduction of Microorganisms',
   pages: 'SGK tr. 122–130',

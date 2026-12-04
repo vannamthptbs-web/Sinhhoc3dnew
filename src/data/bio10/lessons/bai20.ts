@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai20: LessonPack = {
   id: 'bai20_da_dang_vi_sinh_vat',
   lesson: 20,
-  chapter: 'chuong6',
+  chapter: 'chuong5',
   titleVi: 'Bài 20. Sự đa dạng và phương pháp nghiên cứu vi sinh vật',
   titleEn: 'Diversity of Microorganisms and Research Methods',
   pages: 'SGK tr. 116–121',

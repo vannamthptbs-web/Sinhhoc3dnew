@@ -9,7 +9,11 @@ export const bai07: LessonPack = {
   pages: 'SGK tr. 44–47',
   modelId: 'm07_prokaryote',
   descriptionVi: 'Kích thước, đặc điểm chung, cấu tạo và chức năng các thành phần của tế bào nhân sơ (vi khuẩn): lông, roi, màng ngoài, thành tế bào, màng tế bào, tế bào chất, vùng nhân, plasmid.',
-  objectives: ['Mô tả được kích thước, cấu tạo và chức năng các thành phần của tế bào nhân sơ.'],
+  objectives: [
+    'Mô tả được kích thước, cấu tạo và chức năng các thành phần của tế bào nhân sơ.',
+    'Giải thích được vì sao kích thước nhỏ giúp tế bào nhân sơ trao đổi chất và sinh sản nhanh (tỉ lệ S/V lớn).',
+    'Phân biệt được vi khuẩn Gram dương và Gram âm dựa vào thành tế bào; nêu được vai trò của plasmid.',
+  ],
   keyConcepts: ['Tỉ lệ S/V', 'Lông & roi', 'Thành peptidoglycan', 'Gram dương / Gram âm', 'Vùng nhân', 'Plasmid', 'Ribosome'],
   sections: [
     {
@@ -38,6 +42,7 @@ export const bai07: LessonPack = {
     'Tế bào nhân sơ kích thước nhỏ, chưa có màng nhân, tế bào chất chỉ có ribosome, không có bào quan có màng bọc.',
     'Thành phần chính: thành tế bào, màng tế bào, tế bào chất, vùng nhân; một số có thêm lông, roi, màng ngoài.',
     'Tế bào nhân sơ sinh trưởng, phát triển nhanh, thích nghi với nhiều loại môi trường.',
+    'Thành tế bào bằng peptidoglycan: Gram dương thành dày bắt màu tím, Gram âm thành mỏng bắt màu đỏ; plasmid là DNA vòng nhỏ, thường mang gene kháng kháng sinh.',
   ],
   mcq: [
     ['Kích thước điển hình của tế bào nhân sơ là', ['0,1–0,5 µm', '1–5 µm', '10–100 µm', '1–5 mm'], 1, 'SGK: tế bào nhân sơ điển hình 1–5 µm.'],

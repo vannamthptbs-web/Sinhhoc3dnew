@@ -13,8 +13,7 @@ export type ChapterKey =
   | 'chuong3'
   | 'chuong4'
   | 'chuong5'
-  | 'chuong6'
-  | 'chuong7';
+  | 'chuong6';
 
 export interface ChapterInfo {
   key: ChapterKey;
@@ -28,11 +27,10 @@ export const CHAPTERS: ChapterInfo[] = [
   { key: 'mo_dau', part: 'Phần mở đầu', titleVi: 'Mở đầu', titleEn: 'Introduction to Biology', color: '#0ea5e9' },
   { key: 'chuong1', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 1. Thành phần hoá học của tế bào', titleEn: 'Chemical Composition of the Cell', color: '#10b981' },
   { key: 'chuong2', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 2. Cấu trúc tế bào', titleEn: 'Cell Structure', color: '#22c55e' },
-  { key: 'chuong3', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 3. Trao đổi chất qua màng và truyền tin tế bào', titleEn: 'Membrane Transport & Cell Signalling', color: '#14b8a6' },
-  { key: 'chuong4', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 4. Chuyển hoá năng lượng trong tế bào', titleEn: 'Energy Metabolism in the Cell', color: '#f59e0b' },
-  { key: 'chuong5', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 5. Chu kì tế bào và phân bào', titleEn: 'Cell Cycle & Cell Division', color: '#a855f7' },
-  { key: 'chuong6', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 6. Sinh học vi sinh vật', titleEn: 'Microbiology', color: '#ec4899' },
-  { key: 'chuong7', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 7. Virus', titleEn: 'Viruses', color: '#ef4444' },
+  { key: 'chuong3', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 3. Trao đổi chất và chuyển hoá năng lượng ở tế bào', titleEn: 'Metabolism and Energy Conversion in the Cell', color: '#14b8a6' },
+  { key: 'chuong4', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 4. Chu kì tế bào, phân bào và công nghệ tế bào', titleEn: 'The Cell Cycle, Cell Division and Cell Technology', color: '#a855f7' },
+  { key: 'chuong5', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 5. Vi sinh vật và ứng dụng', titleEn: 'Microorganisms and Their Applications', color: '#ec4899' },
+  { key: 'chuong6', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 6. Virus và ứng dụng', titleEn: 'Viruses and Their Applications', color: '#ef4444' },
 ];
 
 export interface KnowledgeSection {

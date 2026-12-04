@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai24: LessonPack = {
   id: 'bai24_khai_quat_virus',
   lesson: 24,
-  chapter: 'chuong7',
+  chapter: 'chuong6',
   titleVi: 'Bài 24. Khái quát về virus',
   titleEn: 'Introduction to Viruses',
   pages: 'SGK tr. 141–144',
@@ -11,9 +11,11 @@ export const bai24: LessonPack = {
   descriptionVi: 'Khái niệm, đặc điểm, cấu tạo virus (lõi nucleic acid, vỏ capsid, vỏ ngoài, gai glycoprotein); phổ vật chủ, ổ chứa; năm giai đoạn nhân lên; chu kì sinh tan và tiềm tan.',
   objectives: [
     'Nêu được khái niệm và các đặc điểm của virus. Trình bày được cấu tạo của virus.',
+    'Phân biệt được ba kiểu cấu trúc của virus: xoắn, khối và hỗn hợp.',
     'Trình bày được các giai đoạn nhân lên của virus trong tế bào chủ.',
+    'Phân biệt được chu kì sinh tan và chu kì tiềm tan.',
   ],
-  keyConcepts: ['Virus – kí sinh nội bào bắt buộc', 'Lõi nucleic acid & vỏ capsid', 'Vỏ ngoài & gai glycoprotein', 'Virion', 'Phổ vật chủ', '5 giai đoạn nhân lên', 'Sinh tan – tiềm tan'],
+  keyConcepts: ['Virus – kí sinh nội bào bắt buộc', 'Lõi nucleic acid & vỏ capsid', 'Cấu trúc xoắn – khối – hỗn hợp', 'Vỏ ngoài & gai glycoprotein', 'Virion', 'Phổ vật chủ', '5 giai đoạn nhân lên', 'Sinh tan – tiềm tan'],
   sections: [
     {
       heading: 'I. Virus và các đặc điểm chung',
@@ -24,7 +26,7 @@ export const bai24: LessonPack = {
       bulletPoints: [
         'Cấu tạo: lõi nucleic acid và vỏ protein (vỏ capsid); một số virus động vật có thêm vỏ ngoài là lớp màng kép phospholipid với gai glycoprotein giúp tiếp cận tế bào chủ. Virus hoàn chỉnh gọi là virion (hạt virus).',
         'Vật chất di truyền: DNA hoặc RNA, mạch kép hay mạch đơn; hệ gene từ 3 gene đến vài trăm, thậm chí 2 000 gene.',
-        'Hình dạng: xoắn (virus khảm thuốc lá), đa diện (Adenovirus), hình cầu (virus cúm), phức tạp (thể thực khuẩn).',
+        'Kiểu cấu trúc: xoắn (virus khảm thuốc lá – capsid xoắn quanh lõi nucleic acid), khối (Adenovirus – capsid đa diện, có sợi gai fibre), hỗn hợp (thể thực khuẩn – đầu khối nối đuôi; virus cúm – nucleocapsid xoắn nằm trong vỏ ngoài nên hạt virus trông gần hình cầu).',
         'Virus RNA thường mang thêm enzyme như enzyme sao chép ngược (tổng hợp DNA từ khuôn RNA), enzyme tích hợp hệ gene virus vào hệ gene tế bào chủ.',
         'Phổ vật chủ: tập hợp các loài virus có thể lây nhiễm (rộng hoặc hẹp). Ổ chứa: nơi virus tồn tại ngoài tự nhiên.',
       ],
@@ -43,15 +45,17 @@ export const bai24: LessonPack = {
   ],
   core: [
     'Virus là thực thể chưa có cấu tạo tế bào, rất nhỏ, chỉ nhân lên trong tế bào sống.',
-    'Virus gồm lõi nucleic acid và vỏ protein; một số có thêm vỏ ngoài.',
+    'Virus gồm lõi nucleic acid và vỏ protein (capsid); một số có thêm vỏ ngoài với gai glycoprotein.',
+    'Ba kiểu cấu trúc: xoắn (khảm thuốc lá), khối (Adenovirus), hỗn hợp (thể thực khuẩn; virus cúm có nucleocapsid xoắn trong vỏ ngoài).',
     'Chu kì sinh tan: hấp phụ → xâm nhập → tổng hợp → lắp ráp → giải phóng. Chu kì tiềm tan: tích hợp → nhân lên cùng tế bào → thoát ra và biểu hiện.',
   ],
   mcq: [
     ['Virus được coi là', ['sinh vật nhân sơ', 'vật kí sinh bắt buộc trong tế bào', 'sinh vật đơn bào', 'bào quan'], 1, 'Virus chưa có cấu tạo tế bào, chỉ nhân lên trong tế bào sống.'],
     ['Kích thước của hầu hết các loại virus dao động trong khoảng', ['20–300 nm', '1–5 µm', '10–100 µm', '0,1–1 mm'], 0, 'SGK: 20 nm đến 300 nm.'],
+    ['Adenovirus thuộc kiểu cấu trúc khối và có thêm bộ phận nào nhô ra từ capsid?', ['sợi gai fibre', 'đuôi và sợi đuôi', 'vỏ ngoài phospholipid', 'roi'], 0, 'Capsid đa diện của Adenovirus có các sợi gai (fibre) giúp bám vào tế bào chủ.'],
     ['Hai thành phần chính cấu tạo nên mọi virus là', ['lõi nucleic acid và vỏ capsid', 'màng tế bào và ribosome', 'vỏ ngoài và gai glycoprotein', 'DNA và RNA'], 0, 'Lõi nucleic acid và vỏ protein (capsid).'],
     ['Thành phần giúp virus có vỏ ngoài tiếp cận tế bào chủ là', ['vỏ capsid', 'gai glycoprotein', 'ribosome', 'sợi đuôi'], 1, 'Gai glycoprotein trên vỏ ngoài.'],
-    ['Virus cúm có hình dạng', ['xoắn', 'đa diện', 'hình cầu', 'phức tạp'], 2, 'Hình 24.1c.'],
+    ['Virus cúm thuộc kiểu cấu trúc nào?', ['xoắn', 'khối', 'hỗn hợp', 'không có capsid'], 2, 'Virus cúm là cấu trúc hỗn hợp: nucleocapsid xoắn nằm trong vỏ ngoài có gai glycoprotein, nên hạt virus trông gần hình cầu.'],
     ['Giai đoạn virus bám vào tế bào chủ nhờ tương tác đặc hiệu với thụ thể là', ['hấp phụ', 'xâm nhập', 'tổng hợp', 'lắp ráp'], 0, 'Giai đoạn hấp phụ.'],
     ['Ở thể thực khuẩn, trong giai đoạn xâm nhập', ['cả virus đi vào tế bào', 'DNA được tiêm vào, vỏ protein bỏ lại bên ngoài', 'vỏ protein đi vào, DNA ở ngoài', 'virus không xâm nhập'], 1, 'Theo SGK.'],
     ['Thứ tự đúng các giai đoạn nhân lên của virus là', ['hấp phụ → xâm nhập → tổng hợp → lắp ráp → giải phóng', 'xâm nhập → hấp phụ → lắp ráp → tổng hợp → giải phóng', 'hấp phụ → tổng hợp → xâm nhập → giải phóng → lắp ráp', 'tổng hợp → hấp phụ → xâm nhập → lắp ráp → giải phóng'], 0, 'Năm giai đoạn theo SGK.'],

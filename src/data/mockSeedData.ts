@@ -155,11 +155,11 @@ export const INITIAL_ACCOUNTS: UserAccountCredential[] = [
 export const DEMO_CLASSES: ClassRoom[] = [];
 
 export const DEMO_BADGES: Badge[] = [
-  { id: 'badge_dna_explorer', name: 'Biology Starter', titleVi: 'Nhà Sinh Học Nhập Môn', descriptionVi: 'Hoàn thành các bài Phần mở đầu (Bài 1–3).', icon: 'Dna', criteria: 'Hoàn thành Bài 1, 2, 3' },
-  { id: 'badge_gene_explorer', name: 'Biomolecule Explorer', titleVi: 'Chuyên Gia Phân Tử Sinh Học', descriptionVi: 'Hoàn thành Chương 1: Thành phần hoá học của tế bào.', icon: 'Atom', criteria: 'Hoàn thành Bài 4, 5' },
+  { id: 'badge_dna_explorer', name: 'Biology Starter', titleVi: 'Nhà Sinh Học Nhập Môn', descriptionVi: 'Hoàn thành các bài Phần mở đầu (Bài 1–2).', icon: 'Dna', criteria: 'Hoàn thành Bài 1, 2' },
+  { id: 'badge_gene_explorer', name: 'Biomolecule Explorer', titleVi: 'Chuyên Gia Phân Tử Sinh Học', descriptionVi: 'Hoàn thành Chương 1: Thành phần hoá học của tế bào.', icon: 'Atom', criteria: 'Hoàn thành Bài 3, 4, 5' },
   { id: 'badge_rna_master', name: 'Cell Architect', titleVi: 'Kiến Trúc Sư Tế Bào', descriptionVi: 'Hoàn thành Chương 2: Cấu trúc tế bào.', icon: 'FileCode2', criteria: 'Hoàn thành Bài 7, 8' },
-  { id: 'badge_protein_master', name: 'Energy Master', titleVi: 'Bậc Thầy Năng Lượng', descriptionVi: 'Hoàn thành Chương 3 và Chương 4: trao đổi chất qua màng, truyền tin, chuyển hoá năng lượng.', icon: 'Boxes', criteria: 'Hoàn thành Bài 10, 12, 13, 14' },
-  { id: 'badge_mitosis_explorer', name: 'Cell Division Explorer', titleVi: 'Nhà Khám Phá Phân Bào', descriptionVi: 'Hoàn thành Chương 5: Chu kì tế bào, nguyên phân, giảm phân, công nghệ tế bào.', icon: 'CircleDot', criteria: 'Hoàn thành Bài 16, 17, 19' },
+  { id: 'badge_protein_master', name: 'Energy Master', titleVi: 'Bậc Thầy Năng Lượng', descriptionVi: 'Hoàn thành Chương 3: Trao đổi chất và chuyển hoá năng lượng ở tế bào.', icon: 'Boxes', criteria: 'Hoàn thành Bài 10, 12, 13, 14' },
+  { id: 'badge_mitosis_explorer', name: 'Cell Division Explorer', titleVi: 'Nhà Khám Phá Phân Bào', descriptionVi: 'Hoàn thành Chương 4: Chu kì tế bào, phân bào và công nghệ tế bào.', icon: 'CircleDot', criteria: 'Hoàn thành Bài 16, 17, 19' },
   { id: 'badge_microbe_hunter', name: 'Microbe & Virus Hunter', titleVi: 'Thợ Săn Vi Sinh Vật', descriptionVi: 'Hoàn thành Phần hai: Sinh học vi sinh vật và virus.', icon: 'Bug', criteria: 'Hoàn thành Bài 20, 21, 22, 24, 25' },
   { id: 'badge_english_star', name: 'English Biology Star', titleVi: 'Ngôi Sao English Biology', descriptionVi: 'Đạt điểm tuyệt đối trong mini-game thuật ngữ Sinh học tiếng Anh.', icon: 'Sparkles', criteria: 'Hoàn thành 50 thuật ngữ tiếng Anh' },
   { id: 'badge_genetics_challenger', name: 'Biology Challenger', titleVi: 'Đấu Sĩ Sinh Học', descriptionVi: 'Vượt qua 5 bài thử thách tốc độ trong thời gian dưới 60 giây.', icon: 'Trophy', criteria: 'Đạt Top 3 trong Live Battle' },

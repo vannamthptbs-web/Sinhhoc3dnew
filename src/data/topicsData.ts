@@ -50,7 +50,9 @@ function loadStoredTopics(): GeneticsTopic[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0 && parsed.every((t: GeneticsTopic) => typeof t?.id === 'string')) {
-        return parsed;
+        // Đồng bộ chương theo SGK hiện hành cho các bài chuẩn (bản lưu cũ chia 7 chương)
+        const moduleById = new Map(DEFAULT_GENETICS_TOPICS.map(t => [t.id, t.module]));
+        return parsed.map((t: GeneticsTopic) => moduleById.has(t.id) ? { ...t, module: moduleById.get(t.id)! } : t);
       }
     }
   } catch (e) {

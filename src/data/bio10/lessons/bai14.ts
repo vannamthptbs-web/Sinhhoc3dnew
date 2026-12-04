@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai14: LessonPack = {
   id: 'bai14_phan_giai_tong_hop',
   lesson: 14,
-  chapter: 'chuong4',
+  chapter: 'chuong3',
   titleVi: 'Bài 14. Phân giải và tổng hợp các chất trong tế bào',
   titleEn: 'Catabolism and Anabolism in the Cell',
   pages: 'SGK tr. 85–93',

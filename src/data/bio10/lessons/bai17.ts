@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai17: LessonPack = {
   id: 'bai17_giam_phan',
   lesson: 17,
-  chapter: 'chuong5',
+  chapter: 'chuong4',
   titleVi: 'Bài 17. Giảm phân',
   titleEn: 'Meiosis',
   pages: 'SGK tr. 104–107',

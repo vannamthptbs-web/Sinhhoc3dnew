@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai16: LessonPack = {
   id: 'bai16_chu_ki_nguyen_phan',
   lesson: 16,
-  chapter: 'chuong5',
+  chapter: 'chuong4',
   titleVi: 'Bài 16. Chu kì tế bào và nguyên phân',
   titleEn: 'The Cell Cycle and Mitosis',
   pages: 'SGK tr. 97–103',
