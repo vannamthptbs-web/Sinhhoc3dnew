@@ -71,7 +71,7 @@ export const bai12: LessonPack = {
     ['transduction', 'truyền tín hiệu', '/trænzˈdʌkʃn/', 'A chain of molecules relaying the signal inside the cell.', 'Chuỗi phân tử chuyển tiếp tín hiệu trong tế bào.', 'Transduction activates one molecule after another.'],
     ['response', 'đáp ứng', '/rɪˈspɒns/', 'The final change in the cell’s activity.', 'Sự thay đổi hoạt động cuối cùng của tế bào.', 'The response may switch a gene on.'],
     ['endocrine signalling', 'truyền tin nội tiết', '/ˈendəʊkraɪn ˈsɪɡnəlɪŋ/', 'Hormones travel in the blood to distant target cells.', 'Hormone theo máu đến tế bào đích ở xa.', 'Insulin works by endocrine signalling.'],
-    ['paracrine signalling', 'truyền tin cận tiết', '/ˈpærəkrɪn ˈsɪɡnəlɪŋ/', 'A cell signals to nearby cells.', 'Tế bào truyền tin cho tế bào lân cận.', 'Growth factors often act by paracrine signalling.'],
+    ['paracrine signalling', 'truyền tin cận tiết', '/ˈpærəkrɪn ˈsɪɡnəlɪŋ/', 'Signalling in which a cell releases signal molecules that act on nearby target cells.', 'Hình thức truyền tin trong đó tế bào tiết phân tử tín hiệu tác động lên các tế bào đích ở gần.', 'Growth factors often act by paracrine signalling.'],
     ['synapse', 'synapse (khớp thần kinh)', '/ˈsaɪnæps/', 'The gap between a nerve cell and its target cell.', 'Khe giữa tế bào thần kinh và tế bào đích.', 'Neurotransmitters cross the synapse.'],
     ['target cell', 'tế bào đích', '/ˈtɑːɡɪt sel/', 'A cell that has a receptor for a signal.', 'Tế bào có thụ thể với tín hiệu.', 'Hormones only affect their target cells.'],
   ],

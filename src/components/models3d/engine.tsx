@@ -14,7 +14,7 @@ import {
   Volume2, RotateCcw, Play, Pause, ChevronLeft, ChevronRight, Tags, Target, Trophy, Info,
   Box, MousePointerClick, X, Sparkles, Maximize2, Minimize2, Eye, Sun, Compass, Layers,
 } from 'lucide-react';
-import { speakEnglish, useVoiceGender } from '../../utils/speech';
+import { speakEnglish, useVoiceGender, useVoiceInfo } from '../../utils/speech';
 
 /* ------------------------------------------------------------------ */
 /* Kiểu dữ liệu                                                        */
@@ -739,6 +739,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const [playing, setPlaying] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [voiceGender, setVoiceGender] = useVoiceGender();
+  const voiceInfo = useVoiceInfo(voiceGender);
   const controlsRef = useRef<any>(null);
 
   // Quiz
@@ -895,7 +896,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
             ))}
           </div>
 
-          {/* Chọn giọng đọc Nữ (Aria) / Nam (Guy) */}
+          {/* Chọn giọng đọc nữ / nam (tên giọng thật hiện ở title) */}
           <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
             <Volume2 className="h-3.5 w-3.5 text-rose-400 mx-1.5" />
             <button
@@ -903,24 +904,24 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                 setVoiceGender('female');
                 speakEnglish(selInfo?.nameEn || def.titleEn, 'female');
               }}
-              title="Giọng Nữ chuẩn Natural (Cô Aria / Sonia) – Trong trẻo, chậm rãi, rõ âm tiết"
+              title={`Giọng nữ – đang đọc bằng: ${voiceInfo.label}`}
               className={`px-2 py-1 rounded-lg font-bold transition whitespace-nowrap ${
                 voiceGender === 'female' ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'
               }`}
             >
-              Nữ (Aria)
+              Giọng nữ
             </button>
             <button
               onClick={() => {
                 setVoiceGender('male');
                 speakEnglish(selInfo?.nameEn || def.titleEn, 'male');
               }}
-              title="Giọng Nam chuẩn Natural (Thầy Guy / Ryan) – Trầm ấm, đĩnh đạc, truyền cảm"
+              title={`Giọng nam – đang đọc bằng: ${voiceInfo.label}`}
               className={`px-2 py-1 rounded-lg font-bold transition whitespace-nowrap ${
                 voiceGender === 'male' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
               }`}
             >
-              Nam (Guy)
+              Giọng nam
             </button>
           </div>
 

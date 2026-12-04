@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ENGLISH_BIO_TERMS } from '../../data/englishBioData';
-import { speakEnglish, useVoiceGender, shuffle } from '../../utils/speech';
+import { speakEnglish, useVoiceGender, useVoiceInfo, shuffle } from '../../utils/speech';
 import { EnglishVocabQuiz } from './EnglishVocabQuiz';
 import { Volume2, Layers, ListChecks, BookA, RotateCw, ChevronLeft, ChevronRight, Info, FileText } from 'lucide-react';
 import { getLesson } from '../../data/bio10';
@@ -19,6 +19,7 @@ export const TopicEnglishLab: React.FC<Props> = ({ topicId, topicTitleVi, titleE
   const summaryEn = lesson?.summaryEn || [];
   const [mode, setMode] = useState<'summary' | 'cards' | 'flash' | 'quiz'>(summaryEn.length ? 'summary' : 'cards');
   const [voice, setVoice] = useVoiceGender();
+  const voiceInfo = useVoiceInfo(voice);
   const [showVi, setShowVi] = useState(true);
   const [deck, setDeck] = useState(terms);
   const [fi, setFi] = useState(0);
@@ -65,24 +66,24 @@ export const TopicEnglishLab: React.FC<Props> = ({ topicId, topicTitleVi, titleE
                 setVoice('female');
                 speakEnglish(titleEn || 'Biology', 'female');
               }}
-              title="Giọng Nữ chuẩn Natural (Cô Aria / Sonia) – Trong trẻo, chậm rãi, rõ âm tiết"
+              title="Giọng nữ (ưu tiên Anh-Anh en-GB)"
               className={`px-2.5 py-1.5 rounded-xl font-bold transition ${
                 voice === 'female' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Giọng Nữ (Aria)
+              Giọng nữ
             </button>
             <button
               onClick={() => {
                 setVoice('male');
                 speakEnglish(titleEn || 'Biology', 'male');
               }}
-              title="Giọng Nam chuẩn Natural (Thầy Guy / Ryan) – Trầm ấm, đĩnh đạc, truyền cảm"
+              title="Giọng nam (ưu tiên Anh-Anh en-GB)"
               className={`px-2.5 py-1.5 rounded-xl font-bold transition ${
                 voice === 'male' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Giọng Nam (Guy)
+              Giọng nam
             </button>
           </div>
         </div>
@@ -90,7 +91,7 @@ export const TopicEnglishLab: React.FC<Props> = ({ topicId, topicTitleVi, titleE
 
       <p className="text-[11px] text-slate-500 flex items-start gap-1.5">
         <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-        Phần tiếng Anh là bản dịch tương ứng với nội dung SGK Sinh học 10 (KNTT). Phát âm dùng giọng đọc có sẵn của trình duyệt.
+        Phần tiếng Anh là bản dịch tương ứng với nội dung SGK Sinh học 10 (KNTT). IPA theo chuẩn Anh-Anh (BrE). Đang đọc bằng: {voiceInfo.label}.{voiceInfo.warning ? ` ${voiceInfo.warning}` : ''}
       </p>
 
       {mode === 'summary' && lesson && (

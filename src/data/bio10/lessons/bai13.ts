@@ -88,7 +88,7 @@ export const bai13: LessonPack = {
     ['anabolism', 'đồng hoá', '/əˈnæbəlɪzəm/', 'Building complex molecules; uses energy.', 'Tổng hợp chất phức tạp; cần năng lượng.', 'Protein synthesis is anabolism.'],
     ['catabolism', 'dị hoá', '/kəˈtæbəlɪzəm/', 'Breaking down molecules; releases energy.', 'Phân giải chất; giải phóng năng lượng.', 'Cellular respiration is catabolism.'],
     ['enzyme', 'enzyme', '/ˈenzaɪm/', 'A biological catalyst made in living cells.', 'Chất xúc tác sinh học tổng hợp trong tế bào sống.', 'Amylase is an enzyme that breaks down starch.'],
-    ['substrate', 'cơ chất', '/ˈsʌbstreɪt/', 'The substance an enzyme acts on.', 'Chất chịu tác động của enzyme.', 'Starch is the substrate of amylase.'],
+    ['substrate', 'cơ chất', '/ˈsʌbstreɪt/', 'The substance that binds to an enzyme’s active site and is converted into products.', 'Chất liên kết vào trung tâm hoạt động của enzyme và được biến đổi thành sản phẩm.', 'Starch is the substrate of amylase.'],
     ['active site', 'trung tâm hoạt động', '/ˈæktɪv saɪt/', 'The region of an enzyme that binds the substrate.', 'Vùng của enzyme liên kết với cơ chất.', 'The substrate fits into the active site.'],
     ['activation energy', 'năng lượng hoạt hoá', '/ˌæktɪˈveɪʃn ˈenədʒi/', 'The energy needed to start a reaction.', 'Năng lượng cần để khởi động phản ứng.', 'Enzymes lower the activation energy.'],
     ['cofactor', 'cofactor (đồng yếu tố)', '/ˈkəʊfæktə/', 'A metal ion or organic molecule an enzyme needs.', 'Ion kim loại hoặc phân tử hữu cơ enzyme cần.', 'Mg²⁺ acts as a cofactor for many enzymes.'],

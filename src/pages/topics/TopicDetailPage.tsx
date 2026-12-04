@@ -146,7 +146,7 @@ export const TopicDetailPage: React.FC = () => {
   const [uploadVisibility, setUploadVisibility] = useState<'PUBLIC' | 'CLASS' | 'PRIVATE'>('CLASS');
   const [uploadFileName, setUploadFileName] = useState('');
 
-  // Voice selection: Giọng Nam (Thầy Guy) và Giọng Nữ (Cô Aria) for English Biology
+  // Chọn giọng đọc nữ/nam cho English Biology (ưu tiên en-GB, tên giọng thật của máy)
   const [voiceGender, setVoiceGender] = useVoiceGender();
 
   const playPronunciation = (text: string, overrideGender?: 'female' | 'male') => {

@@ -100,7 +100,7 @@ export const bai25: LessonPack = {
     ['Sốt cao khi nhiễm virus là do đáp ứng của hệ miễn dịch nhằm ngăn virus nhân lên.', true, 'Đúng theo SGK.'],
   ],
   terms: [
-    ['pathogen', 'mầm bệnh (tác nhân gây bệnh)', '/ˈpæθədʒən/', 'An agent that causes disease.', 'Tác nhân gây bệnh.', 'Viruses are common pathogens.'],
+    ['pathogen', 'mầm bệnh (tác nhân gây bệnh)', '/ˈpæθədʒən/', 'An organism or virus that causes disease in its host.', 'Sinh vật hoặc virus gây bệnh cho vật chủ mà nó xâm nhập.', 'Viruses are common pathogens.'],
     ['HIV', 'HIV', '/ˌeɪtʃ aɪ ˈviː/', 'Human Immunodeficiency Virus, which attacks immune cells.', 'Virus gây suy giảm miễn dịch ở người.', 'HIV infects T4 white blood cells.'],
     ['AIDS', 'AIDS (hội chứng suy giảm miễn dịch mắc phải)', '/eɪdz/', 'The final stage of HIV infection with many opportunistic diseases.', 'Giai đoạn cuối nhiễm HIV với nhiều bệnh cơ hội.', 'People with AIDS suffer from opportunistic infections.'],
     ['reverse transcriptase', 'enzyme phiên mã ngược', '/rɪˈvɜːs trænˈskrɪpteɪz/', 'An enzyme that makes DNA from an RNA template.', 'Enzyme tổng hợp DNA từ khuôn RNA.', 'HIV carries reverse transcriptase.'],

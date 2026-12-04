@@ -72,7 +72,7 @@ export const bai03: LessonPack = {
     ['level of organisation', 'cấp độ tổ chức', '/ˈlevl əv ˌɔːɡənaɪˈzeɪʃn/', 'A level of matter that shows the properties of life.', 'Cấp tổ chức của vật chất biểu hiện đặc tính sống.', 'The cell is the smallest level of organisation of life.'],
     ['cell', 'tế bào', '/sel/', 'The smallest unit with all the characteristics of life.', 'Đơn vị nhỏ nhất có đầy đủ đặc điểm sự sống.', 'All organisms are made of cells.'],
     ['tissue', 'mô', '/ˈtɪʃuː/', 'A group of similar cells working together.', 'Tập hợp tế bào cùng làm một chức năng.', 'Muscle tissue helps the body move.'],
-    ['organ', 'cơ quan', '/ˈɔːɡən/', 'A structure made of different tissues.', 'Cấu trúc gồm nhiều loại mô.', 'The heart is an organ.'],
+    ['organ', 'cơ quan', '/ˈɔːɡən/', 'A structure made of different tissues working together to perform a particular function.', 'Cấu trúc gồm nhiều loại mô phối hợp thực hiện một chức năng nhất định trong cơ thể.', 'The heart is an organ.'],
     ['population', 'quần thể', '/ˌpɒpjuˈleɪʃn/', 'Individuals of the same species in one area at one time.', 'Các cá thể cùng loài, cùng khu vực, cùng thời điểm.', 'A population of fish lives in this lake.'],
     ['community', 'quần xã', '/kəˈmjuːnəti/', 'Populations of different species living together.', 'Các quần thể nhiều loài cùng sống.', 'A forest community contains many species.'],
     ['ecosystem', 'hệ sinh thái', '/ˈiːkəʊsɪstəm/', 'Communities interacting with each other and their environment.', 'Quần xã tương tác với nhau và với môi trường.', 'A pond is a small ecosystem.'],

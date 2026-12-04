@@ -3,7 +3,7 @@ import { CHAPTERS } from '../../data/bio10';
 import { ENGLISH_BIO_TERMS } from '../../data/englishBioData';
 import { useAuth } from '../../hooks/useAuth';
 import { syncProgressToGoogleSheet } from '../../services/googleSheetService';
-import { speakEnglish, useVoiceGender } from '../../utils/speech';
+import { speakEnglish, useVoiceGender, useVoiceInfo } from '../../utils/speech';
 import { Sparkles, Volume2, Search, CheckCircle2, RotateCcw, Award, Play } from 'lucide-react';
 
 export const EnglishBioPage: React.FC = () => {
@@ -11,6 +11,7 @@ export const EnglishBioPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [voiceGender, setVoiceGender] = useVoiceGender();
+  const voiceInfo = useVoiceInfo(voiceGender);
 
   // Mini-game state (Section 13)
   const [gameActive, setGameActive] = useState(false);
@@ -244,30 +245,34 @@ export const EnglishBioPage: React.FC = () => {
                 setVoiceGender('female');
                 playPronunciation('Biology', 'female');
               }}
-              title="Giọng Nữ chuẩn Natural (Cô Aria / Sonia) – Trong trẻo, chậm rãi, rõ âm tiết"
+              title="Giọng nữ (ưu tiên Anh-Anh en-GB)"
               className={`px-3 py-1.5 rounded-lg font-bold transition ${
                 voiceGender === 'female'
                   ? 'bg-rose-500 text-white shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Giọng Nữ (Aria)
+              Giọng nữ
             </button>
             <button
               onClick={() => {
                 setVoiceGender('male');
                 playPronunciation('Biology', 'male');
               }}
-              title="Giọng Nam chuẩn Natural (Thầy Guy / Ryan) – Trầm ấm, đĩnh đạc, truyền cảm"
+              title="Giọng nam (ưu tiên Anh-Anh en-GB)"
               className={`px-3 py-1.5 rounded-lg font-bold transition ${
                 voiceGender === 'male'
                   ? 'bg-sky-600 text-white shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Giọng Nam (Guy)
+              Giọng nam
             </button>
           </div>
+
+          <span className={`text-[11px] ${voiceInfo.warning ? 'text-amber-300' : 'text-slate-400'}`} title={voiceInfo.warning || undefined}>
+            Đang đọc bằng: {voiceInfo.label}{voiceInfo.warning ? ' ⚠' : ''}
+          </span>
 
           <select
             value={selectedCategory}
@@ -319,11 +324,17 @@ export const EnglishBioPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-800/80 flex flex-wrap gap-1">
+            <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-1">
+              <span className="text-[10px] text-slate-500">Cùng bài:</span>
               {term.relatedTerms.map((r, i) => (
-                <span key={i} className="text-[10px] font-mono text-slate-500 bg-slate-950 px-1.5 py-0.5 rounded">
-                  #{r}
-                </span>
+                <button
+                  key={i}
+                  onClick={() => setSearchTerm(r)}
+                  className="text-[10px] font-mono text-cyan-400 bg-slate-950 px-1.5 py-0.5 rounded hover:text-white"
+                  title={`Tìm thuật ngữ “${r}”`}
+                >
+                  {r}
+                </button>
               ))}
             </div>
           </div>

@@ -87,8 +87,8 @@ export const bai01: LessonPack = {
     ['Vi khuẩn Shewanella oneidensis có khả năng sản sinh năng lượng điện.', true, 'Đúng. Ngoài làm sạch nước nhiễm thuỷ ngân, chì, sắt, chúng còn sản sinh năng lượng điện.'],
   ],
   terms: [
-    ['biology', 'sinh học', '/baɪˈɒlədʒi/', 'The science that studies life.', 'Ngành khoa học nghiên cứu về sự sống.', 'Biology studies organisms at all levels of organisation.'],
-    ['organism', 'sinh vật', '/ˈɔːɡənɪzəm/', 'A living thing.', 'Một cá thể sống.', 'Every organism is made of one or more cells.'],
+    ['biology', 'sinh học', '/baɪˈɒlədʒi/', 'The science that studies living organisms, their structure, functions and interactions with the environment.', 'Ngành khoa học nghiên cứu các cơ thể sống: cấu tạo, hoạt động sống và mối quan hệ với môi trường.', 'Biology studies organisms at all levels of organisation.'],
+    ['organism', 'sinh vật', '/ˈɔːɡənɪzəm/', 'An individual living thing, made of one cell or many cells, that carries out all the functions of life.', 'Một cá thể sống, gồm một hoặc nhiều tế bào, thực hiện đầy đủ các hoạt động sống như trao đổi chất, sinh trưởng và sinh sản.', 'Every organism is made of one or more cells.'],
     ['basic research', 'nghiên cứu cơ bản', '/ˈbeɪsɪk rɪˈsɜːtʃ/', 'Research that explores the structure, classification, function and evolution of the living world.', 'Nghiên cứu tìm hiểu cấu trúc, phân loại, cách vận hành và tiến hoá của thế giới sống.', 'Basic research helps us understand how cells work.'],
     ['applied research', 'nghiên cứu ứng dụng', '/əˈplaɪd rɪˈsɜːtʃ/', 'Research that brings new biological discoveries into real life.', 'Nghiên cứu đưa phát kiến sinh học mới vào thực tiễn đời sống.', 'Making mRNA vaccines is an example of applied research.'],
     ['sustainable development', 'phát triển bền vững', '/səˈsteɪnəbl dɪˈveləpmənt/', 'Development that meets present needs without harming the ability of future generations to meet their needs.', 'Sự phát triển đáp ứng nhu cầu hiện tại mà không làm tổn hại khả năng đáp ứng nhu cầu của thế hệ tương lai.', 'Biology plays an important role in sustainable development.'],

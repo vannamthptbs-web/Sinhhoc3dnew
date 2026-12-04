@@ -73,6 +73,6 @@ export const bai07: LessonPack = {
     ['cytoplasm', 'tế bào chất', '/ˈsaɪtəʊplæzəm/', 'The jelly-like content between the membrane and the nucleoid.', 'Phần keo lỏng giữa màng và vùng nhân.', 'Many ribosomes are found in the cytoplasm.'],
     ['nucleoid', 'vùng nhân', '/ˈnjuːkliɔɪd/', 'The region with circular DNA but no nuclear membrane.', 'Vùng chứa DNA vòng, không có màng nhân.', 'The nucleoid contains one circular DNA molecule.'],
     ['plasmid', 'plasmid', '/ˈplæzmɪd/', 'A small circular DNA molecule outside the nucleoid.', 'Phân tử DNA vòng nhỏ ngoài vùng nhân.', 'Plasmids often carry antibiotic resistance genes.'],
-    ['ribosome', 'ribosome', '/ˈraɪbəsəʊm/', 'The site of protein synthesis.', 'Nơi tổng hợp protein.', 'A bacterium has thousands of ribosomes.'],
+    ['ribosome', 'ribosome', '/ˈraɪbəsəʊm/', 'A small organelle, made of rRNA and protein, where proteins are synthesised.', 'Bào quan nhỏ gồm rRNA và protein, là nơi tổng hợp protein của tế bào.', 'A bacterium has thousands of ribosomes.'],
   ],
 };

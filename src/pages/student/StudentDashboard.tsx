@@ -352,7 +352,7 @@ export const StudentDashboard: React.FC = () => {
               </button>
             </div>
             <p className="text-xs text-slate-400 mb-3">
-              Luyện thuật ngữ chuyên ngành Sinh học kèm phát âm chuẩn IPA:
+              Luyện thuật ngữ chuyên ngành Sinh học kèm phiên âm IPA Anh-Anh (BrE):
             </p>
             <div className="space-y-2 text-xs">
               <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
@@ -360,14 +360,14 @@ export const StudentDashboard: React.FC = () => {
                   <span className="font-bold text-white block">Double Helix</span>
                   <span className="text-[11px] text-slate-400">Cấu trúc xoắn kép</span>
                 </div>
-                <span className="font-mono text-[10px] text-cyan-400">/ˈdʌb.əl ˈhiː.lɪks/</span>
+                <span className="font-mono text-[10px] text-cyan-400">/ˈdʌbl ˈhiːlɪks/</span>
               </div>
               <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="font-bold text-white block">Mitosis</span>
                   <span className="text-[11px] text-slate-400">Nguyên phân</span>
                 </div>
-                <span className="font-mono text-[10px] text-cyan-400">/maɪˈtoʊ.sɪs/</span>
+                <span className="font-mono text-[10px] text-cyan-400">/maɪˈtəʊsɪs/</span>
               </div>
             </div>
           </div>

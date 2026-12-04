@@ -1,8 +1,9 @@
 /**
- * Bộ phát âm Sinh học tiếng Anh (Pedagogical Speech Engine)
- * - Ưu tiên chọn giọng Neural / Natural có cảm xúc, phát âm chuẩn học thuật:
- *   + Giọng Nữ: Microsoft Aria / Jenny / Sonia Online (Natural), Google UK English Female, Google US English, Apple Samantha/Ava.
- *   + Giọng Nam: Microsoft Guy / Ryan / Christopher Online (Natural), Google UK English Male, Apple Daniel/Oliver.
+ * Bộ phát âm Sinh học tiếng Anh.
+ * - Chuẩn thống nhất: IPA Anh-Anh (BrE) và ưu tiên giọng en-GB của trình duyệt
+ *   (Sonia/Libby/Google UK English Female; Ryan/Google UK English Male/Daniel...).
+ * - Máy không có giọng en-GB thì dùng giọng tiếng Anh tốt nhất hiện có và
+ *   giao diện hiển thị đúng tên + mã ngôn ngữ của giọng thật đang đọc.
  * - Tự động điều chỉnh tốc độ theo độ dài (thuật ngữ đơn đọc chậm 0.82x rõ từng âm tiết; câu dài đọc 0.88x giữ ngữ điệu truyền cảm).
  * - Chuẩn hoá ký hiệu Sinh – Hoá (CO₂, H₂O, O₂, ATP, →) để đọc tự nhiên như giáo viên giảng bài.
  */
@@ -15,26 +16,22 @@ const VOICE_EVENT = 'biogen10_voice_gender_change';
 
 /** Danh sách giọng Nữ xếp theo thứ tự ưu tiên chất lượng (từ cao nhất xuống thấp) */
 const FEMALE_PRIORITY_PATTERNS: RegExp[] = [
+  /sonia.*online.*natural/i,
+  /libby.*online.*natural/i,
+  /google uk english female/i,
+  /sonia/i,
+  /libby/i,
+  /serena/i,
+  /kate/i,
   /aria.*online.*natural/i,
   /jenny.*online.*natural/i,
-  /sonia.*online.*natural/i,
   /ava.*online.*natural/i,
   /emma.*online.*natural/i,
-  /libby.*online.*natural/i,
-  /natasha.*online.*natural/i,
-  /clara.*online.*natural/i,
-  /google uk english female/i,
   /google us english/i,
-  /samantha.*(enhanced|premium)/i,
-  /ava.*(enhanced|premium)/i,
-  /allison.*(enhanced|premium)/i,
-  /serena.*(enhanced|premium)/i,
   /samantha/i,
-  /sonia/i,
   /jenny/i,
   /aria/i,
   /ava/i,
-  /serena/i,
   /karen/i,
   /moira/i,
   /tessa/i,
@@ -45,30 +42,24 @@ const FEMALE_PRIORITY_PATTERNS: RegExp[] = [
 
 /** Danh sách giọng Nam xếp theo thứ tự ưu tiên chất lượng (từ cao nhất xuống thấp) */
 const MALE_PRIORITY_PATTERNS: RegExp[] = [
-  /guy.*online.*natural/i,
   /ryan.*online.*natural/i,
+  /google uk english male/i,
+  /ryan/i,
+  /daniel/i,
+  /oliver/i,
+  /george/i,
+  /arthur/i,
+  /guy.*online.*natural/i,
   /christopher.*online.*natural/i,
   /andrew.*online.*natural/i,
   /brian.*online.*natural/i,
   /eric.*online.*natural/i,
-  /roger.*online.*natural/i,
-  /steffan.*online.*natural/i,
-  /thomas.*online.*natural/i,
-  /google uk english male/i,
-  /daniel.*(enhanced|premium)/i,
-  /oliver.*(enhanced|premium)/i,
-  /alex.*(enhanced|premium)/i,
-  /daniel/i,
-  /ryan/i,
   /guy/i,
   /christopher/i,
-  /oliver/i,
-  /george/i,
   /alex/i,
-  /arthur/i,
   /mark/i,
   /david/i,
-  /\bmale\b/i,
+  /male/i,
 ];
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
@@ -92,43 +83,80 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   }
 }
 
-/** Chọn giọng đọc tiếng Anh tốt nhất theo giới tính dựa trên bảng xếp hạng ưu tiên */
+/** Chọn giọng tiếng Anh: ưu tiên en-GB (khớp IPA BrE), sau đó theo bảng ưu tiên tên giọng */
 export function selectBestEnglishVoice(gender: VoiceGender): SpeechSynthesisVoice | null {
-  const allVoices = loadVoices();
-  const enVoices = allVoices.filter(v => /^en(-|_|$)/i.test(v.lang));
-  if (enVoices.length === 0) return allVoices[0] || null;
-
+  const enVoices = loadVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+  if (enVoices.length === 0) return null;
   const patterns = gender === 'female' ? FEMALE_PRIORITY_PATTERNS : MALE_PRIORITY_PATTERNS;
-
-  // Duyệt theo từng mức ưu tiên từ giọng Natural/Neural cao cấp xuống giọng tiêu chuẩn
-  for (const pattern of patterns) {
-    const matched = enVoices.find(v => pattern.test(v.name));
-    if (matched) return matched;
-  }
-
-  // Nếu không khớp tên cụ thể, tránh chọn nhầm giọng của giới tính kia
-  const oppositePatterns = gender === 'female' ? MALE_PRIORITY_PATTERNS : FEMALE_PRIORITY_PATTERNS;
-  const neutral = enVoices.find(v => !oppositePatterns.some(p => p.test(v.name)));
-  return neutral || enVoices[0];
+  const opposite = gender === 'female' ? MALE_PRIORITY_PATTERNS : FEMALE_PRIORITY_PATTERNS;
+  const score = (v: SpeechSynthesisVoice) => {
+    let sc = /^en[-_]gb/i.test(v.lang) ? 1000 : 0;
+    const idx = patterns.findIndex(p => p.test(v.name));
+    if (idx >= 0) sc += (patterns.length - idx) * 10;
+    else if (opposite.some(p => p.test(v.name))) sc -= 500;
+    if (/natural|online|google|enhanced|premium/i.test(v.name)) sc += 5;
+    return sc;
+  };
+  return [...enVoices].sort((a, b) => score(b) - score(a))[0];
 }
 
-/** Nhãn hiển thị thân thiện cho học sinh biết đang dùng giọng đọc nào */
+export interface VoiceInfo {
+  voice: SpeechSynthesisVoice | null;
+  hasEnglishVoice: boolean;
+  isBritish: boolean;
+  /** Tên giọng thật + mã ngôn ngữ, ví dụ "Microsoft Zira – English (United States) (en-US)" */
+  label: string;
+  warning: string | null;
+}
+
+export function getVoiceInfo(gender: VoiceGender): VoiceInfo {
+  const voice = selectBestEnglishVoice(gender);
+  if (!voice) {
+    return {
+      voice: null,
+      hasEnglishVoice: false,
+      isBritish: false,
+      label: 'Chưa có giọng tiếng Anh',
+      warning: 'Máy/trình duyệt này chưa có giọng đọc tiếng Anh. Hãy cài thêm giọng English (United Kingdom) trong cài đặt hệ điều hành, hoặc thử trình duyệt khác.',
+    };
+  }
+  const isBritish = /^en[-_]gb/i.test(voice.lang);
+  return {
+    voice,
+    hasEnglishVoice: true,
+    isBritish,
+    label: `${voice.name} (${voice.lang})`,
+    warning: isBritish
+      ? null
+      : `Máy không có giọng Anh-Anh (en-GB) nên đang đọc bằng giọng ${voice.name} (${voice.lang}); IPA trong app theo chuẩn Anh-Anh.`,
+  };
+}
+
+/** Hook lấy thông tin giọng thật, tự cập nhật khi trình duyệt nạp xong danh sách giọng */
+export function useVoiceInfo(gender: VoiceGender): VoiceInfo {
+  const [info, setInfo] = useState<VoiceInfo>(() => getVoiceInfo(gender));
+  useEffect(() => {
+    const update = () => setInfo(getVoiceInfo(gender));
+    update();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', update);
+      return () => window.speechSynthesis.removeEventListener('voiceschanged', update);
+    }
+  }, [gender]);
+  return info;
+}
+
+/** Nhãn giọng đọc: luôn là tên giọng thật của máy, không gắn tên nhân vật giả */
 export function getVoicePersonaLabel(gender: VoiceGender): {
   shortName: string;
   fullName: string;
   styleDesc: string;
 } {
-  if (gender === 'female') {
-    return {
-      shortName: 'Giọng Nữ (Cô Aria)',
-      fullName: 'Cô Aria / Sonia (Natural)',
-      styleDesc: 'Trong trẻo, chậm rãi, nhấn trọng âm rõ',
-    };
-  }
+  const info = getVoiceInfo(gender);
   return {
-    shortName: 'Giọng Nam (Thầy Guy)',
-    fullName: 'Thầy Guy / Ryan (Natural)',
-    styleDesc: 'Trầm ấm, đĩnh đạc, chuẩn thuyết minh khoa học',
+    shortName: gender === 'female' ? 'Giọng nữ' : 'Giọng nam',
+    fullName: info.label,
+    styleDesc: info.warning || 'Giọng Anh-Anh (en-GB), khớp IPA trong app',
   };
 }
 
@@ -192,7 +220,7 @@ export function canSpeak(): boolean {
 }
 
 /**
- * Đọc văn bản tiếng Anh với giọng Nữ (Aria/Sonia) hoặc Nam (Guy/Ryan) đã tối ưu tốc độ & truyền cảm.
+ * Đọc văn bản tiếng Anh bằng giọng nữ/nam thật của máy, ưu tiên en-GB.
  * - Nếu không truyền `gender`, tự động lấy giọng học sinh đang chọn.
  * - Nếu không truyền `rate`, tự động đọc chậm (0.82) cho từ vựng ngắn và vừa phải (0.88) cho câu dài.
  */
@@ -208,9 +236,9 @@ export function speakEnglish(text: string, gender?: VoiceGender, rate?: number):
 
     if (voice) {
       u.voice = voice;
-      u.lang = voice.lang || 'en-US';
+      u.lang = voice.lang || 'en-GB';
     } else {
-      u.lang = activeGender === 'female' ? 'en-US' : 'en-GB';
+      u.lang = 'en-GB';
     }
 
     // Kiểm tra xem giọng được chọn có phải là giọng Neural / Online Natural / Google hay không
