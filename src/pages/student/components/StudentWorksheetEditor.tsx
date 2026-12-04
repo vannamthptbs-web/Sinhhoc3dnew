@@ -405,7 +405,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
               1
             </span>
             <h2 className="font-black text-slate-900 text-base">
-              Phần 1: Trả Lời Câu Hỏi &amp; Bài Tập Tự Luận
+              Phần 1: Trả lời câu hỏi &amp; bài tập tự luận
             </h2>
           </div>
 
@@ -735,7 +735,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
 
             <div className="text-center space-y-1">
               <h3 className="text-base font-black text-slate-900">
-                Xác Nhận Nộp Bài Phiếu Học Tập?
+                Xác nhận nộp bài phiếu học tập?
               </h3>
               <p className="text-xs text-slate-600">
                 Sau khi bấm <strong>&quot;Xác nhận nộp bài&quot;</strong>, bài làm của em sẽ được gửi tới giáo viên và khóa chỉnh sửa để giáo viên chấm điểm.

@@ -207,7 +207,7 @@ const def: ModelDef = {
   id: 'm10_membrane_transport',
   titleVi: 'Màng tế bào và trao đổi chất qua màng',
   titleEn: 'The cell membrane and membrane transport',
-  source: 'SGK Sinh học 10 KNTT – bài 8 (màng tế bào) & bài 10, tr. 64–70',
+  source: 'SGK Sinh học 10 KNTT – Bài 8 (màng tế bào) & Bài 10, tr. 64–70',
   parts,
   stages: [
     { titleVi: 'Cấu trúc màng – mô hình khảm động', titleEn: 'Fluid mosaic model', descVi: 'Lớp kép phospholipid xen protein xuyên màng, protein bám màng, cholesterol, glycoprotein (singer & nicolson, 1972).', descEn: 'A phospholipid bilayer with transmembrane and peripheral proteins, cholesterol and glycoproteins.' },

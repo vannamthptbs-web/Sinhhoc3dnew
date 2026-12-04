@@ -62,7 +62,7 @@ export const LandingPage: React.FC = () => {
           <div className="lg:col-span-12 space-y-6 max-w-4xl">
             <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-700 bg-sky-100/70 border border-sky-200/80 px-3.5 py-1.5 rounded-full shadow-xs">
               <Sparkles className="h-4 w-4 text-sky-600" />
-              <span>Sinh học 10 · kết nối tri thức với cuộc sống · 3D + English</span>
+              <span>Sinh học 10 · Kết nối tri thức với cuộc sống · 3D + English</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-tight">
@@ -108,18 +108,18 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* Feature highlights without pills */}
-            <div className="pt-4 grid grid-cols-3 gap-3 border-t border-slate-200/80 text-xs">
-              <div className="p-3 rounded-2xl bg-white border border-sky-100 shadow-xs">
-                <span className="block font-mono text-sky-600 font-extrabold text-base">{LESSONS.length} bài · 3D</span>
-                <span className="text-slate-500 font-medium">Tế bào, vi sinh vật, virus</span>
+            <div className="pt-4 grid grid-cols-3 gap-2 sm:gap-3 border-t border-slate-200/80 text-xs">
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-sky-100 shadow-xs min-w-0">
+                <span className="block font-mono text-sky-600 font-extrabold text-[13px] sm:text-base whitespace-nowrap">{LESSONS.length} bài · 3D</span>
+                <span className="block text-slate-500 font-medium text-[11px] sm:text-xs leading-snug">Tế bào, vi sinh vật, virus</span>
               </div>
-              <div className="p-3 rounded-2xl bg-white border border-emerald-100 shadow-xs">
-                <span className="block font-mono text-emerald-600 font-extrabold text-base">English Bio</span>
-                <span className="text-slate-500 font-medium">{TOTAL_TERMS} thuật ngữ + IPA</span>
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-emerald-100 shadow-xs min-w-0">
+                <span className="block font-mono text-emerald-600 font-extrabold text-[13px] sm:text-base whitespace-nowrap">English Bio</span>
+                <span className="block text-slate-500 font-medium text-[11px] sm:text-xs leading-snug">{TOTAL_TERMS} thuật ngữ + IPA</span>
               </div>
-              <div className="p-3 rounded-2xl bg-white border border-amber-100 shadow-xs">
-                <span className="block font-mono text-amber-600 font-extrabold text-base">Summary EN</span>
-                <span className="text-slate-500 font-medium">Tóm tắt bài tiếng Anh</span>
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-amber-100 shadow-xs min-w-0">
+                <span className="block font-mono text-amber-600 font-extrabold text-[13px] sm:text-base whitespace-nowrap">Summary EN</span>
+                <span className="block text-slate-500 font-medium text-[11px] sm:text-xs leading-snug">Tóm tắt bài tiếng Anh</span>
               </div>
             </div>
           </div>

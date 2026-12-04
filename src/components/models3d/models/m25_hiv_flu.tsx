@@ -194,7 +194,7 @@ const def: ModelDef = {
   id: 'm25_hiv_flu',
   titleVi: 'HIV và virus cúm',
   titleEn: 'HIV and influenza viruses',
-  source: 'SGK Sinh học 10 KNTT – bài 25, tr. 145–154',
+  source: 'SGK Sinh học 10 KNTT – Bài 25, tr. 145–154',
   parts,
   stages: [
     { titleVi: 'Cấu tạo HIV', titleEn: 'Structure of HIV', descVi: 'Trong vỏ capsid có 2 phân tử RNA, 2 enzyme phiên mã ngược, enzyme integrase và enzyme phân giải protein; ngoài là vỏ ngoài phospholipid kép có gai glycoprotein.', descEn: 'Inside the capsid: two RNA molecules, reverse transcriptase, integrase and protease; outside, an envelope with spikes.' },

@@ -121,7 +121,7 @@ const def: ModelDef = {
   id: 'm13_atp_enzyme',
   titleVi: 'ATP và cơ chế hoạt động của enzyme',
   titleEn: 'ATP and how enzymes work',
-  source: 'SGK Sinh học 10 KNTT – bài 13, tr. 78–84',
+  source: 'SGK Sinh học 10 KNTT – Bài 13, tr. 78–84',
   parts,
   stages: [
     { titleVi: 'Cấu tạo phân tử ATP', titleEn: 'Structure of ATP', descVi: 'ATP gồm adenine, đường ribose và 3 gốc phosphate với hai liên kết phosphate giàu năng lượng.', descEn: 'ATP is made of adenine, ribose and three phosphates with two high-energy bonds.' },

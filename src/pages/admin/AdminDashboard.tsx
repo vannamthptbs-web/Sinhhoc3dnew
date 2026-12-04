@@ -891,7 +891,7 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
                 <School className="h-5 w-5 text-purple-600" />
-                <span>Danh Mục Giáo Viên Đăng Ký Hệ Thống ({teachersList.length})</span>
+                <span>Danh mục giáo viên đăng ký hệ thống ({teachersList.length})</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Mỗi giáo viên có 1 Mã GV riêng biệt duy nhất (<code className="font-mono text-purple-700">GV-XXXXXX</code>) đã đăng ký và đồng bộ lên Google Sheet.

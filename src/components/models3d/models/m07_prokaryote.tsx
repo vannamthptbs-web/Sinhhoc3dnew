@@ -130,7 +130,7 @@ const def: ModelDef = {
   id: 'm07_prokaryote',
   titleVi: 'Tế bào nhân sơ (vi khuẩn)',
   titleEn: 'Prokaryotic cell (bacterium)',
-  source: 'SGK Sinh học 10 KNTT – bài 7, tr. 44–47',
+  source: 'SGK Sinh học 10 KNTT – Bài 7, tr. 44–47',
   parts,
   Scene,
   camera: [0, 2, 7.5],

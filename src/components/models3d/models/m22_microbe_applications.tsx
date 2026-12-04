@@ -125,7 +125,7 @@ const def: ModelDef = {
   id: 'm22_microbe_applications',
   titleVi: 'Vai trò và ứng dụng của vi sinh vật',
   titleEn: 'Roles and applications of microorganisms',
-  source: 'SGK Sinh học 10 KNTT – bài 22, tr. 131–137',
+  source: 'SGK Sinh học 10 KNTT – Bài 22, tr. 131–137',
   parts,
   Scene,
   camera: [0, 3.2, 7.2],

@@ -160,7 +160,7 @@ const def: ModelDef = {
   id: 'm19_cell_technology',
   titleVi: 'Công nghệ tế bào động vật và thực vật',
   titleEn: 'Animal and plant cell technology',
-  source: 'SGK Sinh học 10 KNTT – bài 19, tr. 110–114',
+  source: 'SGK Sinh học 10 KNTT – Bài 19, tr. 110–114',
   parts,
   stages: [
     { titleVi: 'Nhân bản vô tính vật nuôi', titleEn: 'Animal cloning', descVi: 'Chuyển nhân tế bào tuyến vú cừu A vào trứng đã loại nhân của cừu B → phôi → cấy vào tử cung cừu C → cừu Dolly (1996).', descEn: 'A mammary nucleus from sheep A is put into an enucleated egg from sheep B; the embryo grows in sheep C → Dolly.' },

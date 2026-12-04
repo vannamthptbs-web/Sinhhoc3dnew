@@ -875,7 +875,7 @@ export const TopicDetailPage: React.FC = () => {
             onClick={() => navigate('challenges')}
             className="px-6 py-3 rounded-2xl font-bold text-xs text-white bg-rose-600 hover:bg-rose-500 shadow-md shadow-rose-600/25 transition-all"
           >
-            Vào Đấu Trường Thử Thách
+            Vào đấu trường thử thách
           </button>
         </div>
       )}
@@ -900,7 +900,7 @@ export const TopicDetailPage: React.FC = () => {
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
-                    Nhận Xét Năng Lực Học Tập Toàn Diện
+                    Nhận xét năng lực học tập toàn diện
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Chuyên đề: <strong className="text-slate-800 font-bold">{topic.titleVi}</strong> (Mã: {topic.id.toUpperCase()})
@@ -1082,7 +1082,7 @@ export const TopicDetailPage: React.FC = () => {
                   onClick={() => navigate('challenges')}
                   className="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-xs"
                 >
-                  Đấu Trường Thử Thách
+                  Đấu trường thử thách
                 </button>
               </div>
             </div>

@@ -274,7 +274,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Phiếu Cấp Tài Khoản Học Sinh - ${targetClass.name}</title>
+        <title>Phiếu cấp tài khoản học sinh - ${targetClass.name}</title>
         <meta charset="utf-8">
         <style>
           @page { size: A4; margin: 12mm; }
@@ -352,7 +352,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                 </div>
                 <div>
                   <h3 className="text-base font-black text-emerald-950">
-                    Khởi tạo Thành Công {createdAccounts.length} Tài Khoản Học Sinh!
+                    Khởi tạo thành công {createdAccounts.length} tài khoản học sinh!
                   </h3>
                   <p className="text-xs text-emerald-800 mt-1 leading-relaxed">
                     Học sinh lớp <strong>{targetClass?.name}</strong> (Mã lớp:{' '}
@@ -444,7 +444,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
               <div className="rounded-2xl border border-slate-200 overflow-hidden">
                 <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-700">
-                    Danh Sách {createdAccounts.length} Tài Khoản Vừa Tạo
+                    Danh sách {createdAccounts.length} tài khoản vừa tạo
                   </span>
                   <span className="text-xs font-mono text-slate-500">Lớp: {targetClass?.name}</span>
                 </div>
@@ -772,7 +772,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                 <div className="space-y-2 pt-2 border-t border-slate-200">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">
-                      4. Xem Trước Tài Khoản &amp; Mật Khẩu Sẽ Được Tạo:
+                      4. Xem trước tài khoản &amp; mật khẩu sẽ được tạo:
                     </span>
                     <span className="text-[11px] text-purple-700 font-bold">
                       Tổng số: {previewList.length} tài khoản
@@ -844,7 +844,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <>
                       <Sparkles className="h-4 w-4" />
                       <span>
-                        Xác Nhận Tạo {parsedStudents.length > 0 ? `${parsedStudents.length} ` : ''}Tài Khoản &amp; Mật Khẩu
+                        Xác nhận tạo {parsedStudents.length > 0 ? `${parsedStudents.length} ` : ''}Tài khoản &amp; mật khẩu
                       </span>
                       <ArrowRight className="h-4 w-4" />
                     </>

@@ -357,7 +357,7 @@ export const AssignmentManagementTab: React.FC = () => {
             <FileText className="h-10 w-10 text-slate-300 mx-auto" />
             <h3 className="font-bold text-slate-700 text-sm">Chưa có phiếu học tập nào phù hợp</h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Bấm nút &quot;Tạo Phiếu Học Tập &amp; Giao Bài Mới&quot; ở trên để soạn phiếu câu hỏi, điền bảng và giao cho học sinh.
+              Bấm nút &quot;Tạo phiếu học tập &amp; giao bài mới&quot; ở trên để soạn phiếu câu hỏi, điền bảng và giao cho học sinh.
             </p>
           </div>
         ) : (

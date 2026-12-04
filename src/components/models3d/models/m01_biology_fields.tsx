@@ -152,7 +152,7 @@ const def: ModelDef = {
   id: 'm01_biology_fields',
   titleVi: 'Sinh học, các lĩnh vực và ngành nghề liên quan',
   titleEn: 'Biology, its fields and related careers',
-  source: 'SGK Sinh học 10 KNTT – bài 1, tr. 5–11',
+  source: 'SGK Sinh học 10 KNTT – Bài 1, tr. 5–11',
   parts,
   Scene: SceneWithLabels,
   camera: [0, 3.2, 8.5],

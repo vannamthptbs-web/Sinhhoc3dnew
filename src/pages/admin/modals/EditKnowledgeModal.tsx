@@ -70,7 +70,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
     setSections(prev => [
       ...prev,
       {
-        heading: `${prev.length + 1}. Mục Kiến Thức Mới`,
+        heading: `${prev.length + 1}. Mục kiến thức mới`,
         paragraphs: ['Nội dung kiến thức chuẩn sách giáo khoa mới được bổ sung...'],
         bulletPoints: ['Điểm cốt lõi 1', 'Điểm cốt lõi 2'],
       }
@@ -107,7 +107,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
           <div>
             <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-indigo-600" />
-              <span>Chỉnh Sửa Toàn Diện Kiến Thức SGK: {topicTitleVi}</span>
+              <span>Chỉnh sửa toàn diện kiến thức SGK: {topicTitleVi}</span>
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               Mã chuyên đề: <code className="font-mono text-indigo-700 font-bold">{knowledge.topicId}</code>. Thay đổi sẽ cập nhật trực tuyến tới tất cả học sinh và giáo viên.

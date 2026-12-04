@@ -215,7 +215,7 @@ const def: ModelDef = {
   id: 'm04_water',
   titleVi: 'Phân tử nước và vai trò của carbon',
   titleEn: 'The water molecule and the role of carbon',
-  source: 'SGK Sinh học 10 KNTT – bài 4, tr. 23–27',
+  source: 'SGK Sinh học 10 KNTT – Bài 4, tr. 23–27',
   parts,
   stages: [
     { titleVi: 'Cấu trúc phân tử nước', titleEn: 'Structure of a water molecule', descVi: 'Một nguyên tử O liên kết với 2 nguyên tử H bằng hai liên kết cộng hoá trị; phía O tích điện âm (δ–), phía H tích điện dương (δ+) → phân tử phân cực.', descEn: 'One O atom bonds covalently to two H atoms; the O end is δ– and the H end is δ+, so water is polar.' },

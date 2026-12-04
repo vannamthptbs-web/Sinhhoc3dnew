@@ -112,7 +112,7 @@ export const StudentAssignmentsSection: React.FC = () => {
             <span>HỆ THỐNG PHIẾU HỌC TẬP & BÀI TẬP TRỰC TUYẾN</span>
           </div>
           <h2 className="text-xl sm:text-3xl font-black tracking-tight">
-            Phiếu Học Tập &amp; Bài Tập Được Giao
+            Phiếu học tập &amp; bài tập được giao
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Làm bài trực tiếp trên phiếu số hóa, điền bảng dữ liệu sinh học tương tác, nộp bài đúng hạn và nhận nhận xét, điểm số chi tiết từ thầy cô giáo.

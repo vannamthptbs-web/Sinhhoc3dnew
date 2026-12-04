@@ -142,7 +142,7 @@ const def: ModelDef = {
   id: 'm21_bacterial_growth',
   titleVi: 'Sinh trưởng và sinh sản của vi sinh vật',
   titleEn: 'Microbial growth and reproduction',
-  source: 'SGK Sinh học 10 KNTT – bài 21, tr. 122–130',
+  source: 'SGK Sinh học 10 KNTT – Bài 21, tr. 122–130',
   parts,
   stages: [
     { titleVi: 'Phân đôi và thời gian thế hệ', titleEn: 'Binary fission and generation time', descVi: 'Sinh trưởng của quần thể vi khuẩn là sự tăng số lượng tế bào. Với E. coli (g = 20 phút): sau 60 phút từ 1 tế bào có 2³ = 8 tế bào.', descEn: 'Growth means more cells. For E. coli (g = 20 min), one cell becomes 2³ = 8 cells after 60 minutes.' },

@@ -143,7 +143,7 @@ const def: ModelDef = {
   id: 'm20_microbe_diversity',
   titleVi: 'Sự đa dạng và phương pháp nghiên cứu vi sinh vật',
   titleEn: 'Diversity of microorganisms and research methods',
-  source: 'SGK Sinh học 10 KNTT – bài 20, tr. 116–121',
+  source: 'SGK Sinh học 10 KNTT – Bài 20, tr. 116–121',
   parts,
   stages: [
     { titleVi: 'Các nhóm vi sinh vật', titleEn: 'Groups of microorganisms', descVi: 'Nhân sơ: vi khuẩn, archaea. Nhân thực: vi tảo, nấm đơn bào, vi nấm, động vật nguyên sinh. Kích thước nhỏ → trao đổi chất, sinh trưởng, sinh sản nhanh, phân bố rộng.', descEn: 'Prokaryotes: bacteria, archaea. Eukaryotes: microalgae, yeasts, moulds, protozoa.' },

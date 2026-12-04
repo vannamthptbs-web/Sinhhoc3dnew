@@ -856,7 +856,7 @@ export const GoogleSheetsTab: React.FC = () => {
               </div>
               <h4 className="font-bold text-white">Tạo Google Sheet mới</h4>
               <p className="text-slate-400 text-[11px]">
-                Truy cập <a href="https://sheets.new" target="_blank" rel="noreferrer" className="text-cyan-400 underline">sheets.new</a> hoặc mở Google Drive tạo một bảng tính mới. Đặt tên ví dụ &quot;BioGen 10 - Quản Lý Bài Tập&quot;.
+                Truy cập <a href="https://sheets.new" target="_blank" rel="noreferrer" className="text-cyan-400 underline">sheets.new</a> hoặc mở Google Drive tạo một bảng tính mới. Đặt tên ví dụ &quot;BioGen 10 - Quản lý bài tập&quot;.
               </p>
             </div>
 
@@ -876,7 +876,7 @@ export const GoogleSheetsTab: React.FC = () => {
               </div>
               <h4 className="font-bold text-white">Dán mã nguồn</h4>
               <p className="text-slate-400 text-[11px]">
-                Xóa toàn bộ mã mặc định trong tệp <code>Code.gs</code>, dán toàn bộ mã nguồn bên dưới vào rồi bấm <strong>Lưu (ctrl + S)</strong>.
+                Xóa toàn bộ mã mặc định trong tệp <code>Code.gs</code>, dán toàn bộ mã nguồn bên dưới vào rồi bấm <strong>Lưu (Ctrl + S)</strong>.
               </p>
             </div>
 

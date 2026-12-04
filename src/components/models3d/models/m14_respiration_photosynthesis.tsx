@@ -167,7 +167,7 @@ const def: ModelDef = {
   id: 'm14_respiration_photosynthesis',
   titleVi: 'Hô hấp tế bào và quang hợp',
   titleEn: 'Cellular respiration and photosynthesis',
-  source: 'SGK Sinh học 10 KNTT – bài 8 & bài 14, tr. 85–93',
+  source: 'SGK Sinh học 10 KNTT – Bài 8 & Bài 14, tr. 85–93',
   parts,
   stages: [
     { titleVi: 'Hô hấp tế bào ở ti thể', titleEn: 'Cellular respiration in the mitochondrion', descVi: 'Đường phân (tế bào chất) → chu trình Krebs (chất nền) → chuỗi truyền electron (màng trong). 1 glucose tạo khoảng 30–32 ATP.', descEn: 'Glycolysis → Krebs cycle → electron transport chain; one glucose gives about 30–32 ATP.' },

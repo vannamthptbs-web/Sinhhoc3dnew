@@ -169,7 +169,7 @@ const def: ModelDef = {
   id: 'm17_meiosis',
   titleVi: 'Giảm phân (2n = 4)',
   titleEn: 'Meiosis (2n = 4)',
-  source: 'SGK Sinh học 10 KNTT – bài 17, tr. 104–107',
+  source: 'SGK Sinh học 10 KNTT – Bài 17, tr. 104–107',
   parts,
   stages: [
     { titleVi: 'Kì trung gian', titleEn: 'Interphase', descVi: 'Trước khi bước vào giảm phân I, mỗi NST được nhân đôi tạo thành NST kép.', descEn: 'Before meiosis I, each chromosome is copied into a duplicated chromosome.' },

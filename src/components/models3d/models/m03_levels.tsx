@@ -366,7 +366,7 @@ const def: ModelDef = {
   id: 'm03_levels',
   titleVi: 'Các cấp độ tổ chức của thế giới sống',
   titleEn: 'Levels of organisation of the living world',
-  source: 'SGK Sinh học 10 KNTT – bài 3, tr. 18–22',
+  source: 'SGK Sinh học 10 KNTT – Bài 3, tr. 18–22',
   parts,
   Scene,
   camera: [0, 1.35, 8.2],

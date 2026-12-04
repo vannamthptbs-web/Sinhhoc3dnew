@@ -103,7 +103,7 @@ export const EnglishBioPage: React.FC = () => {
             <span>ENGLISH BIOLOGY GLOSSARY & MINI-GAMES</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Thuật Ngữ Sinh Học Bằng Tiếng Anh (English Biology)
+            Thuật ngữ sinh học bằng tiếng Anh (English Biology)
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Xây dựng vốn từ vựng chuyên ngành chuẩn IPA giúp tự tin tra cứu tài liệu quốc tế
@@ -118,7 +118,7 @@ export const EnglishBioPage: React.FC = () => {
           className="px-5 py-2.5 rounded-xl font-bold text-xs text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 shadow-md shadow-amber-500/20 flex items-center gap-2 self-start sm:self-center transition-all"
         >
           <Play className="h-4 w-4 fill-slate-950" />
-          <span>Chơi mini-Game ghép thuật ngữ</span>
+          <span>Chơi mini-game ghép thuật ngữ</span>
         </button>
       </div>
 

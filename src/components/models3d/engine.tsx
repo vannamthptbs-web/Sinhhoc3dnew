@@ -86,6 +86,20 @@ const PartIdCtx = createContext<string | null>(null);
 
 /** Lớp phủ DOM tự quản lý cho nhãn <Html>, tránh lỗi removeChild khi gỡ mô hình (React 19 + drei) */
 const PortalCtx = createContext<React.MutableRefObject<HTMLDivElement | null> | null>(null);
+
+/** Chiếu vị trí 3D -> px và kẹp trong khung canvas để nhãn không bị cắt ở mép (điện thoại) */
+const _v = new THREE.Vector3();
+function clampCalculatePosition(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }): number[] {
+  el.getWorldPosition(_v).project(camera);
+  const x = (_v.x * 0.5 + 0.5) * size.width;
+  const y = (-_v.y * 0.5 + 0.5) * size.height;
+  const mx = Math.min(64, size.width / 2);
+  const my = 34;
+  return [
+    Math.max(mx, Math.min(size.width - mx, x)),
+    Math.max(my, Math.min(size.height - my, y)),
+  ];
+}
 function usePortal() {
   const ref = useContext(PortalCtx);
   return ref && ref.current ? (ref as React.MutableRefObject<HTMLElement>) : undefined;
@@ -373,6 +387,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3 
         portal={portal}
         position={[0, 0.08, 0]}
         center
+        calculatePosition={clampCalculatePosition}
         zIndexRange={isSel ? [90, 60] : isHov ? [55, 35] : [25, 0]}
         style={{ pointerEvents: hidden ? 'none' : 'auto' }}
       >
@@ -710,7 +725,7 @@ export const Tag: React.FC<{
   };
   const portal = usePortal();
   return (
-    <Html portal={portal} position={p} center zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
+    <Html portal={portal} position={p} center calculatePosition={clampCalculatePosition} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
       {show && labelMode !== 'none' && (
         <div
           className={`max-w-[82vw] whitespace-normal text-center sm:max-w-none sm:whitespace-nowrap rounded-lg border px-2 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}
@@ -762,6 +777,34 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const [autoRotate, setAutoRotate] = useState(false); // mặc định đứng yên để bấm nhãn/bộ phận cho trúng
   const [hoverPause, setHoverPause] = useState(false);
   const [zoomActive, setZoomActive] = useState(false);
+  const zoomActiveRef = useRef(false);
+  useEffect(() => { zoomActiveRef.current = zoomActive; }, [zoomActive]);
+
+  // Chống bẫy cuộn: chưa bấm kích hoạt khung và không giữ Ctrl thì
+  // chặn sự kiện wheel ở pha capture (không cho OrbitControls/canvas
+  // nhận) và KHÔNG preventDefault -> trình duyệt cuộn trang bình thường.
+  // Giữ Ctrl hoặc đã bấm vào khung thì để wheel đi tiếp để phóng to.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) {
+        if (controlsRef.current) controlsRef.current.enableZoom = true;
+        zoomActiveRef.current = true;
+        setZoomActive(true);
+        return;
+      }
+      if (!zoomActiveRef.current) e.stopPropagation();
+    };
+    host.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    return () => host.removeEventListener('wheel', onWheel, { capture: true });
+  }, []);
+
+  // Điện thoại: chưa kích hoạt thì vuốt dọc trên khung vẫn cuộn trang
+  useEffect(() => {
+    const canvas = hostRef.current?.querySelector('canvas');
+    if (canvas) canvas.style.touchAction = zoomActive ? 'none' : 'pan-y';
+  }, [zoomActive]);
   const [playing, setPlaying] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [voiceGender, setVoiceGender] = useVoiceGender();
@@ -1034,7 +1077,6 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
           onPointerEnter={() => setHoverPause(true)}
           onPointerLeave={() => { setHoverPause(false); setZoomActive(false); }}
           onPointerDown={() => setZoomActive(true)}
-          onWheelCapture={e => { if (e.ctrlKey) { if (controlsRef.current) controlsRef.current.enableZoom = true; setZoomActive(true); } }}
           className={`relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl transition-colors duration-300 ${canvasBgClass} ${
             isExpanded ? 'h-[calc(100vh-120px)]' : 'h-[480px] sm:h-[560px]'
           }`}
@@ -1104,7 +1146,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
           <div className="absolute left-3 bottom-3 z-10 text-[10.5px] text-slate-300 hidden sm:flex items-center gap-1.5 bg-slate-950/80 border border-white/10 px-2.5 py-1.5 rounded-xl pointer-events-none">
             <MousePointerClick className="h-3.5 w-3.5 text-cyan-400" />
-            <span>Kéo để xoay 360° · bấm vào khung rồi cuộn (hoặc giữ ctrl + cuộn) để phóng to · bấm bộ phận/nhãn để xem giải thích</span>
+            <span>Kéo để xoay 360° · bấm vào khung rồi cuộn (hoặc giữ Ctrl + cuộn) để phóng to · bấm bộ phận/nhãn để xem giải thích</span>
           </div>
 
           {/* Hộp thông tin nổi nhanh trên góc trái khi đang chọn bộ phận */}

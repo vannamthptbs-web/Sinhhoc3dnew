@@ -120,7 +120,7 @@ const def: ModelDef = {
   id: 'm02_lab_methods',
   titleVi: 'Thiết bị và quy trình nghiên cứu sinh học',
   titleEn: 'Laboratory equipment and the scientific method',
-  source: 'SGK Sinh học 10 KNTT – bài 2, tr. 12–17',
+  source: 'SGK Sinh học 10 KNTT – Bài 2, tr. 12–17',
   parts,
   stages: [
     { titleVi: 'Thiết bị nghiên cứu và học tập', titleEn: 'Research equipment', descVi: 'Kính hiển vi (quang học, điện tử), máy li tâm, kính lúp, pipet… cần hiểu rõ cấu trúc, cách vận hành để tránh hư hỏng và đảm bảo an toàn.', descEn: 'Microscopes, centrifuges, magnifying glasses and pipettes; learn how to operate them safely.' },

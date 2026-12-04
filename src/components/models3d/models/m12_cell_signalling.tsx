@@ -164,7 +164,7 @@ const def: ModelDef = {
   id: 'm12_cell_signalling',
   titleVi: 'Truyền tin tế bào',
   titleEn: 'Cell signalling',
-  source: 'SGK Sinh học 10 KNTT – bài 12, tr. 73–76',
+  source: 'SGK Sinh học 10 KNTT – Bài 12, tr. 73–76',
   parts,
   stages: [
     { titleVi: 'Bốn cách truyền tin giữa các tế bào', titleEn: 'Four types of cell-to-cell signalling', descVi: 'Truyền tin trực tiếp, cận tiết, nội tiết và qua synapse (hình 12.1).', descEn: 'Direct contact, paracrine, endocrine and synaptic signalling.' },

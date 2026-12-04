@@ -392,7 +392,7 @@ export const TeacherDashboard: React.FC = () => {
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Thẻ Tài Khoản Học Sinh - ${targetC.name}</title>
+        <title>Thẻ tài khoản học sinh - ${targetC.name}</title>
         <meta charset="utf-8">
         <style>
           @page { size: A4; margin: 12mm; }

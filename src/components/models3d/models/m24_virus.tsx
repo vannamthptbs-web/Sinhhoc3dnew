@@ -194,14 +194,14 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Label id="capsid" p={[-3.0, -0.98, 0]} />
       <Label id="capsid" p={[-1.0, 1.05, 0]} />
       <Label id="genome" p={[-1.0, -0.98, 0]} />
-      <Label id="fibre" p={[-1.85, 0.62, 0.3]} />
+      <Label id="fibre" p={[-2.05, 0.3, 0.3]} />
       <Label id="capsid" p={[1.1, -0.98, 0]} />
-      <Label id="genome" p={[0.35, 0.62, 0.35]} />
-      <Label id="capsid" p={[3.1, 1.45, 0]} />
-      <Label id="genome" p={[2.35, 0.72, 0.3]} />
-      <Label id="envelope" p={[1.1, 1.05, 0]} />
-      <Label id="spikes" p={[1.75, 0.55, 0.3]} />
-      <Label id="tail" p={[3.75, -0.3, 0]} />
+      <Label id="genome" p={[0.1, 0.3, 0.35]} />
+      <Label id="capsid" p={[3.45, 1.6, 0]} />
+      <Label id="genome" p={[2.15, 0.95, 0.3]} />
+      <Label id="envelope" p={[1.1, 1.3, 0]} />
+      <Label id="spikes" p={[2.0, 0.35, 0.3]} />
+      <Label id="tail" p={[3.95, -0.6, 0]} />
       <Label id="bacterium" p={[-2.1, -1.2, 0]} />
       <Label id="phage" p={[1.25, 2.4, 0]} />
       <Label id="viral_dna" p={stage === 2 ? [-0.6, 0.55, 0.2] : [-1.5, -0.9, 0.3]} />
