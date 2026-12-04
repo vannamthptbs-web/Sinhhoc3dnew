@@ -190,7 +190,7 @@ const def: ModelDef = {
   id: 'm08_eukaryote',
   titleVi: 'Tế bào nhân thực: động vật và thực vật',
   titleEn: 'Eukaryotic cells: animal and plant',
-  source: 'SGK Sinh học 10 KNTT – Bài 8, tr. 48–60',
+  source: 'SGK Sinh học 10 KNTT – bài 8, tr. 48–60',
   parts,
   stages: [
     { titleVi: 'Tế bào động vật', titleEn: 'Animal cell', descVi: 'Có nhân chính thức, hệ thống nội màng, ti thể, lysosome, trung thể, khung xương tế bào; không có thành tế bào.', descEn: 'It has a true nucleus, an endomembrane system, mitochondria, lysosomes and a centrosome, but no cell wall.' },

@@ -247,7 +247,7 @@ const def: ModelDef = {
   id: 'm05_biomolecules',
   titleVi: 'Các phân tử sinh học',
   titleEn: 'Biological molecules',
-  source: 'SGK Sinh học 10 KNTT – Bài 5, tr. 28–40',
+  source: 'SGK Sinh học 10 KNTT – bài 5, tr. 28–40',
   parts,
   stages: [
     { titleVi: 'Carbohydrate – chất đường bột', titleEn: 'Carbohydrates', descVi: 'Đường đơn (glucose, fructose, galactose), đường đôi (liên kết glycosidic), đường đa (tinh bột, glycogen, cellulose, chitin).', descEn: 'Monosaccharides, disaccharides (glycosidic bond) and polysaccharides (starch, glycogen, cellulose, chitin).' },

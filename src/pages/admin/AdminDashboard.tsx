@@ -235,7 +235,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       await saveTopicKnowledgeToCloud(updated, {
         uid: 'admin_root',
-        fullName: 'Quản trị viên Hệ thống',
+        fullName: 'Quản trị viên hệ thống',
       });
       setCurrentKnowledge(updated);
       await syncKnowledgeToGoogleSheet({
@@ -427,10 +427,10 @@ export const AdminDashboard: React.FC = () => {
         });
       }
 
-      triggerToast('Đã thực hiện Master Sync thành công lên toàn bộ các Sheet trên Google Sheets!');
+      triggerToast('Đã thực hiện master sync thành công lên toàn bộ các Sheet trên Google Sheets!');
     } catch (err) {
       console.warn('Master Sync error:', err);
-      triggerToast('Có lỗi trong quá trình Master Sync. Vui lòng kiểm tra lại webhook.');
+      triggerToast('Có lỗi trong quá trình master sync. Vui lòng kiểm tra lại webhook.');
     } finally {
       setIsSyncingMaster(false);
     }
@@ -443,7 +443,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const pingUrl = getGoogleSheetWebhookUrl();
       if (!pingUrl) {
-        setPingResult('Chưa cấu hình link Google Sheet (Web App Apps Script). Vui lòng nhập link mới trong tab Cấu hình Google Sheets.');
+        setPingResult('Chưa cấu hình link Google Sheet (web App Apps Script). Vui lòng nhập link mới trong tab cấu hình Google Sheets.');
         return;
       }
       await fetch(pingUrl, {
@@ -465,7 +465,7 @@ export const AdminDashboard: React.FC = () => {
   const handleCreateTeacher = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTeacherName.trim() || !newTeacherUsername.trim()) {
-      alert('Vui lòng nhập Họ tên và Tên đăng nhập!');
+      alert('Vui lòng nhập họ tên và tên đăng nhập!');
       return;
     }
     const cleanUser = newTeacherUsername.trim().toLowerCase();
@@ -567,11 +567,11 @@ export const AdminDashboard: React.FC = () => {
 
   // Delete question
   const handleDeleteQuestion = async (qId: string) => {
-    if (window.confirm('Quản trị viên có chắc chắn muốn xóa câu hỏi này khỏi Ngân hàng?')) {
+    if (window.confirm('Quản trị viên có chắc chắn muốn xóa câu hỏi này khỏi ngân hàng?')) {
       await deleteQuestionFromCloud(qId);
       setQuestions(prev => prev.filter(item => item.id !== qId));
       if (previewQuestion?.id === qId) setPreviewQuestion(null);
-      triggerToast('Đã xóa câu hỏi khỏi Ngân hàng trung tâm!');
+      triggerToast('Đã xóa câu hỏi khỏi ngân hàng trung tâm!');
     }
   };
 
@@ -612,7 +612,7 @@ export const AdminDashboard: React.FC = () => {
           <Lock className="h-8 w-8" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-black text-slate-900">Khu Vực Quản Trị Hệ Thống Được Bảo Mật</h2>
+          <h2 className="text-2xl font-black text-slate-900">Khu vực quản trị hệ thống được bảo mật</h2>
           <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
             Bạn không có quyền truy cập khu vực này. Cổng quản trị chỉ dành riêng cho tài khoản Quản trị viên Hệ thống (admin). Giáo viên và Học sinh không thể xem thông tin này.
           </p>
@@ -664,7 +664,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <div className="px-4 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-bold text-xs shadow-lg flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Google Sheets: Tự Động Đồng Bộ</span>
+              <span>Google Sheets: Tự động đồng bộ</span>
             </div>
 
             <button
@@ -690,7 +690,7 @@ export const AdminDashboard: React.FC = () => {
             <School className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Giáo Viên</p>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Giáo viên</p>
             <p className="text-xl sm:text-2xl font-black text-slate-900">{teachersList.length}</p>
           </div>
         </div>
@@ -701,7 +701,7 @@ export const AdminDashboard: React.FC = () => {
             <Layers className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Lớp Học</p>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Lớp học</p>
             <p className="text-xl sm:text-2xl font-black text-slate-900">{classes.length}</p>
           </div>
         </div>
@@ -723,7 +723,7 @@ export const AdminDashboard: React.FC = () => {
             <HelpCircle className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ngân Hàng Câu Hỏi</p>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ngân hàng câu hỏi</p>
             <p className="text-xl sm:text-2xl font-black text-slate-900">{questions.length}</p>
           </div>
         </div>
@@ -734,7 +734,7 @@ export const AdminDashboard: React.FC = () => {
             <Cloud className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Đồng Bộ Sheet</p>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Đồng bộ Sheet</p>
             <p className="text-xl sm:text-2xl font-black text-emerald-600">6 Trang tính</p>
           </div>
         </div>
@@ -743,14 +743,14 @@ export const AdminDashboard: React.FC = () => {
       {/* ADMIN NAVIGATION TABS */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200">
         {[
-          { id: 'overview', label: 'Tổng Quan Hệ Thống', icon: TrendingUp },
+          { id: 'overview', label: 'Tổng quan hệ thống', icon: TrendingUp },
           { id: 'topics', label: `Quản Lý Chủ Đề (${topics.length})`, icon: Sparkles },
           { id: 'teachers', label: `Quản Lý Giáo Viên (${teachersList.length})`, icon: School },
           { id: 'classes', label: `Quản Lý Lớp Học (${classes.length})`, icon: Layers },
           { id: 'students', label: `Học Sinh Toàn Trường (${studentsList.length})`, icon: GraduationCap },
-          { id: 'knowledge', label: 'Kiến Thức Chuẩn SGK', icon: BookOpen },
+          { id: 'knowledge', label: 'Kiến thức chuẩn SGK', icon: BookOpen },
           { id: 'questions', label: `Ngân Hàng Câu Hỏi (${questions.length})`, icon: HelpCircle },
-          { id: 'google_sheets', label: 'Cấu Hình Google Sheets', icon: Cloud },
+          { id: 'google_sheets', label: 'Cấu hình Google Sheets', icon: Cloud },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -781,7 +781,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-4 lg:col-span-2">
               <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <Database className="h-5 w-5 text-purple-600" />
-                <span>Trạng Thái Hạ Tầng Cơ Sở Dữ Liệu &amp; Đám Mây</span>
+                <span>Trạng thái hạ tầng cơ sở dữ liệu &amp; đám mây</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -814,14 +814,14 @@ export const AdminDashboard: React.FC = () => {
 
               {/* Fast Admin Shortcuts */}
               <div className="pt-4 border-t border-slate-100 space-y-3">
-                <p className="text-xs font-bold text-slate-800">Thao tác Quản trị Nhanh:</p>
+                <p className="text-xs font-bold text-slate-800">Thao tác quản trị nhanh:</p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     onClick={() => setIsAddTeacherOpen(true)}
                     className="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Thêm Giáo Viên Mới</span>
+                    <span>Thêm giáo viên mới</span>
                   </button>
 
                   <button
@@ -829,7 +829,7 @@ export const AdminDashboard: React.FC = () => {
                     className="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Tạo Lớp Học Mới</span>
+                    <span>Tạo lớp học mới</span>
                   </button>
 
                   <button
@@ -838,7 +838,7 @@ export const AdminDashboard: React.FC = () => {
                     className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${isPingTesting ? 'animate-spin' : ''}`} />
-                    <span>Kiểm tra Kết nối Sheet Webhook</span>
+                    <span>Kiểm tra kết nối Sheet Webhook</span>
                   </button>
                 </div>
 
@@ -855,7 +855,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="rounded-3xl border border-purple-200 bg-gradient-to-br from-purple-50 to-indigo-50/50 p-6 shadow-sm space-y-4">
               <h3 className="text-base font-extrabold text-purple-950 flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-purple-600" />
-                <span>Chính Sách Bảo Mật Admin</span>
+                <span>Chính sách bảo mật Admin</span>
               </h3>
               <ul className="space-y-2.5 text-xs text-purple-900 leading-relaxed">
                 <li className="flex items-start gap-2">
@@ -867,7 +867,7 @@ export const AdminDashboard: React.FC = () => {
                 <li className="flex items-start gap-2">
                   <Check className="h-4 w-4 text-purple-600 mt-0.5 shrink-0" />
                   <span>
-                    <strong>Toàn quyền truy xuất (Root Access):</strong> Quản trị viên có thể xem lớp của mọi giáo viên, cấp lại mật khẩu cho bất kỳ học sinh hay giáo viên nào khi có yêu cầu.
+                    <strong>Toàn quyền truy xuất (root access):</strong> Quản trị viên có thể xem lớp của mọi giáo viên, cấp lại mật khẩu cho bất kỳ học sinh hay giáo viên nào khi có yêu cầu.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -904,7 +904,7 @@ export const AdminDashboard: React.FC = () => {
                 className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-900/20 transition-all cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
-                <span>Thêm Giáo Viên</span>
+                <span>Thêm giáo viên</span>
               </button>
             </div>
           </div>
@@ -916,7 +916,7 @@ export const AdminDashboard: React.FC = () => {
               type="text"
               value={teacherSearch}
               onChange={(e) => setTeacherSearch(e.target.value)}
-              placeholder="Tìm theo Mã GV, Họ tên, Username, Trường học..."
+              placeholder="Tìm theo mã GV, họ tên, username, trường học..."
               className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-10 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-purple-500 focus:outline-none"
             />
           </div>
@@ -927,13 +927,13 @@ export const AdminDashboard: React.FC = () => {
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3 px-4">Mã GV</th>
-                  <th className="py-3 px-4">Họ và Tên</th>
-                  <th className="py-3 px-4">Tên Đăng Nhập</th>
-                  <th className="py-3 px-4">Mật Khẩu</th>
-                  <th className="py-3 px-4">Email / Trường</th>
-                  <th className="py-3 px-4">Số Lớp</th>
-                  <th className="py-3 px-4">Ngày Tạo</th>
-                  <th className="py-3 px-4 text-right">Thao Tác</th>
+                  <th className="py-3 px-4">Họ và tên</th>
+                  <th className="py-3 px-4">Tên đăng nhập</th>
+                  <th className="py-3 px-4">Mật khẩu</th>
+                  <th className="py-3 px-4">Email / trường</th>
+                  <th className="py-3 px-4">Số lớp</th>
+                  <th className="py-3 px-4">Ngày tạo</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1046,7 +1046,7 @@ export const AdminDashboard: React.FC = () => {
                 className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-sky-900/20 transition-all cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
-                <span>Tạo Lớp Mới</span>
+                <span>Tạo lớp mới</span>
               </button>
             </div>
           </div>
@@ -1058,7 +1058,7 @@ export const AdminDashboard: React.FC = () => {
               type="text"
               value={classSearch}
               onChange={(e) => setClassSearch(e.target.value)}
-              placeholder="Tìm theo Tên lớp, Mã lớp, Giáo viên phụ trách..."
+              placeholder="Tìm theo tên lớp, mã lớp, giáo viên phụ trách..."
               className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-10 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-sky-500 focus:outline-none"
             />
           </div>
@@ -1068,14 +1068,14 @@ export const AdminDashboard: React.FC = () => {
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
-                  <th className="py-3 px-4">Mã Tham Gia</th>
-                  <th className="py-3 px-4">Tên Lớp Học</th>
-                  <th className="py-3 px-4">Môn Học</th>
-                  <th className="py-3 px-4">Giáo Viên Phụ Trách</th>
+                  <th className="py-3 px-4">Mã tham gia</th>
+                  <th className="py-3 px-4">Tên lớp học</th>
+                  <th className="py-3 px-4">Môn học</th>
+                  <th className="py-3 px-4">Giáo viên phụ trách</th>
                   <th className="py-3 px-4">Mã GV</th>
-                  <th className="py-3 px-4">Sĩ Số</th>
-                  <th className="py-3 px-4">Niên Khóa</th>
-                  <th className="py-3 px-4 text-right">Thao Tác</th>
+                  <th className="py-3 px-4">Sĩ số</th>
+                  <th className="py-3 px-4">Niên khóa</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1155,7 +1155,7 @@ export const AdminDashboard: React.FC = () => {
                 title="Tải toàn bộ danh sách học sinh ra file Excel .xlsx"
               >
                 <FileSpreadsheet className="h-4 w-4" />
-                <span>Tải Danh Sách HS (Excel .xlsx)</span>
+                <span>Tải danh sách HS (Excel .xlsx)</span>
               </button>
             </div>
           </div>
@@ -1168,7 +1168,7 @@ export const AdminDashboard: React.FC = () => {
                 type="text"
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
-                placeholder="Tìm theo Mã HS, Họ tên, Tên đăng nhập..."
+                placeholder="Tìm theo mã HS, họ tên, tên đăng nhập..."
                 className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-10 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none"
               />
             </div>
@@ -1193,13 +1193,13 @@ export const AdminDashboard: React.FC = () => {
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3 px-4">Mã HS</th>
-                  <th className="py-3 px-4">Họ và Tên</th>
-                  <th className="py-3 px-4">Tên Đăng Nhập</th>
-                  <th className="py-3 px-4">Mật Khẩu</th>
-                  <th className="py-3 px-4">Lớp Học</th>
-                  <th className="py-3 px-4">Mã GV Quản Lý</th>
+                  <th className="py-3 px-4">Họ và tên</th>
+                  <th className="py-3 px-4">Tên đăng nhập</th>
+                  <th className="py-3 px-4">Mật khẩu</th>
+                  <th className="py-3 px-4">Lớp học</th>
+                  <th className="py-3 px-4">Mã GV quản lý</th>
                   <th className="py-3 px-4">XP / Level</th>
-                  <th className="py-3 px-4 text-right">Thao Tác</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1291,7 +1291,7 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-indigo-600" />
-                <span>Giám Sát &amp; Phê Duyệt Kiến Thức Chuẩn SGK Trực Tuyến</span>
+                <span>Giám sát &amp; phê duyệt kiến thức chuẩn SGK trực tuyến</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Kiểm tra nội dung các chuyên đề do giáo viên tùy chỉnh trực tuyến và khôi phục nội dung gốc SGK khi cần.
@@ -1328,7 +1328,7 @@ export const AdminDashboard: React.FC = () => {
                   {topics.find(t => t.id === currentKnowledge.topicId)?.titleVi || currentKnowledge.topicId}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Cập nhật bởi: <span className="font-semibold text-slate-800">{currentKnowledge.lastUpdatedByName || 'Tổ Chuyên Môn'}</span>
+                  Cập nhật bởi: <span className="font-semibold text-slate-800">{currentKnowledge.lastUpdatedByName || 'Tổ chuyên môn'}</span>
                   {currentKnowledge.updatedAt && (
                     <span className="ml-2 font-mono">({new Date(currentKnowledge.updatedAt).toLocaleString('vi-VN')})</span>
                   )}
@@ -1341,7 +1341,7 @@ export const AdminDashboard: React.FC = () => {
                   className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 >
                   <Pencil className="h-3.5 w-3.5" />
-                  <span>Chỉnh Sửa Kiến Thức</span>
+                  <span>Chỉnh sửa kiến thức</span>
                 </button>
 
                 <button
@@ -1354,7 +1354,7 @@ export const AdminDashboard: React.FC = () => {
 
                 <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs flex items-center gap-1.5 shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Tự Động Đồng Bộ Google Sheets</span>
+                  <span>Tự động đồng bộ Google Sheets</span>
                 </div>
               </div>
             </div>
@@ -1435,8 +1435,8 @@ export const AdminDashboard: React.FC = () => {
               className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none"
             >
               <option value="all">Tất cả trạng thái</option>
-              <option value="published">Đã Xuất Bản (Published)</option>
-              <option value="draft">Bản Nháp (Draft)</option>
+              <option value="published">Đã xuất bản (published)</option>
+              <option value="draft">Bản nháp (draft)</option>
             </select>
           </div>
 
@@ -1445,13 +1445,13 @@ export const AdminDashboard: React.FC = () => {
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
-                  <th className="py-3 px-4">Chuyên Đề</th>
-                  <th className="py-3 px-4">Nội Dung Câu Hỏi</th>
-                  <th className="py-3 px-4">Loại Câu</th>
-                  <th className="py-3 px-4">Độ Khó</th>
-                  <th className="py-3 px-4">Tác Giả</th>
-                  <th className="py-3 px-4">Trạng Thái</th>
-                  <th className="py-3 px-4 text-right">Thao Tác</th>
+                  <th className="py-3 px-4">Chuyên đề</th>
+                  <th className="py-3 px-4">Nội dung câu hỏi</th>
+                  <th className="py-3 px-4">Loại câu</th>
+                  <th className="py-3 px-4">Độ khó</th>
+                  <th className="py-3 px-4">Tác giả</th>
+                  <th className="py-3 px-4">Trạng thái</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1484,7 +1484,7 @@ export const AdminDashboard: React.FC = () => {
                           {q.difficulty}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-600">{q.createdByName || 'Tổ Chuyên Môn'}</td>
+                      <td className="py-3 px-4 text-slate-600">{q.createdByName || 'Tổ chuyên môn'}</td>
                       <td className="py-3 px-4">
                         {q.status === 'published' ? (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
@@ -1548,7 +1548,7 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-indigo-600" />
-                <span>Quản Trị &amp; Tùy Biến Danh Mục Chủ Đề (Topic Management)</span>
+                <span>Quản trị &amp; tùy biến danh mục chủ đề (topic management)</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Đổi tên chủ đề, tùy biến mô tả, thay đổi mô hình 3D tương tác, xóa chủ đề không cần thiết hoặc thêm chủ đề mới.
@@ -1567,7 +1567,7 @@ export const AdminDashboard: React.FC = () => {
                 title="Khôi phục 19 chủ đề chuẩn"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Khôi Phục 19 Chủ Đề Chuẩn</span>
+                <span>Khôi phục 19 chủ đề chuẩn</span>
               </button>
 
               <button
@@ -1575,7 +1575,7 @@ export const AdminDashboard: React.FC = () => {
                 className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
-                <span>Thêm Chủ Đề Mới</span>
+                <span>Thêm chủ đề mới</span>
               </button>
             </div>
           </div>
@@ -1584,7 +1584,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase text-indigo-600 tracking-wider">Tổng Số Chủ Đề</p>
+                <p className="text-[10px] font-bold uppercase text-indigo-600 tracking-wider">Tổng số chủ đề</p>
                 <p className="text-xl font-black text-indigo-950 mt-0.5">{topics.length} Chủ Đề</p>
               </div>
               <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
@@ -1594,7 +1594,7 @@ export const AdminDashboard: React.FC = () => {
 
             <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase text-sky-600 tracking-wider">Mở đầu & Phần một: Sinh học tế bào</p>
+                <p className="text-[10px] font-bold uppercase text-sky-600 tracking-wider">Mở đầu & phần một: Sinh học tế bào</p>
                 <p className="text-xl font-black text-sky-950 mt-0.5">
                   {topics.filter(t => partOf(t.module) === 'A').length} Chủ Đề
                 </p>
@@ -1671,12 +1671,12 @@ export const AdminDashboard: React.FC = () => {
                 <tr>
                   <th className="py-3 px-4 w-12 text-center">#</th>
                   <th className="py-3 px-4 w-28">Mã ID</th>
-                  <th className="py-3 px-4">Tên Chủ Đề Tiếng Việt</th>
-                  <th className="py-3 px-4">Tên Tiếng Anh</th>
-                  <th className="py-3 px-4">Phân Loại Module</th>
-                  <th className="py-3 px-4">Mô Hình 3D</th>
+                  <th className="py-3 px-4">Tên chủ đề tiếng Việt</th>
+                  <th className="py-3 px-4">Tên tiếng Anh</th>
+                  <th className="py-3 px-4">Phân loại module</th>
+                  <th className="py-3 px-4">Mô hình 3D</th>
                   <th className="py-3 px-4">Thưởng XP</th>
-                  <th className="py-3 px-4 text-right">Thao Tác</th>
+                  <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1770,7 +1770,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <School className="h-5 w-5 text-purple-600" />
-                <span>Cấp Tài Khoản Giáo Viên Mới</span>
+                <span>Cấp tài khoản giáo viên mới</span>
               </h3>
               <button onClick={() => setIsAddTeacherOpen(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="h-5 w-5" />
@@ -1779,19 +1779,19 @@ export const AdminDashboard: React.FC = () => {
 
             <form onSubmit={handleCreateTeacher} className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Họ và Tên Giáo viên *</label>
+                <label className="block font-bold text-slate-700 mb-1">Họ và tên giáo viên *</label>
                 <input
                   type="text"
                   value={newTeacherName}
                   onChange={(e) => setNewTeacherName(e.target.value)}
-                  placeholder="Ví dụ: Thầy Trần Quang Huy"
+                  placeholder="Ví dụ: Thầy trần quang huy"
                   required
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Tên Đăng Nhập (Username) *</label>
+                <label className="block font-bold text-slate-700 mb-1">Tên đăng nhập (username) *</label>
                 <input
                   type="text"
                   value={newTeacherUsername}
@@ -1851,7 +1851,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Key className="h-5 w-5 text-purple-600" />
-              <span>Đổi Mật Khẩu Giáo Viên</span>
+              <span>Đổi mật khẩu giáo viên</span>
             </h3>
             <p className="text-xs text-slate-600">
               Giáo viên: <strong>{editingTeacher.fullName}</strong> (@{editingTeacher.username})
@@ -1902,7 +1902,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Layers className="h-5 w-5 text-sky-600" />
-                <span>Khởi Tạo Lớp Học Mới</span>
+                <span>Khởi tạo lớp học mới</span>
               </h3>
               <button onClick={() => setIsAddClassOpen(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="h-5 w-5" />
@@ -1911,7 +1911,7 @@ export const AdminDashboard: React.FC = () => {
 
             <form onSubmit={handleCreateClass} className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Tên Lớp Học *</label>
+                <label className="block font-bold text-slate-700 mb-1">Tên lớp học *</label>
                 <input
                   type="text"
                   value={newClassName}
@@ -1923,7 +1923,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Mã Tham Gia (Code) (Tự sinh nếu để trống)</label>
+                <label className="block font-bold text-slate-700 mb-1">Mã tham gia (Code) (tự sinh nếu để trống)</label>
                 <input
                   type="text"
                   value={newClassCode}
@@ -1934,13 +1934,13 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Giáo Viên Phụ Trách</label>
+                <label className="block font-bold text-slate-700 mb-1">Giáo viên phụ trách</label>
                 <select
                   value={newClassTeacherUid}
                   onChange={(e) => setNewClassTeacherUid(e.target.value)}
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none"
                 >
-                  <option value="">-- Chọn Giáo Viên --</option>
+                  <option value="">-- Chọn giáo viên --</option>
                   {teachersList.map((t) => (
                     <option key={t.uid} value={t.uid}>
                       {t.fullName} ({t.teacherCode || 'GV'}) - @{t.username}
@@ -1975,7 +1975,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Key className="h-5 w-5 text-emerald-600" />
-              <span>Đổi Mật Khẩu Học Sinh</span>
+              <span>Đổi mật khẩu học Sinh</span>
             </h3>
             <p className="text-xs text-slate-600">
               Học sinh: <strong>{editingStudent.fullName}</strong> (Mã HS: {editingStudent.studentCode})
@@ -2026,7 +2026,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <FileText className="h-5 w-5 text-teal-600" />
-                <span>Mã Nguồn Google Apps Script (Tự động 6 Sheet)</span>
+                <span>Mã nguồn Google Apps Script (tự động 6 Sheet)</span>
               </h3>
               <button onClick={() => setIsGasCodeModalOpen(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="h-5 w-5" />
@@ -2053,7 +2053,7 @@ export const AdminDashboard: React.FC = () => {
                 className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer"
               >
                 <Copy className="h-4 w-4" />
-                <span>Sao Chép Toàn Bộ Mã</span>
+                <span>Sao chép toàn bộ mã</span>
               </button>
               <button
                 type="button"

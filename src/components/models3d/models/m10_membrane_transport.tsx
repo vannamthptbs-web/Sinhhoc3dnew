@@ -12,7 +12,7 @@ const parts: ModelDef['parts'] = [
   { id: 'channel', nameVi: 'Protein kênh', nameEn: 'Channel protein', ipa: '/ˈtʃænl ˈprəʊtiːn/', color: '#f472b6', descVi: 'Protein xuyên màng tạo đường ống/lỗ cho từng loại chất đi qua (khuếch tán tăng cường); tính đặc thù cao.', descEn: 'A transmembrane protein forming a pore for specific substances (facilitated diffusion).' },
   { id: 'aquaporin', nameVi: 'Kênh aquaporin', nameEn: 'Aquaporin', ipa: '/ˌækwəˈpɔːrɪn/', color: '#22d3ee', stages: [0, 2], descVi: 'Kênh chuyên vận chuyển nước với tốc độ khoảng 3 tỉ phân tử nước/giây.', descEn: 'A water channel that moves about 3 billion water molecules per second.' },
   { id: 'carrier', nameVi: 'Protein mang', nameEn: 'Carrier protein', ipa: '/ˈkæriə ˈprəʊtiːn/', color: '#fb923c', stages: [0, 2], descVi: 'Khi liên kết với chất cần vận chuyển, cấu hình protein mang bị biến đổi để đưa chất qua màng.', descEn: 'It changes shape when it binds a substance and carries it across the membrane.' },
-  { id: 'pump', nameVi: 'Bơm Na⁺–K⁺', nameEn: 'Sodium–potassium pump', ipa: '/ˈsəʊdiəm pəˈtæsiəm pʌmp/', color: '#ef4444', descVi: 'Protein dùng năng lượng ATP vận chuyển Na⁺ ra và K⁺ vào tế bào ngược chiều gradient nồng độ (vận chuyển chủ động).', descEn: 'Uses ATP to move Na⁺ out and K⁺ in against their concentration gradients (active transport).' },
+  { id: 'pump', nameVi: 'Bơm na⁺–K⁺', nameEn: 'Sodium–potassium pump', ipa: '/ˈsəʊdiəm pəˈtæsiəm pʌmp/', color: '#ef4444', descVi: 'Protein dùng năng lượng ATP vận chuyển na⁺ ra và K⁺ vào tế bào ngược chiều gradient nồng độ (vận chuyển chủ động).', descEn: 'Uses ATP to move Na⁺ out and K⁺ in against their concentration gradients (active transport).' },
   { id: 'simple', nameVi: 'Khuếch tán đơn giản (O₂, CO₂)', nameEn: 'Simple diffusion', ipa: '/ˈsɪmpl dɪˈfjuːʒn/', color: '#e2e8f0', stages: [1], descVi: 'Phân tử nhỏ, không phân cực (O₂, CO₂, nước) đi trực tiếp qua lớp kép phospholipid từ nơi nồng độ cao đến nơi nồng độ thấp, không tốn năng lượng.', descEn: 'Small non-polar molecules pass straight through the bilayer from high to low concentration, using no energy.' },
   { id: 'ions', nameVi: 'Ion qua kênh (khuếch tán tăng cường)', nameEn: 'Ions (facilitated diffusion)', ipa: '/ˈaɪənz/', color: '#f9a8d4', stages: [2], descVi: 'Ion, chất phân cực không qua được lớp kép phospholipid nên đi qua protein kênh, xuôi gradient; có hiện tượng bão hoà kênh.', descEn: 'Ions cannot cross the bilayer, so they pass through channel proteins down the gradient.' },
   { id: 'atp', nameVi: 'ATP (năng lượng)', nameEn: 'ATP (energy)', ipa: '/ˌeɪ tiː ˈpiː/', color: '#fde047', stages: [3], descVi: 'Vận chuyển chủ động cần năng lượng ATP để bơm chất ngược gradient nồng độ.', descEn: 'Active transport needs ATP to pump substances against the gradient.' },
@@ -182,8 +182,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         <Vesicle dir={1} x={1.3} c="#34d399" />
       </Part>
 
-      <Tag p={[3.3, 1.75, 0]} tone="sky">Ngoài tế bào · Outside</Tag>
-      <Tag p={[3.3, -1.75, 0]} tone="slate">Tế bào chất · Cytoplasm</Tag>
+      <Tag p={[3.3, 1.75, 0]} tone="sky">Ngoài tế bào · outside</Tag>
+      <Tag p={[3.3, -1.75, 0]} tone="slate">Tế bào chất · cytoplasm</Tag>
       <Tag show={stage === 1} p={[-2.6, 2.3, 0]} tone="amber">Nồng độ cao → thấp</Tag>
       <Tag show={stage === 3} p={[2.6, 2.4, 0]} tone="rose">Ngược gradient – cần ATP</Tag>
 
@@ -207,13 +207,13 @@ const def: ModelDef = {
   id: 'm10_membrane_transport',
   titleVi: 'Màng tế bào và trao đổi chất qua màng',
   titleEn: 'The cell membrane and membrane transport',
-  source: 'SGK Sinh học 10 KNTT – Bài 8 (màng tế bào) & Bài 10, tr. 64–70',
+  source: 'SGK Sinh học 10 KNTT – bài 8 (màng tế bào) & bài 10, tr. 64–70',
   parts,
   stages: [
-    { titleVi: 'Cấu trúc màng – mô hình khảm động', titleEn: 'Fluid mosaic model', descVi: 'Lớp kép phospholipid xen protein xuyên màng, protein bám màng, cholesterol, glycoprotein (Singer & Nicolson, 1972).', descEn: 'A phospholipid bilayer with transmembrane and peripheral proteins, cholesterol and glycoproteins.' },
+    { titleVi: 'Cấu trúc màng – mô hình khảm động', titleEn: 'Fluid mosaic model', descVi: 'Lớp kép phospholipid xen protein xuyên màng, protein bám màng, cholesterol, glycoprotein (singer & nicolson, 1972).', descEn: 'A phospholipid bilayer with transmembrane and peripheral proteins, cholesterol and glycoproteins.' },
     { titleVi: 'Khuếch tán đơn giản', titleEn: 'Simple diffusion', descVi: 'Vận chuyển thụ động: chất đi từ nơi nồng độ cao đến nơi nồng độ thấp qua lớp kép phospholipid, không tốn năng lượng.', descEn: 'Passive transport from high to low concentration directly through the bilayer, without energy.' },
     { titleVi: 'Khuếch tán tăng cường & thẩm thấu', titleEn: 'Facilitated diffusion & osmosis', descVi: 'Ion, chất phân cực đi qua protein kênh hoặc protein mang; nước đi qua kênh aquaporin (thẩm thấu). Vẫn xuôi gradient, không tốn năng lượng.', descEn: 'Ions and polar molecules pass through channel or carrier proteins; water moves through aquaporins (osmosis).' },
-    { titleVi: 'Vận chuyển chủ động', titleEn: 'Active transport', descVi: 'Bơm Na⁺–K⁺ dùng ATP đưa Na⁺ ra, K⁺ vào ngược chiều gradient nồng độ.', descEn: 'The Na⁺–K⁺ pump uses ATP to move ions against their concentration gradients.' },
+    { titleVi: 'Vận chuyển chủ động', titleEn: 'Active transport', descVi: 'Bơm na⁺–K⁺ dùng ATP đưa na⁺ ra, K⁺ vào ngược chiều gradient nồng độ.', descEn: 'The Na⁺–K⁺ pump uses ATP to move ions against their concentration gradients.' },
     { titleVi: 'Nhập bào và xuất bào', titleEn: 'Endocytosis and exocytosis', descVi: 'Phân tử lớn được vận chuyển nhờ biến dạng màng: thực bào, ẩm bào (vào) và xuất bào (ra); đều tốn năng lượng.', descEn: 'Large molecules move by changing the membrane shape: phagocytosis, pinocytosis and exocytosis use energy.' },
   ],
   Scene,

@@ -145,7 +145,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Tag show={stage === 0} p={[0.6, -1.45, 0]} tone="amber">C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP</Tag>
       <Tag show={stage === 1} p={[0, -1.55, 0]} tone="emerald">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</Tag>
       <Tag show={stage === 2} p={[-2.2, -1.3, 0]} tone="emerald">Lục lạp · Chloroplast</Tag>
-      <Tag show={stage === 2} p={[2.2, -1.3, 0]} tone="rose">Ti thể · Mitochondrion</Tag>
+      <Tag show={stage === 2} p={[2.2, -1.3, 0]} tone="rose">Ti thể · mitochondrion</Tag>
 
       <Label id="glycolysis" p={[-2.3, 0.85, 0]} />
       <Label id="mito_outer" p={stage === 2 ? [2.2, 0.75, 0] : [1.6, 1.2, 0]} />
@@ -167,7 +167,7 @@ const def: ModelDef = {
   id: 'm14_respiration_photosynthesis',
   titleVi: 'Hô hấp tế bào và quang hợp',
   titleEn: 'Cellular respiration and photosynthesis',
-  source: 'SGK Sinh học 10 KNTT – Bài 8 & Bài 14, tr. 85–93',
+  source: 'SGK Sinh học 10 KNTT – bài 8 & bài 14, tr. 85–93',
   parts,
   stages: [
     { titleVi: 'Hô hấp tế bào ở ti thể', titleEn: 'Cellular respiration in the mitochondrion', descVi: 'Đường phân (tế bào chất) → chu trình Krebs (chất nền) → chuỗi truyền electron (màng trong). 1 glucose tạo khoảng 30–32 ATP.', descEn: 'Glycolysis → Krebs cycle → electron transport chain; one glucose gives about 30–32 ATP.' },

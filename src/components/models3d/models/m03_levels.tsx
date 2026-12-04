@@ -14,7 +14,7 @@ const L = [
   { id: 'organism', vi: 'Cơ thể', en: 'Organism', ipa: '/ˈɔːɡənɪzəm/', c: '#22c55e', basic: true, dv: 'Cấp cơ bản; một cá thể sống độc lập có các bậc trung gian là mô, cơ quan, hệ cơ quan.', de: 'A basic level with tissues, organs and organ systems inside.' },
   { id: 'population', vi: 'Quần thể', en: 'Population', ipa: '/ˌpɒpjuˈleɪʃn/', c: '#a3e635', basic: true, dv: 'Cấp cơ bản; tập hợp các cá thể cùng loài cùng sống trong một khu vực địa lí nhất định, vào thời điểm nhất định.', de: 'Individuals of one species living in one area at the same time.' },
   { id: 'community', vi: 'Quần xã', en: 'Community', ipa: '/kəˈmjuːnəti/', c: '#facc15', basic: true, dv: 'Cấp cơ bản; các quần thể của nhiều loài khác nhau cùng tồn tại và tương tác trong một khu vực ở cùng thời điểm.', de: 'Populations of different species living together in one area.' },
-  { id: 'ecosystem', vi: 'Hệ sinh thái', en: 'Ecosystem', ipa: '/ˈiːkəʊsɪstəm/', c: '#34d399', basic: true, dv: 'Cấp cơ bản; quần xã sinh vật tương tác với nhau và với sinh cảnh (môi trường vô sinh). Năng lượng chủ yếu đến từ Mặt Trời.', de: 'Communities interacting with each other and the environment; energy comes mainly from the Sun.' },
+  { id: 'ecosystem', vi: 'Hệ sinh thái', en: 'Ecosystem', ipa: '/ˈiːkəʊsɪstəm/', c: '#34d399', basic: true, dv: 'Cấp cơ bản; quần xã sinh vật tương tác với nhau và với sinh cảnh (môi trường vô sinh). Năng lượng chủ yếu đến từ mặt trời.', de: 'Communities interacting with each other and the environment; energy comes mainly from the Sun.' },
 ];
 
 const parts: ModelDef['parts'] = [
@@ -29,11 +29,11 @@ const parts: ModelDef['parts'] = [
   })),
   {
     id: 'sun',
-    nameVi: 'Mặt Trời – nguồn năng lượng',
+    nameVi: 'Mặt trời – nguồn năng lượng',
     nameEn: 'The Sun – energy source',
     ipa: '/sʌn/',
     color: '#fbbf24',
-    descVi: 'Năng lượng cung cấp cho thế giới sống chủ yếu đến từ Mặt Trời và được truyền qua các cấp độ cùng với sự chuyển hoá vật chất.',
+    descVi: 'Năng lượng cung cấp cho thế giới sống chủ yếu đến từ mặt trời và được truyền qua các cấp độ cùng với sự chuyển hoá vật chất.',
     descEn: 'Energy for the living world comes mainly from the Sun and flows through the levels with matter.',
   },
 ];
@@ -366,7 +366,7 @@ const def: ModelDef = {
   id: 'm03_levels',
   titleVi: 'Các cấp độ tổ chức của thế giới sống',
   titleEn: 'Levels of organisation of the living world',
-  source: 'SGK Sinh học 10 KNTT – Bài 3, tr. 18–22',
+  source: 'SGK Sinh học 10 KNTT – bài 3, tr. 18–22',
   parts,
   Scene,
   camera: [0, 1.35, 8.2],

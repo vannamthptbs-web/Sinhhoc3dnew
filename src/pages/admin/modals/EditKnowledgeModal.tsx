@@ -92,7 +92,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
       ...knowledge,
       sections,
       lastUpdatedBy: 'ADMIN',
-      lastUpdatedByName: 'Quản trị viên Hệ thống',
+      lastUpdatedByName: 'Quản trị viên hệ thống',
       updatedAt: new Date().toISOString(),
     };
     onSave(updated);
@@ -138,7 +138,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
 
               {/* Heading */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Tiêu Đề Mục *</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Tiêu đề mục *</label>
                 <input
                   type="text"
                   value={sec.heading}
@@ -198,7 +198,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
             className="w-full py-3 rounded-2xl border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-indigo-50/40 hover:bg-indigo-50/80 text-indigo-700 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Thêm Mục Kiến Thức Mới Cho Chuyên Đề Này</span>
+            <span>Thêm mục kiến thức mới cho chuyên đề này</span>
           </button>
         </div>
 
@@ -217,7 +217,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
             className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md flex items-center gap-1.5 cursor-pointer"
           >
             <Check className="h-4 w-4" />
-            <span>Lưu &amp; Cập Nhật Kiến Thức Trực Tuyến</span>
+            <span>Lưu &amp; cập nhật kiến thức trực tuyến</span>
           </button>
         </div>
       </div>

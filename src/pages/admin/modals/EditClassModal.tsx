@@ -64,7 +64,7 @@ export const EditClassModal: React.FC<EditClassModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <Layers className="h-5 w-5 text-sky-600" />
-            <span>Chỉnh Sửa Thông Tin Lớp Học</span>
+            <span>Chỉnh sửa thông tin lớp học</span>
           </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
             <X className="h-5 w-5" />
@@ -73,7 +73,7 @@ export const EditClassModal: React.FC<EditClassModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Mã Lớp Học (Code)</label>
+            <label className="block font-bold text-slate-700 mb-1">Mã lớp học (Code)</label>
             <input
               type="text"
               value={code}
@@ -84,7 +84,7 @@ export const EditClassModal: React.FC<EditClassModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Tên Lớp Học *</label>
+            <label className="block font-bold text-slate-700 mb-1">Tên lớp học *</label>
             <input
               type="text"
               value={name}
@@ -96,7 +96,7 @@ export const EditClassModal: React.FC<EditClassModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Môn Học</label>
+            <label className="block font-bold text-slate-700 mb-1">Môn học</label>
             <input
               type="text"
               value={subject}
@@ -107,7 +107,7 @@ export const EditClassModal: React.FC<EditClassModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Niên Khóa</label>
+            <label className="block font-bold text-slate-700 mb-1">Niên khóa</label>
             <input
               type="text"
               value={schoolYear}
@@ -118,7 +118,7 @@ export const EditClassModal: React.FC<EditClassModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Giáo Viên Phụ Trách</label>
+            <label className="block font-bold text-slate-700 mb-1">Giáo viên phụ trách</label>
             <select
               value={teacherUid}
               onChange={(e) => setTeacherUid(e.target.value)}
@@ -146,7 +146,7 @@ export const EditClassModal: React.FC<EditClassModalProps> = ({
               className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
             >
               <Check className="h-4 w-4" />
-              <span>Lưu Lớp Học</span>
+              <span>Lưu lớp học</span>
             </button>
           </div>
         </form>

@@ -32,7 +32,7 @@ const PARTS = [
   },
   {
     title: 'Phần một',
-    subtitle: 'Sinh học tế bào (Cell Biology)',
+    subtitle: 'Sinh học tế bào (cell Biology)',
     chapters: ['chuong1', 'chuong2', 'chuong3', 'chuong4'],
     icon: Atom,
     iconBg: 'bg-gradient-to-tr from-emerald-500 to-teal-500',
@@ -41,7 +41,7 @@ const PARTS = [
   },
   {
     title: 'Phần hai',
-    subtitle: 'Sinh học vi sinh vật và virus (Microbiology & Viruses)',
+    subtitle: 'Sinh học vi sinh vật và virus (microbiology & viruses)',
     chapters: ['chuong5', 'chuong6'],
     icon: Boxes,
     iconBg: 'bg-gradient-to-tr from-rose-500 to-pink-500',
@@ -62,7 +62,7 @@ export const LandingPage: React.FC = () => {
           <div className="lg:col-span-12 space-y-6 max-w-4xl">
             <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-700 bg-sky-100/70 border border-sky-200/80 px-3.5 py-1.5 rounded-full shadow-xs">
               <Sparkles className="h-4 w-4 text-sky-600" />
-              <span>Sinh học 10 · Kết nối tri thức với cuộc sống · 3D + English</span>
+              <span>Sinh học 10 · kết nối tri thức với cuộc sống · 3D + English</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-tight">
@@ -72,11 +72,6 @@ export const LandingPage: React.FC = () => {
               </span>
             </h1>
 
-            {/* Author Attribution */}
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 bg-white border border-slate-200/90 px-3.5 py-1.5 rounded-xl shadow-xs">
-              <span className="text-sky-600 font-extrabold">Nội dung Sinh học 10:</span>
-              <span>Thầy Nguyễn Văn Nam – THPT Bình Sơn</span>
-            </div>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
               Nền tảng học Sinh học 10 cho học sinh và giáo viên THPT: kiến thức bám sát SGK, mô hình 3D xoay 360° có nhãn Việt – Anh,
@@ -99,7 +94,7 @@ export const LandingPage: React.FC = () => {
                 className="px-5 py-3.5 rounded-2xl font-bold text-sm text-sky-700 bg-white border border-sky-200 hover:bg-sky-50 hover:border-sky-300 shadow-sm flex items-center gap-2 transition-all"
               >
                 <KeyRound className="h-4 w-4 text-sky-600" />
-                <span>Tham gia Lớp</span>
+                <span>Tham gia lớp</span>
               </button>
 
               {!user && (
@@ -186,7 +181,7 @@ export const LandingPage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-sky-100 bg-white p-6 sm:p-10 shadow-lg shadow-sky-100/40">
           <div className="text-center max-w-2xl mx-auto mb-8">
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900">Trải nghiệm Chuyên biệt cho Học Sinh &amp; Giáo Viên</h3>
+            <h3 className="text-xl sm:text-2xl font-black text-slate-900">Trải nghiệm chuyên biệt cho học Sinh &amp; giáo viên</h3>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">Phân quyền phù hợp với hoạt động dạy và học môn Sinh học 10</p>
           </div>
 
@@ -199,14 +194,14 @@ export const LandingPage: React.FC = () => {
                     <GraduationCap className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-extrabold text-slate-900">ROLE: HỌC SINH THPT (STUDENT)</h4>
+                    <h4 className="text-sm font-extrabold text-slate-900">Học sinh THPT</h4>
                     <p className="text-[11px] text-slate-500">Tự do khám phá không gian 3D, làm bài luyện tập và thi đấu</p>
                   </div>
                 </div>
                 <ul className="space-y-2.5 text-xs text-slate-700">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
-                    <span>Tham gia lớp học nhanh chóng bằng Mã lớp giáo viên cung cấp</span>
+                    <span>Tham gia lớp học nhanh chóng bằng mã lớp giáo viên cung cấp</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
@@ -222,7 +217,7 @@ export const LandingPage: React.FC = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
-                    <span>Tham gia Thử thách đơn 15 câu &amp; Phòng thi đấu trực tiếp 1v1</span>
+                    <span>Tham gia thử thách đơn 15 câu &amp; phòng thi đấu trực tiếp 1v1</span>
                   </li>
                 </ul>
               </div>
@@ -242,7 +237,7 @@ export const LandingPage: React.FC = () => {
                     <School className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-extrabold text-slate-900">ROLE: GIÁO VIÊN BỘ MÔN (TEACHER)</h4>
+                    <h4 className="text-sm font-extrabold text-slate-900">Giáo viên bộ môn</h4>
                     <p className="text-[11px] text-slate-500">Quản lý lớp học, cấp mã phòng thi đấu và theo dõi tiến độ</p>
                   </div>
                 </div>
@@ -261,7 +256,7 @@ export const LandingPage: React.FC = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
-                    <span>Duyệt ngân hàng câu hỏi theo SGK và mở phòng thi đấu trực tiếp (Live Battle)</span>
+                    <span>Duyệt ngân hàng câu hỏi theo SGK và mở phòng thi đấu trực tiếp (đấu trực tiếp)</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />

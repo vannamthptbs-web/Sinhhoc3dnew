@@ -133,7 +133,7 @@ export function parseVideoShareUrl(url: string): ParsedVideoInfo {
     embedUrl: trimmed,
     originalUrl: trimmed,
     isValid: false,
-    errorMessage: 'Định dạng chưa chính xác. Vui lòng dán link chia sẻ từ Google Drive hoặc YouTube.'
+    errorMessage: 'Định dạng chưa chính xác. Vui lòng dán link chia sẻ từ Google Drive hoặc youTube.'
   };
 }
 
@@ -222,7 +222,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
   const [inputTitle, setInputTitle] = useState('');
   const [inputDescription, setInputDescription] = useState('');
   const [inputDuration, setInputDuration] = useState('12');
-  const [inputAuthor, setInputAuthor] = useState(userName || 'Thầy/Cô Giáo');
+  const [inputAuthor, setInputAuthor] = useState(userName || 'Thầy/Cô giáo');
   const [inputTimestamps, setInputTimestamps] = useState('');
   const [parsedPreview, setParsedPreview] = useState<ParsedVideoInfo | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -247,7 +247,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
     setInputTitle('');
     setInputDescription('');
     setInputDuration('15');
-    setInputAuthor(userName || 'Giáo viên Bộ môn');
+    setInputAuthor(userName || 'Giáo viên bộ môn');
     setInputTimestamps('');
     setParsedPreview(null);
     setIsAddModalOpen(true);
@@ -256,7 +256,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
   const handleSaveVideo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!parsedPreview || !parsedPreview.isValid) {
-      alert('Vui lòng nhập đường liên kết video Google Drive hoặc YouTube hợp lệ!');
+      alert('Vui lòng nhập đường liên kết video Google Drive hoặc youTube hợp lệ!');
       return;
     }
     if (!inputTitle.trim()) {
@@ -356,7 +356,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
               <Video className="h-5 w-5" />
             </div>
             <h3 className="text-base sm:text-lg font-black tracking-wide flex flex-wrap items-center gap-2">
-              <span>Video Bài Giảng Điện Tử (Google Drive)</span>
+              <span>Video bài giảng điện tử (Google Drive)</span>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
                 {videos.length} VIDEO SẴN SÀNG
               </span>
@@ -417,7 +417,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                 3 Bước đưa video bài giảng từ Google Drive của thầy/cô vào kho:
               </strong>
               <span className="text-slate-600 text-[11px] leading-relaxed">
-                <strong>Bước 1:</strong> Tải video lên Drive của thầy/cô ➔ <strong>Bước 2:</strong> Chuột phải vào video, chọn <em>Chia sẻ</em> ➔ Chọn quyền <em>&quot;Bất kỳ ai có đường liên kết đều có thể xem&quot;</em> ➔ <strong>Bước 3:</strong> Bấm <em>Sao chép liên kết</em> và dán vào nút <strong>&quot;+ Thêm Video&quot;</strong>.
+                <strong>Bước 1:</strong> Tải video lên Drive của thầy/cô ➔ <strong>Bước 2:</strong> Chuột phải vào video, chọn <em>Chia sẻ</em> ➔ Chọn quyền <em>&quot;Bất kỳ ai có đường liên kết đều có thể xem&quot;</em> ➔ <strong>Bước 3:</strong> Bấm <em>Sao chép liên kết</em> và dán vào nút <strong>&quot;+ thêm Video&quot;</strong>.
               </span>
             </div>
           </div>
@@ -674,7 +674,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   >
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-4 w-4" />
-                      <span>Mở Mô Hình 3D Thực Hành</span>
+                      <span>Mở mô hình 3D thực hành</span>
                     </div>
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -740,7 +740,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                 </div>
                 <ol className="list-decimal pl-4 space-y-0.5 text-[11px] text-slate-600">
                   <li>Tải video bài giảng lên Google Drive của thầy/cô (không tốn dung lượng máy chủ).</li>
-                  <li>Chuột phải vào video ➔ chọn <strong>Chia sẻ (Share)</strong>.</li>
+                  <li>Chuột phải vào video ➔ chọn <strong>Chia sẻ (share)</strong>.</li>
                   <li>Chuyển quyền truy cập chung thành: <strong>&quot;Bất kỳ ai có đường liên kết đều có thể xem&quot;</strong>.</li>
                   <li>Bấm <strong>Sao chép đường liên kết</strong> và dán vào ô dưới đây.</li>
                 </ol>
@@ -767,7 +767,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                     {parsedPreview.isValid ? (
                       <>
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>Đã nhận diện: {parsedPreview.provider === 'gdrive' ? 'Video Google Drive hợp lệ' : 'Video YouTube hợp lệ'}</span>
+                        <span>Đã nhận diện: {parsedPreview.provider === 'gdrive' ? 'Video Google Drive hợp lệ' : 'Video youTube hợp lệ'}</span>
                       </>
                     ) : (
                       <>
@@ -808,7 +808,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-slate-800 font-bold">Giáo viên phụ trách / Tổ bộ môn</label>
+                  <label className="block text-slate-800 font-bold">Giáo viên phụ trách / tổ bộ môn</label>
                   <input
                     type="text"
                     value={inputAuthor}
@@ -841,7 +841,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   rows={2}
                   value={inputTimestamps}
                   onChange={e => setInputTimestamps(e.target.value)}
-                  placeholder="01:15 - Kỳ đầu&#10;04:30 - Kỳ giữa&#10;08:00 - Kỳ sau"
+                  placeholder="01:15 - Kỳ đầu&#10;04:30 - kỳ giữa&#10;08:00 - kỳ sau"
                   className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none font-mono text-xs resize-none"
                 />
               </div>
@@ -885,7 +885,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                       <span>Đang lưu lên Cloud...</span>
                     </>
                   ) : (
-                    <span>Lưu video lên Cloud (Đồng bộ mọi thiết bị)</span>
+                    <span>Lưu video lên Cloud (đồng bộ mọi thiết bị)</span>
                   )}
                 </button>
               </div>

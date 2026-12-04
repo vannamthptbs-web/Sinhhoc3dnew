@@ -178,7 +178,7 @@ export const LoginPage: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              {method === 'username' ? 'Tên đăng nhập (Username)' : 'Địa chỉ Email'}
+              {method === 'username' ? 'Tên đăng nhập (username)' : 'Địa chỉ Email'}
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
@@ -271,11 +271,11 @@ export const LoginPage: React.FC = () => {
       {showForgotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="max-w-sm w-full bg-white border border-slate-200 rounded-3xl p-6 text-center shadow-2xl">
-            <h3 className="text-base font-bold text-slate-900 mb-2">Quên Mật Khẩu?</h3>
+            <h3 className="text-base font-bold text-slate-900 mb-2">Quên mật khẩu?</h3>
             <p className="text-xs text-slate-600 mb-5 leading-relaxed">
-              <strong>Đối với Học sinh:</strong> Vui lòng liên hệ Giáo viên bộ môn Sinh học. Giáo viên có thể xem hoặc đổi lại mật khẩu cho bạn bất cứ lúc nào trong Bảng điều khiển lớp học.
+              <strong>Đối với học sinh:</strong> Vui lòng liên hệ Giáo viên bộ môn Sinh học. Giáo viên có thể xem hoặc đổi lại mật khẩu cho bạn bất cứ lúc nào trong Bảng điều khiển lớp học.
               <br /><br />
-              <strong>Đối với Giáo viên:</strong> Thầy/Cô có thể liên hệ quản trị trường hoặc kiểm tra email đăng ký.
+              <strong>Đối với giáo viên:</strong> Thầy/Cô có thể liên hệ quản trị trường hoặc kiểm tra email đăng ký.
             </p>
             <button
               onClick={() => setShowForgotModal(false)}

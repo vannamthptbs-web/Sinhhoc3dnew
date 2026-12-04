@@ -38,7 +38,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !username.trim()) {
-      alert('Vui lòng nhập đầy đủ Họ tên và Tên đăng nhập!');
+      alert('Vui lòng nhập đầy đủ họ tên và tên đăng nhập!');
       return;
     }
 
@@ -68,7 +68,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <School className="h-5 w-5 text-purple-600" />
-            <span>Chỉnh Sửa Thông Tin Giáo Viên</span>
+            <span>Chỉnh sửa thông tin giáo viên</span>
           </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
             <X className="h-5 w-5" />
@@ -77,7 +77,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Mã Giáo Viên (Teacher Code)</label>
+            <label className="block font-bold text-slate-700 mb-1">Mã giáo viên (Teacher Code)</label>
             <input
               type="text"
               value={teacherCode}
@@ -88,19 +88,19 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Họ và Tên Giáo Viên *</label>
+            <label className="block font-bold text-slate-700 mb-1">Họ và tên giáo viên *</label>
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Ví dụ: Thầy Trần Quang Huy"
+              placeholder="Ví dụ: Thầy trần quang huy"
               required
               className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Tên Đăng Nhập (Username) *</label>
+            <label className="block font-bold text-slate-700 mb-1">Tên đăng nhập (username) *</label>
             <input
               type="text"
               value={username}
@@ -112,7 +112,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Email Công Tác</label>
+            <label className="block font-bold text-slate-700 mb-1">Email công tác</label>
             <input
               type="email"
               value={email}
@@ -136,7 +136,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
           <div>
             <label className="block font-bold text-slate-700 mb-1 flex items-center gap-1">
               <Key className="h-3 w-3 text-amber-600" />
-              <span>Đổi Mật Khẩu (Để trống nếu giữ nguyên mật khẩu cũ)</span>
+              <span>Đổi mật khẩu (để trống nếu giữ nguyên mật khẩu cũ)</span>
             </label>
             <input
               type="text"
@@ -160,7 +160,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
               className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
             >
               <Check className="h-4 w-4" />
-              <span>Lưu Thay Đổi</span>
+              <span>Lưu thay đổi</span>
             </button>
           </div>
         </form>

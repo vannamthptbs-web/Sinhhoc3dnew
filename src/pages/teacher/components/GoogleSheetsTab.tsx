@@ -54,7 +54,7 @@ const SHEET_METAS: SheetMeta[] = [
   {
     id: 'GiaoVien',
     name: 'GiaoVien',
-    vietnameseTitle: 'Hồ sơ Giáo viên',
+    vietnameseTitle: 'Hồ sơ giáo viên',
     colorBg: 'bg-indigo-950/40',
     colorBorder: 'border-indigo-800/80',
     colorText: 'text-indigo-300',
@@ -65,145 +65,145 @@ const SHEET_METAS: SheetMeta[] = [
   {
     id: 'LopHoc',
     name: 'LopHoc',
-    vietnameseTitle: 'Danh sách Lớp học',
+    vietnameseTitle: 'Danh sách lớp học',
     colorBg: 'bg-cyan-950/40',
     colorBorder: 'border-cyan-800/80',
     colorText: 'text-cyan-300',
     badgeColor: 'bg-cyan-900 text-cyan-200 border-cyan-700',
     description: 'Mã lớp, tên lớp, mã tham gia (code), môn học, niên khóa, mã GV, tên GV, sĩ số, mô tả',
-    columns: ['Mã Lớp', 'Tên Lớp', 'Mã Tham Gia (Code)', 'Môn học', 'Niên khóa', 'Mã GV Quản lý', 'Tên GV', 'Sĩ số', 'Mô tả', 'Ngày tạo'],
+    columns: ['Mã lớp', 'Tên lớp', 'Mã tham gia (Code)', 'Môn học', 'Niên khóa', 'Mã GV quản lý', 'Tên GV', 'Sĩ số', 'Mô tả', 'Ngày tạo'],
   },
   {
     id: 'HocSinh',
     name: 'HocSinh',
-    vietnameseTitle: 'Tài khoản Học sinh',
+    vietnameseTitle: 'Tài khoản học sinh',
     colorBg: 'bg-emerald-950/40',
     colorBorder: 'border-emerald-800/80',
     colorText: 'text-emerald-300',
     badgeColor: 'bg-emerald-900 text-emerald-200 border-emerald-700',
-    description: 'Mã HS riêng biệt (HS-xxxxxx), họ tên, username, mật khẩu hiện tại, mã lớp, tên lớp, mã GV, email, XP, Level',
-    columns: ['Mã HS', 'Họ và tên', 'Tên đăng nhập', 'Mật khẩu hiện tại', 'Mã Lớp', 'Tên Lớp', 'Mã GV Quản lý', 'Email', 'Ghi chú / Trường', 'Điểm XP', 'Level', 'Ngày tạo'],
+    description: 'Mã HS riêng biệt (HS-xxxxxx), họ tên, username, mật khẩu hiện tại, mã lớp, tên lớp, mã GV, email, XP, level',
+    columns: ['Mã HS', 'Họ và tên', 'Tên đăng nhập', 'Mật khẩu hiện tại', 'Mã lớp', 'Tên lớp', 'Mã GV quản lý', 'Email', 'Ghi chú / trường', 'Điểm XP', 'Level', 'Ngày tạo'],
   },
   {
     id: 'GiaoBai_PhieuHocTap',
     name: 'GiaoBai_PhieuHocTap',
-    vietnameseTitle: 'Tổng hợp Phiếu học tập đã giao',
+    vietnameseTitle: 'Tổng hợp phiếu học tập đã giao',
     colorBg: 'bg-sky-950/40',
     colorBorder: 'border-sky-800/80',
     colorText: 'text-sky-300',
     badgeColor: 'bg-sky-900 text-sky-200 border-sky-700',
     description: 'Mã phiếu, tiêu đề, môn học, chuyên đề, lớp áp dụng, GV giao, mã GV, hạn nộp, thang điểm, hướng dẫn, tệp đính kèm',
-    columns: ['Mã Phiếu', 'Tên Phiếu học tập', 'Môn học', 'Chuyên đề', 'Lớp áp dụng', 'Giáo viên giao', 'Mã GV', 'Hạn nộp', 'Thang điểm', 'Hướng dẫn làm bài', 'Số câu hỏi', 'Số bảng tương tác', 'Cho phép đính kèm', 'Tệp đính kèm của GV', 'Trạng thái', 'Ngày giao'],
+    columns: ['Mã phiếu', 'Tên phiếu học tập', 'Môn học', 'Chuyên đề', 'Lớp áp dụng', 'Giáo viên giao', 'Mã GV', 'Hạn nộp', 'Thang điểm', 'Hướng dẫn làm bài', 'Số câu hỏi', 'Số bảng tương tác', 'Cho phép đính kèm', 'Tệp đính kèm của GV', 'Trạng thái', 'Ngày giao'],
   },
   {
     id: 'ChiTietPhieu_CauHoi_Bang',
     name: 'ChiTietPhieu_CauHoi_Bang',
-    vietnameseTitle: 'Chi tiết Câu hỏi & Bảng trong Phiếu',
+    vietnameseTitle: 'Chi tiết câu hỏi & bảng trong phiếu',
     colorBg: 'bg-teal-950/40',
     colorBorder: 'border-teal-800/80',
     colorText: 'text-teal-300',
     badgeColor: 'bg-teal-900 text-teal-200 border-teal-700',
     description: 'Mã phiếu, tên phiếu, phân loại (câu hỏi/bảng), STT, nội dung đề bài, điểm câu, đáp án mẫu, cấu trúc bảng',
-    columns: ['Mã Phiếu', 'Tên Phiếu học tập', 'Môn học', 'Giáo viên', 'Mã GV', 'Phân loại', 'STT/Số câu', 'Nội dung yêu cầu / Tiêu đề bảng', 'Điểm câu', 'Đáp án mẫu / Cấu trúc bảng', 'Hạn nộp', 'Ngày tạo'],
+    columns: ['Mã phiếu', 'Tên phiếu học tập', 'Môn học', 'Giáo viên', 'Mã GV', 'Phân loại', 'STT/Số câu', 'Nội dung yêu cầu / tiêu đề bảng', 'Điểm câu', 'Đáp án mẫu / cấu trúc bảng', 'Hạn nộp', 'Ngày tạo'],
   },
   {
     id: 'NopBai_ChamDiem',
     name: 'NopBai_ChamDiem',
-    vietnameseTitle: 'Tổng hợp Bài nộp & Chấm điểm',
+    vietnameseTitle: 'Tổng hợp bài nộp & chấm điểm',
     colorBg: 'bg-rose-950/40',
     colorBorder: 'border-rose-800/80',
     colorText: 'text-rose-300',
     badgeColor: 'bg-rose-900 text-rose-200 border-rose-700',
     description: 'Mã bài nộp, mã phiếu, tên phiếu, mã HS, học sinh, lớp, trạng thái, thời gian nộp, điểm số, lời phê GV, tóm tắt',
-    columns: ['Mã Bài nộp', 'Mã Phiếu', 'Tên Phiếu bài tập', 'Mã HS', 'Học sinh', 'Username', 'Lớp', 'Trạng thái', 'Thời gian nộp', 'Điểm số', 'Thang điểm tối đa', 'Lời phê của GV', 'Thời gian chấm', 'Giáo viên chấm', 'Tóm tắt câu trả lời', 'Tóm tắt bảng điền', 'Ghi chú thêm', 'Số tệp đính kèm', 'Danh sách tệp/ảnh đính kèm'],
+    columns: ['Mã bài nộp', 'Mã phiếu', 'Tên phiếu bài tập', 'Mã HS', 'Học sinh', 'Username', 'Lớp', 'Trạng thái', 'Thời gian nộp', 'Điểm số', 'Thang điểm tối đa', 'Lời phê của GV', 'Thời gian chấm', 'Giáo viên chấm', 'Tóm tắt câu trả lời', 'Tóm tắt bảng điền', 'Ghi chú thêm', 'Số tệp đính kèm', 'Danh sách tệp/ảnh đính kèm'],
   },
   {
     id: 'ChiTietBaiLam_HocSinh',
     name: 'ChiTietBaiLam_HocSinh',
-    vietnameseTitle: 'Chi tiết Câu trả lời & Bảng của HS',
+    vietnameseTitle: 'Chi tiết câu trả lời & bảng của HS',
     colorBg: 'bg-fuchsia-950/40',
     colorBorder: 'border-fuchsia-800/80',
     colorText: 'text-fuchsia-300',
     badgeColor: 'bg-fuchsia-900 text-fuchsia-200 border-fuchsia-700',
     description: 'Từng câu trả lời của HS, từng ô bảng HS điền, link/ảnh bài làm đính kèm, điểm câu, lời phê chi tiết',
-    columns: ['Thời gian nộp', 'Mã Bài nộp', 'Mã Phiếu', 'Tên Phiếu bài tập', 'Mã HS', 'Tên Học sinh', 'Lớp', 'Phân loại mục', 'Mục/Câu số', 'Nội dung đề bài', 'Bài làm chi tiết của Học sinh', 'Tệp/Ảnh đính kèm', 'Điểm câu', 'Đáp án gợi ý của GV', 'Lời phê của GV'],
+    columns: ['Thời gian nộp', 'Mã bài nộp', 'Mã phiếu', 'Tên phiếu bài tập', 'Mã HS', 'Tên học sinh', 'Lớp', 'Phân loại mục', 'Mục/Câu số', 'Nội dung đề bài', 'Bài làm chi tiết của học sinh', 'Tệp/Ảnh đính kèm', 'Điểm câu', 'Đáp án gợi ý của GV', 'Lời phê của GV'],
   },
   {
     id: 'KetQuaHocTap',
     name: 'KetQuaHocTap',
-    vietnameseTitle: 'Điểm số & Tiến độ 7 Chuyên đề',
+    vietnameseTitle: 'Điểm số & tiến độ 7 chuyên đề',
     colorBg: 'bg-amber-950/40',
     colorBorder: 'border-amber-800/80',
     colorText: 'text-amber-300',
     badgeColor: 'bg-amber-900 text-amber-200 border-amber-700',
     description: 'Thời gian, mã HS, tên HS, lớp, chuyên đề, hoạt động (trắc nghiệm 10 câu, đấu trường, tiếng Anh), điểm, XP',
-    columns: ['Thời gian', 'Mã HS', 'Tên Học sinh', 'Username', 'Lớp', 'Mã GV Quản lý', 'Chuyên đề', 'Hoạt động', 'Điểm/Tỷ lệ', 'Điểm số', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'XP đạt được'],
+    columns: ['Thời gian', 'Mã HS', 'Tên học sinh', 'Username', 'Lớp', 'Mã GV quản lý', 'Chuyên đề', 'Hoạt động', 'Điểm/Tỷ lệ', 'Điểm số', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'XP đạt được'],
   },
   {
     id: 'NganHangCauHoi',
     name: 'NganHangCauHoi',
-    vietnameseTitle: 'Ngân hàng Câu hỏi Sinh học 10',
+    vietnameseTitle: 'Ngân hàng câu hỏi Sinh học 10',
     colorBg: 'bg-purple-950/40',
     colorBorder: 'border-purple-800/80',
     colorText: 'text-purple-300',
     badgeColor: 'bg-purple-900 text-purple-200 border-purple-700',
     description: 'Mã GV, tên GV, mã câu hỏi, chuyên đề, loại câu, câu hỏi, các phương án lựa chọn, đáp án đúng, giải thích, độ khó',
-    columns: ['Thời gian cập nhật', 'Mã GV', 'Tên Giáo viên', 'Mã Câu hỏi', 'Mã Chuyên đề', 'Tên Chuyên đề', 'Loại câu', 'Nội dung câu hỏi', 'Các phương án lựa chọn', 'Đáp án đúng', 'Giải thích chi tiết', 'Độ khó', 'Trạng thái'],
+    columns: ['Thời gian cập nhật', 'Mã GV', 'Tên giáo viên', 'Mã câu hỏi', 'Mã chuyên đề', 'Tên chuyên đề', 'Loại câu', 'Nội dung câu hỏi', 'Các phương án lựa chọn', 'Đáp án đúng', 'Giải thích chi tiết', 'Độ khó', 'Trạng thái'],
   },
   {
     id: 'KienThucChuan_GV',
     name: 'KienThucChuan_GV',
-    vietnameseTitle: 'Kiến thức Chuẩn GV Tùy biến',
+    vietnameseTitle: 'Kiến thức chuẩn GV tùy biến',
     colorBg: 'bg-emerald-950/40',
     colorBorder: 'border-emerald-800/80',
     colorText: 'text-emerald-300',
     badgeColor: 'bg-emerald-900 text-emerald-200 border-emerald-700',
     description: 'Mã GV, chuyên đề, số mục kiến thức, tóm tắt lý thuyết, nội dung chuyên sâu GV đã biên soạn',
-    columns: ['Thời gian cập nhật', 'Mã GV', 'Tên Giáo viên', 'Mã Chuyên đề', 'Tên Chuyên đề', 'Số mục kiến thức', 'Tóm tắt các mục', 'Toàn bộ nội dung kiến thức chi tiết'],
+    columns: ['Thời gian cập nhật', 'Mã GV', 'Tên giáo viên', 'Mã chuyên đề', 'Tên chuyên đề', 'Số mục kiến thức', 'Tóm tắt các mục', 'Toàn bộ nội dung kiến thức chi tiết'],
   },
   {
     id: 'VideoBaiGiang',
     name: 'VideoBaiGiang',
-    vietnameseTitle: 'Kho Video Bài giảng Đính kèm',
+    vietnameseTitle: 'Kho Video bài giảng đính kèm',
     colorBg: 'bg-pink-950/40',
     colorBorder: 'border-pink-800/80',
     colorText: 'text-pink-300',
     badgeColor: 'bg-pink-900 text-pink-200 border-pink-700',
-    description: 'Mã video, chuyên đề, tiêu đề, mô tả, nguồn YouTube/Drive, link embed, thời lượng, GV đăng',
-    columns: ['Mã Video', 'Chuyên đề', 'Tên Chuyên đề', 'Tiêu đề bài giảng', 'Mô tả', 'Nguồn (YouTube / Drive)', 'Link chia sẻ / Embed', 'Thời lượng (phút)', 'Giáo viên đăng', 'Mã GV', 'Lớp áp dụng', 'Ngày đăng'],
+    description: 'Mã video, chuyên đề, tiêu đề, mô tả, nguồn youTube/Drive, link embed, thời lượng, GV đăng',
+    columns: ['Mã Video', 'Chuyên đề', 'Tên chuyên đề', 'Tiêu đề bài giảng', 'Mô tả', 'Nguồn (youTube / Drive)', 'Link chia sẻ / embed', 'Thời lượng (phút)', 'Giáo viên đăng', 'Mã GV', 'Lớp áp dụng', 'Ngày đăng'],
   },
   {
     id: 'DiemDanh_HoatDong',
     name: 'DiemDanh_HoatDong',
-    vietnameseTitle: 'Nhật ký Truy cập & Điểm danh',
+    vietnameseTitle: 'Nhật ký truy cập & điểm danh',
     colorBg: 'bg-blue-950/40',
     colorBorder: 'border-blue-800/80',
     colorText: 'text-blue-300',
     badgeColor: 'bg-blue-900 text-blue-200 border-blue-700',
     description: 'Thời gian, mã người dùng, họ tên, vai trò, lớp học, hành động (đăng nhập, nộp bài, luyện tập), thiết bị',
-    columns: ['Thời gian', 'Mã Người dùng', 'Họ và tên', 'Tên đăng nhập', 'Vai trò', 'Lớp học', 'Hành động', 'Chi tiết hành động', 'Thiết bị / Trình duyệt'],
+    columns: ['Thời gian', 'Mã người dùng', 'Họ và tên', 'Tên đăng nhập', 'Vai trò', 'Lớp học', 'Hành động', 'Chi tiết hành động', 'Thiết bị / trình duyệt'],
   },
   {
     id: 'LichSu_LuuBai',
     name: 'LichSu_LuuBai',
-    vietnameseTitle: 'Lịch sử Tự động Lưu nháp & Nộp',
+    vietnameseTitle: 'Lịch sử tự động lưu nháp & nộp',
     colorBg: 'bg-orange-950/40',
     colorBorder: 'border-orange-800/80',
     colorText: 'text-orange-300',
     badgeColor: 'bg-orange-900 text-orange-200 border-orange-700',
     description: 'Thời gian lưu nháp, học sinh, bài tập, số câu đã trả lời, số ô bảng đã điền, dung lượng - không bao giờ mất bài',
-    columns: ['Thời gian ghi nhận', 'Mã Bài nộp', 'Mã Phiếu', 'Tên Phiếu bài tập', 'Mã HS', 'Tên Học sinh', 'Lớp', 'Kiểu lưu', 'Số câu đã trả lời', 'Tổng số câu', 'Số ô bảng đã điền', 'Số tệp đính kèm', 'Ghi chú thêm', 'Ký tự bài làm'],
+    columns: ['Thời gian ghi nhận', 'Mã bài nộp', 'Mã phiếu', 'Tên phiếu bài tập', 'Mã HS', 'Tên học sinh', 'Lớp', 'Kiểu lưu', 'Số câu đã trả lời', 'Tổng số câu', 'Số ô bảng đã điền', 'Số tệp đính kèm', 'Ghi chú thêm', 'Ký tự bài làm'],
   },
   {
     id: 'BaoCao_TongHop',
     name: 'BaoCao_TongHop',
-    vietnameseTitle: 'Báo cáo Điều hành & Thống kê',
+    vietnameseTitle: 'Báo cáo điều hành & thống kê',
     colorBg: 'bg-yellow-950/40',
     colorBorder: 'border-yellow-800/80',
     colorText: 'text-yellow-300',
     badgeColor: 'bg-yellow-900 text-yellow-200 border-yellow-700',
     description: 'Tổng số GV, tổng số lớp, tổng số HS, phiếu đã giao, bài đã nộp, tỷ lệ nộp bài %, điểm trung bình',
-    columns: ['Thời gian cập nhật', 'Tổng số GV', 'Tổng số Lớp', 'Tổng số Học sinh', 'Phiếu bài tập đã giao', 'Bài đã nộp', 'Bài đã chấm', 'Tỷ lệ nộp bài (%)', 'Điểm TB bài tập', 'Điểm TB trắc nghiệm', 'Tổng câu hỏi trong kho', 'Ghi chú hệ thống'],
+    columns: ['Thời gian cập nhật', 'Tổng số GV', 'Tổng số lớp', 'Tổng số học sinh', 'Phiếu bài tập đã giao', 'Bài đã nộp', 'Bài đã chấm', 'Tỷ lệ nộp bài (%)', 'Điểm TB bài tập', 'Điểm TB trắc nghiệm', 'Tổng câu hỏi trong kho', 'Ghi chú hệ thống'],
   },
 ];
 
@@ -263,7 +263,7 @@ export const GoogleSheetsTab: React.FC = () => {
 
   const handleSaveSpreadsheet = () => {
     setGoogleSpreadsheetUrl(spreadsheetUrl);
-    triggerToast('Đã lưu Đường dẫn Google Spreadsheet thành công!');
+    triggerToast('Đã lưu đường dẫn Google spreadsheet thành công!');
   };
 
   const handleOpenSpreadsheet = () => {
@@ -271,7 +271,7 @@ export const GoogleSheetsTab: React.FC = () => {
     if (url.startsWith('http')) {
       window.open(url, '_blank');
     } else {
-      triggerToast('Vui lòng dán liên kết Google Spreadsheet của bạn trước khi mở!');
+      triggerToast('Vui lòng dán liên kết Google spreadsheet của bạn trước khi mở!');
     }
   };
 
@@ -531,7 +531,7 @@ export const GoogleSheetsTab: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-400 font-mono">
               <span>Đồng bộ gần nhất: <strong className="text-cyan-300">{lastSync || 'Vừa cập nhật'}</strong></span>
               <span>•</span>
-              <span>Trạng thái: <strong className="text-emerald-400">14/14 Sheet Sẵn sàng</strong></span>
+              <span>Trạng thái: <strong className="text-emerald-400">14/14 Sheet sẵn sàng</strong></span>
             </div>
           </div>
 
@@ -543,7 +543,7 @@ export const GoogleSheetsTab: React.FC = () => {
               title="Mở Google Sheet trên tab trình duyệt mới"
             >
               <ExternalLink className="h-4 w-4 text-cyan-400" />
-              <span>Mở Google Sheet Của Tôi</span>
+              <span>Mở Google Sheet của tôi</span>
             </button>
 
             <button
@@ -552,7 +552,7 @@ export const GoogleSheetsTab: React.FC = () => {
               className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 shadow-xl shadow-emerald-950 flex items-center gap-2 transition-all cursor-pointer hover:scale-105 active:scale-95 disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 text-emerald-200 ${isSyncingAll ? 'animate-spin' : ''}`} />
-              <span>{isSyncingAll ? `Đang đồng bộ (${syncProgress}%)...` : '⚡ Đồng Bộ 14 Sheet Ngay'}</span>
+              <span>{isSyncingAll ? `Đang đồng bộ (${syncProgress}%)...` : '⚡ Đồng bộ 14 Sheet ngay'}</span>
             </button>
 
             <button
@@ -561,7 +561,7 @@ export const GoogleSheetsTab: React.FC = () => {
               title="Tự động tạo 14 sheet và định dạng tiêu đề màu sắc"
             >
               <Layers className="h-3.5 w-3.5 text-emerald-400" />
-              <span>Khởi Tạo 14 Sheet</span>
+              <span>Khởi tạo 14 Sheet</span>
             </button>
           </div>
         </div>
@@ -587,7 +587,7 @@ export const GoogleSheetsTab: React.FC = () => {
       <div className="rounded-3xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 shadow-xl space-y-4">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Terminal className="h-4 w-4 text-emerald-400" />
-          <span>Cấu Hình Đường Dẫn Google Sheet &amp; Webhook Tự Động</span>
+          <span>Cấu hình đường dẫn Google Sheet &amp; Webhook tự động</span>
         </h3>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
@@ -596,7 +596,7 @@ export const GoogleSheetsTab: React.FC = () => {
             <div className="flex items-center justify-between">
               <label className="font-bold text-slate-300 flex items-center gap-1.5">
                 <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
-                <span>1. Liên kết Google Spreadsheet của bạn:</span>
+                <span>1. Liên kết Google spreadsheet của bạn:</span>
               </label>
               <a
                 href="https://sheets.new"
@@ -679,7 +679,7 @@ export const GoogleSheetsTab: React.FC = () => {
           }`}
         >
           <Database className="h-3.5 w-3.5" />
-          <span>Kiểm Tra Dữ Liệu 14 Sheet Trực Tiếp</span>
+          <span>Kiểm tra dữ liệu 14 Sheet trực tiếp</span>
         </button>
 
         <button
@@ -691,7 +691,7 @@ export const GoogleSheetsTab: React.FC = () => {
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Hướng Dẫn 4 Bước Cài Đặt Apps Script</span>
+          <span>Hướng dẫn 4 bước cài đặt Apps Script</span>
         </button>
 
         <button
@@ -834,7 +834,7 @@ export const GoogleSheetsTab: React.FC = () => {
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-emerald-400" />
-                <span>Hướng Dẫn 4 Bước Cài Đặt Google Apps Script Cho Bảng Tính Của Bạn</span>
+                <span>Hướng dẫn 4 bước cài đặt Google Apps Script cho bảng tính của bạn</span>
               </h3>
               <p className="text-slate-400 text-xs mt-0.5">
                 Chỉ cần làm 1 lần duy nhất trong 2 phút để liên kết ứng dụng với Google Sheet của riêng bạn.
@@ -845,7 +845,7 @@ export const GoogleSheetsTab: React.FC = () => {
               className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-md shadow-emerald-950"
             >
               <Copy className="h-3.5 w-3.5" />
-              <span>{copiedState ? '✓ Đã Copy' : 'Sao Chép Toàn Bộ Mã Nguồn'}</span>
+              <span>{copiedState ? '✓ Đã copy' : 'Sao chép toàn bộ mã nguồn'}</span>
             </button>
           </div>
 
@@ -866,7 +866,7 @@ export const GoogleSheetsTab: React.FC = () => {
               </div>
               <h4 className="font-bold text-white">Mở Apps Script</h4>
               <p className="text-slate-400 text-[11px]">
-                Trên thanh menu Google Sheet, chọn: <strong>Tiện ích mở rộng (Extensions)</strong> &gt; <strong>Apps Script</strong>.
+                Trên thanh menu Google Sheet, chọn: <strong>Tiện ích mở rộng (extensions)</strong> &gt; <strong>Apps Script</strong>.
               </p>
             </div>
 
@@ -876,7 +876,7 @@ export const GoogleSheetsTab: React.FC = () => {
               </div>
               <h4 className="font-bold text-white">Dán mã nguồn</h4>
               <p className="text-slate-400 text-[11px]">
-                Xóa toàn bộ mã mặc định trong tệp <code>Code.gs</code>, dán toàn bộ mã nguồn bên dưới vào rồi bấm <strong>Lưu (Ctrl + S)</strong>.
+                Xóa toàn bộ mã mặc định trong tệp <code>Code.gs</code>, dán toàn bộ mã nguồn bên dưới vào rồi bấm <strong>Lưu (ctrl + S)</strong>.
               </p>
             </div>
 
@@ -884,9 +884,9 @@ export const GoogleSheetsTab: React.FC = () => {
               <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
                 4
               </div>
-              <h4 className="font-bold text-white">Triển khai Web App</h4>
+              <h4 className="font-bold text-white">Triển khai web App</h4>
               <p className="text-slate-400 text-[11px]">
-                Bấm <strong>Triển khai (Deploy)</strong> &gt; <strong>Tùy chọn triển khai mới</strong> &gt; chọn <strong>Ứng dụng web</strong>. Ai có quyền truy cập: chọn <strong>Bất kỳ ai (Anyone)</strong>. Copy Web App URL dán vào ô số 2 ở trên!
+                Bấm <strong>Triển khai (deploy)</strong> &gt; <strong>Tùy chọn triển khai mới</strong> &gt; chọn <strong>Ứng dụng web</strong>. Ai có quyền truy cập: chọn <strong>Bất kỳ ai (anyone)</strong>. Copy Web App URL dán vào ô số 2 ở trên!
               </p>
             </div>
           </div>
@@ -894,7 +894,7 @@ export const GoogleSheetsTab: React.FC = () => {
           {/* Apps script code box */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-300 font-mono text-xs">Mã nguồn Code.gs (Hỗ trợ 14 Sheet):</span>
+              <span className="font-bold text-slate-300 font-mono text-xs">Mã nguồn Code.gs (hỗ trợ 14 Sheet):</span>
               <button
                 onClick={() => handleCopy(RECOMMENDED_GAS_CODE, 'Mã nguồn Apps Script 14 Sheet')}
                 className="text-xs text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
@@ -917,7 +917,7 @@ export const GoogleSheetsTab: React.FC = () => {
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Clock className="h-4 w-4 text-slate-400" />
-                <span>Nhật Ký Truyền Dữ Liệu Lên Google Sheets</span>
+                <span>Nhật ký truyền dữ liệu lên Google Sheets</span>
               </h3>
               <p className="text-slate-400 text-[11px] mt-0.5">
                 Ghi nhận từng lần gọi webhook kèm tên Sheet và trạng thái thành công.

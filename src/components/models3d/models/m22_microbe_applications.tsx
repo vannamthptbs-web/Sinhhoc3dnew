@@ -11,8 +11,8 @@ const parts: ModelDef['parts'] = [
   { id: 'soy', nameVi: 'Nấm mốc tương – nước tương, nước mắm', nameEn: 'Koji mould – soy sauce, fish sauce', ipa: '/ˈkəʊdʒi məʊld/', color: '#92400e', descVi: 'Khả năng phân giải ngoại bào của vi sinh vật (VD Aspergillus oryzae) được dùng sản xuất nước tương, xì dầu, nước mắm.', descEn: 'Microbes that digest food outside their cells (e.g. Aspergillus oryzae) are used to make soy and fish sauce.' },
   { id: 'medicine', nameVi: 'Y dược: kháng sinh, vaccine, insulin', nameEn: 'Medicine: antibiotics, vaccines, insulin', ipa: '/ˈmedsn/', color: '#f43f5e', descVi: 'Sản xuất kháng sinh, vaccine, amino acid, hormone, probiotics; insulin, interferon từ vi khuẩn, nấm men tái tổ hợp; chẩn đoán bằng PCR.', descEn: 'Antibiotics, vaccines, hormones and probiotics; insulin and interferon from recombinant microbes.' },
   { id: 'farming', nameVi: 'Nông nghiệp: phân bón, thuốc trừ sâu vi sinh', nameEn: 'Farming: biofertilisers, biopesticides', ipa: '/ˌbaɪəʊˈfɜːtəlaɪzəz/', color: '#22c55e', descVi: 'Vi sinh vật cố định N₂, chuyển lân khó tiêu thành dễ tiêu, phân giải mùn → phân bón vi sinh; ức chế sâu bệnh → thuốc trừ sâu vi sinh.', descEn: 'Microbes fix nitrogen, release phosphorus and humus nutrients, and control pests.' },
-  { id: 'biogas', nameVi: 'Hầm biogas', nameEn: 'Biogas digester', ipa: '/ˈbaɪəʊɡæs/', color: '#a3e635', descVi: 'Chất thải chăn nuôi được Archaea sinh methane phân giải trong bể kín tạo khí biogas làm chất đốt.', descEn: 'Methane-producing archaea break down manure in a closed tank to make biogas fuel.' },
-  { id: 'wastewater', nameVi: 'Xử lí nước thải, tràn dầu', nameEn: 'Wastewater & oil-spill treatment', ipa: '/ˈweɪstwɔːtə ˈtriːtmənt/', color: '#38bdf8', descVi: 'Bể hiếu khí, thiếu khí, kị khí với hệ vi sinh vật riêng chuyển chất thải thành CH₄, CO₂; vi khuẩn Alcanivorax borkumensis "ăn" dầu.', descEn: 'Aerobic and anaerobic tanks convert waste into CH₄ and CO₂; Alcanivorax borkumensis breaks down oil.' },
+  { id: 'biogas', nameVi: 'Hầm biogas', nameEn: 'Biogas digester', ipa: '/ˈbaɪəʊɡæs/', color: '#a3e635', descVi: 'Chất thải chăn nuôi được archaea sinh methane phân giải trong bể kín tạo khí biogas làm chất đốt.', descEn: 'Methane-producing archaea break down manure in a closed tank to make biogas fuel.' },
+  { id: 'wastewater', nameVi: 'Xử lí nước thải, tràn dầu', nameEn: 'Wastewater & oil-spill treatment', ipa: '/ˈweɪstwɔːtə ˈtriːtmənt/', color: '#38bdf8', descVi: 'Bể hiếu khí, thiếu khí, kị khí với hệ vi sinh vật riêng chuyển chất thải thành CH₄, CO₂; vi khuẩn alcanivorax borkumensis "ăn" dầu.', descEn: 'Aerobic and anaerobic tanks convert waste into CH₄ and CO₂; Alcanivorax borkumensis breaks down oil.' },
 ];
 
 const Microbe: React.FC<{ p: V3; c: string; rod?: boolean }> = ({ p, c, rod }) =>
@@ -125,7 +125,7 @@ const def: ModelDef = {
   id: 'm22_microbe_applications',
   titleVi: 'Vai trò và ứng dụng của vi sinh vật',
   titleEn: 'Roles and applications of microorganisms',
-  source: 'SGK Sinh học 10 KNTT – Bài 22, tr. 131–137',
+  source: 'SGK Sinh học 10 KNTT – bài 22, tr. 131–137',
   parts,
   Scene,
   camera: [0, 3.2, 7.2],

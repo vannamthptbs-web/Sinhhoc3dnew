@@ -278,22 +278,22 @@ export const StudentAssignmentsSection: React.FC = () => {
                       {isGraded ? (
                         <>
                           <Award className="h-4 w-4" />
-                          <span>Xem Điểm &amp; Lời Phê</span>
+                          <span>Xem điểm &amp; lời phê</span>
                         </>
                       ) : isSubmitted ? (
                         <>
                           <Lock className="h-4 w-4" />
-                          <span>Xem Lại Bài Đã Nộp</span>
+                          <span>Xem lại bài đã nộp</span>
                         </>
                       ) : sub ? (
                         <>
                           <Play className="h-4 w-4 fill-white" />
-                          <span>Tiếp Tục Làm Bài</span>
+                          <span>Tiếp tục làm bài</span>
                         </>
                       ) : (
                         <>
                           <Play className="h-4 w-4 fill-white" />
-                          <span>Làm Bài Ngay</span>
+                          <span>Làm bài ngay</span>
                         </>
                       )}
                       <ArrowRight className="h-3.5 w-3.5" />

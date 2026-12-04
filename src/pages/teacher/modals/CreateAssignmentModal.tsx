@@ -149,7 +149,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
     if (presetType === 'dna_rna') {
       const newTable: WorksheetTable = {
         id: `tbl_${Date.now()}`,
-        title: 'Bảng So sánh đặc điểm cấu tạo DNA và RNA',
+        title: 'Bảng so sánh đặc điểm cấu tạo DNA và RNA',
         description: 'Học sinh điền thông tin vào các cột DNA và RNA:',
         columns: [
           { id: 'criterion', header: 'Tiêu chí so sánh', isEditableByStudent: false },
@@ -167,7 +167,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
     } else if (presetType === 'mitosis_meiosis') {
       const newTable: WorksheetTable = {
         id: `tbl_${Date.now()}`,
-        title: 'Bảng Phân biệt Nguyên phân và Giảm phân',
+        title: 'Bảng phân biệt nguyên phân và giảm phân',
         description: 'Học sinh hoàn thành bảng so sánh giữa 2 hình thức phân bào:',
         columns: [
           { id: 'feature', header: 'Đặc điểm', isEditableByStudent: false },
@@ -185,7 +185,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
     } else {
       const newTable: WorksheetTable = {
         id: `tbl_${Date.now()}`,
-        title: 'Bảng Điền Thông Tin Dữ Liệu',
+        title: 'Bảng điền thông tin dữ liệu',
         description: 'Điền các thông tin theo yêu cầu:',
         columns: [
           { id: 'col_1', header: 'Hạng mục', isEditableByStudent: false },
@@ -263,7 +263,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
       classIds: selectedClassIds,
       classNames: classNamesList,
       teacherId: user?.uid || 'gv_current',
-      teacherName: user?.fullName || 'Giáo viên Bộ môn',
+      teacherName: user?.fullName || 'Giáo viên bộ môn',
       teacherCode: user?.teacherCode || '',
       dueDate: new Date(dueDate).toISOString(),
       maxScore: Number(maxScore) || 10,
@@ -292,7 +292,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-black text-slate-900">
-                {existingAssignment ? 'Chỉnh Sửa Phiếu Học Tập' : 'Tạo Phiếu Học Tập & Giao Bài'}
+                {existingAssignment ? 'Chỉnh sửa phiếu học tập' : 'Tạo phiếu học tập & giao bài'}
               </h2>
               <p className="text-xs text-slate-500">
                 Soạn bài tập trực tiếp, thiết lập bảng điền và giao cho học sinh theo lớp
@@ -320,7 +320,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="VD: Phiếu học tập số 03: Cơ chế Dịch mã và Mối quan hệ Gene - Tính trạng"
+                placeholder="VD: Phiếu học tập số 03: cơ chế dịch mã và mối quan hệ Gene - tính trạng"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-slate-800 font-semibold text-xs sm:text-sm"
               />
             </div>
@@ -346,7 +346,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
             <div className="space-y-1.5">
               <label className="font-bold text-slate-800 flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-indigo-600" />
-                <span>Thời hạn nộp bài (Hạn chót) *</span>
+                <span>Thời hạn nộp bài (hạn chót) *</span>
               </label>
               <input
                 type="datetime-local"
@@ -413,11 +413,11 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold text-slate-800">
                 <Paperclip className="h-4 w-4 text-sky-600" />
-                <span>Tài liệu / File đề bài đính kèm từ Giáo viên</span>
+                <span>Tài liệu / file đề bài đính kèm từ giáo viên</span>
               </div>
               <label className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-sky-500 text-sky-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all">
                 <Plus className="h-3.5 w-3.5" />
-                <span>Tải lên file có sẵn (PDF, Ảnh, Word)</span>
+                <span>Tải lên file có sẵn (PDF, ảnh, word)</span>
                 <input
                   type="file"
                   multiple
@@ -467,7 +467,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-100 text-sky-800 font-bold text-xs">
                   {questions.length}
                 </span>
-                <h3 className="font-bold text-slate-900 text-sm">Danh Sách Câu Hỏi / Bài Tập Trong Phiếu</h3>
+                <h3 className="font-bold text-slate-900 text-sm">Danh sách câu hỏi / bài tập trong phiếu</h3>
               </div>
               <button
                 type="button"
@@ -475,7 +475,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
                 className="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-sky-200"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Thêm Câu Hỏi</span>
+                <span>Thêm câu hỏi</span>
               </button>
             </div>
 
@@ -532,7 +532,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
                       type="text"
                       value={q.suggestedAnswer || ''}
                       onChange={(e) => handleUpdateQuestion(idx, 'suggestedAnswer', e.target.value)}
-                      placeholder="Gợi ý đáp án / Tiêu chí chấm (Chỉ giáo viên thấy)"
+                      placeholder="Gợi ý đáp án / tiêu chí chấm (chỉ giáo viên thấy)"
                       className="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 italic"
                     />
                   </div>
@@ -557,7 +557,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
                   className="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs flex items-center gap-1 border border-purple-200 transition-colors"
                 >
                   <Plus className="h-3 w-3" />
-                  <span>Bảng So Sánh ADN/ARN</span>
+                  <span>Bảng so sánh ADN/ARN</span>
                 </button>
                 <button
                   type="button"
@@ -565,7 +565,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
                   className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center gap-1 border border-emerald-200 transition-colors"
                 >
                   <Plus className="h-3 w-3" />
-                  <span>Bảng Nguyên Phân/Giảm Phân</span>
+                  <span>Bảng nguyên phân/Giảm phân</span>
                 </button>
               </div>
             </div>
@@ -653,8 +653,8 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
                 onChange={(e) => setStatus(e.target.value as any)}
                 className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold"
               >
-                <option value="published">Đã Giao Ngay (Học sinh thấy ngay)</option>
-                <option value="draft">Bản Nháp (Lưu tạm, chưa giao)</option>
+                <option value="published">Đã giao ngay (học sinh thấy ngay)</option>
+                <option value="draft">Bản nháp (lưu tạm, chưa giao)</option>
               </select>
             </div>
           </div>
@@ -673,7 +673,7 @@ export const CreateAssignmentModal: React.FC<CreateAssignmentModalProps> = ({
               className="px-6 py-2.5 rounded-xl text-xs font-black text-white bg-sky-600 hover:bg-sky-500 shadow-md shadow-sky-600/30 transition-all flex items-center gap-2 cursor-pointer"
             >
               <Check className="h-4 w-4" />
-              <span>{existingAssignment ? 'Cập Nhật Phiếu Học Tập' : 'Hoàn Tất & Giao Bài'}</span>
+              <span>{existingAssignment ? 'Cập nhật phiếu học tập' : 'Hoàn tất & giao bài'}</span>
             </button>
           </div>
         </form>

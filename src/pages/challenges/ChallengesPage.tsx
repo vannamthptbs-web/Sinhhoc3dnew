@@ -87,7 +87,7 @@ export const ChallengesPage: React.FC = () => {
         classCode: (user as any).currentClassCode || (user as any).classCode || 'BIO9',
         teacherCode: (user as any).teacherCode || 'GV-ONLINE',
         topicId: 'solo_challenge',
-        topicTitle: 'Đấu trường Đơn Solo (15 câu hỏi)',
+        topicTitle: 'Đấu trường đơn solo (15 câu hỏi)',
         activityType: 'challenge_battle',
         score: correctCount,
         maxScore: 15,
@@ -117,9 +117,9 @@ export const ChallengesPage: React.FC = () => {
 
   // 2 Representative Students
   const [student1Name, setStudent1Name] = useState(
-    user?.fullName || 'Học sinh 1 (Đội Xanh)'
+    user?.fullName || 'Học sinh 1 (đội xanh)'
   );
-  const [student2Name, setStudent2Name] = useState('Trần Minh Quân (Đội Đỏ)');
+  const [student2Name, setStudent2Name] = useState('Trần minh quân (đội đỏ)');
 
   // Battle match states
   const [battleStarted, setBattleStarted] = useState(false);
@@ -381,7 +381,7 @@ export const ChallengesPage: React.FC = () => {
       syncProgressToGoogleSheet({
         timestamp: new Date().toISOString(),
         studentCode: 'HS-BATTLE-XANH',
-        fullName: student1Name || 'Học sinh Đội Xanh',
+        fullName: student1Name || 'Học sinh đội xanh',
         username: (student1Name || 'doixanh').toLowerCase().replace(/[^a-z0-9]/g, '') || 'doixanh',
         classCode: 'BIO9',
         teacherCode: 'GV-ONLINE',
@@ -398,7 +398,7 @@ export const ChallengesPage: React.FC = () => {
       syncProgressToGoogleSheet({
         timestamp: new Date().toISOString(),
         studentCode: 'HS-BATTLE-DO',
-        fullName: student2Name || 'Học sinh Đội Đỏ',
+        fullName: student2Name || 'Học sinh đội đỏ',
         username: (student2Name || 'doido').toLowerCase().replace(/[^a-z0-9]/g, '') || 'doido',
         classCode: 'BIO9',
         teacherCode: 'GV-ONLINE',
@@ -504,7 +504,7 @@ export const ChallengesPage: React.FC = () => {
             }`}
           >
             <Award className="h-4 w-4" />
-            <span>Thử Thách Đơn (15 Câu)</span>
+            <span>Thử thách đơn (15 câu)</span>
           </button>
           <button
             onClick={() => setActiveTab('live_battle')}
@@ -515,7 +515,7 @@ export const ChallengesPage: React.FC = () => {
             }`}
           >
             <Swords className="h-4 w-4" />
-            <span>Thi Đấu 1 vs 1 (GV Cấp Mã)</span>
+            <span>Thi đấu 1 vs 1 (GV cấp mã)</span>
           </button>
         </div>
       </div>
@@ -540,7 +540,7 @@ export const ChallengesPage: React.FC = () => {
                 Bộ đề kiểm tra năng lực Sinh học 10
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                Gồm <strong>10 câu hỏi trắc nghiệm 4 đáp án</strong> (A, B, C, D) và <strong>5 câu hỏi Đúng / Sai</strong> kiểm tra tư duy khoa học theo SGK Sinh học 10 (KNTT).
+                Gồm <strong>10 câu hỏi trắc nghiệm 4 đáp án</strong> (A, B, C, D) và <strong>5 câu hỏi đúng / sai</strong> kiểm tra tư duy khoa học theo SGK Sinh học 10 (KNTT).
               </p>
             </div>
 
@@ -558,7 +558,7 @@ export const ChallengesPage: React.FC = () => {
                   className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-emerald-600/25 flex items-center gap-2 transition-all"
                 >
                   <Send className="h-4 w-4" />
-                  <span>Nộp Bài Thử Thách</span>
+                  <span>Nộp bài thử thách</span>
                 </button>
               ) : (
                 <button
@@ -566,7 +566,7 @@ export const ChallengesPage: React.FC = () => {
                   className="px-4 py-2.5 rounded-xl font-bold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center gap-2 transition-colors"
                 >
                   <RotateCcw className="h-4 w-4" />
-                  <span>Làm Lại Lượt Mới</span>
+                  <span>Làm lại lượt mới</span>
                 </button>
               )}
             </div>
@@ -662,7 +662,7 @@ export const ChallengesPage: React.FC = () => {
               >
                 {currentSoloQuestion.type === 'multiple_choice'
                   ? 'Trắc nghiệm 4 đáp án'
-                  : 'Câu hỏi Đúng / Sai'}
+                  : 'Câu hỏi đúng / sai'}
               </span>
             </div>
 
@@ -835,7 +835,7 @@ export const ChallengesPage: React.FC = () => {
                     <Shield className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-white">Giáo Viên Cung Cấp Mã Phòng</h3>
+                    <h3 className="text-base font-black text-white">Giáo viên cung cấp mã phòng</h3>
                     <span className="text-[10px] text-rose-400 font-mono">Teacher Battle Room Manager</span>
                   </div>
                 </div>
@@ -1266,7 +1266,7 @@ export const ChallengesPage: React.FC = () => {
                     {teamAScore} <span className="text-xs text-cyan-400 font-sans">điểm</span>
                   </div>
                   {teamAScore > teamBScore && (
-                    <span className="text-[10px] text-amber-300 font-bold mt-1 block">🏆 Quán Quân</span>
+                    <span className="text-[10px] text-amber-300 font-bold mt-1 block">🏆 Quán quân</span>
                   )}
                 </div>
 
@@ -1284,7 +1284,7 @@ export const ChallengesPage: React.FC = () => {
                     {teamBScore} <span className="text-xs text-rose-400 font-sans">điểm</span>
                   </div>
                   {teamBScore > teamAScore && (
-                    <span className="text-[10px] text-amber-300 font-bold mt-1 block">🏆 Quán Quân</span>
+                    <span className="text-[10px] text-amber-300 font-bold mt-1 block">🏆 Quán quân</span>
                   )}
                 </div>
               </div>
@@ -1321,7 +1321,7 @@ export const ChallengesPage: React.FC = () => {
                   className="px-6 py-3 rounded-xl font-bold text-xs text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-900/40 flex items-center gap-2"
                 >
                   <Play className="h-4 w-4 fill-white" />
-                  <span>Tái đấu trận mới (Câu hỏi ngẫu nhiên mới)</span>
+                  <span>Tái đấu trận mới (câu hỏi ngẫu nhiên mới)</span>
                 </button>
                 <button
                   onClick={handleRestartBattleLobby}

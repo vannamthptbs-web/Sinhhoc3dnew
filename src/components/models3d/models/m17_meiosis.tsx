@@ -150,8 +150,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         ))}
       </Part>
 
-      <Tag show={stage === 2} p={[0, -1.6, 0]} tone="amber">Hai hàng · Two rows</Tag>
-      <Tag show={stage === 5} p={[0, -1.9, 0]} tone="amber">Một hàng trong mỗi tế bào · One row</Tag>
+      <Tag show={stage === 2} p={[0, -1.6, 0]} tone="amber">Hai hàng · two rows</Tag>
+      <Tag show={stage === 5} p={[0, -1.9, 0]} tone="amber">Một hàng trong mỗi tế bào · one row</Tag>
       <Tag show={stage === 7} p={[0, -1.4, 0]} tone="emerald">2n = 4 → 4 tế bào n = 2</Tag>
 
       <Label id="membrane" p={[stage >= 4 ? 3.6 : 2.6, stage >= 4 ? 1.35 : 1.9, 0]} />
@@ -169,7 +169,7 @@ const def: ModelDef = {
   id: 'm17_meiosis',
   titleVi: 'Giảm phân (2n = 4)',
   titleEn: 'Meiosis (2n = 4)',
-  source: 'SGK Sinh học 10 KNTT – Bài 17, tr. 104–107',
+  source: 'SGK Sinh học 10 KNTT – bài 17, tr. 104–107',
   parts,
   stages: [
     { titleVi: 'Kì trung gian', titleEn: 'Interphase', descVi: 'Trước khi bước vào giảm phân I, mỗi NST được nhân đôi tạo thành NST kép.', descEn: 'Before meiosis I, each chromosome is copied into a duplicated chromosome.' },

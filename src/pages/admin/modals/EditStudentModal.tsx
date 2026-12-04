@@ -42,7 +42,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) {
-      alert('Vui lòng nhập Họ và Tên học sinh!');
+      alert('Vui lòng nhập họ và tên học sinh!');
       return;
     }
 
@@ -73,7 +73,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <GraduationCap className="h-5 w-5 text-emerald-600" />
-            <span>Chỉnh Sửa Thông Tin Học Sinh</span>
+            <span>Chỉnh sửa thông tin học Sinh</span>
           </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
             <X className="h-5 w-5" />
@@ -82,7 +82,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Mã Học Sinh (Student Code) *</label>
+            <label className="block font-bold text-slate-700 mb-1">Mã học Sinh (Student Code) *</label>
             <input
               type="text"
               value={studentCode}
@@ -94,19 +94,19 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Họ và Tên Học Sinh *</label>
+            <label className="block font-bold text-slate-700 mb-1">Họ và tên học Sinh *</label>
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Nguyễn Minh Anh"
+              placeholder="Nguyễn minh Anh"
               required
               className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 font-bold text-slate-900 focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Tên Đăng Nhập (Username)</label>
+            <label className="block font-bold text-slate-700 mb-1">Tên đăng nhập (username)</label>
             <input
               type="text"
               value={username}
@@ -117,7 +117,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Lớp Học Phân Công</label>
+            <label className="block font-bold text-slate-700 mb-1">Lớp học phân công</label>
             <select
               value={classId}
               onChange={(e) => setClassId(e.target.value)}
@@ -133,7 +133,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Email Liên Hệ</label>
+            <label className="block font-bold text-slate-700 mb-1">Email liên hệ</label>
             <input
               type="email"
               value={email}
@@ -144,7 +144,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Ghi Chú Học Sinh</label>
+            <label className="block font-bold text-slate-700 mb-1">Ghi chú học Sinh</label>
             <input
               type="text"
               value={notes}
@@ -157,7 +157,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           <div>
             <label className="block font-bold text-slate-700 mb-1 flex items-center gap-1">
               <Key className="h-3 w-3 text-amber-600" />
-              <span>Đổi Mật Khẩu (Để trống nếu giữ nguyên mật khẩu cũ)</span>
+              <span>Đổi mật khẩu (để trống nếu giữ nguyên mật khẩu cũ)</span>
             </label>
             <input
               type="text"
@@ -181,7 +181,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
             >
               <Check className="h-4 w-4" />
-              <span>Lưu Học Sinh</span>
+              <span>Lưu học Sinh</span>
             </button>
           </div>
         </form>

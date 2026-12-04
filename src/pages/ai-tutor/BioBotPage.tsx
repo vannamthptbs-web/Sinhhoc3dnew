@@ -130,7 +130,7 @@ export const BioBotPage: React.FC = () => {
             }`}
           >
             <Lightbulb className="h-3.5 w-3.5" />
-            <span>Chế độ 2: Hướng dẫn tư duy</span>
+            <span>Chế độ 2: hướng dẫn tư duy</span>
           </button>
           <button
             onClick={() => setMode('ask')}
@@ -141,7 +141,7 @@ export const BioBotPage: React.FC = () => {
             }`}
           >
             <MessageSquare className="h-3.5 w-3.5" />
-            <span>Chế độ 1: Hỏi đáp trực tiếp</span>
+            <span>Chế độ 1: hỏi đáp trực tiếp</span>
           </button>
         </div>
       </div>
@@ -151,8 +151,8 @@ export const BioBotPage: React.FC = () => {
         <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
         <span>
           {mode === 'guided'
-            ? 'Đang bật [Chế độ Hướng dẫn tư duy]: Bio-Bot sẽ không đưa đáp án ngay mà gợi ý từng bước để bạn tự suy luận.'
-            : 'Đang bật [Chế độ Hỏi đáp trực tiếp]: Bio-Bot sẽ giải thích cụ thể định nghĩa và lý thuyết Sinh học 10.'}
+            ? 'Đang bật [chế độ hướng dẫn tư duy]: Bio-Bot sẽ không đưa đáp án ngay mà gợi ý từng bước để bạn tự suy luận.'
+            : 'Đang bật [chế độ hỏi đáp trực tiếp]: Bio-Bot sẽ giải thích cụ thể định nghĩa và lý thuyết Sinh học 10.'}
         </span>
       </div>
 
@@ -212,7 +212,7 @@ export const BioBotPage: React.FC = () => {
             onChange={e => setInputText(e.target.value)}
             placeholder={
               mode === 'guided'
-                ? 'Nhập câu hỏi hoặc suy luận của bạn (Ví dụ: Vì sao lá rau héo khi ngâm nước muối?)...'
+                ? 'Nhập câu hỏi hoặc suy luận của bạn (ví dụ: Vì sao lá rau héo khi ngâm nước muối?)...'
                 : 'Đặt câu hỏi Sinh học 10 cần giải đáp...'
             }
             className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"

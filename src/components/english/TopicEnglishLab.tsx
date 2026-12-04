@@ -55,9 +55,9 @@ export const TopicEnglishLab: React.FC<Props> = ({ topicId, topicTitleVi, titleE
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="flex items-center gap-1 p-1 bg-white rounded-2xl border border-slate-200">
-            {summaryEn.length > 0 && tabBtn('summary', 'Lesson summary', FileText)}
-            {tabBtn('cards', 'Thẻ từ vựng', BookA)}
-            {tabBtn('flash', 'Flashcard', Layers)}
+            {summaryEn.length > 0 && tabBtn('summary', 'Tóm tắt bài', FileText)}
+            {tabBtn('cards', 'Danh sách thuật ngữ', BookA)}
+            {tabBtn('flash', 'Thẻ ghi nhớ', Layers)}
             {tabBtn('quiz', 'Luyện tập', ListChecks)}
           </div>
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-2xl border border-slate-200 text-xs">

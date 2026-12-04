@@ -32,7 +32,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
     e.preventDefault();
     const cleanId = id.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
     if (!cleanId || !titleVi.trim()) {
-      alert('Vui lòng nhập Mã định danh và Tên chủ đề!');
+      alert('Vui lòng nhập mã định danh và tên chủ đề!');
       return;
     }
 
@@ -65,7 +65,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <Plus className="h-5 w-5 text-indigo-600" />
-            <span>Thêm Chủ Đề (Bài học) Mới</span>
+            <span>Thêm chủ đề (bài học) mới</span>
           </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
             <X className="h-5 w-5" />
@@ -95,14 +95,14 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
               type="text"
               value={titleVi}
               onChange={(e) => setTitleVi(e.target.value)}
-              placeholder="Ví dụ: Bài 9. Thực hành: Quan sát tế bào"
+              placeholder="Ví dụ: Bài 9. thực hành: Quan sát tế bào"
               required
               className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 font-bold text-slate-900 text-sm focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Tên Tiếng Anh</label>
+            <label className="block font-bold text-slate-700 mb-1">Tên tiếng Anh</label>
             <input
               type="text"
               value={titleEn}
@@ -114,7 +114,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Phân Loại Module</label>
+              <label className="block font-bold text-slate-700 mb-1">Phân loại module</label>
               <select
                 value={module}
                 onChange={(e) => setModule(e.target.value as ModuleType)}
@@ -127,7 +127,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Thứ Tự Hiển Thị (#)</label>
+              <label className="block font-bold text-slate-700 mb-1">Thứ tự hiển thị (#)</label>
               <input
                 type="number"
                 min={1}
@@ -139,25 +139,25 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Mô Hình Tương Tác 3D Không Gian</label>
+            <label className="block font-bold text-slate-700 mb-1">Mô hình tương tác 3D không gian</label>
             <select
               value={interactiveType}
               onChange={(e) => setInteractiveType(e.target.value as any)}
               className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-800 font-semibold focus:bg-white focus:outline-none"
             >
-              <option value="general">Mô hình Phân tử Tương tác Chung</option>
-              <option value="dna_helix">Xoắn kép DNA (Watson-Crick 3D Lab)</option>
-              <option value="replication">Nhân đôi DNA (Replication Fork 3D)</option>
-              <option value="transcription">Phiên mã (Transcription 3D)</option>
-              <option value="translation">Dịch mã Polypeptide (Translation 3D)</option>
-              <option value="mitosis">Nguyên phân tế bào (Mitosis 3D)</option>
-              <option value="meiosis">Giảm phân tạo giao tử (Meiosis 3D)</option>
-              <option value="chromosome">Cấu trúc Nhiễm sắc thể (Chromosome 3D)</option>
+              <option value="general">Mô hình phân tử tương tác chung</option>
+              <option value="dna_helix">Xoắn kép DNA (Watson-Crick 3D lab)</option>
+              <option value="replication">Nhân đôi DNA (replication fork 3D)</option>
+              <option value="transcription">Phiên mã (transcription 3D)</option>
+              <option value="translation">Dịch mã polypeptide (translation 3D)</option>
+              <option value="mitosis">Nguyên phân tế bào (mitosis 3D)</option>
+              <option value="meiosis">Giảm phân tạo giao tử (meiosis 3D)</option>
+              <option value="chromosome">Cấu trúc nhiễm sắc thể (chromosome 3D)</option>
             </select>
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Mô Tả Chủ Đề</label>
+            <label className="block font-bold text-slate-700 mb-1">Mô tả chủ đề</label>
             <textarea
               rows={3}
               value={descriptionVi}
@@ -180,7 +180,7 @@ export const AddTopicModal: React.FC<AddTopicModalProps> = ({
               className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
             >
               <Check className="h-4 w-4" />
-              <span>Thêm Vào Hệ Thống</span>
+              <span>Thêm vào hệ thống</span>
             </button>
           </div>
         </form>

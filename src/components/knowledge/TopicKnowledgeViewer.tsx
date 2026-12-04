@@ -246,7 +246,7 @@ export const TopicKnowledgeViewer: React.FC<TopicKnowledgeViewerProps> = ({
                 ) : (
                   <>
                     <Cloud className="h-3.5 w-3.5" />
-                    <span>Lưu &amp; Xuất bản Online</span>
+                    <span>Lưu &amp; xuất bản Online</span>
                   </>
                 )}
               </button>
@@ -355,7 +355,7 @@ export const TopicKnowledgeViewer: React.FC<TopicKnowledgeViewerProps> = ({
                       type="text"
                       value={sec.heading}
                       onChange={e => handleUpdateHeading(idx, e.target.value)}
-                      placeholder="ví dụ: 1. Tính chất hóa học & Nguyên tắc đa phân..."
+                      placeholder="ví dụ: 1. Tính chất hóa học & nguyên tắc đa phân..."
                       className="w-full px-3 py-2 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:border-purple-500 focus:outline-none"
                     />
                   </div>
@@ -473,7 +473,7 @@ export const TopicKnowledgeViewer: React.FC<TopicKnowledgeViewerProps> = ({
                   ) : (
                     <>
                       <Cloud className="h-4 w-4" />
-                      <span>Lưu &amp; Xuất bản Online lên Cloud</span>
+                      <span>Lưu &amp; xuất bản Online lên Cloud</span>
                     </>
                   )}
                 </button>

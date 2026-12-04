@@ -94,7 +94,7 @@ export const RegisterPage: React.FC = () => {
           <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-tr from-purple-600 via-sky-600 to-teal-500 text-white shadow-md shadow-sky-500/25 mb-3">
             <Dna className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Đăng Ký Tài Khoản BIOGEN 10</h1>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Đăng ký tài khoản BIOGEN 10</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Nền tảng Sinh học 10 số &amp; Quản lý lớp học thông minh THPT
           </p>
@@ -115,7 +115,7 @@ export const RegisterPage: React.FC = () => {
             }`}
           >
             <School className="h-4 w-4" />
-            <span>Dành cho Giáo viên</span>
+            <span>Dành cho giáo viên</span>
           </button>
           <button
             type="button"
@@ -130,7 +130,7 @@ export const RegisterPage: React.FC = () => {
             }`}
           >
             <GraduationCap className="h-4 w-4" />
-            <span>Dành cho Học sinh</span>
+            <span>Dành cho học sinh</span>
           </button>
         </div>
 
@@ -139,7 +139,7 @@ export const RegisterPage: React.FC = () => {
           <div className="mb-6 rounded-2xl bg-purple-50/70 border border-purple-200/70 p-4 text-xs text-purple-900 space-y-2">
             <div className="flex items-center gap-2 font-bold text-purple-800 text-xs sm:text-sm">
               <Sparkles className="h-4 w-4 text-purple-600 shrink-0" />
-              <span>Đặc quyền dành cho Giáo viên bộ môn Sinh học:</span>
+              <span>Đặc quyền dành cho giáo viên bộ môn Sinh học:</span>
             </div>
             <ul className="space-y-1.5 text-purple-800/90 pl-1">
               <li className="flex items-center gap-2">
@@ -163,7 +163,7 @@ export const RegisterPage: React.FC = () => {
           <div className="mb-5 rounded-2xl bg-sky-50 border border-sky-200 p-3.5 text-xs text-sky-800 flex items-start gap-2.5">
             <AlertCircle className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Lưu ý cho Học sinh:</p>
+              <p className="font-semibold">Lưu ý cho học sinh:</p>
               <p className="mt-0.5 text-sky-700">
                 Nếu Thầy/Cô bộ môn đã tạo danh sách lớp, bạn đã có sẵn Tên đăng nhập và Mật khẩu. Bạn không cần đăng ký mới, hãy bấm{' '}
                 <button
@@ -190,7 +190,7 @@ export const RegisterPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                {role === 'teacher' ? 'Họ và tên Giáo viên' : 'Họ và tên Học sinh'} <span className="text-rose-500">*</span>
+                {role === 'teacher' ? 'Họ và tên giáo viên' : 'Họ và tên học sinh'} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
@@ -200,7 +200,7 @@ export const RegisterPage: React.FC = () => {
                   type="text"
                   value={fullName}
                   onChange={e => setFullName(e.target.value)}
-                  placeholder={role === 'teacher' ? 'Thầy/Cô Nguyễn Văn A' : 'Nguyễn Minh Anh'}
+                  placeholder={role === 'teacher' ? 'Thầy/Cô Nguyễn Văn A' : 'Nguyễn minh Anh'}
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-9 pr-3 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-purple-500 focus:outline-none transition-all"
                   required
                 />
@@ -347,7 +347,7 @@ export const RegisterPage: React.FC = () => {
                   type="text"
                   value={classCode}
                   onChange={e => setClassCode(e.target.value.toUpperCase())}
-                  placeholder="ví dụ: BIO9A1 (có thể bổ sung sau)"
+                  placeholder="ví dụ: BIO10A1 (có thể bổ sung sau)"
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-9 pr-3 py-2.5 text-xs text-sky-800 placeholder:text-slate-400 focus:bg-white focus:border-sky-500 focus:outline-none font-mono uppercase transition-all"
                 />
               </div>
@@ -370,8 +370,8 @@ export const RegisterPage: React.FC = () => {
                 <>
                   <span>
                     {role === 'teacher'
-                      ? 'Đăng ký Tài khoản Giáo viên & Vào Quản trị'
-                      : 'Hoàn tất Đăng ký Học sinh'}
+                      ? 'Đăng ký tài khoản giáo viên & vào quản trị'
+                      : 'Hoàn tất đăng ký học sinh'}
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </>

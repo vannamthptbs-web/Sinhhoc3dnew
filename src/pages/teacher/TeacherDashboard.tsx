@@ -381,7 +381,7 @@ export const TeacherDashboard: React.FC = () => {
             </div>
           </div>
           <div class="card-footer">
-            <span>Website học tập: BIOGEN 10 Learning Hub</span>
+            <span>Website học tập: BIOGEN 10 learning Hub</span>
           </div>
         </div>
       `
@@ -616,7 +616,7 @@ export const TeacherDashboard: React.FC = () => {
         return [savedQuestion, ...prev];
       });
       setIsQuestionModalOpen(false);
-      triggerToast(editingQuestionId ? 'Đã cập nhật câu hỏi và đồng bộ Cloud thành công!' : 'Đã thêm câu hỏi mới vào Ngân hàng và đồng bộ Cloud!');
+      triggerToast(editingQuestionId ? 'Đã cập nhật câu hỏi và đồng bộ Cloud thành công!' : 'Đã thêm câu hỏi mới vào ngân hàng và đồng bộ Cloud!');
     } catch (err) {
       console.warn('Could not save to cloud:', err);
       triggerToast('Đã lưu cục bộ, kết nối Cloud đang đồng bộ lại.');
@@ -664,7 +664,7 @@ export const TeacherDashboard: React.FC = () => {
       if (previewQuestion?.id === qId) setPreviewQuestion(null);
       try {
         await deleteQuestionFromCloud(qId);
-        triggerToast('Đã xóa câu hỏi khỏi Ngân hàng và Cloud Firestore thành công.');
+        triggerToast('Đã xóa câu hỏi khỏi ngân hàng và Cloud Firestore thành công.');
       } catch (err) {
         console.warn('Could not delete question from cloud:', err);
       }
@@ -696,7 +696,7 @@ export const TeacherDashboard: React.FC = () => {
             <School className="h-8 w-8" />
           </div>
           <div className="space-y-2 max-w-xl mx-auto">
-            <h2 className="text-2xl font-black text-white">Bảng Điều Khiển Giáo Viên Sinh Học 9</h2>
+            <h2 className="text-2xl font-black text-white">Bảng điều khiển giáo viên Sinh học 10</h2>
             <p className="text-xs sm:text-sm text-slate-300">
               Khu vực dành riêng cho Giáo viên quản lý lớp học, cấp mã học sinh, biên soạn kiến thức chuẩn và quản trị ngân hàng câu hỏi. Vui lòng đăng nhập hoặc đăng ký tài khoản Giáo viên để tiếp tục.
             </p>
@@ -727,7 +727,7 @@ export const TeacherDashboard: React.FC = () => {
           <div className="mx-auto w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
             <AlertCircle className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-black text-slate-900">Khu vực dành cho Giáo viên</h2>
+          <h2 className="text-lg font-black text-slate-900">Khu vực dành cho giáo viên</h2>
           <p className="text-xs text-slate-600">
             Bạn đang đăng nhập bằng tài khoản Học sinh ({user.fullName} - Mã HS: {user.studentCode || 'HS-GUEST'}). Khu vực này chỉ dành cho Thầy/Cô bộ môn Sinh học.
           </p>
@@ -785,7 +785,7 @@ export const TeacherDashboard: React.FC = () => {
               className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md shadow-emerald-950/40 flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <UserPlus className="h-4 w-4" />
-              <span>Tải DS &amp; Tạo TK Học Sinh</span>
+              <span>Tải DS &amp; tạo TK học Sinh</span>
             </button>
 
             <button
@@ -793,7 +793,7 @@ export const TeacherDashboard: React.FC = () => {
               className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-purple-600 hover:bg-purple-500 shadow-md shadow-purple-900/40 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Tạo Lớp Mới</span>
+              <span>Tạo lớp mới</span>
             </button>
 
             <button
@@ -801,7 +801,7 @@ export const TeacherDashboard: React.FC = () => {
               className="px-4 py-2.5 rounded-xl font-bold text-xs text-cyan-300 bg-cyan-950/60 border border-cyan-800/80 hover:bg-cyan-900/40 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Sparkles className="h-4 w-4 text-cyan-400" />
-              <span>AI Tạo Câu Hỏi</span>
+              <span>AI tạo câu hỏi</span>
             </button>
           </div>
         </div>
@@ -847,7 +847,7 @@ export const TeacherDashboard: React.FC = () => {
           >
             <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
               <Clock className="h-3.5 w-3.5 text-amber-400" />
-              <span>Chờ duyệt (Draft)</span>
+              <span>Chờ duyệt (draft)</span>
             </div>
             <span className="text-2xl font-black text-amber-400 font-mono">
               {questions.filter(q => q.status === 'draft').length}
@@ -915,7 +915,7 @@ export const TeacherDashboard: React.FC = () => {
               className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 shadow-md shadow-emerald-950/50 flex items-center gap-2 transition-all cursor-pointer hover:scale-105 active:scale-95 disabled:opacity-50"
             >
               <FileSpreadsheet className="h-4 w-4 text-emerald-200" />
-              <span>{isSyncingAll ? `Đang đồng bộ (${syncAllProgress}%)...` : '⚡ Đồng Bộ 14 Sheet Lên GG Sheet'}</span>
+              <span>{isSyncingAll ? `Đang đồng bộ (${syncAllProgress}%)...` : '⚡ Đồng bộ 14 Sheet lên GG Sheet'}</span>
             </button>
 
             <button
@@ -923,7 +923,7 @@ export const TeacherDashboard: React.FC = () => {
               className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
-              <span>Mở Bảng Google Sheets (14 Sheet)</span>
+              <span>Mở bảng Google Sheets (14 Sheet)</span>
             </button>
           </div>
         </div>
@@ -940,7 +940,7 @@ export const TeacherDashboard: React.FC = () => {
           }`}
         >
           <BookOpen className={`h-4 w-4 ${activeTab === 'overview' ? 'text-white' : 'text-purple-400'}`} />
-          <span>Tổng quan &amp; Hoạt động</span>
+          <span>Tổng quan &amp; hoạt động</span>
         </button>
 
         <button
@@ -952,7 +952,7 @@ export const TeacherDashboard: React.FC = () => {
           }`}
         >
           <Users className={`h-4 w-4 ${activeTab === 'students' ? 'text-white' : 'text-emerald-400'}`} />
-          <span>Học sinh &amp; Cấp TK</span>
+          <span>Học sinh &amp; cấp TK</span>
           <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
             activeTab === 'students' ? 'bg-purple-950/80 text-purple-200 border border-purple-300/40' : 'bg-slate-900 text-emerald-300 border border-slate-600'
           }`}>
@@ -969,7 +969,7 @@ export const TeacherDashboard: React.FC = () => {
           }`}
         >
           <School className={`h-4 w-4 ${activeTab === 'classes' ? 'text-white' : 'text-amber-400'}`} />
-          <span>Quản lý Lớp học</span>
+          <span>Quản lý lớp học</span>
           <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
             activeTab === 'classes' ? 'bg-purple-950/80 text-purple-200 border border-purple-300/40' : 'bg-slate-900 text-amber-300 border border-slate-600'
           }`}>
@@ -986,7 +986,7 @@ export const TeacherDashboard: React.FC = () => {
           }`}
         >
           <FileCheck2 className={`h-4 w-4 ${activeTab === 'assignments' ? 'text-white' : 'text-sky-400'}`} />
-          <span>Giao Bài &amp; Chấm Điểm</span>
+          <span>Giao bài &amp; chấm điểm</span>
         </button>
 
         <button
@@ -998,7 +998,7 @@ export const TeacherDashboard: React.FC = () => {
           }`}
         >
           <CheckCircle2 className={`h-4 w-4 ${activeTab === 'questions' ? 'text-white' : 'text-sky-400'}`} />
-          <span>Ngân hàng Câu hỏi</span>
+          <span>Ngân hàng câu hỏi</span>
           <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
             activeTab === 'questions' ? 'bg-purple-950/80 text-purple-200 border border-purple-300/40' : 'bg-slate-900 text-sky-300 border border-slate-600'
           }`}>
@@ -1027,7 +1027,7 @@ export const TeacherDashboard: React.FC = () => {
           }`}
         >
           <FileSpreadsheet className={`h-4 w-4 ${activeTab === 'analytics' ? 'text-white' : 'text-emerald-400'}`} />
-          <span>Báo cáo &amp; Xuất dữ liệu</span>
+          <span>Báo cáo &amp; xuất dữ liệu</span>
         </button>
 
         <button
@@ -1053,7 +1053,7 @@ export const TeacherDashboard: React.FC = () => {
             {/* Class Cards */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-base font-bold text-white">Lớp học Đang phụ trách</h3>
+                <h3 className="text-base font-bold text-white">Lớp học đang phụ trách</h3>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleOpenImportModal()}
@@ -1124,7 +1124,7 @@ export const TeacherDashboard: React.FC = () => {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-base font-bold text-white">Quy trình Duyệt Câu hỏi (Teacher Review)</h3>
+                  <h3 className="text-base font-bold text-white">Quy trình duyệt câu hỏi (Teacher review)</h3>
                   <p className="text-xs text-slate-400">Draft ──→ Teacher Review ──→ Edit ──→ Publish</p>
                 </div>
                 <button
@@ -1179,7 +1179,7 @@ export const TeacherDashboard: React.FC = () => {
                           className="px-3 py-1 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 flex items-center gap-1"
                         >
                           <Check className="h-3.5 w-3.5" />
-                          <span>Duyệt &amp; Xuất bản</span>
+                          <span>Duyệt &amp; xuất bản</span>
                         </button>
                       </div>
                     </div>
@@ -1194,7 +1194,7 @@ export const TeacherDashboard: React.FC = () => {
             <div className="rounded-2xl border border-emerald-900/50 bg-gradient-to-br from-slate-900 to-emerald-950/30 p-5 space-y-3">
               <div className="flex items-center gap-2.5 text-emerald-400 font-bold text-sm">
                 <UserPlus className="h-5 w-5" />
-                <span>Nhập Danh Sách Học Sinh Nhanh</span>
+                <span>Nhập danh sách học Sinh nhanh</span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Tải lên file danh sách hoặc dán danh sách tên học sinh. Hệ thống sẽ tự động tạo tên đăng nhập, cấp mật khẩu khởi tạo và xuất file Excel cho bạn.
@@ -1227,7 +1227,7 @@ export const TeacherDashboard: React.FC = () => {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
               <div className="flex items-center gap-2.5 text-rose-400 font-bold text-sm mb-2">
                 <Swords className="h-5 w-5" />
-                <span>Live Battle Arena (Trực tiếp)</span>
+                <span>Live Battle Arena (trực tiếp)</span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed mb-4">
                 Khởi tạo phòng đấu kiến thức thời gian thực cho lớp học: chia đội thi đấu tính điểm XP theo từng câu hỏi.
@@ -1283,7 +1283,7 @@ export const TeacherDashboard: React.FC = () => {
                   className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md shadow-emerald-950/40 flex items-center gap-1.5 transition-all"
                 >
                   <UserPlus className="h-4 w-4" />
-                  <span>+ Tải Lên Danh Sách Mới</span>
+                  <span>+ Tải lên danh sách mới</span>
                 </button>
               </div>
             </div>
@@ -1312,7 +1312,7 @@ export const TeacherDashboard: React.FC = () => {
                   title="Tải tệp Excel .xlsx chuẩn cho lớp này"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5 text-white" />
-                  <span>Tải File Excel (.xlsx)</span>
+                  <span>Tải file Excel (.xlsx)</span>
                 </button>
 
                 <button
@@ -1321,7 +1321,7 @@ export const TeacherDashboard: React.FC = () => {
                   title="Tải toàn bộ học sinh các lớp bạn phụ trách ra file Excel"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Tải Tất Cả Lớp (Excel)</span>
+                  <span>Tải tất cả lớp (Excel)</span>
                 </button>
 
                 <button
@@ -1330,7 +1330,7 @@ export const TeacherDashboard: React.FC = () => {
                   title="In phiếu tài khoản cắt phát cho học sinh"
                 >
                   <Printer className="h-3.5 w-3.5 text-sky-400" />
-                  <span>In Thẻ HS</span>
+                  <span>In thẻ HS</span>
                 </button>
 
                 <button
@@ -1352,12 +1352,12 @@ export const TeacherDashboard: React.FC = () => {
                 <thead>
                   <tr className="bg-slate-950 border-b border-slate-800 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-4 w-12 text-center">STT</th>
-                    <th className="py-3 px-4">Mã HS (Riêng)</th>
-                    <th className="py-3 px-4">Họ và Tên Học Sinh</th>
-                    <th className="py-3 px-4">Tên Đăng Nhập (Username)</th>
-                    <th className="py-3 px-4">Mật Khẩu Cấp Phát</th>
-                    <th className="py-3 px-4 text-center">XP Tích Lũy</th>
-                    <th className="py-3 px-4 text-right">Thao Tác</th>
+                    <th className="py-3 px-4">Mã HS (riêng)</th>
+                    <th className="py-3 px-4">Họ và tên học Sinh</th>
+                    <th className="py-3 px-4">Tên đăng nhập (username)</th>
+                    <th className="py-3 px-4">Mật khẩu cấp phát</th>
+                    <th className="py-3 px-4 text-center">XP tích lũy</th>
+                    <th className="py-3 px-4 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
@@ -1452,7 +1452,7 @@ export const TeacherDashboard: React.FC = () => {
                         <Users className="h-10 w-10 mx-auto text-slate-600 mb-2" />
                         <p className="font-bold text-white text-sm">Chưa có học sinh nào trong lớp này</p>
                         <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                          Bấm nút <strong>&quot;Tải Lên Danh Sách Mới&quot;</strong> để nhập danh sách và hệ thống sẽ tự động tạo tài khoản, cấp Mã HS riêng biệt cho toàn bộ lớp!
+                          Bấm nút <strong>&quot;Tải lên danh sách mới&quot;</strong> để nhập danh sách và hệ thống sẽ tự động tạo tài khoản, cấp Mã HS riêng biệt cho toàn bộ lớp!
                         </p>
                         <button
                           onClick={() => handleOpenImportModal(selectedClassForRoster)}
@@ -1476,7 +1476,7 @@ export const TeacherDashboard: React.FC = () => {
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-lg font-bold text-white">Quản lý Lớp học của tôi</h3>
+              <h3 className="text-lg font-bold text-white">Quản lý lớp học của tôi</h3>
               <p className="text-xs text-slate-400">
                 Thầy/Cô chỉ quản lý và xem các lớp do chính mình phụ trách ({myClasses.length} lớp học)
               </p>
@@ -1487,14 +1487,14 @@ export const TeacherDashboard: React.FC = () => {
                 className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-emerald-600 hover:bg-emerald-500 flex items-center gap-1.5 cursor-pointer"
               >
                 <UserPlus className="h-4 w-4" />
-                <span>Nhập Học Sinh Hàng Loạt</span>
+                <span>Nhập học Sinh hàng loạt</span>
               </button>
               <button
                 onClick={() => setIsAddClassOpen(true)}
                 className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-purple-600 hover:bg-purple-500 flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
-                <span>Tạo Lớp Mới</span>
+                <span>Tạo lớp mới</span>
               </button>
             </div>
           </div>
@@ -1587,7 +1587,7 @@ export const TeacherDashboard: React.FC = () => {
               <Sparkles className="h-4 w-4" />
               <span>GEMINI AI QUESTION ENGINE</span>
             </div>
-            <h3 className="text-xl font-bold text-white">Khởi tạo Câu hỏi Tự động bằng AI</h3>
+            <h3 className="text-xl font-bold text-white">Khởi tạo câu hỏi tự động bằng AI</h3>
             <p className="text-xs text-slate-300 mt-1">
               Lưu ý bắt buộc: Mọi câu hỏi do AI tạo đều được gán nhãn <strong>BẢN NHÁP (DRAFT)</strong>. Giáo viên cần duyệt lại nội dung trước khi xuất bản ra học sinh.
             </p>
@@ -1652,9 +1652,9 @@ export const TeacherDashboard: React.FC = () => {
                   onChange={e => setAiDifficulty(e.target.value as 'easy' | 'medium' | 'hard')}
                   className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
                 >
-                  <option value="easy">Nhận biết (Easy)</option>
-                  <option value="medium">Thông hiểu (Medium)</option>
-                  <option value="hard">Vận dụng cao (Hard)</option>
+                  <option value="easy">Nhận biết (easy)</option>
+                  <option value="medium">Thông hiểu (medium)</option>
+                  <option value="hard">Vận dụng cao (hard)</option>
                 </select>
               </div>
 
@@ -1668,7 +1668,7 @@ export const TeacherDashboard: React.FC = () => {
                   className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
                 >
                   <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
-                  <option value="true_false">Đúng / Sai</option>
+                  <option value="true_false">Đúng / sai</option>
                   <option value="fill_blank">Điền thuật ngữ</option>
                 </select>
               </div>
@@ -1694,7 +1694,7 @@ export const TeacherDashboard: React.FC = () => {
                 className="w-full py-3 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 shadow-lg shadow-cyan-900/40 flex items-center justify-center gap-2 transition-all"
               >
                 {isGenerating ? (
-                  <span>Đang kết nối Gemini và sinh câu hỏi...</span>
+                  <span>Đang kết nối gemini và sinh câu hỏi...</span>
                 ) : (
                   <>
                     <Sparkles className="h-4 w-4" />
@@ -1715,7 +1715,7 @@ export const TeacherDashboard: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-black text-white">Ngân hàng Câu hỏi Sinh học 10</h3>
+                  <h3 className="text-lg font-black text-white">Ngân hàng câu hỏi Sinh học 10</h3>
                   <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold shadow-xs">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                     Đồng bộ Cloud Firestore
@@ -1791,7 +1791,7 @@ export const TeacherDashboard: React.FC = () => {
                 >
                   <option value="all">Dạng: Tất cả</option>
                   <option value="mcq">Trắc nghiệm 4 đáp án</option>
-                  <option value="true_false">Đúng / Sai</option>
+                  <option value="true_false">Đúng / sai</option>
                 </select>
               </div>
 
@@ -1803,9 +1803,9 @@ export const TeacherDashboard: React.FC = () => {
                   className="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-purple-500 focus:outline-none font-medium"
                 >
                   <option value="all">Độ khó: Tất cả</option>
-                  <option value="easy">Dễ (Nhận biết)</option>
-                  <option value="medium">Trung bình (Thông hiểu)</option>
-                  <option value="hard">Khó (Vận dụng)</option>
+                  <option value="easy">Dễ (nhận biết)</option>
+                  <option value="medium">Trung bình (thông hiểu)</option>
+                  <option value="hard">Khó (vận dụng)</option>
                 </select>
               </div>
 
@@ -1894,7 +1894,7 @@ export const TeacherDashboard: React.FC = () => {
                           {q.status === 'draft' ? 'BẢN NHÁP (DRAFT)' : 'ĐÃ XUẤT BẢN'}
                         </span>
                         <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-950/60 text-purple-300 border border-purple-800/60">
-                          {q.type === 'mcq' ? 'Trắc nghiệm 4 lựa chọn' : 'Đúng / Sai'}
+                          {q.type === 'mcq' ? 'Trắc nghiệm 4 lựa chọn' : 'Đúng / sai'}
                         </span>
                       </div>
 
@@ -1958,7 +1958,7 @@ export const TeacherDashboard: React.FC = () => {
                             title="Xuất bản để học sinh làm online"
                           >
                             <Check className="h-3.5 w-3.5" />
-                            <span>Duyệt &amp; Xuất bản</span>
+                            <span>Duyệt &amp; xuất bản</span>
                           </button>
                         )}
 
@@ -1974,7 +1974,7 @@ export const TeacherDashboard: React.FC = () => {
                         <button
                           onClick={() => handleDeleteQuestion(q.id)}
                           className="p-2 rounded-xl text-rose-400 hover:text-white hover:bg-rose-900/60 border border-slate-800 hover:border-rose-700 transition-all"
-                          title="Xóa câu hỏi khỏi Ngân hàng"
+                          title="Xóa câu hỏi khỏi ngân hàng"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -1995,7 +1995,7 @@ export const TeacherDashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
                 <FileSpreadsheet className="h-5 w-5" />
-                <span>Báo Cáo &amp; Xuất Dữ Liệu Excel (Section 26)</span>
+                <span>Báo cáo &amp; xuất dữ liệu Excel (Section 26)</span>
               </div>
             </div>
 
@@ -2009,7 +2009,7 @@ export const TeacherDashboard: React.FC = () => {
                 className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500 text-left text-xs transition-colors space-y-1 cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-white block">1. Tải Danh Sách Học Sinh (Excel)</span>
+                  <span className="font-bold text-white block">1. Tải danh sách học Sinh (Excel)</span>
                   <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-800">
                     .XLSX
                   </span>
@@ -2023,7 +2023,7 @@ export const TeacherDashboard: React.FC = () => {
                 onClick={() => alert(`Đang chuẩn bị dữ liệu tiến độ các bài Sinh học 10 của lớp ${currentClassObj?.name}...`)}
                 className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-600 text-left text-xs transition-colors space-y-1"
               >
-                <span className="font-bold text-white block">2. Báo Cáo Tiến Độ Chủ Đề</span>
+                <span className="font-bold text-white block">2. Báo cáo tiến độ chủ đề</span>
                 <span className="text-[11px] text-slate-400 block">
                   Tỷ lệ hoàn thành Module A &amp; B của học sinh
                 </span>
@@ -2033,7 +2033,7 @@ export const TeacherDashboard: React.FC = () => {
                 onClick={() => alert(`Đang chuẩn bị báo cáo điểm English Biology & Live Battle của lớp ${currentClassObj?.name}...`)}
                 className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-600 text-left text-xs transition-colors space-y-1"
               >
-                <span className="font-bold text-white block">3. Kết Quả English Biology</span>
+                <span className="font-bold text-white block">3. Kết quả English Biology</span>
                 <span className="text-[11px] text-slate-400 block">
                   Điểm mini-game và từ vựng chuyên ngành
                 </span>
@@ -2047,7 +2047,7 @@ export const TeacherDashboard: React.FC = () => {
       {isAddClassOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
           <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-            <h3 className="text-base font-bold text-white mb-1">Tạo Lớp Học Sinh học Mới</h3>
+            <h3 className="text-base font-bold text-white mb-1">Tạo lớp học Sinh học mới</h3>
             <p className="text-xs text-slate-400 mb-4">Mã lớp tự động sinh ra cho học sinh tham gia</p>
 
             <form onSubmit={handleCreateClass} className="space-y-3.5">
@@ -2138,7 +2138,7 @@ export const TeacherDashboard: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
           <div className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
             <div>
-              <h3 className="text-base font-bold text-white">Đổi Mật Khẩu Cho Học Sinh</h3>
+              <h3 className="text-base font-bold text-white">Đổi mật khẩu cho học Sinh</h3>
               <p className="text-xs text-slate-400 mt-0.5">
                 Học sinh: <span className="text-white font-bold">{editingStudent.fullName}</span> (@{editingStudent.username})
               </p>
@@ -2191,7 +2191,7 @@ export const TeacherDashboard: React.FC = () => {
       {previewQuestion && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
           <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
-            <h3 className="text-sm font-bold text-white">Chi tiết Câu hỏi Nháp</h3>
+            <h3 className="text-sm font-bold text-white">Chi tiết câu hỏi nháp</h3>
             <p className="text-xs font-semibold text-slate-200">{formatBioFormula(previewQuestion.question)}</p>
             <div className="space-y-1.5">
               {previewQuestion.options.map(o => (
@@ -2239,7 +2239,7 @@ export const TeacherDashboard: React.FC = () => {
               <div>
                 <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
                   <BookOpen className="h-5 w-5 text-purple-400" />
-                  <span>{editingQuestionId ? 'Chỉnh sửa Câu hỏi Ngân hàng' : 'Thêm Câu hỏi Mới vào Ngân hàng'}</span>
+                  <span>{editingQuestionId ? 'Chỉnh sửa câu hỏi ngân hàng' : 'Thêm câu hỏi mới vào ngân hàng'}</span>
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Tự động đồng bộ lên Cloud Firestore để học sinh làm bài tập online trên mọi thiết bị.
@@ -2284,7 +2284,7 @@ export const TeacherDashboard: React.FC = () => {
                     className="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:border-purple-500 focus:outline-none"
                   >
                     <option value="mcq">Trắc nghiệm 4 lựa chọn (A, B, C, D)</option>
-                    <option value="true_false">Nhận định Đúng / Sai</option>
+                    <option value="true_false">Nhận định đúng / sai</option>
                   </select>
                 </div>
               </div>
@@ -2300,9 +2300,9 @@ export const TeacherDashboard: React.FC = () => {
                     onChange={e => setFormDifficulty(e.target.value as QuestionDifficulty)}
                     className="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:border-purple-500 focus:outline-none"
                   >
-                    <option value="easy">Dễ (Nhận biết)</option>
-                    <option value="medium">Trung bình (Thông hiểu)</option>
-                    <option value="hard">Khó (Vận dụng / Vận dụng cao)</option>
+                    <option value="easy">Dễ (nhận biết)</option>
+                    <option value="medium">Trung bình (thông hiểu)</option>
+                    <option value="hard">Khó (vận dụng / vận dụng cao)</option>
                   </select>
                 </div>
 
@@ -2315,8 +2315,8 @@ export const TeacherDashboard: React.FC = () => {
                     onChange={e => setFormStatus(e.target.value as QuestionStatus)}
                     className="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:border-purple-500 focus:outline-none"
                   >
-                    <option value="published">Xuất bản ngay (Học sinh làm được ngay)</option>
-                    <option value="draft">Lưu bản nháp (Giáo viên duyệt sau)</option>
+                    <option value="published">Xuất bản ngay (học sinh làm được ngay)</option>
+                    <option value="draft">Lưu bản nháp (giáo viên duyệt sau)</option>
                   </select>
                 </div>
               </div>
@@ -2396,7 +2396,7 @@ export const TeacherDashboard: React.FC = () => {
                         onChange={() => setFormTrueFalseAnswer(true)}
                         className="h-4 w-4 text-emerald-600 focus:ring-0"
                       />
-                      <span>ĐÚNG (Chính xác)</span>
+                      <span>ĐÚNG (chính xác)</span>
                     </label>
 
                     <label className="flex items-center gap-2 cursor-pointer font-bold text-rose-400">
@@ -2407,7 +2407,7 @@ export const TeacherDashboard: React.FC = () => {
                         onChange={() => setFormTrueFalseAnswer(false)}
                         className="h-4 w-4 text-rose-600 focus:ring-0"
                       />
-                      <span>SAI (Không chính xác)</span>
+                      <span>SAI (không chính xác)</span>
                     </label>
                   </div>
                 </div>
@@ -2449,7 +2449,7 @@ export const TeacherDashboard: React.FC = () => {
                   ) : (
                     <>
                       <Check className="h-4 w-4" />
-                      <span>{editingQuestionId ? 'Cập nhật câu hỏi lên Cloud' : 'Lưu câu hỏi mới vào Ngân hàng'}</span>
+                      <span>{editingQuestionId ? 'Cập nhật câu hỏi lên Cloud' : 'Lưu câu hỏi mới vào ngân hàng'}</span>
                     </>
                   )}
                 </button>
@@ -2471,7 +2471,7 @@ export const TeacherDashboard: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2.5 text-emerald-400 font-bold text-sm">
                 <FileSpreadsheet className="h-5 w-5" />
-                <span>Cấu Hình &amp; Mã Nguồn Google Apps Script (Webhook GG Sheet)</span>
+                <span>Cấu hình &amp; mã nguồn Google Apps Script (Webhook GG Sheet)</span>
               </div>
               <button
                 onClick={() => setIsGasCodeModalOpen(false)}
@@ -2540,7 +2540,7 @@ export const TeacherDashboard: React.FC = () => {
                   className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5" />
-                  <span>{isSyncingAll ? `Đang đồng bộ (${syncAllProgress}%)...` : '⚡ Đồng Bộ Ngay (11 Sheet)'}</span>
+                  <span>{isSyncingAll ? `Đang đồng bộ (${syncAllProgress}%)...` : '⚡ Đồng bộ ngay (11 Sheet)'}</span>
                 </button>
               </div>
             </div>
@@ -2552,47 +2552,47 @@ export const TeacherDashboard: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px]">
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">1. GiaoVien</span>
-                  <p className="text-slate-400 text-[10px]">Mã GV, Họ tên, Tên đăng nhập, Mật khẩu, Email, Trường học, Lớp phụ trách</p>
+                  <p className="text-slate-400 text-[10px]">Mã GV, họ tên, tên đăng nhập, mật khẩu, Email, trường học, lớp phụ trách</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">2. LopHoc</span>
-                  <p className="text-slate-400 text-[10px]">Mã Lớp, Tên Lớp, Mã Tham Gia (Code), Môn học, Niên khóa, Mã GV, Sĩ số</p>
+                  <p className="text-slate-400 text-[10px]">Mã lớp, tên lớp, mã tham gia (Code), môn học, niên khóa, mã GV, sĩ số</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">3. HocSinh</span>
-                  <p className="text-slate-400 text-[10px]">Mã HS riêng biệt (HS-xxxxxx), Họ tên, Username, Mật khẩu hiện tại, Lớp, XP</p>
+                  <p className="text-slate-400 text-[10px]">Mã HS riêng biệt (HS-xxxxxx), họ tên, username, mật khẩu hiện tại, lớp, XP</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">4. KetQuaHocTap</span>
-                  <p className="text-slate-400 text-[10px]">Thời gian, Mã HS, Tên HS, Lớp, Chuyên đề, Hoạt động, Điểm số, Số câu đúng, XP</p>
+                  <p className="text-slate-400 text-[10px]">Thời gian, mã HS, tên HS, lớp, chuyên đề, hoạt động, điểm số, số câu đúng, XP</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">5. GiaoBai_PhieuHocTap</span>
-                  <p className="text-slate-400 text-[10px]">Mã Phiếu, Tiêu đề, Môn học, Lớp, GV, Hạn nộp, Thang điểm, Hướng dẫn, Đính kèm</p>
+                  <p className="text-slate-400 text-[10px]">Mã phiếu, tiêu đề, môn học, lớp, GV, hạn nộp, thang điểm, hướng dẫn, đính kèm</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">6. ChiTietPhieu_CauHoi_Bang</span>
-                  <p className="text-slate-400 text-[10px]">Mã Phiếu, Từng câu hỏi tự luận, Điểm câu, Đáp án mẫu GV, Cấu trúc các bảng điền</p>
+                  <p className="text-slate-400 text-[10px]">Mã phiếu, từng câu hỏi tự luận, điểm câu, đáp án mẫu GV, cấu trúc các bảng điền</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">7. NopBai_ChamDiem</span>
-                  <p className="text-slate-400 text-[10px]">Mã bài nộp, Học sinh, Lớp, Thời gian nộp, Điểm số, Lời phê chi tiết của GV</p>
+                  <p className="text-slate-400 text-[10px]">Mã bài nộp, học sinh, lớp, thời gian nộp, điểm số, lời phê chi tiết của GV</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">8. ChiTietBaiLam_HocSinh</span>
-                  <p className="text-slate-400 text-[10px]">Từng câu trả lời của HS, Từng ô bảng HS điền, Link/Ảnh bài làm HS đính kèm</p>
+                  <p className="text-slate-400 text-[10px]">Từng câu trả lời của HS, từng ô bảng HS điền, link/Ảnh bài làm HS đính kèm</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">9. NganHangCauHoi</span>
-                  <p className="text-slate-400 text-[10px]">Mã GV, Mã Câu hỏi, Chuyên đề, Loại câu, Nội dung, Các lựa chọn, Đáp án, Độ khó</p>
+                  <p className="text-slate-400 text-[10px]">Mã GV, mã câu hỏi, chuyên đề, loại câu, nội dung, các lựa chọn, đáp án, độ khó</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">10. KienThucChuan_GV</span>
-                  <p className="text-slate-400 text-[10px]">Mã GV, Chuyên đề, Số mục kiến thức, Tóm tắt &amp; Toàn bộ nội dung lý thuyết chi tiết</p>
+                  <p className="text-slate-400 text-[10px]">Mã GV, chuyên đề, số mục kiến thức, tóm tắt &amp; toàn bộ nội dung lý thuyết chi tiết</p>
                 </div>
                 <div className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl">
                   <span className="font-bold text-cyan-300 block mb-0.5">11. VideoBaiGiang</span>
-                  <p className="text-slate-400 text-[10px]">Mã Video, Chuyên đề, Tiêu đề, Mô tả, Link YouTube/Drive, Thời lượng, GV đăng</p>
+                  <p className="text-slate-400 text-[10px]">Mã Video, chuyên đề, tiêu đề, mô tả, link youTube/Drive, thời lượng, GV đăng</p>
                 </div>
               </div>
             </div>
@@ -2621,13 +2621,13 @@ export const TeacherDashboard: React.FC = () => {
             {/* Apps Script code box */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-300 text-xs">Mã nguồn Apps Script (Dán vào Tiện ích mở rộng &gt; Apps Script của Google Sheet):</span>
+                <span className="font-bold text-slate-300 text-xs">Mã nguồn Apps Script (dán vào tiện ích mở rộng &gt; Apps Script của Google Sheet):</span>
                 <button
                   onClick={() => handleCopyText(RECOMMENDED_GAS_CODE, 'Mã nguồn Google Apps Script')}
                   className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
                   <Copy className="h-3 w-3 text-cyan-400" />
-                  <span>Sao Chép Toàn Bộ Mã</span>
+                  <span>Sao chép toàn bộ mã</span>
                 </button>
               </div>
               <pre className="p-3 bg-slate-950 border border-slate-800 rounded-xl text-[10px] font-mono text-slate-300 max-h-48 overflow-y-auto whitespace-pre-wrap select-all">

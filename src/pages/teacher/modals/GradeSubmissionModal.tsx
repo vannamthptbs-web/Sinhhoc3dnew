@@ -91,7 +91,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
               onClick={handlePrint}
               type="button"
               className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
-              title="In bài làm / Tải file"
+              title="In bài làm / tải file"
             >
               <Printer className="h-4 w-4" />
             </button>
@@ -235,7 +235,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
           {/* General Notes */}
           {submission.generalNotes && (
             <div className="space-y-2">
-              <h3 className="font-extrabold text-slate-900 text-sm">Ghi Chú / Lời Giải Bổ Sung</h3>
+              <h3 className="font-extrabold text-slate-900 text-sm">Ghi chú / lời giải bổ sung</h3>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 whitespace-pre-wrap">
                 {submission.generalNotes}
               </div>
@@ -291,7 +291,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
           <form onSubmit={handleSave} className="p-5 rounded-3xl bg-emerald-50/70 border border-emerald-200 space-y-4">
             <div className="flex items-center gap-2 text-emerald-900 font-black text-sm">
               <Award className="h-5 w-5 text-emerald-600" />
-              <span>Chấm Điểm & Phê Nhận Xét Của Giáo Viên</span>
+              <span>Chấm điểm & phê nhận xét của giáo viên</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
@@ -315,7 +315,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
               <div className="sm:col-span-3 space-y-1">
                 <label className="font-bold text-slate-800 flex items-center gap-1.5">
                   <MessageSquare className="h-3.5 w-3.5 text-emerald-700" />
-                  <span>Lời phê / Nhận xét chi tiết cho học sinh</span>
+                  <span>Lời phê / nhận xét chi tiết cho học sinh</span>
                 </label>
                 <textarea
                   rows={2}
@@ -353,7 +353,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
                   className="px-5 py-2 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-600/30 flex items-center gap-1.5 cursor-pointer transition-all"
                 >
                   <Check className="h-4 w-4" />
-                  <span>Lưu Điểm & Gửi Nhận Xét</span>
+                  <span>Lưu điểm & gửi nhận xét</span>
                 </button>
               </div>
             </div>

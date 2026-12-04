@@ -216,7 +216,7 @@ const def: ModelDef = {
   id: 'm24_virus',
   titleVi: 'Cấu tạo virus và quá trình nhân lên',
   titleEn: 'Virus structure and replication',
-  source: 'SGK Sinh học 10 KNTT – Bài 24, tr. 141–144',
+  source: 'SGK Sinh học 10 KNTT – bài 24, tr. 141–144',
   parts,
   stages: [
     { titleVi: 'Cấu tạo và hình dạng virus', titleEn: 'Virus structure and shapes', descVi: 'Mọi virus gồm lõi nucleic acid và vỏ capsid; một số có vỏ ngoài với gai glycoprotein. Ba kiểu cấu trúc: xoắn (khảm thuốc lá), khối (Adenovirus, có sợi gai fibre), hỗn hợp (thể thực khuẩn; virus cúm có nucleocapsid xoắn trong vỏ ngoài). Kích thước 20–300 nm.', descEn: 'All viruses have a nucleic acid core and a capsid; some have an envelope with spikes. Three structural types: helical, polyhedral and complex. Size: 20–300 nm.' },

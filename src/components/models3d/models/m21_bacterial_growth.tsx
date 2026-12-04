@@ -15,7 +15,7 @@ const parts: ModelDef['parts'] = [
   { id: 'continuous', nameVi: 'Nuôi cấy liên tục', nameEn: 'Continuous culture', ipa: '/kənˈtɪnjuəs ˈkʌltʃə/', color: '#0ea5e9', stages: [1], descVi: 'Thường xuyên bổ sung dinh dưỡng, loại bỏ sản phẩm → mật độ vi sinh vật giữ ở mức cân bằng, năng suất cao (sản xuất vitamin, enzyme, kháng sinh).', descEn: 'Nutrients are added and waste removed so the population stays at a productive level.' },
   { id: 'budding', nameVi: 'Nảy chồi (nấm men)', nameEn: 'Budding (yeast)', ipa: '/ˈbʌdɪŋ/', color: '#fde68a', stages: [2], descVi: 'Cá thể con hình thành ở một phía cá thể mẹ rồi tách ra; một cá thể mẹ có thể nảy nhiều chồi.', descEn: 'A new cell grows from one side of the parent and separates; one parent can form many buds.' },
   { id: 'spores', nameVi: 'Bào tử (vi nấm)', nameEn: 'Spores (mould)', ipa: '/spɔːz/', color: '#64748b', stages: [2], descVi: 'Nấm sinh sản bằng bào tử vô tính hoặc hữu tính (bào tử đính, bào tử tiếp hợp…).', descEn: 'Fungi reproduce by asexual or sexual spores.' },
-  { id: 'endospore', nameVi: 'Nội bào tử (Bacillus)', nameEn: 'Endospore', ipa: '/ˈendəʊspɔː/', color: '#a855f7', stages: [2], descVi: 'Vỏ dày chứa calcium dipicolinate, giúp vi khuẩn sống tiềm sinh khi điều kiện bất lợi; KHÔNG phải hình thức sinh sản.', descEn: 'A thick-walled resistant form that helps bacteria survive harsh conditions; not a way of reproducing.' },
+  { id: 'endospore', nameVi: 'Nội bào tử (bacillus)', nameEn: 'Endospore', ipa: '/ˈendəʊspɔː/', color: '#a855f7', stages: [2], descVi: 'Vỏ dày chứa calcium dipicolinate, giúp vi khuẩn sống tiềm sinh khi điều kiện bất lợi; KHÔNG phải hình thức sinh sản.', descEn: 'A thick-walled resistant form that helps bacteria survive harsh conditions; not a way of reproducing.' },
 ];
 
 const Rod2: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => <Caps p={p} len={0.32 * s} r={0.11 * s} c="#38bdf8" rot={[0, 0, Math.PI / 2]} />;
@@ -121,8 +121,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       {[0, 1, 2, 3].map(g => (
         <Tag key={g} show={stage === 0} p={[-2.7 + g * 1.8, -2.35, 0]} tone="amber">{`${g * 20} phút · ${2 ** g} tế bào`}</Tag>
       ))}
-      <Tag show={stage === 1} p={[0, -2.05, 0]} tone="slate">Thời gian · Time →</Tag>
-      <Tag show={stage === 1} p={[-3.4, 2.1, 0]} tone="slate">Số tế bào · Cells</Tag>
+      <Tag show={stage === 1} p={[0, -2.05, 0]} tone="slate">Thời gian · time →</Tag>
+      <Tag show={stage === 1} p={[-3.4, 2.1, 0]} tone="slate">Số tế bào · cells</Tag>
 
       <Label id="fission" p={[0.0, 1.8, 0]} />
       <Label id="gen_time" p={[1.5, -1.6, 0]} />
@@ -142,7 +142,7 @@ const def: ModelDef = {
   id: 'm21_bacterial_growth',
   titleVi: 'Sinh trưởng và sinh sản của vi sinh vật',
   titleEn: 'Microbial growth and reproduction',
-  source: 'SGK Sinh học 10 KNTT – Bài 21, tr. 122–130',
+  source: 'SGK Sinh học 10 KNTT – bài 21, tr. 122–130',
   parts,
   stages: [
     { titleVi: 'Phân đôi và thời gian thế hệ', titleEn: 'Binary fission and generation time', descVi: 'Sinh trưởng của quần thể vi khuẩn là sự tăng số lượng tế bào. Với E. coli (g = 20 phút): sau 60 phút từ 1 tế bào có 2³ = 8 tế bào.', descEn: 'Growth means more cells. For E. coli (g = 20 min), one cell becomes 2³ = 8 cells after 60 minutes.' },

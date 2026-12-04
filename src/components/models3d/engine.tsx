@@ -981,7 +981,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
           <button
             onClick={() => setShowGrid(g => !g)}
-            title="Bật/tắt đế Hologram"
+            title="Bật/tắt đế hologram"
             className={`px-2 py-1.5 rounded-xl font-bold flex items-center gap-1 border transition whitespace-nowrap ${
               showGrid
                 ? 'bg-slate-800 text-cyan-300 border-cyan-500/30'
@@ -1104,7 +1104,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
           <div className="absolute left-3 bottom-3 z-10 text-[10.5px] text-slate-300 hidden sm:flex items-center gap-1.5 bg-slate-950/80 border border-white/10 px-2.5 py-1.5 rounded-xl pointer-events-none">
             <MousePointerClick className="h-3.5 w-3.5 text-cyan-400" />
-            <span>Kéo để xoay 360° · Bấm vào khung rồi cuộn (hoặc giữ Ctrl + cuộn) để phóng to · Bấm bộ phận/nhãn để xem giải thích</span>
+            <span>Kéo để xoay 360° · bấm vào khung rồi cuộn (hoặc giữ ctrl + cuộn) để phóng to · bấm bộ phận/nhãn để xem giải thích</span>
           </div>
 
           {/* Hộp thông tin nổi nhanh trên góc trái khi đang chọn bộ phận */}

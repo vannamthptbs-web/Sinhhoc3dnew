@@ -239,7 +239,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           uid: adminAcc?.uid || 'admin_root',
           email: adminAcc?.email || 'admin@biogen10.edu.vn',
           username: 'admin',
-          fullName: adminAcc?.fullName || 'Quản trị viên Hệ thống',
+          fullName: adminAcc?.fullName || 'Quản trị viên hệ thống',
           role: 'admin',
           classIds: [],
           xp: 9999,
@@ -298,12 +298,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (targetRole === 'teacher') {
       return {
         success: false,
-        message: 'Tài khoản Giáo viên không tồn tại. Thầy/Cô vui lòng bấm "Đăng ký" để tạo tài khoản mới.',
+        message: 'Tài khoản giáo viên không tồn tại. Thầy/Cô vui lòng bấm "đăng ký" để tạo tài khoản mới.',
       };
     } else if (targetRole === 'student') {
       return {
         success: false,
-        message: 'Tài khoản Học sinh không tồn tại. Vui lòng kiểm tra Tên đăng nhập và Mật khẩu do Giáo viên cấp.',
+        message: 'Tài khoản học sinh không tồn tại. Vui lòng kiểm tra tên đăng nhập và mật khẩu do giáo viên cấp.',
       };
     } else {
       return {
@@ -319,7 +319,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         uid: 'guest_student_' + Date.now(),
         studentCode: 'HS-GUEST',
         username: 'guest_student',
-        fullName: 'Học sinh Trải nghiệm',
+        fullName: 'Học sinh trải nghiệm',
         role: 'student',
         classIds: [],
         xp: 0,

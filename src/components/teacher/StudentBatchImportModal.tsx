@@ -147,9 +147,9 @@ export const StudentBatchImportModal: React.FC<Props> = ({
 
   const handleDownloadSampleCsv = () => {
     const sampleAccounts = [
-      { stt: 1, fullName: 'Nguyễn Minh Anh', username: 'anh.nm.9a1', password: 'Bio@1234', className: '9A1', classCode: 'BIO9A1' },
-      { stt: 2, fullName: 'Trần Bảo Nam', username: 'nam.tb.9a1', password: 'Bio@5678', className: '9A1', classCode: 'BIO9A1' },
-      { stt: 3, fullName: 'Lê Thu Trang', username: 'trang.lt.9a1', password: 'Bio@9012', className: '9A1', classCode: 'BIO9A1' },
+      { stt: 1, fullName: 'Nguyễn minh Anh', username: 'anh.nm.9a1', password: 'Bio@1234', className: '9A1', classCode: 'BIO9A1' },
+      { stt: 2, fullName: 'Trần bảo Nam', username: 'nam.tb.9a1', password: 'Bio@5678', className: '9A1', classCode: 'BIO9A1' },
+      { stt: 3, fullName: 'Lê Thu trang', username: 'trang.lt.9a1', password: 'Bio@9012', className: '9A1', classCode: 'BIO9A1' },
     ];
     exportAccountsToCsv(sampleAccounts, 'Mau_nhap_danh_sach_hoc_sinh.csv');
   };
@@ -327,7 +327,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
               <Users className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight">Tải Lên Danh Sách &amp; Tự Động Tạo TK/MK Học Sinh</h2>
+              <h2 className="text-lg font-black tracking-tight">Tải lên danh sách &amp; tự động tạo TK/MK học Sinh</h2>
               <p className="text-xs text-purple-100">
                 Tự động sinh Tên đăng nhập chuẩn hóa, cấp Mật khẩu ngẫu nhiên &amp; xuất file bàn giao
               </p>
@@ -374,7 +374,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     </span>
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">1. Tải Danh Sách HS (Excel)</h4>
+                    <h4 className="font-bold text-slate-900 text-sm">1. Tải danh sách HS (Excel)</h4>
                     <p className="text-[11px] text-slate-500 mt-0.5">
                       Bảng tính chuẩn .xlsx kèm STT, Họ tên, Username, Mật khẩu
                     </p>
@@ -412,7 +412,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     </span>
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">2. In Phiếu Cấp Tài Khoản</h4>
+                    <h4 className="font-bold text-slate-900 text-sm">2. In phiếu cấp tài khoản</h4>
                     <p className="text-[11px] text-slate-500 mt-0.5">
                       Mẫu thẻ cắt sẵn từng học sinh, gửi phụ huynh hoặc phát tại lớp
                     </p>
@@ -432,7 +432,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     </span>
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">3. Sao Chép Gửi Zalo</h4>
+                    <h4 className="font-bold text-slate-900 text-sm">3. Sao chép gửi Zalo</h4>
                     <p className="text-[11px] text-slate-500 mt-0.5">
                       Định dạng sẵn văn bản, dán thẳng vào nhóm lớp Zalo
                     </p>
@@ -516,7 +516,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">2. Nhập Danh Sách Học Sinh:</span>
+                    <span className="text-xs font-bold text-slate-900">2. Nhập danh sách học Sinh:</span>
                     <span className="text-xs text-slate-500">({parsedStudents.length} học sinh đã nhận dạng)</span>
                   </div>
 
@@ -583,7 +583,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                       rows={6}
                       value={rawText}
                       onChange={e => setRawText(e.target.value)}
-                      placeholder="Dán danh sách học sinh tại đây (mỗi học sinh một dòng hoặc copy cả cột từ Excel)...&#10;Ví dụ:&#10;1. Nguyễn Minh Anh&#10;2. Trần Bảo Nam&#10;3. Lê Thu Trang"
+                      placeholder="Dán danh sách học sinh tại đây (mỗi học sinh một dòng hoặc copy cả cột từ Excel)...&#10;Ví dụ:&#10;1. Nguyễn minh Anh&#10;2. Trần bảo Nam&#10;3. Lê Thu trang"
                       className="w-full rounded-2xl border border-slate-300 p-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-purple-500 font-mono leading-relaxed"
                     />
                     <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">
@@ -732,7 +732,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                           className="mt-0.5 text-purple-600 focus:ring-0"
                         />
                         <div>
-                          <span className="font-semibold text-slate-800">Mã PIN 6 chữ số (Dễ nhớ)</span>
+                          <span className="font-semibold text-slate-800">Mã PIN 6 chữ số (dễ nhớ)</span>
                           <span className="block text-[11px] text-slate-500 font-mono">Ví dụ: 682914, 730192</span>
                         </div>
                       </label>

@@ -14,7 +14,7 @@ export const JoinClassModal: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!classCode.trim()) {
-      setStatusMsg({ type: 'error', text: 'Vui lòng nhập mã lớp học (Ví dụ: BIO9A1).' });
+      setStatusMsg({ type: 'error', text: 'Vui lòng nhập mã lớp học (ví dụ: BIO10A1).' });
       return;
     }
 
@@ -56,7 +56,7 @@ export const JoinClassModal: React.FC = () => {
             <KeyRound className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Tham gia Lớp học</h3>
+            <h3 className="text-base font-bold text-white">Tham gia lớp học</h3>
             <p className="text-xs text-slate-400">Nhập mã lớp do giáo viên bộ môn cung cấp</p>
           </div>
         </div>
@@ -91,7 +91,7 @@ export const JoinClassModal: React.FC = () => {
                   setClassCode(e.target.value.toUpperCase());
                   setStatusMsg(null);
                 }}
-                placeholder="Ví dụ: BIO9A1 hoặc BIO9A2"
+                placeholder="Ví dụ: BIO10A1 hoặc BIO10A2"
                 className="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 font-mono font-bold tracking-wider text-cyan-300 placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none uppercase"
                 autoFocus
               />
@@ -100,18 +100,18 @@ export const JoinClassModal: React.FC = () => {
               <span>Gợi ý mã thử nghiệm:</span>
               <button
                 type="button"
-                onClick={() => setClassCode('BIO9A1')}
+                onClick={() => setClassCode('BIO10A1')}
                 className="font-mono text-cyan-400 underline hover:text-cyan-300"
               >
-                BIO9A1
+                BIO10A1
               </button>
               <span>hoặc</span>
               <button
                 type="button"
-                onClick={() => setClassCode('BIO9A2')}
+                onClick={() => setClassCode('BIO10A2')}
                 className="font-mono text-cyan-400 underline hover:text-cyan-300"
               >
-                BIO9A2
+                BIO10A2
               </button>
             </p>
           </div>

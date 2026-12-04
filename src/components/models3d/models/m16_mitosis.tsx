@@ -150,7 +150,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         ))}
       </Part>
 
-      <Tag show={stage === 2} p={[0, -1.75, 0]} tone="amber">Mặt phẳng xích đạo · Equator</Tag>
+      <Tag show={stage === 2} p={[0, -1.75, 0]} tone="amber">Mặt phẳng xích đạo · equator</Tag>
 
       <Label id="membrane" p={[stage >= 4 ? cellX[1] + 1.2 : 2.6, 1.9, 0]} />
       <Label id="nucleus_env" p={[nucX[0], 1.35, 0.4]} />
@@ -168,7 +168,7 @@ const def: ModelDef = {
   id: 'm16_mitosis',
   titleVi: 'Chu kì tế bào và nguyên phân (2n = 4)',
   titleEn: 'The cell cycle and mitosis (2n = 4)',
-  source: 'SGK Sinh học 10 KNTT – Bài 16, tr. 97–103',
+  source: 'SGK Sinh học 10 KNTT – bài 16, tr. 97–103',
   parts,
   stages: [
     { titleVi: 'Kì trung gian (G1 – S – G2)', titleEn: 'Interphase', descVi: 'Tế bào tăng kích thước, tổng hợp bào quan và các chất (G1); nhân đôi DNA tạo NST kép (S); chuẩn bị phân chia (G2). Trung thể nhân đôi.', descEn: 'The cell grows (G1), copies its DNA to form duplicated chromosomes (S) and prepares to divide (G2).' },

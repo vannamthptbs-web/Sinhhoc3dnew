@@ -277,7 +277,7 @@ export const TopicDetailPage: React.FC = () => {
 
   // Dynamic pedagogical remarks tailored to topic and actual student score
   const getPedagogicalRemarks = () => {
-    const studentName = user?.fullName || 'Nguyễn Minh Anh';
+    const studentName = user?.fullName || 'Nguyễn minh Anh';
     if (currentSavedScore === null) {
       return `Em ${studentName} đang tìm hiểu chuyên đề "${topic.titleVi}". Để hệ thống đánh giá chính xác năng lực và ghi nhận tiến độ học tập vào học bạ điện tử, em hãy hoàn thành bài luyện tập 10 câu (7 trắc nghiệm chọn 4 đáp án + 3 câu đúng/sai) tại Tab Luyện tập.`;
     }
@@ -335,7 +335,7 @@ export const TopicDetailPage: React.FC = () => {
           className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Bản đồ Kiến thức</span>
+          <span>Bản đồ kiến thức</span>
         </button>
 
         <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
@@ -369,7 +369,7 @@ export const TopicDetailPage: React.FC = () => {
       </div>
 
       {/* Streamlined Compact Sub-Tabs */}
-      <div className="flex items-center gap-1.5 p-1.5 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-1.5 p-1.5 bg-white rounded-2xl border border-slate-200/80 shadow-xs text-xs">
         {[
           { key: 'interactive', label: '1. Mô hình 3D', icon: Play },
           { key: 'knowledge', label: '2. Kiến thức chuẩn', icon: BookOpen },
@@ -384,7 +384,7 @@ export const TopicDetailPage: React.FC = () => {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-all flex items-center gap-1.5 text-xs ${
+              className={`px-2.5 py-2 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-xs text-center ${
                 (activeTab === tab.key || (!VALID_TABS.includes(activeTab) && tab.key === 'interactive'))
                   ? 'bg-sky-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -447,7 +447,7 @@ export const TopicDetailPage: React.FC = () => {
               }`}
             >
               <Video className="h-3.5 w-3.5 text-sky-400" />
-              <span>🎥 Video Bài Giảng (Google Drive)</span>
+              <span>🎥 Video bài giảng (Google Drive)</span>
             </button>
             <button
               onClick={() => setMaterialSectionFilter('docs')}
@@ -458,7 +458,7 @@ export const TopicDetailPage: React.FC = () => {
               }`}
             >
               <FileText className="h-3.5 w-3.5 text-amber-500" />
-              <span>📄 Đề Cương &amp; Tài Liệu Ôn Tập</span>
+              <span>📄 Đề cương &amp; tài liệu ôn tập</span>
             </button>
           </div>
 
@@ -539,7 +539,7 @@ export const TopicDetailPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <h4 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                     <FileUp className="h-5 w-5 text-sky-600" />
-                    <span>Tải Tài Liệu Mới Lên Kho</span>
+                    <span>Tải tài liệu mới lên kho</span>
                   </h4>
                   <button
                     onClick={() => setIsUploadModalOpen(false)}
@@ -558,7 +558,7 @@ export const TopicDetailPage: React.FC = () => {
                       type="text"
                       value={uploadTitle}
                       onChange={e => setUploadTitle(e.target.value)}
-                      placeholder="ví dụ: Đề cương ôn tập Chương 2 – Cấu trúc tế bào"
+                      placeholder="ví dụ: Đề cương ôn tập chương 2 – cấu trúc tế bào"
                       className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
                       required
                     />
@@ -575,7 +575,7 @@ export const TopicDetailPage: React.FC = () => {
                         <option value="PDF">PDF Document</option>
                         <option value="DOCX">Word (.docx)</option>
                         <option value="PPTX">PowerPoint (.pptx)</option>
-                        <option value="IMAGE">Hình ảnh / Sơ đồ</option>
+                        <option value="IMAGE">Hình ảnh / sơ đồ</option>
                       </select>
                     </div>
 
@@ -913,7 +913,7 @@ export const TopicDetailPage: React.FC = () => {
                   className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold flex items-center gap-2 transition-colors shadow-2xs"
                 >
                   <Printer className="h-4 w-4 text-sky-600" />
-                  <span>In / Lưu Báo cáo</span>
+                  <span>In / lưu báo cáo</span>
                 </button>
               </div>
             </div>
@@ -924,7 +924,7 @@ export const TopicDetailPage: React.FC = () => {
                 <span className="text-[11px] font-bold text-slate-500 block flex items-center gap-1">
                   <UserCheck className="h-3.5 w-3.5 text-sky-600" /> Học sinh
                 </span>
-                <p className="text-sm font-black text-slate-900">{user?.fullName || 'Nguyễn Minh Anh'}</p>
+                <p className="text-sm font-black text-slate-900">{user?.fullName || 'Nguyễn minh Anh'}</p>
                 <p className="text-[11px] text-slate-500 font-medium">Lớp 10A1 · THPT Bình Sơn</p>
               </div>
 
@@ -936,7 +936,7 @@ export const TopicDetailPage: React.FC = () => {
                   {currentSavedScore !== null ? `${currentSavedScore} / 10 câu (${currentSavedScore * 10}%)` : 'Chưa nộp bài tập (0/10)'}
                 </p>
                 <p className="text-[11px] text-sky-700 font-medium">
-                  {currentSavedScore !== null ? `Đạt chuẩn năng lực ${evaluationRating.label}` : 'Nhấn tab Luyện tập để làm bài'}
+                  {currentSavedScore !== null ? `Đạt chuẩn năng lực ${evaluationRating.label}` : 'Nhấn tab luyện tập để làm bài'}
                 </p>
               </div>
 
@@ -984,7 +984,7 @@ export const TopicDetailPage: React.FC = () => {
             <div className="space-y-4 pt-2">
               <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
                 <span className="w-1.5 h-4 bg-sky-500 rounded-full" />
-                <span>Đánh Giá Chi Tiết Theo 3 Nhóm Năng Lực Sinh Học Cốt Lõi</span>
+                <span>Đánh giá chi tiết theo 3 nhóm năng lực Sinh học cốt lõi</span>
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -995,11 +995,11 @@ export const TopicDetailPage: React.FC = () => {
                     <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">
                       {currentSavedScore !== null
                         ? currentSavedScore >= 8
-                          ? 'Mức Tốt / Xuất sắc'
+                          ? 'Mức tốt / xuất sắc'
                           : currentSavedScore >= 5
-                          ? 'Mức Đạt / Khá'
-                          : 'Cần Cố Gắng'
-                        : 'Chưa Đánh Giá'}
+                          ? 'Mức đạt / khá'
+                          : 'Cần cố gắng'
+                        : 'Chưa đánh giá'}
                     </span>
                   </div>
                   <p className="text-xs text-slate-700 leading-relaxed">
@@ -1010,10 +1010,10 @@ export const TopicDetailPage: React.FC = () => {
                 {/* Competency 2 */}
                 <div className="p-5 rounded-2xl border border-indigo-100 bg-indigo-50/40 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-indigo-800">2. Tìm hiểu Không gian 3D</span>
+                    <span className="text-xs font-bold text-indigo-800">2. Tìm hiểu không gian 3D</span>
                     <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
                       {userProgress[topic.id]?.interactiveCompleted
-                        ? 'Chủ động / Thuần thục'
+                        ? 'Chủ động / thuần thục'
                         : 'Cần khám phá thêm'}
                     </span>
                   </div>
@@ -1025,15 +1025,15 @@ export const TopicDetailPage: React.FC = () => {
                 {/* Competency 3 */}
                 <div className="p-5 rounded-2xl border border-emerald-100 bg-emerald-50/40 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-800">3. Vận dụng &amp; Giải bài tập</span>
+                    <span className="text-xs font-bold text-emerald-800">3. Vận dụng &amp; giải bài tập</span>
                     <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
                       {currentSavedScore !== null
                         ? currentSavedScore >= 9
-                          ? 'Chính xác / Phản xạ nhanh'
+                          ? 'Chính xác / phản xạ nhanh'
                           : currentSavedScore >= 7
-                          ? 'Khá / Tốt'
+                          ? 'Khá / tốt'
                           : currentSavedScore >= 5
-                          ? 'Trung bình / Đạt'
+                          ? 'Trung bình / đạt'
                           : 'Cần rèn luyện thêm'
                         : 'Chưa nộp bài tập'}
                     </span>
@@ -1058,7 +1058,7 @@ export const TopicDetailPage: React.FC = () => {
               </p>
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 border-t border-sky-100">
                 <span>Giáo viên đánh giá: <strong>Tổ Sinh học THPT</strong></span>
-                <span>Trạng thái: <strong className="text-emerald-700 font-bold">✓ Đã xác nhận &amp; Lưu hồ sơ học tập</strong></span>
+                <span>Trạng thái: <strong className="text-emerald-700 font-bold">✓ Đã xác nhận &amp; lưu hồ sơ học tập</strong></span>
               </div>
             </div>
 

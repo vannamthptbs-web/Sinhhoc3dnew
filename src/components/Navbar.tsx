@@ -44,17 +44,17 @@ export const Navbar: React.FC = () => {
                 <span className="font-extrabold tracking-tight text-base sm:text-lg text-slate-900">BIOGEN</span>
                 <span className="font-mono font-black text-sky-600 text-base">10</span>
               </div>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5 whitespace-normal sm:whitespace-nowrap">
+              <span className="hidden xl:block text-[11px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5 whitespace-nowrap">
                 Nội dung Sinh học 10: Thầy Nguyễn Văn Nam - THPT Bình Sơn
               </span>
             </div>
           </button>
 
           {/* Compact Nav Links (Item 9) */}
-          <nav className="hidden md:flex items-center gap-1.5">
+          <nav className="hidden lg:flex items-center gap-1 shrink-0">
             <button
               onClick={() => navigate('knowledge_map')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'knowledge_map'
                   ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200/80 shadow-xs'
                   : 'text-slate-600 hover:text-sky-600 hover:bg-sky-50/60'
@@ -66,7 +66,7 @@ export const Navbar: React.FC = () => {
 
             <button
               onClick={() => navigate('english_bio')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'english_bio'
                   ? 'bg-amber-50 text-amber-800 font-bold border border-amber-200 shadow-xs'
                   : 'text-slate-600 hover:text-amber-600 hover:bg-amber-50/60'
@@ -78,7 +78,7 @@ export const Navbar: React.FC = () => {
 
             <button
               onClick={() => navigate('challenges')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'challenges' || currentView === 'live_battle'
                   ? 'bg-rose-50 text-rose-700 font-bold border border-rose-200 shadow-xs'
                   : 'text-slate-600 hover:text-rose-600 hover:bg-rose-50/60'
@@ -96,19 +96,19 @@ export const Navbar: React.FC = () => {
                   navigate('student_assignments');
                 }
               }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'student_assignments' || (currentView === 'teacher_dashboard' && selectedTab === 'assignments')
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'text-slate-600 hover:text-sky-600 hover:bg-sky-50/60'
               }`}
             >
               <FileText className="h-3.5 w-3.5 text-sky-500" />
-              <span>{role === 'teacher' ? 'Giao bài & Chấm' : 'Phiếu bài tập'}</span>
+              <span>{role === 'teacher' ? 'Giao bài & chấm' : 'Phiếu bài tập'}</span>
             </button>
 
             <button
               onClick={() => navigate('bio_bot')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'bio_bot'
                   ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 shadow-xs'
                   : 'text-slate-600 hover:text-emerald-600 hover:bg-emerald-50/60'
@@ -127,13 +127,13 @@ export const Navbar: React.FC = () => {
             <button
               onClick={() => navigate('admin_dashboard')}
               className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-900 to-indigo-900 border border-purple-500/50 text-white font-bold text-[11px] shadow-sm flex items-center gap-1.5 hover:from-purple-800 hover:to-indigo-800 transition-all cursor-pointer"
-              title="Mở Bảng Quản trị Hệ thống Toàn quyền"
+              title="Mở bảng quản trị hệ thống toàn quyền"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
-              <span>Quản Trị Hệ Thống</span>
+              <span>Quản trị hệ thống</span>
             </button>
           ) : (
-            <div className="hidden sm:flex items-center bg-slate-100 border border-slate-200/80 rounded-xl p-0.5 text-xs">
+            <div className="hidden xl:flex items-center bg-slate-100 border border-slate-200/80 rounded-xl p-0.5 text-xs">
               <button
                 onClick={() => switchRole('student')}
                 className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] transition-all flex items-center gap-1 ${
@@ -161,11 +161,11 @@ export const Navbar: React.FC = () => {
               resetProgressToZero();
               alert('Đã đặt lại toàn bộ tiến độ học tập và điểm XP về 0% cho tài khoản sạch!');
             }}
-            className="hidden lg:flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg hover:border-slate-300 transition-colors shadow-2xs"
+            className="hidden 2xl:flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg hover:border-slate-300 transition-colors shadow-2xs"
             title="Đặt lại toàn bộ tiến độ học tập 0%"
           >
             <RotateCcw className="h-3 w-3" />
-            <span>Reset 0%</span>
+            <span>Đặt lại 0%</span>
           </button>
 
           {user ? (
@@ -191,7 +191,7 @@ export const Navbar: React.FC = () => {
                     <p className="font-bold text-slate-900 truncate">{user.fullName}</p>
                     <p className="text-[11px] text-slate-500 font-mono">@{user.username}</p>
                     <p className="text-[11px] text-amber-600 font-mono font-semibold mt-0.5">
-                      {user.xp} XP · Level {user.level}
+                      {user.xp} XP · Cấp độ {user.level}
                     </p>
                   </div>
 
@@ -215,10 +215,10 @@ export const Navbar: React.FC = () => {
                     )}
                     <span>
                       {role === 'admin'
-                        ? 'Bảng Quản Trị Hệ Thống'
+                        ? 'Bảng quản trị hệ thống'
                         : role === 'teacher'
-                        ? 'Bảng điều khiển Giáo viên'
-                        : 'Khu vực Học tập'}
+                        ? 'Bảng điều khiển giáo viên'
+                        : 'Khu vực học tập'}
                     </span>
                   </button>
 
@@ -226,12 +226,12 @@ export const Navbar: React.FC = () => {
                     onClick={() => {
                       setUserMenuOpen(false);
                       resetProgressToZero();
-                      alert('Đã reset toàn bộ tiến độ 0%!');
+                      alert('Đã đặt lại toàn bộ tiến độ về 0%!');
                     }}
                     className="w-full text-left px-3 py-2 text-amber-600 hover:bg-amber-50 rounded-xl flex items-center gap-2 transition-colors"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    <span>Reset tiến độ về 0%</span>
+                    <span>Đặt lại tiến độ về 0%</span>
                   </button>
 
                   <button
@@ -282,7 +282,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 text-slate-600 hover:text-slate-900 rounded-lg focus:outline-none"
+            className="lg:hidden p-1.5 text-slate-600 hover:text-slate-900 rounded-lg focus:outline-none"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -292,7 +292,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-2 text-xs text-slate-700 shadow-md">
+        <div className="lg:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-2 text-xs text-slate-700 shadow-md">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <span className="text-slate-500 font-medium">Vai trò:</span>
             {role === 'admin' ? (
@@ -304,7 +304,7 @@ export const Navbar: React.FC = () => {
                 className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-900 text-purple-200 flex items-center gap-1"
               >
                 <ShieldCheck className="h-3 w-3 text-amber-400" />
-                <span>Admin Toàn Quyền</span>
+                <span>Admin toàn quyền</span>
               </button>
             ) : (
               <div className="flex items-center gap-1">
@@ -332,7 +332,7 @@ export const Navbar: React.FC = () => {
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl transition-colors"
           >
             <BookOpen className="h-4 w-4 text-sky-500" />
-            <span>Bản đồ Kiến thức</span>
+            <span>Bản đồ kiến thức</span>
           </button>
 
           <button
@@ -354,7 +354,7 @@ export const Navbar: React.FC = () => {
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-rose-50 hover:text-rose-700 rounded-xl transition-colors"
           >
             <Swords className="h-4 w-4 text-rose-500" />
-            <span>Đấu trường Live Battle</span>
+            <span>Đấu trường trực tiếp</span>
           </button>
 
           <button
@@ -369,7 +369,7 @@ export const Navbar: React.FC = () => {
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl transition-colors"
           >
             <FileText className="h-4 w-4 text-sky-500" />
-            <span>{role === 'teacher' ? 'Giao bài & Chấm điểm' : 'Phiếu học tập & Bài tập'}</span>
+            <span>{role === 'teacher' ? 'Giao bài & chấm điểm' : 'Phiếu học tập & bài tập'}</span>
           </button>
 
           <button
@@ -387,12 +387,12 @@ export const Navbar: React.FC = () => {
             onClick={() => {
               setMobileMenuOpen(false);
               resetProgressToZero();
-              alert('Đã reset toàn bộ tiến độ về 0%!');
+              alert('Đã đặt lại toàn bộ tiến độ về 0%!');
             }}
             className="w-full flex items-center gap-2 px-3 py-2 text-amber-700 bg-amber-50/70 hover:bg-amber-100 rounded-xl transition-colors"
           >
             <RotateCcw className="h-4 w-4 text-amber-600" />
-            <span>Reset tiến độ về 0%</span>
+            <span>Đặt lại tiến độ về 0%</span>
           </button>
         </div>
       )}
