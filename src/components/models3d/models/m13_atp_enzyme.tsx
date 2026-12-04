@@ -22,7 +22,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
   const split = stage === 1;
   const atpOn = stage <= 1;
   const enzOn = stage >= 2;
-  const subTo: V3 = stage === 2 ? [2.5, 0.0, 0.3] : [1.05, 0, 0.25];
+  const subTo: V3 = stage === 2 ? [2.6, 0.0, 0.5] : [0.45, 0, 1.05];
   return (
     <group>
       {/* ---------- ATP ---------- */}
@@ -69,16 +69,35 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       {/* ---------- Enzyme ---------- */}
       <Damp s={enzOn ? 1 : 0}>
         <Part id="enzyme">
-          <mesh rotation={[0, Math.PI + (stage === 3 ? 0.25 : 0.5), 0]}>
-            <sphereGeometry args={[1.3, 48, 32, 0, Math.PI * 2 - (stage === 3 ? 0.5 : 1.0)]} />
-            <M c="#22c55e" side={THREE.DoubleSide} />
-          </mesh>
+          {/* Thân enzyme */}
+          <Ball p={[-0.35, 0, 0]} r={1.18} c="#22c55e" s={[1, 1.05, 0.95]} />
+          <Ball p={[-0.9, 0.75, -0.3]} r={0.55} c="#16a34a" />
+          <Ball p={[-0.85, -0.8, 0.25]} r={0.5} c="#15803d" />
+          {/* Hai hàm quanh hốc: khép lại ôm cơ chất ở giai đoạn xúc tác (khớp cảm ứng) */}
+          <Damp to={stage === 3 ? [0.45, 0.5, 0.55] : [0.45, 0.8, 0.55]} rot={[0, 0, stage === 3 ? -0.3 : -0.08]}>
+            <Ball r={0.52} c="#4ade80" s={[1.25, 0.72, 0.95]} />
+          </Damp>
+          <Damp to={stage === 3 ? [0.45, -0.5, 0.55] : [0.45, -0.8, 0.55]} rot={[0, 0, stage === 3 ? 0.3 : 0.08]}>
+            <Ball r={0.52} c="#4ade80" s={[1.25, 0.72, 0.95]} />
+          </Damp>
         </Part>
         <Part id="active_site">
-          <mesh position={[1.12, 0, 0.25]} rotation={[0, Math.PI / 2 - 0.25, 0]}>
-            <torusGeometry args={[0.55, 0.05, 8, 32]} />
-            <M c="#f472b6" e={0.4} />
+          {/* Hốc lõm trung tâm hoạt động, hình khớp với cơ chất hai thuỳ */}
+          {/* Đáy hốc lõm tối màu nằm sâu trong thân enzyme */}
+          <mesh position={[0.45, 0, 0.82]}>
+            <circleGeometry args={[0.52, 36]} />
+            <M c="#831843" side={THREE.DoubleSide} />
           </mesh>
+          <mesh position={[0.45, 0, 0.9]}>
+            <ringGeometry args={[0.34, 0.52, 36]} />
+            <M c="#be185d" side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[0.45, 0, 0.94]}>
+            <torusGeometry args={[0.52, 0.045, 10, 36]} />
+            <M c="#f472b6" e={0.45} />
+          </mesh>
+          <Ball p={[0.45, 0.2, 0.86]} r={0.19} c="#9d174d" s={[1, 0.8, 0.5]} />
+          <Ball p={[0.45, -0.2, 0.86]} r={0.19} c="#9d174d" s={[1, 0.8, 0.5]} />
         </Part>
         <Part id="substrate">
           <Damp to={subTo}>
@@ -89,10 +108,10 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           </Damp>
         </Part>
         <Part id="products">
-          <Damp to={stage === 4 ? [2.4, 0.8, 0.3] : [1.05, 0.15, 0.25]}>
+          <Damp to={stage === 4 ? [2.5, 0.85, 0.5] : [0.45, 0.15, 1.05]}>
             <Ball r={0.25} c="#a78bfa" s={[1, 0.6, 1]} />
           </Damp>
-          <Damp to={stage === 4 ? [2.5, -0.8, 0.3] : [1.05, -0.15, 0.25]}>
+          <Damp to={stage === 4 ? [2.6, -0.85, 0.5] : [0.45, -0.15, 1.05]}>
             <Ball r={0.25} c="#8b5cf6" s={[1, 0.6, 1]} />
           </Damp>
         </Part>
@@ -101,7 +120,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Tag show={stage === 0} p={[0, -1.0, 0]} tone="amber">ATP = Adenine + Ribose + 3 Phosphate</Tag>
       <Tag show={stage === 1} p={[0.4, -1.0, 0]} tone="amber">ATP → ADP + Pi + năng lượng</Tag>
       <Tag show={stage === 2} p={[0.3, -1.8, 0]} tone="sky">(1) Enzyme kết hợp cơ chất</Tag>
-      <Tag show={stage === 3} p={[0.3, -1.8, 0]} tone="sky">(2) Enzyme xúc tác phản ứng</Tag>
+      <Tag show={stage === 3} p={[0.3, -1.8, 0]} tone="sky">(2) Khớp cảm ứng: enzyme đổi hình ôm cơ chất</Tag>
       <Tag show={stage === 4} p={[0.3, -1.8, 0]} tone="sky">(3) Sản phẩm tách khỏi enzyme</Tag>
 
       <Label id="adenine" p={[-2.4, 1.1, 0]} />
@@ -110,8 +129,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Label id="hebond" p={[0.6, -0.5, 0.2]} />
       <Label id="energy" p={[1.7, 1.2, 0]} />
       <Label id="enzyme" p={[-0.9, 1.5, 0]} />
-      <Label id="active_site" p={[0.75, 0.75, 0.3]} />
-      <Label id="substrate" p={stage === 2 ? [2.3, 0.65, 0] : [1.2, -0.55, 0.3]} />
+      <Label id="active_site" p={[0.45, 1.15, 0.6]} anchor={[0.45, 0.5, 0.9]} />
+      <Label id="substrate" p={stage === 2 ? [2.3, 0.75, 0] : [1.35, -0.55, 0.6]} />
       <Label id="products" p={[3.1, 0, 0]} />
     </group>
   );

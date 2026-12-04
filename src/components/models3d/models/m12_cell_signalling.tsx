@@ -11,7 +11,7 @@ const parts: ModelDef['parts'] = [
   { id: 'endocrine', nameVi: 'Truyền tin nội tiết', nameEn: 'Endocrine signalling', ipa: '/ˈendəʊkraɪn ˈsɪɡnəlɪŋ/', color: '#ef4444', stages: [0], descVi: 'Hormone được tiết vào máu, truyền tới các tế bào đích ở xa.', descEn: 'Hormones are released into the blood and reach distant target cells.' },
   { id: 'synapse', nameVi: 'Truyền tin qua synapse', nameEn: 'Synaptic signalling', ipa: '/sɪˈnæptɪk ˈsɪɡnəlɪŋ/', color: '#f59e0b', stages: [0], descVi: 'Chất dẫn truyền xung thần kinh được truyền qua khe synapse giữa tế bào thần kinh và tế bào đích.', descEn: 'Neurotransmitters cross the synapse between a nerve cell and its target cell.' },
   { id: 'signal', nameVi: 'Phân tử tín hiệu', nameEn: 'Signal molecule', ipa: '/ˈsɪɡnəl ˈmɒlɪkjuːl/', color: '#facc15', stages: [1, 2, 3], descVi: 'Chủ yếu là tín hiệu hoá học: amino acid, peptide, protein, nucleotide, hormone, thậm chí khí NO.', descEn: 'Mostly chemical signals: amino acids, peptides, proteins, nucleotides, hormones, even NO gas.' },
-  { id: 'receptor', nameVi: 'Thụ thể', nameEn: 'Receptor', ipa: '/rɪˈseptə/', color: '#22c55e', stages: [1, 2, 3], descVi: 'Protein trên màng hoặc trong tế bào chất; liên kết với tín hiệu phù hợp như chìa khoá với ổ khoá rồi thay đổi cấu hình, chuyển sang trạng thái hoạt động.', descEn: 'A protein that binds a matching signal like a lock and key, then changes shape and becomes active.' },
+  { id: 'receptor', nameVi: 'Thụ thể', nameEn: 'Receptor', ipa: '/rɪˈseptə/', color: '#22c55e', stages: [1, 2, 3], descVi: 'Protein xuyên màng (hoặc trong tế bào chất); liên kết với tín hiệu phù hợp như chìa khoá với ổ khoá rồi thay đổi cấu hình, chuyển sang trạng thái hoạt động.', descEn: 'A protein that binds a matching signal like a lock and key, then changes shape and becomes active.' },
   { id: 'relay', nameVi: 'Chuỗi protein truyền tin', nameEn: 'Relay molecules', ipa: '/ˈriːleɪ ˈmɒlɪkjuːlz/', color: '#38bdf8', stages: [2, 3], descVi: 'Thụ thể hoạt động lại hoạt hoá phân tử liền kề… cho tới phân tử đích cuối cùng – sự chuyển đổi tín hiệu trong tế bào.', descEn: 'The active receptor activates the next molecule, and so on, until the final target – signal transduction.' },
   { id: 'response', nameVi: 'Đáp ứng của tế bào', nameEn: 'Cellular response', ipa: '/ˈseljələ rɪˈspɒns/', color: '#f472b6', stages: [3], descVi: 'Đóng/mở gene (phiên mã, dịch mã), thay đổi chuyển hoá, hình dạng, vận động hoặc phân bào. Cùng một tín hiệu có thể gây đáp ứng khác nhau ở các tế bào khác nhau.', descEn: 'Turning genes on or off, changing metabolism, shape, movement or division; one signal can cause different responses.' },
   { id: 'membrane', nameVi: 'Màng tế bào đích', nameEn: 'Target cell membrane', ipa: '/ˈtɑːɡɪt sel ˈmembreɪn/', color: '#7dd3fc', stages: [1, 2, 3], descVi: 'Tế bào đích có thụ thể phù hợp mới tiếp nhận được tín hiệu.', descEn: 'Only a target cell with the right receptor can receive the signal.' },
@@ -26,6 +26,7 @@ const Cell: React.FC<{ p: V3; r?: number; c?: string }> = ({ p, r = 0.45, c = '#
 
 /** Phân tử truyền tin phát sáng theo nhịp */
 const Pulse: React.FC<{ p: V3; i: number; on: boolean }> = ({ p, i, on }) => {
+  const R = 0.17 + i * 0.045; // tín hiệu được khuếch đại dần
   const ref = useRef<THREE.MeshPhysicalMaterial>(null);
   useFrame(({ clock }) => {
     if (!ref.current) return;
@@ -35,7 +36,7 @@ const Pulse: React.FC<{ p: V3; i: number; on: boolean }> = ({ p, i, on }) => {
   return (
     <group position={p}>
       <mesh>
-        <sphereGeometry args={[0.21, 28, 20]} />
+        <sphereGeometry args={[R, 28, 20]} />
         <meshPhysicalMaterial
           ref={ref}
           color="#38bdf8"
@@ -46,7 +47,7 @@ const Pulse: React.FC<{ p: V3; i: number; on: boolean }> = ({ p, i, on }) => {
       </mesh>
       {on && (
         <mesh>
-          <sphereGeometry args={[0.28, 16, 12]} />
+          <sphereGeometry args={[R + 0.09, 16, 12]} />
           <meshBasicMaterial color="#38bdf8" transparent opacity={0.22} depthWrite={false} />
         </mesh>
       )}
@@ -54,7 +55,7 @@ const Pulse: React.FC<{ p: V3; i: number; on: boolean }> = ({ p, i, on }) => {
   );
 };
 
-const RELAY: V3[] = [[0.1, 0.55, 0], [-0.25, 0.0, 0.1], [0.2, -0.5, 0], [-0.1, -1.0, 0.1]];
+const RELAY: V3[] = [[0.15, 0.35, 0], [-0.3, -0.15, 0.1], [0.25, -0.65, 0], [-0.1, -1.1, 0.1]];
 
 const Scene: ModelDef['Scene'] = ({ stage }) => {
   const overview = stage === 0;
@@ -102,19 +103,38 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       {/* Truyền tin trong tế bào */}
       <Damp s={overview ? 0 : 1}>
         <Part id="membrane">
-          <mesh position={[0, -1.6, 0]} rotation={[0, 0, 0]}>
-            <sphereGeometry args={[3.2, 48, 24, 0, Math.PI * 2, 0, 0.75]} />
-            <M c="#7dd3fc" o={0.3} side={THREE.DoubleSide} />
-          </mesh>
+          {/* Lớp kép phospholipid ngang qua khung */}
+          {Array.from({ length: 17 }).map((_, i) => {
+            const x = -3.2 + i * 0.4;
+            if (Math.abs(x) < 0.45) return null;
+            return (
+              <group key={i}>
+                <Ball p={[x, 1.78, 0]} r={0.15} c="#38bdf8" seg={10} />
+                <Ball p={[x, 1.22, 0]} r={0.15} c="#38bdf8" seg={10} />
+                <Rod a={[x - 0.04, 1.66, 0]} b={[x - 0.04, 1.36, 0]} r={0.022} c="#fde68a" />
+                <Rod a={[x + 0.04, 1.66, 0]} b={[x + 0.04, 1.36, 0]} r={0.022} c="#fde68a" />
+              </group>
+            );
+          })}
+          <Tag show p={[-2.5, 2.25, 0]} tone="sky">Ngoài tế bào</Tag>
+          <Tag show p={[-2.5, 0.75, 0]} tone="slate">Tế bào chất</Tag>
         </Part>
-        <group position={[0, 1.6, 0]}>
+        <group position={[0, 1.5, 0]}>
           <Part id="receptor">
-            <Cyl p={[0, -0.25, 0]} rt={0.14} h={0.9} c="#22c55e" />
-            <Rod a={[0, 0.15, 0]} b={[-0.3, 0.55, 0]} r={0.09} c="#22c55e" />
-            <Rod a={[0, 0.15, 0]} b={[0.3, 0.55, 0]} r={0.09} c="#22c55e" />
+            {/* Protein thụ thể xuyên màng: bó xoắn alpha xuyên lớp kép, túi gắn tín hiệu ngoài màng, đuôi trong tế bào chất */}
+            {Array.from({ length: 7 }).map((_, i) => {
+              const a = (i / 7) * Math.PI * 2;
+              return <Cyl key={i} p={[Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2]} rt={0.085} h={0.95} c={i % 2 ? '#16a34a' : '#22c55e'} />;
+            })}
+            <mesh position={[0, 0.52, 0]} rotation={[Math.PI, 0, 0]}>
+              <sphereGeometry args={[0.3, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+              <M c="#15803d" side={THREE.DoubleSide} />
+            </mesh>
+            <Tube pts={[[0.1, -0.45, 0], [0.3, -0.75, 0.05], [0.12, -1.0, 0]]} r={0.055} c="#4ade80" />
+            <Ball p={[0.12, -1.02, 0]} r={0.09} c="#bbf7d0" />
           </Part>
           <Part id="signal">
-            <Damp to={docked ? [0, 0.45, 0] : [1.6, 1.6, 0]}>
+            <Damp to={docked ? [0, 0.62, 0] : [1.6, 1.6, 0]}>
               <Bob amp={docked ? 0 : 0.1}>
                 <mesh>
                   <octahedronGeometry args={[0.2]} />
@@ -133,7 +153,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           ))}
         </Part>
         <Part id="response">
-          <group position={[0, -2.0, 0]}>
+          <group position={[0, -1.82, 0]}>
             <Ball r={0.65} c="#6366f1" o={0.6} />
             <Bob amp={0.05} speed={4}>
               <Tube pts={[[-0.3, 0, 0.3], [-0.1, 0.15, 0.4], [0.1, -0.1, 0.35], [0.3, 0.05, 0.3]]} r={0.05} c="#f472b6" />
@@ -144,18 +164,18 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       </Damp>
 
       <Tag show={stage === 1} p={[1.4, 2.7, 0]} tone="amber">1. Tiếp nhận · Reception</Tag>
-      <Tag show={stage === 2} p={[1.3, 0.1, 0]} tone="sky">2. Truyền tín hiệu · Transduction</Tag>
+      <Tag show={stage === 2} p={[1.5, 0.1, 0]} tone="sky">2. Truyền tín hiệu · khuếch đại dần</Tag>
       <Tag show={stage === 3} p={[1.4, -1.5, 0]} tone="rose">3. Đáp ứng · Response</Tag>
 
       <Label id="direct" p={[-3.1, 1.6, 0]} />
       <Label id="paracrine" p={[-0.6, 1.75, 0]} />
       <Label id="endocrine" p={[1.9, 1.85, 0]} />
       <Label id="synapse" p={[-1.0, -0.65, 0]} />
-      <Label id="signal" p={docked ? [-0.7, 2.2, 0] : [1.6, 3.6, 0]} />
-      <Label id="receptor" p={[-0.9, 1.6, 0.2]} />
+      <Label id="signal" p={docked ? [-0.85, 2.45, 0] : [1.6, 3.6, 0]} />
+      <Label id="receptor" p={[1.05, 1.5, 0.2]} anchor={[0.28, 1.5, 0]} />
       <Label id="relay" p={[-1.0, -0.2, 0.2]} />
-      <Label id="response" p={[-1.1, -2.2, 0.2]} />
-      <Label id="membrane" p={[2.4, 1.05, 0]} />
+      <Label id="response" p={[-1.25, -2.0, 0.2]} />
+      <Label id="membrane" p={[2.55, 2.3, 0]} anchor={[2.4, 1.8, 0]} />
     </group>
   );
 };
@@ -173,7 +193,7 @@ const def: ModelDef = {
     { titleVi: 'Đáp ứng', titleEn: 'Response', descVi: 'Tế bào phát tín hiệu điều khiển phiên mã, dịch mã hoặc điều hoà hoạt động của tế bào.', descEn: 'The cell controls transcription, translation or other activities.' },
   ],
   Scene,
-  camera: [0, 0.6, 8],
+  camera: [0, 0.15, 9.7],
   autoRotate: false,
 };
 export default def;
