@@ -6,7 +6,7 @@ import { ModelDef, Part, Label, M, Ball, Tube, Ring, Spin } from '../engine';
 const parts: ModelDef['parts'] = [
   { id: 'flagellum', nameVi: 'Roi', nameEn: 'Flagellum', ipa: '/fləˈdʒeləm/', color: '#f59e0b', descVi: 'Cấu tạo từ bó sợi protein, là cơ quan vận động của tế bào; vi khuẩn có thể có một hoặc vài roi.', descEn: 'A bundle of protein fibres that moves the cell. A bacterium may have one or several flagella.' },
   { id: 'pili', nameVi: 'Lông', nameEn: 'Pili', ipa: '/ˈpaɪlaɪ/', color: '#fde047', descVi: 'Ngắn hơn nhưng nhiều hơn roi; giúp vi khuẩn bám dính, tiếp hợp hoặc bám vào bề mặt tế bào sinh vật khác.', descEn: 'Shorter and more numerous than flagella; they help bacteria attach to surfaces and to each other.' },
-  { id: 'capsule', nameVi: 'Màng ngoài (vỏ nhầy)', nameEn: 'Outer layer', ipa: '/ˈaʊtə ˈleɪə/', color: '#a78bfa', descVi: 'Ở một số vi khuẩn, bao phủ thành tế bào, cấu tạo chủ yếu từ lipopolysaccharide; giúp vi khuẩn gây bệnh tránh tế bào bạch cầu.', descEn: 'In some bacteria it covers the cell wall; made mainly of lipopolysaccharide; protects pathogens from white blood cells.' },
+  { id: 'capsule', nameVi: 'Vỏ nhầy', nameEn: 'Capsule', ipa: '/ˈkæpsjuːl/', color: '#a78bfa', descVi: 'Lớp vỏ nhầy bao ngoài thành tế bào ở một số vi khuẩn, cấu tạo chủ yếu từ polysaccharide; giúp vi khuẩn bám dính và tránh bị tế bào bạch cầu tiêu diệt. (Màng ngoài là cấu trúc khác, chỉ có ở vi khuẩn Gram âm.)', descEn: 'A slimy capsule outside the cell wall in some bacteria, made mainly of polysaccharide; it helps attachment and protects against white blood cells.' },
   { id: 'wall', nameVi: 'Thành tế bào', nameEn: 'Cell wall', ipa: '/sel wɔːl/', color: '#22c55e', descVi: 'Dày 10–20 nm, cấu tạo bởi peptidoglycan; giữ ổn định hình dạng và bảo vệ tế bào. Gram dương thành dày, Gram âm thành mỏng.', descEn: '10–20 nm thick, made of peptidoglycan; keeps the cell shape and protects it.' },
   { id: 'membrane', nameVi: 'Màng tế bào', nameEn: 'Plasma membrane', ipa: '/ˈplæzmə ˈmembreɪn/', color: '#38bdf8', descVi: 'Lớp kép phospholipid và protein; trao đổi chất có chọn lọc, nơi diễn ra chuyển hoá vật chất và năng lượng.', descEn: 'A phospholipid bilayer with proteins; it controls exchange and is a site of energy metabolism.' },
   { id: 'cytoplasm', nameVi: 'Tế bào chất', nameEn: 'Cytoplasm', ipa: '/ˈsaɪtəʊplæzəm/', color: '#93c5fd', descVi: 'Bào tương dạng keo lỏng (chủ yếu là nước, chất hữu cơ, vô cơ), có hạt dự trữ và ribosome; nơi diễn ra phản ứng hoá sinh.', descEn: 'A jelly-like fluid with storage granules and ribosomes, where biochemical reactions take place.' },
@@ -31,7 +31,7 @@ const Flagellum: React.FC = () => {
   const pts = useMemo(() => {
     const a: [number, number, number][] = [];
     for (let i = 0; i <= 40; i++) {
-      const x = 2.15 + i * 0.07;
+      const x = 2.05 + i * 0.055;
       a.push([x, Math.sin(i * 0.5) * 0.18, Math.cos(i * 0.5) * 0.18]);
     }
     return a;
@@ -55,14 +55,20 @@ const Scene: ModelDef['Scene'] = () => {
       }),
     []
   );
-  const dnaPts = useMemo(() => {
+  // Vùng nhân: một phân tử DNA vòng cuộn xoắn thành khối lớn chiếm phần đáng kể tế bào
+  const dnaLoops = useMemo(() => Array.from({ length: 7 }, (_, k) => {
     const a: [number, number, number][] = [];
-    for (let i = 0; i < 26; i++) {
-      const t = (i / 26) * Math.PI * 2;
-      a.push([Math.cos(t) * 0.9 + Math.sin(t * 5) * 0.2, Math.sin(t * 3) * 0.25, Math.sin(t) * 0.45 + Math.cos(t * 4) * 0.12]);
+    const cx = -0.7 + k * 0.23;
+    for (let i = 0; i < 30; i++) {
+      const t = (i / 30) * Math.PI * 2;
+      a.push([
+        cx + Math.cos(t) * (0.55 - k * 0.03) + Math.sin(t * 4 + k) * 0.13,
+        Math.sin(t) * 0.52 + Math.cos(t * 3 + k * 2) * 0.1,
+        Math.sin(t * 2 + k) * 0.34,
+      ]);
     }
     return a;
-  }, []);
+  }), []);
   return (
     <group rotation={[0.2, -0.4, 0]}>
       <Part id="capsule">
@@ -87,8 +93,10 @@ const Scene: ModelDef['Scene'] = () => {
         </mesh>
       </Part>
       <Part id="nucleoid">
-        <Spin speed={0.15}>
-          <Tube pts={dnaPts} r={0.04} c="#ef4444" closed />
+        <Spin speed={0.12}>
+          {dnaLoops.map((pts, k) => (
+            <Tube key={k} pts={pts} r={0.045} c={k % 2 ? '#f87171' : '#ef4444'} closed />
+          ))}
         </Spin>
       </Part>
       <Part id="plasmid">
@@ -113,7 +121,7 @@ const Scene: ModelDef['Scene'] = () => {
         <Flagellum />
       </Part>
 
-      <Label id="flagellum" p={[4.3, 0.4, 0]} />
+      <Label id="flagellum" p={[3.55, 0.75, 0]} anchor={[3.1, 0.15, 0]} />
       <Label id="pili" p={[-0.5, 1.55, 0]} />
       <Label id="capsule" p={[-2.6, 1.15, 0.2]} />
       <Label id="wall" p={[-2.3, -1.15, 0.4]} />
@@ -133,6 +141,6 @@ const def: ModelDef = {
   source: 'SGK Sinh học 10 KNTT – Bài 7, tr. 44–47',
   parts,
   Scene,
-  camera: [0, 2, 7.5],
+  camera: [0.55, 1.8, 9.2],
 };
 export default def;

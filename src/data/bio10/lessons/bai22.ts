@@ -39,7 +39,7 @@ export const bai22: LessonPack = {
       heading: 'Ứng dụng của công nghệ vi sinh vật',
       bulletPoints: [
         'Nông nghiệp: cố định N₂, chuyển lân khó tiêu thành dễ tiêu, phân giải mùn → phân bón vi sinh; thuốc trừ sâu vi sinh.',
-        'Chế biến thực phẩm: bánh mì, bia, rượu (nấm men Saccharomyces cerevisiae – lên men ethanol); sữa chua, pho mát (vi khuẩn lactic); nước tương, xì dầu, nước mắm (nấm mốc tương Aspergillus oryzae…).',
+        'Chế biến thực phẩm: bánh mì, bia, rượu (nấm men Saccharomyces cerevisiae – lên men ethanol); sữa chua, pho mát (vi khuẩn lactic); nước tương, xì dầu (nấm mốc tương Aspergillus oryzae); nước mắm (lên men cá với muối nhờ enzyme trong ruột cá và vi khuẩn ưa mặn).',
         'Y dược: kháng sinh, vaccine, amino acid, protein đơn bào, hormone, probiotics; insulin, hormone sinh trưởng, interferon từ vi sinh vật tái tổ hợp; chẩn đoán bằng PCR.',
         'Xử lí chất thải: bể hiếu khí, thiếu khí, kị khí; vi khuẩn "ăn" dầu Alcanivorax borkumensis; Archaea sinh methane tạo biogas; enzyme amylase, lipase, protease trong bột giặt sinh học, thuộc da.',
       ],

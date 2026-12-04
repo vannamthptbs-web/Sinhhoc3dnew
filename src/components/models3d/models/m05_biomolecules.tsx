@@ -20,7 +20,7 @@ const parts: ModelDef['parts'] = [
   { id: 'amino_acid', nameVi: 'Amino acid', nameEn: 'Amino acid', ipa: '/əˌmiːnəʊ ˈæsɪd/', color: '#22d3ee', stages: S.prot, descVi: 'Carbon trung tâm liên kết với nhóm amino (–NH₂), nhóm carboxyl (–COOH), nguyên tử H và nhóm R. Có 20 loại, 9 loại không thay thế.', descEn: 'A central carbon with an amino group, a carboxyl group, an H atom and an R group. There are 20 kinds.' },
   { id: 'peptide', nameVi: 'Liên kết peptide', nameEn: 'Peptide bond', ipa: '/ˈpeptaɪd bɒnd/', color: '#f8fafc', stages: S.prot, descVi: 'Liên kết cộng hoá trị nối hai amino acid (loại một phân tử nước) → chuỗi polypeptide.', descEn: 'A covalent bond joining two amino acids (removing water) to form a polypeptide.' },
   { id: 'primary', nameVi: 'Cấu trúc bậc 1', nameEn: 'Primary structure', ipa: '/ˈpraɪməri ˈstrʌktʃə/', color: '#60a5fa', stages: S.prot, descVi: 'Trình tự các amino acid trong chuỗi polypeptide.', descEn: 'The sequence of amino acids in the polypeptide chain.' },
-  { id: 'secondary', nameVi: 'Cấu trúc bậc 2', nameEn: 'Secondary structure', ipa: '/ˈsekəndri ˈstrʌktʃə/', color: '#a78bfa', stages: S.prot, descVi: 'Chuỗi polypeptide cuộn xoắn (xoắn α) hoặc gấp nếp.', descEn: 'The chain coils (α-helix) or folds into sheets.' },
+  { id: 'secondary', nameVi: 'Cấu trúc bậc 2', nameEn: 'Secondary structure', ipa: '/ˈsekəndri ˈstrʌktʃə/', color: '#a78bfa', stages: S.prot, descVi: 'Chuỗi polypeptide cuộn thành xoắn α hoặc gấp thành phiến gấp β, được giữ bởi liên kết hydrogen giữa các nhóm –CO và –NH.', descEn: 'The chain coils into an α-helix or folds into a β-pleated sheet, held by hydrogen bonds.' },
   { id: 'tertiary', nameVi: 'Cấu trúc bậc 3', nameEn: 'Tertiary structure', ipa: '/ˈtɜːʃəri ˈstrʌktʃə/', color: '#f472b6', stages: S.prot, descVi: 'Cấu trúc không gian ba chiều đặc trưng do tương tác giữa các nhóm R; được duy trì bởi liên kết yếu, disulphide, ion.', descEn: 'A specific 3D shape from interactions between R groups, held by weak bonds, disulphide and ionic bonds.' },
   { id: 'quaternary', nameVi: 'Cấu trúc bậc 4', nameEn: 'Quaternary structure', ipa: '/kwəˈtɜːnəri ˈstrʌktʃə/', color: '#fb7185', stages: S.prot, descVi: 'Hai hay nhiều chuỗi polypeptide liên kết với nhau. Khi pH, nhiệt độ thay đổi, protein bị biến tính, mất chức năng.', descEn: 'Two or more polypeptide chains joined together. Changes in pH or temperature cause denaturation.' },
   // Nucleic acid
@@ -109,7 +109,11 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           </Part>
           <Part id="fatty_acid">
             {[0.4, 0, -0.4].map((y, k) => (
-              <Tube key={k} pts={Array.from({ length: 9 }, (_, i) => [0.2 + i * 0.2, y + (i % 2 ? 0.07 : -0.07) - (k === 2 && i > 4 ? (i - 4) * 0.12 : 0), 0] as V3)} r={0.05} c="#fde047" />
+              <group key={k}>
+                {/* Cầu nối ester glycerol–acid béo */}
+                <Ball p={[0.17, y, 0]} r={0.075} c="#ef4444" seg={12} />
+                <Tube pts={Array.from({ length: 9 }, (_, i) => [0.22 + i * 0.19, y + (i % 2 ? 0.07 : -0.07) - (k === 2 && i > 4 ? (i - 4) * 0.13 : 0), 0] as V3)} r={0.05} c="#fde047" />
+              </group>
             ))}
           </Part>
         </group>
@@ -126,14 +130,45 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             )}
           </Part>
         </group>
-        <group position={[2.9, 0, 0]}>
+        <group position={[2.75, 0, 0]}>
           <Part id="steroid">
-            <Spin speed={0.4}>
-              <Hex p={[-0.33, -0.2, 0]} c="#c084fc" r={0.22} rot={[Math.PI / 2, 0, 0]} />
-              <Hex p={[0.05, 0, 0]} c="#c084fc" r={0.22} rot={[Math.PI / 2, 0, 0]} />
-              <Hex p={[0.43, -0.2, 0]} c="#c084fc" r={0.22} rot={[Math.PI / 2, 0, 0]} />
-              <Cyl p={[0.78, 0.02, 0]} rt={0.18} h={0.07} c="#a855f7" seg={5} rot={[Math.PI / 2, 0, 0]} />
-            </Spin>
+            {/* Steroid: 4 vòng carbon dính nhau – 3 vòng 6 cạnh + 1 vòng 5 cạnh,
+                vẽ dạng khung vòng với nguyên tử carbon ở các đỉnh, chung cạnh với nhau */}
+            <group rotation={[0.15, -0.25, 0]}>
+              {(() => {
+                const R6 = 0.34;
+                const ringPts = (cx: number, cy: number, r: number, n: number, a0: number): V3[] =>
+                  Array.from({ length: n }, (_, i) => [cx + Math.cos(a0 + (i / n) * Math.PI * 2) * r, cy + Math.sin(a0 + (i / n) * Math.PI * 2) * r, 0] as V3);
+                // 3 vòng 6 cạnh xếp so le, chung cạnh đứng; vòng 5 cạnh gắn vào vòng thứ ba
+                const rings = [
+                  ringPts(-0.62, 0, R6, 6, 0),
+                  ringPts(-0.11, 0.295, R6, 6, 0),
+                  ringPts(0.4, 0, R6, 6, 0),
+                  ringPts(0.86, 0.1, 0.27, 5, Math.PI),
+                ];
+                const seen = new Set<string>();
+                return (
+                  <>
+                    {rings.map((pts, ri) => (
+                      <group key={ri}>
+                        {pts.map((p, i) => {
+                          const q = pts[(i + 1) % pts.length];
+                          const key = [p, q].map(v => v.map(x => x.toFixed(2)).join(',')).sort().join('|');
+                          if (seen.has(key)) return null;
+                          seen.add(key);
+                          return <Rod key={i} a={p} b={q} r={0.035} c={ri === 3 ? '#a855f7' : '#c084fc'} />;
+                        })}
+                        {pts.map((p, i) => <Ball key={`c${i}`} p={p} r={0.055} c="#7e22ce" seg={10} />)}
+                      </group>
+                    ))}
+                    {/* Nhóm –OH của cholesterol + đuôi hydrocarbon */}
+                    <Ball p={[-1.02, 0.28, 0]} r={0.08} c="#ef4444" seg={12} />
+                    <Ball p={[-1.14, 0.42, 0]} r={0.05} c="#f8fafc" seg={10} />
+                    <Tube pts={[[1.08, 0.28, 0], [1.3, 0.45, 0], [1.48, 0.32, 0]]} r={0.035} c="#c084fc" />
+                  </>
+                );
+              })()}
+            </group>
           </Part>
         </group>
       </Damp>
@@ -161,9 +196,35 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             {prim.slice(0, -1).map((p, i) => <Rod key={i} a={p} b={prim[i + 1]} r={0.03} c="#f8fafc" />)}
           </Part>
         </group>
-        <group position={[-0.6, 0, 0]}>
+        <group position={[-0.85, 0, 0]}>
           <Part id="secondary">
+            {/* Xoắn α */}
             <Spin speed={0.5}><Tube pts={helix} r={0.06} c="#a78bfa" /></Spin>
+          </Part>
+        </group>
+        <group position={[0.05, 0, 0]}>
+          <Part id="secondary">
+            {/* Phiến gấp β: các sợi zigzag song song nối bằng liên kết hydrogen */}
+            {[-0.28, 0, 0.28].map((x, k) => (
+              <group key={k}>
+                <Tube
+                  pts={Array.from({ length: 9 }, (_, i) => [x + (i % 2 ? 0.09 : -0.09), -0.85 + i * 0.21, 0] as V3)}
+                  r={0.045}
+                  c="#38bdf8"
+                />
+                {/* Mũi tên chỉ chiều sợi β */}
+                <mesh position={[x, 0.95, 0]}>
+                  <coneGeometry args={[0.09, 0.22, 12]} />
+                  <meshStandardMaterial color="#38bdf8" />
+                </mesh>
+              </group>
+            ))}
+            {Array.from({ length: 6 }).map((_, i) => (
+              <group key={i}>
+                <Rod a={[-0.2, -0.7 + i * 0.28, 0]} b={[-0.08, -0.7 + i * 0.28, 0]} r={0.014} c="#e0f2fe" />
+                <Rod a={[0.08, -0.7 + i * 0.28, 0]} b={[0.2, -0.7 + i * 0.28, 0]} r={0.014} c="#e0f2fe" />
+              </group>
+            ))}
           </Part>
         </group>
         <group position={[1.1, 0, 0]}>

@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Spin, Bob, Tag, Flow, Cyl } from '../engine';
 
@@ -10,7 +11,7 @@ const INF = [2];
 const parts: ModelDef['parts'] = [
   { id: 'hiv_env', nameVi: 'Vỏ ngoài (HIV)', nameEn: 'Envelope (HIV)', ipa: '/ˈenvələʊp/', color: '#a78bfa', stages: HIV, descVi: 'Phospholipid kép bên ngoài capsid, có các gai glycoprotein.', descEn: 'A phospholipid bilayer outside the capsid, with glycoprotein spikes.' },
   { id: 'hiv_gp', nameVi: 'Gai glycoprotein (HIV)', nameEn: 'Glycoprotein spikes (HIV)', ipa: '/ˌɡlaɪkəʊˈprəʊtiːn spaɪks/', color: '#facc15', stages: [0, 2], descVi: 'Giúp HIV liên kết với thụ thể đặc hiệu trên tế bào bạch cầu của hệ miễn dịch (T4, đại thực bào) để xâm nhập.', descEn: 'They bind specific receptors on white blood cells (T4 cells, macrophages) so HIV can enter.' },
-  { id: 'hiv_capsid', nameVi: 'Vỏ capsid (HIV)', nameEn: 'Capsid (HIV)', ipa: '/ˈkæpsɪd/', color: '#38bdf8', stages: HIV, descVi: 'Bên trong chứa 2 phân tử RNA và các enzyme.', descEn: 'Holds two RNA molecules and enzymes.' },
+  { id: 'hiv_capsid', nameVi: 'Vỏ capsid (HIV)', nameEn: 'Capsid (HIV)', ipa: '/ˈkæpsɪd/', color: '#38bdf8', stages: HIV, descVi: 'Capsid HIV có hình nón, bên trong chứa 2 phân tử RNA và các enzyme.', descEn: 'Holds two RNA molecules and enzymes.' },
   { id: 'hiv_rna', nameVi: '2 phân tử RNA', nameEn: 'Two RNA molecules', ipa: '/tuː ˌɑːr en ˈeɪ ˈmɒlɪkjuːlz/', color: '#ef4444', stages: HIV, descVi: 'HIV có vật chất di truyền là RNA; khi nhân lên tạo rất nhiều biến thể mới.', descEn: 'HIV’s genetic material is RNA; it produces many new variants as it multiplies.' },
   { id: 'rt', nameVi: 'Enzyme phiên mã ngược', nameEn: 'Reverse transcriptase', ipa: '/rɪˈvɜːs trænˈskrɪpteɪz/', color: '#f97316', stages: HIV, descVi: 'Tổng hợp DNA từ mạch khuôn RNA. Một số thuốc ức chế enzyme và protein của HIV.', descEn: 'Makes DNA from an RNA template; some drugs block HIV enzymes.' },
   { id: 'integrase', nameVi: 'Enzyme integrase', nameEn: 'Integrase', ipa: '/ˈɪntɪɡreɪz/', color: '#22c55e', stages: HIV, descVi: 'Giúp tích hợp hệ gene virus vào hệ gene tế bào chủ – vì vậy chưa thể loại bỏ HIV khỏi tế bào.', descEn: 'Inserts the viral genome into the host genome, which is why HIV cannot be removed from cells.' },
@@ -78,6 +79,92 @@ const FluSpikes: React.FC<{ kind: 'H' | 'N' }> = ({ kind }) => {
   );
 };
 
+/** Một đoạn RNA của virus cúm: sợi xoắn nucleocapsid riêng, độ dài khác nhau */
+const FluRnaSegment: React.FC<{ p: V3; len: number; tilt: number; c: string }> = ({ p, len, tilt, c }) => {
+  const pts = useMemo(() => Array.from({ length: 26 }, (_, i) => {
+    const t = i / 25;
+    const a = t * Math.PI * 5;
+    return [Math.cos(a) * 0.07, -len / 2 + t * len, Math.sin(a) * 0.07] as V3;
+  }), [len]);
+  return (
+    <group position={p} rotation={[tilt, 0, tilt * 0.7]}>
+      <Tube pts={pts} r={0.032} c={c} seg={64} />
+      {/* Hạt nucleoprotein bọc dọc đoạn RNA */}
+      {pts.filter((_, i) => i % 3 === 0).map((q, i) => (
+        <Ball key={i} p={q} r={0.045} c="#fca5a5" seg={8} />
+      ))}
+    </group>
+  );
+};
+
+/** HIV bám thụ thể -> dung hợp vỏ ngoài với màng -> đưa lõi capsid vào trong tế bào (vòng lặp) */
+const InfectingHiv: React.FC<{ active: boolean }> = ({ active }) => {
+  const [phase, setPhase] = React.useState(0);
+  const phaseRef = useRef(0);
+  const hiv = useRef<THREE.Group>(null);
+  const env = useRef<THREE.Group>(null);
+  const core = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const t = (clock.getElapsedTime() % 7) / 7; // chu trình 7 giây
+    const ph = t < 0.3 ? 0 : t < 0.55 ? 1 : 2;
+    if (ph !== phaseRef.current) { phaseRef.current = ph; setPhase(ph); }
+    const g = hiv.current, e = env.current, c = core.current;
+    if (!g || !e || !c) return;
+    const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+    const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
+    const ease = (u: number) => u * u * (3 - 2 * u);
+    // Điểm bám: đầu thụ thể ở góc 0,7 rad trên màng tế bào T4 (tâm [-0.8,-0.2], r=1.5)
+    const bind: V3 = [0.72, 1.02, 0.2];
+    if (t < 0.3) {
+      // 1) Tiến lại gần và bám thụ thể bằng gai glycoprotein
+      const u = ease(clamp01(t / 0.3));
+      g.position.set(lerp(2.7, bind[0], u), lerp(1.5, bind[1], u), 0.2);
+      e.scale.setScalar(1);
+      c.position.set(0, 0, 0);
+      c.scale.setScalar(1);
+    } else if (t < 0.55) {
+      // 2) Vỏ ngoài dung hợp với màng tế bào: vỏ dẹt dần, hoà vào màng
+      const u = ease(clamp01((t - 0.3) / 0.25));
+      g.position.set(bind[0], bind[1], 0.2);
+      e.scale.set(1 + u * 0.5, 1 - u * 0.75, 1 + u * 0.5);
+      c.position.set(0, 0, 0);
+    } else if (t < 0.85) {
+      // 3) Lõi capsid (hình nón, chứa RNA) đi vào trong tế bào, hướng về nhân
+      const u = ease(clamp01((t - 0.55) / 0.3));
+      g.position.set(bind[0], bind[1], 0.2);
+      e.scale.set(1.5, 0.25, 1.5);
+      c.position.set(lerp(0, -1.15, u), lerp(0, -0.95, u), 0);
+      c.rotation.z = lerp(0.4, 1.1, u);
+    } else {
+      // 4) Lõi tới gần nhân rồi vòng lặp lại
+      const u = clamp01((t - 0.85) / 0.15);
+      c.scale.setScalar(1 - u * 0.4);
+      e.scale.setScalar(Math.max(0.01, 1 - u));
+      if (u > 0.9) { g.position.set(2.7, 1.5, 0.2); c.position.set(0, 0, 0); c.rotation.z = 0.4; }
+    }
+  });
+  return (
+    <>
+    <Tag show={active} p={[1.9, -2.05, 0.2]} tone="rose">{['1 · HIV bám thụ thể đặc hiệu', '2 · Vỏ ngoài dung hợp với màng tế bào', '3 · Lõi capsid vào trong, hướng về nhân'][phase]}</Tag>
+    <group ref={hiv} position={[2.7, 1.5, 0.2]}>
+      <group ref={env}>
+        <Ball r={0.38} c="#a78bfa" o={0.75} />
+        <Part id="hiv_gp"><Spikes n={16} r={0.38} c="#facc15" seed={1.3} /></Part>
+      </group>
+      <group ref={core} rotation={[0, 0, 0.4]}>
+        {/* Lõi capsid hình nón chứa 2 RNA */}
+        <mesh>
+          <coneGeometry args={[0.17, 0.5, 20, 1, true]} />
+          <M c="#38bdf8" o={0.6} side={THREE.DoubleSide} />
+        </mesh>
+        <Tube pts={[[-0.03, -0.16, 0], [0.02, 0, 0.02], [-0.02, 0.14, 0]]} r={0.02} c="#ef4444" />
+        <Tube pts={[[0.05, -0.16, 0.02], [0.08, 0, -0.02], [0.04, 0.13, 0.02]]} r={0.02} c="#dc2626" />
+      </group>
+    </group>
+    </>
+  );
+};
+
 const Scene: ModelDef['Scene'] = ({ stage }) => (
   <group>
     {/* HIV */}
@@ -86,7 +173,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
         <Part id="hiv_env">
           <mesh rotation={[0, 0.5, 0]}>
             <sphereGeometry args={[1.4, 40, 28, 0.4, Math.PI * 2 - 1.3]} />
-            <M c="#a78bfa" o={0.55} side={THREE.DoubleSide} />
+            <M c="#a78bfa" o={0.32} side={THREE.DoubleSide} />
           </mesh>
         </Part>
         <Part id="hiv_gp">
@@ -94,15 +181,34 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
         </Part>
       </Spin>
       <Part id="hiv_capsid">
-        <mesh rotation={[0, 0, 0.5]}>
-          <coneGeometry args={[0.55, 1.5, 24, 1, true]} />
-          <M c="#38bdf8" o={0.55} side={THREE.DoubleSide} />
-        </mesh>
+        {/* Capsid HIV hình nón (đầu nhọn hướng xuống), đáy nón có vành rõ */}
+        <group rotation={[0, 0, 0.35]}>
+          <mesh rotation={[Math.PI, 0, 0]}>
+            <coneGeometry args={[0.62, 1.7, 32, 1, true]} />
+            <M c="#0ea5e9" o={0.62} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[0, 0.85, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.62, 0.035, 12, 40]} />
+            <M c="#0284c7" o={0.9} />
+          </mesh>
+        </group>
       </Part>
       <Part id="hiv_rna">
-        <group rotation={[0, 0, 0.5]}>
-          <Tube pts={[[-0.06, -0.5, 0], [0.05, -0.2, 0.05], [-0.05, 0.1, 0], [0.04, 0.4, -0.04]]} r={0.035} c="#ef4444" />
-          <Tube pts={[[0.1, -0.5, 0.05], [0.18, -0.2, 0], [0.08, 0.1, 0.06], [0.14, 0.38, 0]]} r={0.035} c="#dc2626" />
+        {/* 2 phân tử RNA xoắn nằm trong capsid nón */}
+        <group rotation={[0, 0, 0.35]}>
+          {[-0.13, 0.13].map((x, k) => (
+            <Tube
+              key={k}
+              pts={Array.from({ length: 22 }, (_, i) => {
+                const t = i / 21;
+                const a = t * Math.PI * 4 + k * 2;
+                return [x + Math.cos(a) * 0.07, -0.55 + t * 1.15, Math.sin(a) * 0.07] as V3;
+              })}
+              r={0.058}
+              c={k ? '#b91c1c' : '#ef4444'}
+              seg={64}
+            />
+          ))}
         </group>
       </Part>
       <Part id="rt">
@@ -123,21 +229,26 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
         <Part id="flu_env">
           <mesh rotation={[0, 0.5, 0]}>
             <sphereGeometry args={[1.1, 40, 28, 0.4, Math.PI * 2 - 1.2]} />
-            <M c="#c4b5fd" o={0.55} side={THREE.DoubleSide} />
+            <M c="#c4b5fd" o={0.3} side={THREE.DoubleSide} />
           </mesh>
         </Part>
         <Part id="flu_h"><FluSpikes kind="H" /></Part>
         <Part id="flu_n"><FluSpikes kind="N" /></Part>
       </Spin>
       <Part id="flu_rna">
-        {Array.from({ length: 8 }).map((_, i) => {
-          const a = (i / 8) * Math.PI * 2;
-          return (
-            <group key={i} position={[Math.cos(a) * 0.38, Math.sin(a) * 0.38, 0]} rotation={[0, 0, a]}>
-              <Tube pts={[[0, -0.2, 0], [0.05, -0.07, 0.04], [-0.05, 0.07, -0.04], [0, 0.2, 0]]} r={0.04} c="#ef4444" />
-            </group>
-          );
-        })}
+        {/* 8 đoạn RNA riêng biệt, mỗi đoạn là một sợi xoắn nucleocapsid độ dài khác nhau */}
+        {[
+          { p: [-0.42, 0.18, 0.1], len: 0.95, tilt: 0.35 },
+          { p: [-0.2, -0.05, -0.15], len: 1.1, tilt: -0.2 },
+          { p: [0.02, 0.22, 0.18], len: 0.85, tilt: 0.55 },
+          { p: [0.24, -0.12, -0.05], len: 1.0, tilt: -0.45 },
+          { p: [0.45, 0.15, 0.12], len: 0.7, tilt: 0.25 },
+          { p: [-0.35, -0.38, -0.1], len: 0.62, tilt: -0.6 },
+          { p: [0.05, -0.42, 0.15], len: 0.55, tilt: 0.15 },
+          { p: [0.4, -0.4, -0.18], len: 0.48, tilt: -0.3 },
+        ].map((s, i) => (
+          <FluRnaSegment key={i} p={s.p as V3} len={s.len} tilt={s.tilt} c={i % 2 ? '#dc2626' : '#ef4444'} />
+        ))}
       </Part>
     </Damp>
 
@@ -161,15 +272,16 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           })}
         </Part>
       </group>
-      {[[1.75, 1.35, 0.2], [2.5, 0.4, -0.2], [2.2, -1.3, 0.3]].map((p, i) => (
+      {[[2.5, -0.5, -0.3], [2.1, -1.5, 0.3]].map((p, i) => (
         <group key={i} position={p as V3}>
           <Bob amp={0.08} phase={i}>
-            <Ball r={0.35} c="#a78bfa" o={0.85} />
-            <Part id="hiv_gp"><Spikes n={14} r={0.35} c="#facc15" seed={1.3} /></Part>
+            <Ball r={0.32} c="#a78bfa" o={0.7} />
+            <Spikes n={12} r={0.32} c="#facc15" seed={1.3} />
           </Bob>
         </group>
       ))}
-      <Flow path={[[2.5, 0.4, -0.2], [1.6, 0.35, 0], [0.9, 0.3, 0.1], [0.3, 0.1, 0.1]]} n={3} c="#ef4444" r={0.06} speed={0.3} />
+      {/* HIV chính: bám thụ thể -> dung hợp vỏ -> lõi vào trong */}
+      <InfectingHiv active={stage === 2} />
     </Damp>
 
     <Tag show={stage === 2} p={[-0.8, -2.1, 0]} tone="rose">HIV lây qua: máu · tình dục không an toàn · mẹ sang con</Tag>

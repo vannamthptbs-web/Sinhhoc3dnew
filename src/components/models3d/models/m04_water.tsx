@@ -96,8 +96,29 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
   // tứ diện cho methane
   const tet: V3[] = [[0.6, 0.6, 0.6], [-0.6, -0.6, 0.6], [-0.6, 0.6, -0.6], [0.6, -0.6, -0.6]];
   const hex = (cx: number, cy: number, r: number): V3[] => Array.from({ length: 6 }, (_, i) => [cx + Math.cos((i * Math.PI) / 3) * r, cy + Math.sin((i * Math.PI) / 3) * r, 0]);
-  const iceHex = hex(-2.3, 0, 1.25);
-  const liquid: V3[] = [[1.8, 0.4, 0.2], [2.6, -0.2, -0.3], [2.1, -0.7, 0.4], [2.9, 0.6, 0.1], [1.6, -0.3, -0.5], [2.5, 0.1, 0.6]];
+  const iceHex = hex(-2.3, 0, 1.35);
+  // Mạng băng: mỗi phân tử xoay sao cho một H hướng thẳng về O của phân tử kề
+  // (liên kết hydrogen O–H···O), H còn lại hướng ra ngoài vòng.
+  const iceMols = iceHex.map((p, i) => {
+    const q = iceHex[(i + 1) % 6];
+    const dir = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    const hAng = Math.atan2(HY, HX); // hướng O->H phải trong hệ cục bộ
+    const rz = dir - hAng;
+    const hv = rotZ([HX * 0.55, HY * 0.55], rz);
+    const hPos: V3 = [p[0] + hv[0], p[1] + hv[1], 0];
+    const [a, b] = towards(hPos, q, 0.16, 0.26);
+    return { p, rz, a, b };
+  });
+  // Nước lỏng: các phân tử cách nhau đủ xa, không đâm xuyên vào nhau
+  const liquid: { p: V3; rot: V3 }[] = [
+    { p: [1.55, 0.75, 0], rot: [0.4, 0.2, 0.6] },
+    { p: [2.55, 0.85, -0.2], rot: [1.2, 0.5, 2.1] },
+    { p: [3.35, 0.1, 0.15], rot: [0.2, 1.1, 3.4] },
+    { p: [1.7, -0.35, 0.25], rot: [2.0, 0.3, 1.2] },
+    { p: [2.65, -0.45, -0.25], rot: [0.9, 2.2, 0.4] },
+    { p: [2.1, -1.25, 0.1], rot: [1.6, 0.8, 2.8] },
+    { p: [3.25, -1.05, -0.1], rot: [0.5, 1.7, 5.0] },
+  ];
   const chain: V3[] = [[-2.6, 1.2, 0], [-1.95, 1.55, 0], [-1.3, 1.2, 0], [-0.65, 1.55, 0]];
   const branch: V3[] = [[0.6, 1.2, 0], [1.25, 1.55, 0], [1.9, 1.2, 0], [1.25, 2.25, 0]];
   const ring = hex(1.0, -1.2, 0.65);
@@ -131,24 +152,21 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       {/* Bước 3: nước đá và nước lỏng */}
       <Damp s={stage === 2 ? 1 : 0}>
         <Part id="ice">
-          {iceHex.map((p, i) => (
-            <Water key={i} p={p} rot={[0, 0, (i * Math.PI) / 3 + Math.PI / 2]} s={0.55} />
+          {iceMols.map((m, i) => (
+            <Water key={i} p={m.p} rot={[0, 0, m.rz]} s={0.55} />
           ))}
         </Part>
         <Part id="hbond">
-          {iceHex.map((p, i) => {
-            const q = iceHex[(i + 1) % 6];
-            return <Dashes key={i} a={p} b={q} />;
-          })}
+          {iceMols.map((m, i) => (
+            <Dashes key={i} a={m.a} b={m.b} />
+          ))}
         </Part>
         <Part id="liquid">
-          <Spin speed={0.4} position={[2.25, 0, 0]}>
-            {liquid.map((p, i) => (
-              <Bob key={i} amp={0.12} speed={2 + i * 0.3} phase={i}>
-                <Water p={[p[0] - 2.25, p[1], p[2]]} rot={[i, i * 0.7, i * 1.3]} s={0.5} />
-              </Bob>
-            ))}
-          </Spin>
+          {liquid.map((m, i) => (
+            <Bob key={i} amp={0.05} speed={1.6 + i * 0.25} phase={i * 1.3}>
+              <Water p={m.p} rot={m.rot} s={0.5} />
+            </Bob>
+          ))}
         </Part>
       </Damp>
 
@@ -196,6 +214,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Tag show={stage === 0} p={[-0.2, 1.25, 0.6]} tone="rose">δ– (oxygen)</Tag>
       <Tag show={stage === 0} p={[0, -1.6, 0]} tone="sky">δ+ (hydrogen)</Tag>
       <Tag show={stage === 1} p={[0, -2.75, 0]} tone="amber">Tối đa 4 liên kết hydrogen · up to 4 H-bonds</Tag>
+      <Tag show={stage === 0} p={[1.15, 0.15, 0.6]} tone="amber">Góc H–O–H ≈ 104,5°</Tag>
       <Label id="oxygen" p={[0.95, 0.75, 0]} />
       <Label id="hydrogen" p={stage === 0 ? [1.6, -0.9, 0] : [1.1, -0.35, 0.3]} />
       <Label id="covalent" p={stage === 0 ? [-1.5, -0.3, 0] : [-2.0, 0.6, 0]} />
@@ -224,7 +243,7 @@ const def: ModelDef = {
     { titleVi: 'Carbon và bộ khung carbon', titleEn: 'Carbon and carbon skeletons', descVi: 'Carbon có 4 electron hoá trị, tạo 4 liên kết cộng hoá trị → khung carbon mạch thẳng, mạch nhánh, mạch vòng, nền tảng của các hợp chất hữu cơ.', descEn: 'Carbon forms four covalent bonds, building straight, branched and ring skeletons – the basis of organic compounds.' },
   ],
   Scene,
-  camera: [0, 0.8, 7.5],
+  camera: [0, 0.8, 8.6],
   autoRotate: false,
 };
 export default def;
