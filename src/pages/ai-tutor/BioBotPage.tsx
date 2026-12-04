@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { searchSgk, relatedTerms, pickGuideQuestion, lessonLabel } from '../../utils/sgkSearch';
+import { searchSgk, relatedTerms, pickGuideQuestion, relevantLines, lessonLabel } from '../../utils/sgkSearch';
 import type { McqTuple } from '../../data/bio10';
 import { Bot, Send, Sparkles, MessageSquare, Lightbulb, CheckCircle2, User } from 'lucide-react';
+
+const nowTime = () =>
+  new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 interface ChatMessage {
   id: string;
@@ -24,7 +27,7 @@ export const BioBotPage: React.FC = () => {
       sender: 'bot',
       text: `Xin chào ${user?.fullName || 'bạn'}! Mình là Bio-Bot – trợ lý học tập Sinh học lớp 10 của bạn.\n\nHiện tại mình đang ở chế độ [HƯỚNG DẪN TƯ DUY] (Guided Learning). Mình trả lời dựa trên nội dung 19 bài lý thuyết SGK Sinh học 10 (KNTT), có ghi số trang và thuật ngữ tiếng Anh. Ở chế độ này, mình sẽ hỏi lại bạn một câu gợi mở trước khi đưa lời giải. Bạn muốn ôn nội dung nào hôm nay?`,
       mode: 'guided',
-      timestamp: '14:00',
+      timestamp: nowTime(),
     },
   ]);
 
@@ -54,13 +57,17 @@ export const BioBotPage: React.FC = () => {
     const terms = relatedTerms(chunk);
     const termLine = terms.map(t => `${t[0]} ${t[2]} – ${t[1]}`).join('\n');
 
+    const lines = relevantLines(chunk, text, mode === 'guided' ? 3 : 5).join('\n');
     if (mode === 'guided') {
       const q = pickGuideQuestion(chunk.lesson, text);
+      if (!q) {
+        return `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học 10 (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`;
+      }
       setPendingQuiz({ q, label, pages: chunk.lesson.pages });
-      return `Câu hỏi của bạn thuộc ${label} – mục "${chunk.heading}" (${chunk.lesson.pages}).\n\nTrước khi xem lời giải, hãy thử trả lời câu hỏi gợi mở sau:\n\n❓ ${q[0]}\n${q[1].map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\n\n💡 Gợi ý: đọc lại mục "${chunk.heading}" trong SGK. Gõ A/B/C/D để kiểm tra, hoặc gõ "đáp án" để xem lời giải.\n\n🔤 English Biology:\n${termLine}`;
+      return `📘 ${label} – ${chunk.heading} (${chunk.lesson.pages})\n\n${lines}\n\nThử sức với câu hỏi liên quan:\n\n❓ ${q[0]}\n${q[1].map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\n\nGõ A/B/C/D để kiểm tra, hoặc gõ "đáp án" để xem lời giải.\n\n🔤 English Biology:\n${termLine}`;
     }
 
-    return `📘 ${label} – ${chunk.heading}\n\n${chunk.lines.slice(0, 6).join('\n')}\n\n📖 Nguồn: SGK Sinh học 10 (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`;
+    return `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học 10 (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`;
   };
 
   const handleSendMessage = (e: React.FormEvent) => {
@@ -72,7 +79,7 @@ export const BioBotPage: React.FC = () => {
       sender: 'user',
       text: inputText.trim(),
       mode,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: nowTime(),
     };
 
     setMessages(prev => [...prev, userMsg]);
@@ -88,7 +95,7 @@ export const BioBotPage: React.FC = () => {
           sender: 'bot',
           text: botResponse,
           mode,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          timestamp: nowTime(),
         },
       ]);
       setIsTyping(false);

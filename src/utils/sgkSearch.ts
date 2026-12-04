@@ -25,12 +25,20 @@ export function normalize(s: string): string {
 }
 
 /** Âm tiết + cặp âm tiết liền nhau (tiếng Việt ghép từ nhiều âm tiết) */
+const deaccent = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
 export function tokenize(s: string): Set<string> {
   const words = normalize(s).split(' ').filter(Boolean);
   const out = new Set<string>();
   words.forEach((w, i) => {
-    if (!STOP.has(w) && w.length > 1) out.add(w);
-    if (i < words.length - 1) out.add(`${w} ${words[i + 1]}`);
+    if (!STOP.has(w) && w.length > 1) {
+      out.add(w);
+      out.add(deaccent(w)); // khớp cả khi học sinh gõ không dấu
+    }
+    if (i < words.length - 1) {
+      out.add(`${w} ${words[i + 1]}`);
+      out.add(`${deaccent(w)} ${deaccent(words[i + 1])}`);
+    }
   });
   return out;
 }
@@ -87,10 +95,19 @@ export function searchSgk(query: string): { chunk: SgkChunk; score: number } | n
     const vi = tokenize(en.term[1]);
     vi.forEach(v => q.add(v));
   }
+  // Câu hỏi nhắc đúng tên thuật ngữ tiếng Việt (vd "plasmid", "ti thể") thì ưu tiên bài chứa thuật ngữ đó
+  const qNorm = ` ${normalize(query)} `;
+  const viTermLessons = new Set<string>();
+  for (const l of LESSONS) {
+    for (const t of l.terms) {
+      const vi = normalize(t[1].replace(/\(.*?\)/g, ''));
+      if (vi.length > 2 && qNorm.includes(` ${vi} `)) viTermLessons.add(l.id);
+    }
+  }
   let best: { chunk: SgkChunk; score: number } | null = null;
   const bigrams = [...q].filter(t => t.includes(' '));
   for (const c of CHUNKS) {
-    let s = score(q, c.tokens) + (en && c.lesson.id === en.lesson.id ? 2 : 0);
+    let s = score(q, c.tokens) + (en && c.lesson.id === en.lesson.id ? 15 : 0) + (viTermLessons.has(c.lesson.id) ? 30 : 0);
     // Ưu tiên đoạn có câu định nghĩa bắt đầu bằng cụm từ được hỏi, hoặc tiêu đề mục chứa cụm từ đó
     const starts = c.lines.map(l => normalize(l));
     const head = normalize(c.heading);
@@ -110,19 +127,38 @@ export function relatedTerms(chunk: SgkChunk, max = 4) {
   return (hits.length ? hits : chunk.lesson.terms).slice(0, max);
 }
 
-/** Câu hỏi trắc nghiệm của bài gần với câu hỏi của học sinh nhất (dùng cho chế độ hướng dẫn tư duy) */
-export function pickGuideQuestion(lesson: LessonPack, query: string): McqTuple {
+/** Các dòng kiến thức trong đoạn khớp nhất với câu hỏi (giữ thứ tự gốc) */
+export function relevantLines(chunk: SgkChunk, query: string, max = 4): string[] {
   const q = tokenize(query);
-  let best = lesson.mcq[0];
-  let bestScore = -1;
+  const ranked = chunk.lines
+    .map((line, i) => ({ line, i, s: score(q, tokenize(line)) }))
+    .sort((a, b) => b.s - a.s);
+  const picked = ranked.filter(r => r.s > 0).slice(0, max);
+  const chosen = (picked.length ? picked : ranked.slice(0, max)).sort((a, b) => a.i - b.i);
+  return chosen.map(r => r.line);
+}
+
+/**
+ * Câu hỏi trắc nghiệm gợi mở, chỉ trả khi thật sự liên quan tới câu hỏi
+ * (có cụm từ chung và điểm đủ cao); hỏi kiến thức thì ưu tiên nội dung bài.
+ */
+export function pickGuideQuestion(lesson: LessonPack, query: string): McqTuple | null {
+  const q = tokenize(query);
+  const GENERIC = new Set(['chức năng', 'vai trò', 'cấu tạo', 'đặc điểm', 'quá trình', 'giai đoạn', 'tế bào', 'sinh học', 'chuc nang', 'vai tro', 'cau tao', 'dac diem', 'qua trinh', 'giai doan', 'te bao', 'sinh hoc', 'hoạt động', 'hoat dong', 'có chức', 'co chuc', 'thế nào', 'the nao']);
+  const qBigrams = [...q].filter(t => t.includes(' ') && !GENERIC.has(t) && !t.split(' ').some(w => STOP.has(w)));
+  let best: McqTuple | null = null;
+  let bestScore = 0;
   lesson.mcq.forEach(m => {
-    const s = score(q, tokenize(`${m[0]} ${m[1].join(' ')}`));
-    if (s > bestScore) {
+    const mt = tokenize(`${m[0]} ${m[1].join(' ')}`);
+    const s = score(q, mt);
+    const stem = tokenize(m[0]);
+    const sharedBigram = qBigrams.some(b => stem.has(b));
+    if (sharedBigram && s > bestScore) {
       best = m;
       bestScore = s;
     }
   });
-  return best;
+  return bestScore >= 8 ? best : null;
 }
 
 export function lessonLabel(l: LessonPack): string {
