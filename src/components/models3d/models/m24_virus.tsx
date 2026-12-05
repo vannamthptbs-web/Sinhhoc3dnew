@@ -18,16 +18,16 @@ const CYCLE = [1, 2, 3, 4, 5, 6];
  */
 
 const parts: ModelDef['parts'] = [
-  { id: 'capsid', nameVi: 'Vỏ capsid', nameEn: 'Capsid', ipa: '/ˈkæpsɪd/', color: '#4aa3d8', stages: SHAPES, descVi: 'Vỏ protein bao bọc lõi nucleic acid – thành phần có ở mọi virus. Ba kiểu cấu trúc: xoắn (khảm thuốc lá; virus cúm có nucleocapsid xoắn trong vỏ ngoài), khối (Adenovirus), hỗn hợp (thể thực khuẩn).', descEn: 'The protein coat around the nucleic acid core, found in all viruses. Three structural types: helical (tobacco mosaic virus; influenza virus, whose helical nucleocapsid sits inside an envelope), polyhedral (adenovirus) and complex (bacteriophages).' },
+  { id: 'capsid', nameVi: 'Vỏ capsid', nameEn: 'Capsid', ipa: '/ˈkæpsɪd/', color: '#3d7fa8', stages: SHAPES, descVi: 'Vỏ protein bao bọc lõi nucleic acid – thành phần có ở mọi virus. Ba kiểu cấu trúc: xoắn (khảm thuốc lá; virus cúm có nucleocapsid xoắn trong vỏ ngoài), khối (Adenovirus), hỗn hợp (thể thực khuẩn).', descEn: 'The protein coat around the nucleic acid core, found in all viruses. Three structural types: helical (tobacco mosaic virus; influenza virus, whose helical nucleocapsid sits inside an envelope), polyhedral (adenovirus) and complex (bacteriophages).' },
   { id: 'genome', nameVi: 'Lõi nucleic acid', nameEn: 'Nucleic acid core', ipa: '/njuːˌkliːɪk ˈæsɪd kɔː/', color: '#e05252', stages: SHAPES, descVi: 'Thành phần có ở mọi virus. Vật chất di truyền là DNA hoặc RNA, mạch đơn hoặc mạch kép; hệ gene từ 3 đến khoảng 2 000 gene. Virus cúm có 8 đoạn RNA riêng, mỗi đoạn cuộn xoắn trong nucleocapsid.', descEn: 'DNA or RNA, single- or double-stranded; from 3 to about 2,000 genes. Influenza virus has 8 separate RNA segments, each coiled in its nucleocapsid.' },
   { id: 'envelope', nameVi: 'Vỏ ngoài', nameEn: 'Envelope', ipa: '/ˈenvələʊp/', color: '#c98bb8', stages: SHAPES, descVi: 'Ở một số virus động vật: lớp màng kép phospholipid bên ngoài capsid.', descEn: 'In some animal viruses, a phospholipid membrane outside the capsid.' },
-  { id: 'spikes', nameVi: 'Gai glycoprotein', nameEn: 'Glycoprotein spikes', ipa: '/ˌɡlaɪkəʊˈprəʊtiːn spaɪks/', color: '#e8a13c', stages: SHAPES, descVi: 'Trên vỏ ngoài, giúp virus tiếp cận và bám vào thụ thể của tế bào chủ.', descEn: 'On the envelope; they help the virus reach and bind host-cell receptors.' },
+  { id: 'spikes', nameVi: 'Gai glycoprotein', nameEn: 'Glycoprotein spikes', ipa: '/ˌɡlaɪkəʊˈprəʊtiːn spaɪks/', color: '#c9852a', stages: SHAPES, descVi: 'Trên vỏ ngoài, giúp virus tiếp cận và bám vào thụ thể của tế bào chủ.', descEn: 'On the envelope; they help the virus reach and bind host-cell receptors.' },
   { id: 'fibre', nameVi: 'Sợi gai (Adenovirus)', nameEn: 'Fibre spikes', ipa: '/ˈfaɪbə spaɪks/', color: '#e87a3c', stages: SHAPES, descVi: 'Các sợi gai nhô ra từ capsid đa diện của Adenovirus, giúp virus bám vào thụ thể của tế bào chủ.', descEn: 'Spikes projecting from the adenovirus capsid that help it attach to host-cell receptors.' },
-  { id: 'tail', nameVi: 'Đuôi và sợi đuôi (thể thực khuẩn)', nameEn: 'Tail and tail fibres', ipa: '/teɪl ənd teɪl ˈfaɪbəz/', color: '#5b8fa8', stages: SHAPES, descVi: 'Bộ phận chuyên biệt của thể thực khuẩn: sợi đuôi bám thành tế bào vi khuẩn, bao đuôi co lại đẩy ống lõi xuyên thành để bơm DNA vào trong.', descEn: 'Special parts of a bacteriophage: tail fibres grip the bacterial wall, the sheath contracts and drives the core tube through the wall to inject DNA.' },
+  { id: 'tail', nameVi: 'Đuôi và sợi đuôi (thể thực khuẩn)', nameEn: 'Tail and tail fibres', ipa: '/teɪl ənd teɪl ˈfaɪbəz/', color: '#2e7f96', stages: SHAPES, descVi: 'Bộ phận chuyên biệt của thể thực khuẩn: sợi đuôi bám thành tế bào vi khuẩn, bao đuôi co lại đẩy ống lõi xuyên thành để bơm DNA vào trong.', descEn: 'Special parts of a bacteriophage: tail fibres grip the bacterial wall, the sheath contracts and drives the core tube through the wall to inject DNA.' },
   { id: 'bacterium', nameVi: 'Tế bào vi khuẩn (vật chủ)', nameEn: 'Host bacterium', ipa: '/həʊst bækˈtɪəriəm/', color: '#4da33c', stages: CYCLE, descVi: 'Virus chỉ nhân lên được trong tế bào sống; mỗi virus chỉ lây nhiễm một số loài nhất định (phổ vật chủ).', descEn: 'Viruses multiply only inside living cells; each virus infects certain hosts (host range).' },
-  { id: 'phage', nameVi: 'Thể thực khuẩn', nameEn: 'Bacteriophage', ipa: '/bækˈtɪəriəfeɪdʒ/', color: '#4aa3d8', stages: [1, 2, 3, 4, 5], descVi: 'Virus kí sinh ở vi khuẩn. Khi xâm nhập: sợi đuôi bám thành, tấm đế áp sát, bao đuôi co, ống lõi xuyên thành, DNA được bơm vào, vỏ rỗng ở lại bên ngoài.', descEn: 'A virus that infects bacteria. On entry its tail fibres grip the wall, the baseplate presses down, the sheath contracts, the core tube pierces the wall and DNA is injected, leaving an empty shell outside.' },
+  { id: 'phage', nameVi: 'Thể thực khuẩn', nameEn: 'Bacteriophage', ipa: '/bækˈtɪəriəfeɪdʒ/', color: '#3d7fa8', stages: [1, 2, 3, 4, 5], descVi: 'Virus kí sinh ở vi khuẩn. Khi xâm nhập: sợi đuôi bám thành, tấm đế áp sát, bao đuôi co, ống lõi xuyên thành, DNA được bơm vào, vỏ rỗng ở lại bên ngoài.', descEn: 'A virus that infects bacteria. On entry its tail fibres grip the wall, the baseplate presses down, the sheath contracts, the core tube pierces the wall and DNA is injected, leaving an empty shell outside.' },
   { id: 'viral_dna', nameVi: 'DNA của virus', nameEn: 'Viral DNA', ipa: '/ˈvaɪrəl ˌdiː en ˈeɪ/', color: '#e05252', stages: [2, 3, 4], descVi: 'Được bơm qua ống đuôi vào tế bào, thu hút enzyme của tế bào phiên mã, dịch mã và nhân bản vật chất di truyền của virus.', descEn: 'Injected through the tail tube into the cell, it uses host enzymes to make viral proteins and copies of itself.' },
-  { id: 'parts', nameVi: 'Bộ phận virus mới', nameEn: 'New viral parts', ipa: '/njuː ˈvaɪrəl pɑːts/', color: '#7cc4e8', stages: [3], descVi: 'Giai đoạn tổng hợp: tổng hợp protein vỏ và nhân bản nucleic acid.', descEn: 'Synthesis: coat proteins and nucleic acid copies are made.' },
+  { id: 'parts', nameVi: 'Bộ phận virus mới', nameEn: 'New viral parts', ipa: '/njuː ˈvaɪrəl pɑːts/', color: '#5b96bc', stages: [3], descVi: 'Giai đoạn tổng hợp: tổng hợp protein vỏ và nhân bản nucleic acid.', descEn: 'Synthesis: coat proteins and nucleic acid copies are made.' },
   { id: 'virions', nameVi: 'Virus mới', nameEn: 'New virions', ipa: '/njuː ˈvaɪriɒnz/', color: '#2e8fc4', stages: [4, 5], descVi: 'Lắp lõi nucleic acid vào vỏ protein tạo hạt virus hoàn chỉnh, rồi giải phóng ra ngoài (phá vỡ tế bào).', descEn: 'Nucleic acid is packed into coats to form complete virions, which are then released.' },
   { id: 'prophage', nameVi: 'DNA virus tích hợp (tiềm tan)', nameEn: 'Integrated viral DNA (lysogeny)', ipa: '/ˈprəʊfeɪdʒ/', color: '#e58ab8', stages: [6], descVi: 'Chu kì tiềm tan: DNA virus tích hợp vào hệ gene vi khuẩn, nhân lên cùng sự phân chia tế bào; khi gặp stress, tách ra và chuyển sang sinh tan.', descEn: 'In the lysogenic cycle viral DNA joins the bacterial genome and is copied with it; stress can switch it to the lytic cycle.' },
 ];
@@ -66,7 +66,8 @@ const InstancedBalls: React.FC<{ pts: V3[]; r: number; c: string; o?: number }> 
     if (!mesh) return;
     const m = new THREE.Matrix4();
     pts.forEach((p, i) => {
-      m.makeTranslation(p[0], p[1], p[2]);
+      const sc = 0.82 + ((i * 37) % 10) / 10 * 0.42;
+      m.makeScale(sc, sc, sc).setPosition(p[0], p[1], p[2]);
       mesh.setMatrixAt(i, m);
     });
     mesh.instanceMatrix.needsUpdate = true;
@@ -103,12 +104,12 @@ const Tmv: React.FC = () => {
     <group rotation={[0, 0, 0.16]}>
       <Bob amp={0.05} speed={0.9}>
         <Part id="capsid">
-          <InstancedBalls pts={capsomeres} r={0.09} c="#5da244" />
-          <Ball p={[0, 0.98, 0]} r={0.3} c="#8fc45e" o={0.85} s={[1, 0.45, 1]} seg={36} />
-          <Ball p={[0, -0.98, 0]} r={0.3} c="#8fc45e" o={0.85} s={[1, 0.45, 1]} seg={36} />
+          <InstancedBalls pts={capsomeres} r={0.09} c="#4d7a38" />
+          <Ball p={[0, 0.98, 0]} r={0.3} c="#6d9a4e" o={0.85} s={[1, 0.45, 1]} seg={36} />
+          <Ball p={[0, -0.98, 0]} r={0.3} c="#6d9a4e" o={0.85} s={[1, 0.45, 1]} seg={36} />
         </Part>
         <Part id="genome">
-          <Tube pts={rna} r={0.032} c="#e8a13c" seg={260} />
+          <Tube pts={rna} r={0.032} c="#c9852a" seg={260} />
         </Part>
       </Bob>
     </group>
@@ -119,7 +120,7 @@ const Tmv: React.FC = () => {
 const Adenovirus: React.FC = () => {
   const bumps = useMemo(() => {
     const pts: V3[] = [];
-    const N = 130;
+    const N = 240;
     for (let i = 0; i < N; i++) {
       const y = 1 - (i / (N - 1)) * 2;
       const rad = Math.sqrt(Math.max(0, 1 - y * y));
@@ -141,8 +142,8 @@ const Adenovirus: React.FC = () => {
   return (
     <Bob amp={0.05} speed={0.8} phase={2}>
       <Part id="capsid">
-        <SoftIcosa r={0.64} c="#4aa3d8" o={0.88} />
-        <InstancedBalls pts={bumps} r={0.085} c="#6fb6de" />
+        <SoftIcosa r={0.64} c="#3d7fa8" o={0.88} />
+        <InstancedBalls pts={bumps} r={0.068} c="#5b96bc" />
       </Part>
       <Part id="genome">
         <Tube
@@ -160,7 +161,7 @@ const Adenovirus: React.FC = () => {
         {vertices.map((v, i) => (
           <group key={i}>
             <Rod a={[v.x * 0.6, v.y * 0.6, v.z * 0.6]} b={[v.x * 0.98, v.y * 0.98, v.z * 0.98]} r={0.02} c="#e87a3c" />
-            <Ball p={[v.x * 1.02, v.y * 1.02, v.z * 1.02]} r={0.055} c="#f0a35e" seg={18} />
+            <Ball p={[v.x * 1.04, v.y * 1.04, v.z * 1.04]} r={0.075} c="#d98a3c" s={[1, 1.25, 1]} seg={20} />
           </group>
         ))}
       </Part>
@@ -172,7 +173,7 @@ const Adenovirus: React.FC = () => {
 const Influenza: React.FC = () => {
   const spikes = useMemo(() => {
     const rnd = seeded(334455);
-    return Array.from({ length: 46 }, () => {
+    return Array.from({ length: 72 }, () => {
       const v = new THREE.Vector3().randomDirection();
       // dùng rnd để ổn định hướng gai giữa các lần tải
       v.x += (rnd() - 0.5) * 0.2;
@@ -196,24 +197,24 @@ const Influenza: React.FC = () => {
   return (
     <Bob amp={0.05} speed={0.85} phase={4}>
       <Part id="envelope">
-        <Ball r={0.68} c="#dd9fc4" o={0.5} seg={56} />
-        <Ball r={0.72} c="#f3d4e6" o={0.18} seg={48} />
+        <Ball r={0.68} c="#c97b8e" o={0.42} seg={56} />
+        <Ball r={0.72} c="#e3b3c2" o={0.18} seg={48} />
       </Part>
       <Part id="capsid">
         {segments.map((pts, s) => (
-          <InstancedBalls key={s} pts={pts.filter((_, i) => i % 3 === 0)} r={0.045} c="#7cc4e8" o={0.9} />
+          <InstancedBalls key={s} pts={pts.filter((_, i) => i % 3 === 0)} r={0.045} c="#5b96bc" o={0.9} />
         ))}
       </Part>
       <Part id="genome">
         {segments.map((pts, s) => (
-          <Tube key={s} pts={pts} r={0.034} c="#d63c3c" seg={90} />
+          <Tube key={s} pts={pts} r={0.042} c="#b83a3a" seg={90} />
         ))}
       </Part>
       <Part id="spikes">
         {spikes.map((v, i) => (
           <group key={i}>
-            <Rod a={[v.x * 0.66, v.y * 0.66, v.z * 0.66]} b={[v.x * 0.88, v.y * 0.88, v.z * 0.88]} r={0.022} c="#e8a13c" />
-            <Ball p={[v.x * 0.92, v.y * 0.92, v.z * 0.92]} r={0.05} c="#f0b45a" seg={16} />
+            <Rod a={[v.x * 0.64, v.y * 0.64, v.z * 0.64]} b={[v.x * 0.9, v.y * 0.9, v.z * 0.9]} r={0.02} c="#c9852a" />
+            <Ball p={[v.x * 0.94, v.y * 0.94, v.z * 0.94]} r={0.066} c="#d9a441" s={[1, 1.3, 1]} seg={18} />
           </group>
         ))}
       </Part>
@@ -222,9 +223,22 @@ const Influenza: React.FC = () => {
 };
 
 /** Đầu thể thực khuẩn chứa DNA cuộn (mờ dần khi DNA đã bơm ra) */
-const PhageHead: React.FC<{ dnaRef?: React.RefObject<THREE.Group | null>; empty?: boolean }> = ({ dnaRef, empty }) => (
+const PhageHead: React.FC<{ dnaRef?: React.RefObject<THREE.Group | null>; empty?: boolean }> = ({ dnaRef, empty }) => {
+  const bumps = useMemo(() => {
+    const pts: V3[] = [];
+    const N = 150;
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2;
+      const rad = Math.sqrt(Math.max(0, 1 - y * y));
+      const th = i * 2.39996;
+      pts.push([Math.cos(th) * rad * 0.47, y * 0.47, Math.sin(th) * rad * 0.47]);
+    }
+    return pts;
+  }, []);
+  return (
   <group>
-    <SoftIcosa r={0.48} c="#5fb0dd" o={empty ? 0.45 : 0.66} />
+    <SoftIcosa r={0.48} c="#3d8fae" o={empty ? 0.45 : 0.6} />
+    <InstancedBalls pts={bumps} r={0.052} c="#5ba8c4" o={empty ? 0.5 : 0.85} />
     <group ref={dnaRef} scale={empty ? 0.15 : 1}>
       <Tube
         pts={Array.from({ length: 46 }, (_, i) => {
@@ -232,7 +246,7 @@ const PhageHead: React.FC<{ dnaRef?: React.RefObject<THREE.Group | null>; empty?
           return [Math.sin(t * 3) * 0.26, Math.sin(t * 5 + 1) * 0.26, Math.cos(t * 4) * 0.26] as V3;
         })}
         r={0.045}
-        c="#d63c3c"
+        c="#b83a3a"
         closed
         seg={260}
       />
@@ -240,10 +254,11 @@ const PhageHead: React.FC<{ dnaRef?: React.RefObject<THREE.Group | null>; empty?
     {/* Cổ nối đầu – đuôi */}
     <mesh position={[0, -0.5, 0]}>
       <cylinderGeometry args={[0.16, 0.2, 0.16, 36]} />
-      <M c="#5b8fa8" r={0.45} />
+      <M c="#2e7f96" r={0.45} />
     </mesh>
   </group>
-);
+  );
+};
 
 /** Thể thực khuẩn tĩnh (giai đoạn cấu tạo + virus mới thu nhỏ) */
 const PhageStatic: React.FC<{ s?: number; empty?: boolean; plain?: boolean }> = ({ s = 1, empty, plain }) => {
@@ -263,20 +278,20 @@ const PhageStatic: React.FC<{ s?: number; empty?: boolean; plain?: boolean }> = 
     </Wrap>
     <Wrap id="tail">
       {/* Bao đuôi: các vòng xếp chồng */}
-      {Array.from({ length: 8 }).map((_, i) => (
-        <mesh key={i} position={[0, 0.12 - i * 0.085, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      {Array.from({ length: 10 }).map((_, i) => (
+        <mesh key={i} position={[0, 0.14 - i * 0.07, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.095, 0.038, 14, 32]} />
-          <M c="#5b8fa8" r={0.45} />
+          <M c="#2e7f96" r={0.45} />
         </mesh>
       ))}
       <mesh position={[0, -0.18, 0]} rotation={[0, 0, 0]}>
         <cylinderGeometry args={[0.045, 0.045, 0.85, 20]} />
-        <M c="#3d6a80" r={0.45} />
+        <M c="#226276" r={0.45} />
       </mesh>
       {/* Tấm đế bo tròn */}
       <mesh position={[0, -0.55, 0]}>
         <cylinderGeometry args={[0.24, 0.27, 0.09, 40]} />
-        <M c="#476f84" r={0.45} />
+        <M c="#2b6a7e" r={0.45} />
       </mesh>
       {[0, 1, 2, 3, 4, 5].map(i => {
         const a = (i / 6) * Math.PI * 2;
@@ -285,11 +300,12 @@ const PhageStatic: React.FC<{ s?: number; empty?: boolean; plain?: boolean }> = 
             key={i}
             pts={[
               [Math.cos(a) * 0.18, -0.58, Math.sin(a) * 0.18],
-              [Math.cos(a) * 0.48, -0.66, Math.sin(a) * 0.48],
-              [Math.cos(a) * 0.58, -0.98, Math.sin(a) * 0.58],
+              [Math.cos(a) * 0.5, -0.68, Math.sin(a) * 0.5],
+              [Math.cos(a) * 0.62, -0.88, Math.sin(a) * 0.62],
+              [Math.cos(a) * 0.56, -1.08, Math.sin(a) * 0.56],
             ]}
             r={0.022}
-            c="#7aa8bc"
+            c="#4d96ac"
             seg={48}
           />
         );
@@ -381,19 +397,19 @@ const PhageMechanism: React.FC<{ stage: number }> = ({ stage }) => {
           {Array.from({ length: 9 }).map((_, i) => (
             <mesh key={i} position={[0, 0.08 + i * 0.085, 0]} rotation={[Math.PI / 2, 0, 0]}>
               <torusGeometry args={[0.1, 0.042, 14, 32]} />
-              <M c="#5b8fa8" r={0.45} />
+              <M c="#2e7f96" r={0.45} />
             </mesh>
           ))}
         </group>
         {/* Ống lõi xuyên thành */}
         <mesh ref={core} visible={false}>
           <cylinderGeometry args={[0.038, 0.03, 1, 20]} />
-          <M c="#3d6a80" r={0.4} />
+          <M c="#226276" r={0.4} />
         </mesh>
         {/* Tấm đế */}
         <mesh position={[0, 0, 0]}>
           <cylinderGeometry args={[0.25, 0.28, 0.1, 44]} />
-          <M c="#476f84" r={0.45} />
+          <M c="#2b6a7e" r={0.45} />
         </mesh>
         {/* Sợi đuôi bám thành tế bào */}
         <group ref={fibres}>
@@ -404,11 +420,12 @@ const PhageMechanism: React.FC<{ stage: number }> = ({ stage }) => {
                 key={i}
                 pts={[
                   [Math.cos(a) * 0.2, -0.03, Math.sin(a) * 0.2],
-                  [Math.cos(a) * 0.46, -0.1, Math.sin(a) * 0.46],
-                  [Math.cos(a) * 0.56, -0.24, Math.sin(a) * 0.56],
+                  [Math.cos(a) * 0.48, -0.09, Math.sin(a) * 0.48],
+                  [Math.cos(a) * 0.6, -0.18, Math.sin(a) * 0.6],
+                  [Math.cos(a) * 0.58, -0.3, Math.sin(a) * 0.58],
                 ]}
                 r={0.024}
-                c="#7aa8bc"
+                c="#4d96ac"
                 seg={48}
               />
             );
@@ -417,7 +434,7 @@ const PhageMechanism: React.FC<{ stage: number }> = ({ stage }) => {
       </Part>
       <Part id="viral_dna">
         <mesh ref={dnaMesh} geometry={dnaGeo} visible={false}>
-          <M c="#d63c3c" r={0.4} e={0.35} />
+          <M c="#b83a3a" r={0.4} e={0.35} />
         </mesh>
       </Part>
     </group>
@@ -435,11 +452,11 @@ const Bacterium: React.FC<{ burst: boolean; stage: number }> = ({ burst, stage }
       <group scale={burst ? 1.07 : 1}>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <capsuleGeometry args={[1.12, 2.3, 24, 56]} />
-          <M c="#5da244" o={burst ? 0.16 : 0.38} r={0.6} side={THREE.DoubleSide} />
+          <M c="#4d7a38" o={burst ? 0.16 : 0.38} r={0.6} side={THREE.DoubleSide} />
         </mesh>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <capsuleGeometry args={[1.02, 2.3, 24, 56]} />
-          <M c="#8fc45e" o={burst ? 0.12 : 0.3} r={0.6} side={THREE.DoubleSide} />
+          <M c="#6d9a4e" o={burst ? 0.12 : 0.3} r={0.6} side={THREE.DoubleSide} />
         </mesh>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <capsuleGeometry args={[0.94, 2.3, 20, 48]} />
@@ -511,7 +528,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
                     return [Math.sin(t * 3 + i) * 0.34, Math.sin(t * 5) * 0.2, Math.cos(t * 4) * 0.18] as V3;
                   })}
                   r={0.045}
-                  c="#d63c3c"
+                  c="#b83a3a"
                   closed
                   seg={160}
                 />
@@ -523,7 +540,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           {Array.from({ length: 9 }).map((_, i) => (
             <Bob key={i} amp={0.06} speed={1.6 + i * 0.15} phase={i}>
               <group position={[-1.5 + (i % 5) * 0.72, i < 5 ? 0.5 : -0.62, 0.15]}>
-                <SoftIcosa r={0.15} c="#7cc4e8" o={0.9} />
+                <SoftIcosa r={0.15} c="#5b96bc" o={0.9} />
               </group>
             </Bob>
           ))}
@@ -600,6 +617,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0.1, 0.7, 9.6],
+  theme: 'daylight',
   autoRotate: false,
 };
 export default def;

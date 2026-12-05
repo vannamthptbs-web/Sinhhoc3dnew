@@ -7,9 +7,8 @@
  */
 import React, { createContext, useContext, useMemo, useRef, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame, useThree, ThreeEvent, ThreeElements } from '@react-three/fiber';
-import { OrbitControls, Html } from '@react-three/drei';
+import { OrbitControls, Html, Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   Volume2, RotateCcw, Play, Pause, ChevronLeft, ChevronRight, Tags, Target, Trophy, Info,
   Box, MousePointerClick, X, Sparkles, Maximize2, Minimize2, Eye, Sun, Compass, Layers,
@@ -55,6 +54,8 @@ export interface ModelDef {
   autoRotate?: boolean;
   /** Tự chạy các bước khi bấm Play (ms mỗi bước) */
   stageInterval?: number;
+  /** Môi trường mặc định: microscope = nền tối kiểu hiển vi (hình thái), daylight = nền sáng (cơ chế) */
+  theme?: VisualTheme;
 }
 
 export type LabelMode = 'both' | 'vi' | 'en' | 'focus' | 'none';
@@ -109,26 +110,27 @@ function usePortal() {
 /* Studio Environment & Ambient Bio-Stage                              */
 /* ------------------------------------------------------------------ */
 const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
-  const { gl, scene } = useThree();
+  const { gl } = useThree();
 
   useEffect(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = theme === 'daylight' ? 1.35 : theme === 'microscope' ? 1.3 : 1.22;
+    gl.toneMappingExposure = theme === 'daylight' ? 1.12 : theme === 'microscope' ? 1.32 : 1.08;
     gl.outputColorSpace = THREE.SRGBColorSpace;
-
-    const pmrem = new THREE.PMREMGenerator(gl);
-    pmrem.compileEquirectangularShader();
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmrem.dispose();
-
-    return () => {
-      envTex.dispose();
-    };
-  }, [gl, scene, theme]);
+    gl.shadowMap.enabled = true;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  }, [gl, theme]);
 
   return (
     <>
+      {/* IBL từ Lightformers (không tải HDR ngoài): vệt sáng dài tạo highlight ướt trên màng */}
+      <Environment resolution={256}>
+        <group rotation={[-Math.PI / 3, 0, 0]}>
+          <Lightformer form="rect" intensity={theme === 'microscope' ? 3.2 : 2.4} position={[0, 5, -9]} scale={[10, 2.2, 1]} color="#ffffff" />
+          <Lightformer form="rect" intensity={1.5} position={[-6, 2, -2]} rotation-y={Math.PI / 2} scale={[7, 1.4, 1]} color="#bfe3ff" />
+          <Lightformer form="rect" intensity={1.1} position={[6, -1, -2]} rotation-y={-Math.PI / 2} scale={[7, 1.2, 1]} color="#ffe3c2" />
+          <Lightformer form="circle" intensity={theme === 'microscope' ? 2.4 : 1.4} position={[3, 4, 6]} scale={[2.4, 2.4, 1]} color="#ffffff" />
+        </group>
+      </Environment>
       <hemisphereLight
         args={[
           theme === 'daylight' ? '#ffffff' : theme === 'microscope' ? '#bae6fd' : '#e0f2fe',
@@ -139,13 +141,21 @@ const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
       {/* Key Light (Warm Sunlight) */}
       <directionalLight
         position={[6, 10, 7]}
-        intensity={theme === 'daylight' ? 2.0 : 1.85}
-        color={theme === 'microscope' ? '#e0f2fe' : '#fffbeb'}
+        intensity={theme === 'daylight' ? 2.4 : 2.1}
+        color={theme === 'microscope' ? '#e0f2fe' : '#fff4e0'}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-7}
+        shadow-camera-right={7}
+        shadow-camera-top={7}
+        shadow-camera-bottom={-7}
+        shadow-bias={-0.0004}
+        shadow-radius={4}
       />
       {/* Cool Rim / Backlight */}
       <directionalLight
         position={[-7, 4, -6]}
-        intensity={theme === 'microscope' ? 1.4 : 0.95}
+        intensity={theme === 'microscope' ? 1.6 : 1.1}
         color={theme === 'microscope' ? '#22d3ee' : '#38bdf8'}
       />
       {/* Sub-surface Bottom Fill */}
@@ -155,8 +165,7 @@ const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
         color={theme === 'daylight' ? '#93c5fd' : '#a78bfa'}
       />
       {/* Accent Specular Point Lights */}
-      <pointLight position={[4, 3, 5]} intensity={0.8} distance={18} color="#38bdf8" />
-      <pointLight position={[-4, -2, 4]} intensity={0.6} distance={16} color="#f472b6" />
+      <pointLight position={[4, 3, 5]} intensity={theme === 'microscope' ? 14 : 8} distance={22} decay={2} color="#cfe8ff" />
     </>
   );
 };
@@ -166,7 +175,7 @@ const BioStageDecor: React.FC<{ theme: VisualTheme; showGrid: boolean }> = ({ th
   const pointsRef = useRef<THREE.Points>(null);
 
   const { positions, colors } = useMemo(() => {
-    const count = 90;
+    const count = 55;
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const palette = [
@@ -222,12 +231,12 @@ const BioStageDecor: React.FC<{ theme: VisualTheme; showGrid: boolean }> = ({ th
           <bufferAttribute attach="attributes-color" args={[colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={theme === 'daylight' ? 0.11 : 0.13}
+          size={theme === 'daylight' ? 0.055 : 0.07}
           map={dotTexture}
           alphaTest={0.01}
           vertexColors
           transparent
-          opacity={theme === 'daylight' ? 0.35 : 0.55}
+          opacity={theme === 'daylight' ? 0.22 : 0.38}
           depthWrite={false}
           sizeAttenuation
         />
@@ -266,6 +275,74 @@ const BioStageDecor: React.FC<{ theme: VisualTheme; showGrid: boolean }> = ({ th
 };
 
 /* ------------------------------------------------------------------ */
+/* Vân bề mặt hữu cơ procedural (canvas noise, dùng chung mọi vật liệu) */
+/* ------------------------------------------------------------------ */
+let _grainTex: THREE.Texture | null = null;
+let _roughTex: THREE.Texture | null = null;
+function makeNoiseCanvas(size: number, base: number, amp: number, blobs: number): HTMLCanvasElement {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const ctx = cv.getContext('2d')!;
+  ctx.fillStyle = `rgb(${base},${base},${base})`;
+  ctx.fillRect(0, 0, size, size);
+  // value-noise nhiều lớp: đốm mềm chồng nhau -> vân sần sinh học, không nhiễu hạt số
+  let seed = 1234567;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let layer = 0; layer < 6; layer++) {
+    const n = blobs * (layer + 1);
+    const rad = size / (5 + layer * 7);
+    for (let i = 0; i < n; i++) {
+      const x = rnd() * size, y = rnd() * size;
+      const v = Math.round(base + (rnd() - 0.5) * 2 * amp);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad * (0.5 + rnd()));
+      g.addColorStop(0, `rgba(${v},${v},${v},${0.34 - layer * 0.05})`);
+      g.addColorStop(1, 'rgba(128,128,128,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, rad * 1.6, 0, Math.PI * 2); ctx.fill();
+      // quấn mép để texture lặp không lộ đường nối
+      ctx.beginPath(); ctx.arc(x - size, y, rad * 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y - size, rad * 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  return cv;
+}
+export function grainTexture(): THREE.Texture {
+  if (!_grainTex) {
+    _grainTex = new THREE.CanvasTexture(makeNoiseCanvas(256, 128, 92, 90));
+    _grainTex.wrapS = _grainTex.wrapT = THREE.RepeatWrapping;
+    _grainTex.repeat.set(7, 7);
+  }
+  return _grainTex;
+}
+export function roughTexture(): THREE.Texture {
+  if (!_roughTex) {
+    _roughTex = new THREE.CanvasTexture(makeNoiseCanvas(256, 165, 70, 70));
+    _roughTex.wrapS = _roughTex.wrapT = THREE.RepeatWrapping;
+    _roughTex.repeat.set(7, 7);
+  }
+  return _roughTex;
+}
+/** Phá độ tròn hoàn hảo: dời đỉnh theo nhiễu sin nhiều tần số, tính lại pháp tuyến */
+export function organic(geo: THREE.BufferGeometry, amp = 0.014, freq = 2.6): THREE.BufferGeometry {
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    n.copy(v).normalize();
+    const d = amp * (
+      Math.sin(v.x * freq * 1.7 + v.y * freq) * 0.55 +
+      Math.sin(v.y * freq * 2.3 - v.z * freq * 1.3) * 0.3 +
+      Math.sin(v.z * freq * 3.1 + v.x * freq * 0.8) * 0.15
+    );
+    v.addScaledVector(n, d);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* ------------------------------------------------------------------ */
 /* Primitive helpers (Nâng cấp MeshPhysicalMaterial & High-Poly)       */
 /* ------------------------------------------------------------------ */
 type V3 = [number, number, number];
@@ -279,16 +356,16 @@ export const M: React.FC<{
   e?: number;
   side?: THREE.Side;
   wire?: boolean;
-}> = ({ c, o = 1, r = 0.28, m = 0.08, e = 0, side, wire }) => {
+}> = ({ c, o = 1, r = 0.52, m = 0.02, e = 0, side, wire }) => {
   const { selected, hovered } = useContext(SceneCtx);
   const pid = useContext(PartIdCtx);
   const isSelected = Boolean(pid && selected === pid);
   const isHovered = Boolean(pid && hovered === pid);
   const active = isSelected || isHovered;
 
-  // Tăng nhẹ độ tự phát sáng nền để màu sắc luôn tươi, không bị xỉn nâu trong vùng tối
-  const baseEmissive = e > 0 ? e : o < 0.65 ? 0.22 : 0.14;
-  const intensity = isSelected ? 0.78 : isHovered ? 0.48 : baseEmissive;
+  // Không tự phát sáng nền (emissive cao là nguyên nhân màu pastel rửa trôi, mất chiều sâu)
+  const baseEmissive = e > 0 ? e : 0.015;
+  const intensity = isSelected ? 0.55 : isHovered ? 0.3 : baseEmissive;
   const isTranslucent = o < 1;
 
   return (
@@ -296,15 +373,21 @@ export const M: React.FC<{
       color={c}
       roughness={active ? Math.max(0.1, r * 0.65) : r}
       metalness={m}
-      clearcoat={isTranslucent ? 0.95 : 0.65}
-      clearcoatRoughness={0.14}
-      sheen={0.35}
-      sheenRoughness={0.45}
+      clearcoat={isTranslucent ? 0.55 : 0.28}
+      clearcoatRoughness={0.32}
+      sheen={0.5}
+      sheenRoughness={0.6}
       sheenColor={c}
-      iridescence={isTranslucent ? 0.35 : 0.08}
+      iridescence={isTranslucent ? 0.22 : 0.04}
       iridescenceIOR={1.3}
-      reflectivity={0.9}
-      envMapIntensity={active ? 1.8 : 1.35}
+      ior={1.38}
+      thickness={isTranslucent ? 0.65 : 0}
+      attenuationColor={c}
+      attenuationDistance={2.6}
+      bumpMap={grainTexture()}
+      bumpScale={isTranslucent ? 0.8 : 1.35}
+      roughnessMap={roughTexture()}
+      envMapIntensity={active ? 1.25 : 0.85}
       transparent={isTranslucent}
       opacity={isSelected && isTranslucent ? Math.min(0.92, o + 0.18) : o}
       depthWrite={o >= 0.92}
@@ -385,11 +468,11 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
       {!hidden && info && leader && (
         <>
           <mesh position={leader.pos} quaternion={leader.quat} raycast={() => null}>
-            <cylinderGeometry args={[0.012, 0.012, leader.len, 6]} />
+            <cylinderGeometry args={[0.008, 0.008, leader.len, 6]} />
             <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} transparent opacity={0.85} />
           </mesh>
           <mesh position={leader.end} raycast={() => null}>
-            <sphereGeometry args={[0.045, 12, 10]} />
+            <sphereGeometry args={[0.034, 12, 10]} />
             <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} />
           </mesh>
         </>
@@ -415,12 +498,12 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
               onClick={() => onPick(id)}
               onMouseEnter={() => setHovered(id)}
               onMouseLeave={() => setHovered(null)}
-              className={`group relative max-w-[44vw] whitespace-normal break-words sm:max-w-none sm:whitespace-nowrap rounded-lg px-2 py-1 sm:px-2.5 text-left transition-all duration-150 ${
+              className={`group relative max-w-[44vw] whitespace-normal break-words sm:max-w-none sm:whitespace-nowrap rounded-md px-1.5 py-0.5 sm:px-2 text-left transition-all duration-150 ${
                 isSel
                   ? 'bg-slate-950 text-white ring-2 ring-amber-400 shadow-lg shadow-amber-500/25 scale-110'
                   : isHov
                   ? 'bg-slate-900/95 text-white ring-1 ring-sky-400 shadow-md scale-105'
-                  : 'bg-slate-950/85 text-slate-100 border border-white/15 hover:border-sky-400/60 shadow-sm'
+                  : 'bg-slate-950/72 text-slate-100 border border-white/12 hover:border-sky-400/60 shadow-sm backdrop-blur-[2px]'
               }`}
             >
               <div className="flex items-center gap-1.5">
@@ -433,7 +516,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                 />
                 <div>
                   {labelMode !== 'en' && (
-                    <span className="block text-[9.5px] sm:text-[10.5px] font-bold leading-tight tracking-tight text-white">
+                    <span className="block text-[9px] sm:text-[10px] font-bold leading-tight tracking-tight text-white">
                       {info.nameVi}
                     </span>
                   )}
@@ -441,8 +524,8 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                     <span
                       className={`block leading-tight ${
                         labelMode === 'en'
-                          ? 'text-[10.5px] font-bold text-sky-300'
-                          : 'text-[9.5px] font-semibold text-sky-300/95'
+                          ? 'text-[10px] font-bold text-sky-300'
+                          : 'text-[8.5px] font-semibold text-sky-300/90'
                       }`}
                     >
                       {info.nameEn}
@@ -804,15 +887,15 @@ const AutoFitCamera: React.FC<{
       const center = box.getCenter(new THREE.Vector3());
       const dims = box.getSize(new THREE.Vector3());
       // lề cho nhãn HTML quanh mô hình
-      const w = dims.x + 2.4;
-      const h = dims.y + 2.0;
+      const w = dims.x + 0.85;
+      const h = dims.y + 0.75;
       const aspect = size.width / size.height;
       const vFov = (fov * Math.PI) / 180;
       const distH = h / 2 / Math.tan(vFov / 2);
       const distW = w / 2 / (Math.tan(vFov / 2) * aspect);
       const needed = Math.max(distH, distW) + dims.z / 2;
       const defDist = Math.hypot(defCamera[0], defCamera[1], defCamera[2]);
-      const dist = Math.min(17, Math.max(defDist, needed));
+      const dist = Math.min(17, Math.max(needed, defDist * 0.7));
       const dir = new THREE.Vector3(defCamera[0], defCamera[1], defCamera[2]).normalize();
       // tâm nhìn: giữ gần gốc nhưng dịch theo tâm mô hình nếu lệch nhiều
       const target = center.clone();
@@ -833,6 +916,26 @@ const AutoFitCamera: React.FC<{
     return () => { clearTimeout(t1); clearTimeout(t2); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, size.width, size.height]);
+  return null;
+};
+
+/** Bật cast/receive shadow cho mọi mesh của mô hình (vật trong suốt nhẹ không đổ bóng đặc) */
+const Shadowify: React.FC<{ groupRef: React.RefObject<THREE.Group | null>; stage: number }> = ({ groupRef, stage }) => {
+  useEffect(() => {
+    const apply = () => {
+      groupRef.current?.traverse(o => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const mat = mesh.material as THREE.MeshPhysicalMaterial;
+        const op = mat && 'opacity' in mat ? mat.opacity : 1;
+        mesh.castShadow = op > 0.55;
+        mesh.receiveShadow = op > 0.55;
+      });
+    };
+    const t1 = setTimeout(apply, 350);
+    const t2 = setTimeout(apply, 1300);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [groupRef, stage]);
   return null;
 };
 
@@ -858,8 +961,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [labelMode, setLabelMode] = useState<LabelMode>('both');
-  const [visualTheme, setVisualTheme] = useState<VisualTheme>('studio');
-  const [showGrid, setShowGrid] = useState(true);
+  const [visualTheme, setVisualTheme] = useState<VisualTheme>(def.theme || 'studio');
+  const [showGrid, setShowGrid] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false); // mặc định đứng yên để bấm nhãn/bộ phận cho trúng
   const [hoverPause, setHoverPause] = useState(false);
@@ -919,6 +1022,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     setQuiz(null);
     setAutoRotate(false);
     setZoomActive(false);
+    setVisualTheme(def.theme || 'studio');
   }, [def.id]);
 
   useEffect(() => {
@@ -999,10 +1103,10 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
   const canvasBgClass =
     visualTheme === 'daylight'
-      ? 'bg-[radial-gradient(ellipse_at_center,_#f8fafc_0%,_#cbd5e1_100%)]'
+      ? 'bg-[radial-gradient(ellipse_90%_80%_at_50%_42%,_#ffffff_0%,_#e8eef2_55%,_#c3cfd8_100%)]'
       : visualTheme === 'microscope'
-      ? 'bg-[radial-gradient(ellipse_at_center,_#083344_0%,_#020617_82%)]'
-      : 'bg-[radial-gradient(ellipse_at_top,_#1e293b_0%,_#090d16_65%,_#020617_100%)]';
+      ? 'bg-[radial-gradient(ellipse_85%_75%_at_50%_45%,_#123a44_0%,_#06141c_58%,_#000000_100%)]'
+      : 'bg-[radial-gradient(ellipse_85%_75%_at_50%_42%,_#24344d_0%,_#0b1220_62%,_#04070d_100%)]';
 
   return (
     <div
@@ -1173,7 +1277,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
             {overlayReady && (
               <Canvas
                 key={resetKey}
-                dpr={[1, 2]}
+                shadows="soft"
+                dpr={[1, 1.75]}
                 gl={{ antialias: true, powerPreference: 'high-performance' }}
                 camera={{ position: def.camera || [0, 1.5, 7], fov: def.fov || 44 }}
                 onPointerMissed={() => !quiz?.active && setSelected(null)}
@@ -1182,11 +1287,14 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                   <SceneCtx.Provider value={ctx}>
                     <StudioLighting theme={visualTheme} />
                     <BioStageDecor theme={visualTheme} showGrid={showGrid} />
+                    {/* Bóng tiếp xúc mềm dưới mô hình: neo vật vào không gian, hết cảm giác dán phẳng */}
+                    <ContactShadows position={[0, -3.05, 0]} scale={15} far={4.6} blur={2.6} opacity={visualTheme === 'daylight' ? 0.34 : 0.62} resolution={512} color="#0a1620" />
                     <Suspense fallback={null}>
                       <group ref={sceneGroupRef}>
                         <def.Scene stage={stage} />
                       </group>
                     </Suspense>
+                    <Shadowify groupRef={sceneGroupRef} stage={stage} />
                     <AutoFitCamera
                       groupRef={sceneGroupRef}
                       stage={stage}
@@ -1212,6 +1320,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
             )}
           </SceneCtx.Provider>
 
+          {/* Vignette hậu kỳ bằng CSS (nhẹ, không thêm dependency postprocessing) */}
+          <div className="pointer-events-none absolute inset-0 z-[4]" style={{ background: 'radial-gradient(ellipse 78% 68% at 50% 46%, transparent 62%, rgba(2,6,12,0.34) 100%)' }} />
           {/* Thanh chọn nhanh góc nhìn Camera (Bottom-Right) */}
           <div className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl bg-slate-950/85 border border-white/10 p-1 text-[10px] font-bold text-slate-300 shadow-lg">
             <Compass className="h-3.5 w-3.5 text-cyan-400 mx-1" />
