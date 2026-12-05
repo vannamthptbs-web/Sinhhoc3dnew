@@ -26,10 +26,10 @@ const CH = [
 ];
 const INTER: V3[] = [[-0.35, 0.3, 0.1], [0.3, 0.25, -0.15], [-0.2, -0.35, 0.2], [0.35, -0.3, -0.1]];
 // sau kì đầu I: cặp A trao đổi chéo giữa chromatid trong (A mẹ s=1, A bố s=0)
-function bottomColor(stage: number, c: number, s: number) {
+function tipColor(stage: number, c: number, s: number) {
   if (stage >= 1 && c === 0 && s === 1) return PAT;
   if (stage >= 1 && c === 1 && s === 0) return MAT;
-  return CH[c].col;
+  return undefined;
 }
 // phía của mỗi NST ở giảm phân I (cặp B xếp ngược – phân li độc lập)
 const SIDE = [-1, 1, 1, -1];
@@ -44,8 +44,8 @@ function pos(stage: number, c: number, s: number): { to: V3; sc: number; tilt: n
   switch (stage) {
     case 0: return { to: [INTER[c][0], INTER[c][1], INTER[c][2]], sc: 0, tilt: 0 };
     case 1: {
-      const base = c % 2 === 0 ? -0.18 : 0.18;
-      return { to: [base + sd * 0.085, CH[c].pair === 0 ? 0.6 : -0.65, 0], sc: 0.9, tilt: 0.25 };
+      const base = c % 2 === 0 ? -0.24 : 0.24;
+      return { to: [base + sd * 0.11, CH[c].pair === 0 ? 0.78 : -0.85, 0], sc: 1.25, tilt: 0.22 };
     }
     case 2: return { to: [side * 0.26 + sd * 0.1, PAIR_Y[c], 0], sc: 1, tilt: sd * 0.4 };
     case 3: return { to: [side * 1.55 + sd * 0.085, PAIR_Y[c] * 0.8, 0], sc: 1, tilt: side * 0.2 };
@@ -61,11 +61,11 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
   const cells: { to: V3; s: number }[] = [0, 1, 2, 3].map(i => {
     const sx = i < 2 ? -1 : 1;
     const sd = i % 2 === 0 ? -1 : 1;
-    if (stage <= 3) return { to: [0, 0, 0], s: 1 };
-    if (stage <= 6) return { to: [sx * 2.6, 0, 0], s: 0.62 };
+    if (stage <= 3) return { to: [0, 0, 0], s: 0.85 };
+    if (stage <= 6) return { to: [sx * 2.6, 0, 0], s: 0.56 };
     return { to: [sx * 2.6 + sd * 1.05, 0, 0], s: 0.3 };
   });
-  const nucS = stage === 0 ? 1 : stage === 1 ? 0.8 : stage === 7 ? 0.3 : 0;
+  const nucS = stage === 0 ? 0.95 : stage === 1 ? 0.5 : stage === 7 ? 0.3 : 0;
 
   const fibres = useMemo(() => {
     const out: [V3, V3][] = [];
@@ -87,8 +87,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         {cells.map((c, i) => (
           <Damp key={i} to={c.to} s={c.s}>
             <mesh scale={[1.4, 1.05, 1.05]}>
-              <sphereGeometry args={[2.2, 40, 28]} />
-              <M c="#38bdf8" o={0.11} r={0.8} />
+              <sphereGeometry args={[2.2, 56, 40]} />
+              <M c="#c9a877" o={0.13} r={0.55} />
             </mesh>
           </Damp>
         ))}
@@ -97,8 +97,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         {cells.map((c, i) => (
           <Damp key={i} to={c.to} s={stage === 7 ? 0.32 : 0}>
             <mesh>
-              <sphereGeometry args={[2.0, 32, 24]} />
-              <M c="#34d399" o={0.18} />
+              <sphereGeometry args={[2.0, 44, 32]} />
+              <M c="#a8d8b0" o={0.2} r={0.5} />
             </mesh>
           </Damp>
         ))}
@@ -108,8 +108,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         {cells.map((c, i) => (
           <Damp key={i} to={stage === 7 ? c.to : [0, 0, 0]} s={stage === 7 ? nucS : i === 0 ? nucS : 0}>
             <mesh>
-              <sphereGeometry args={[1.3, 32, 24]} />
-              <M c="#818cf8" o={0.2} side={THREE.DoubleSide} />
+              <sphereGeometry args={[1.3, 48, 32]} />
+              <M c="#8f7fd6" o={0.18} r={0.5} side={THREE.DoubleSide} />
             </mesh>
           </Damp>
         ))}
@@ -125,7 +125,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
                   key={`${c}-${sd}`}
                   from={pos(stage === 3 ? 2 : 5, c, sd).to}
                   to={pos(stage, c, sd).to}
-                  len={ch.len} top={ch.col} bottom={bottomColor(stage, c, sd)}
+                  len={ch.len} top={ch.col} bottom={ch.col} tip={tipColor(stage, c, sd)}
                   tiltFrom={pos(stage === 3 ? 2 : 5, c, sd).tilt}
                   tiltTo={stage === 3 ? -SIDE[c] * 0.7 : -(sd === 0 ? -1 : 1) * 0.7}
                   r={0.095}
@@ -135,7 +135,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           : CH.map((ch, c) =>
               [0, 1].map(sd => {
                 const p = pos(stage, c, sd);
-                return <Chromatid key={`${c}-${sd}`} to={p.to} len={ch.len} top={ch.col} bottom={bottomColor(stage, c, sd)} s={p.sc} tilt={p.tilt} r={0.095} />;
+                return <Chromatid key={`${c}-${sd}`} to={p.to} len={ch.len} top={ch.col} bottom={ch.col} tip={tipColor(stage, c, sd)} s={p.sc} tilt={p.tilt} r={0.095} />;
               })
             )}
       </Part>
@@ -159,41 +159,41 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           return (
             <mesh key={pair} position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0]} rotation={[0, 0, stage === 1 ? 0.25 : 0]}>
               <capsuleGeometry args={[0.38, pair === 0 ? 0.75 : 0.45, 8, 16]} />
-              <M c="#fbbf24" o={0.16} />
+              <M c="#fbbf24" o={0.07} />
             </mesh>
           );
         })}
       </Part>
 
       <Part id="crossover">
-        <Bob amp={0.04} speed={3}>
-          <mesh position={[0, 0.38, 0.12]}>
-            <torusGeometry args={[0.13, 0.03, 8, 24]} />
-            <M c="#f472b6" e={0.6} />
+        <Bob amp={0.03} speed={2.4}>
+          <mesh position={[0, 0.32, 0.16]} rotation={[0.3, 0, 0.22]}>
+            <torusGeometry args={[0.2, 0.04, 14, 40]} />
+            <M c="#f28bb4" e={0.55} r={0.4} />
           </mesh>
         </Bob>
       </Part>
 
       <Part id="spindle">
         {fibres.map(([a, b], i) => (
-          <Rod key={`${stage}-${i}`} a={a} b={b} r={0.01} c="#cbd5e1" o={0.7} />
+          <Rod key={`${stage}-${i}`} a={a} b={b} r={0.009} c="#f3e2c7" o={0.85} />
         ))}
       </Part>
 
-      <Tag show={stage === 1} p={[0, -0.05, 0.5]} tone="rose">Đoạn màu trao đổi chéo · exchanged segment</Tag>
+      <Tag show={stage === 1} p={[0, -1.95, 0]} tone="rose">Đoạn đầu đổi màu = trao đổi chéo · exchanged segment</Tag>
       <Tag show={stage === 2} p={[0, -1.6, 0]} tone="amber">Hai hàng · two rows</Tag>
       <Tag show={stage === 5} p={[0, -1.9, 0]} tone="amber">Một hàng trong mỗi tế bào · one row</Tag>
       <Tag show={stage === 7} p={[0, -1.4, 0]} tone="emerald">2n = 4 → 4 tế bào n = 2</Tag>
 
-      <Label id="membrane" p={[stage >= 4 ? 3.6 : 2.6, stage >= 4 ? 1.35 : 1.9, 0]} />
+      <Label id="membrane" p={[stage >= 4 ? 3.7 : 2.9, stage >= 4 ? 1.5 : 2.0, 0]} onlySelected={stage === 1} />
       <Label id="nucleus_env" p={stage === 7 ? [1.55, 0.95, 0] : [0, 1.45, 0.4]} />
-      <Label id="chromosome" p={stage === 7 ? [-1.6, 1.0, 0.4] : stage >= 4 ? [-2.6, -1.3, 0.4] : [-0.9, -1.1, 0.4]} />
-      <Label id="homolog" p={[-1.1, stage === 1 ? 1.0 : 0.95, 0.3]} />
-      <Label id="crossover" p={[-0.6, 0.35, 0.3]} />
-      <Label id="spindle" p={stage >= 5 ? [3.4, 0.9, 0.3] : [1.55, 1.25, 0.3]} />
+      <Label id="chromosome" p={stage === 7 ? [-1.6, 1.0, 0.4] : stage >= 4 ? [-2.6, -1.45, 0.4] : stage === 1 ? [-2.2, -0.7, 0.4] : [-1.7, -1.35, 0.4]} anchor={stage === 1 ? [-0.3, -0.8, 0] : undefined} />
+      <Label id="homolog" p={[-2.2, stage === 1 ? 1.35 : 1.1, 0.3]} anchor={[-0.35, stage === 1 ? 0.85 : 0.55, 0]} />
+      <Label id="crossover" p={[2.35, 1.25, 0.3]} anchor={[0.05, 0.32, 0.16]} />
+      <Label id="spindle" p={stage >= 5 ? [3.4, 1.0, 0.3] : [1.15, 1.6, 0.3]} anchor={stage >= 5 ? undefined : [1.1, 0.5, 0]} />
       <Label id="gamete" p={[-3.65, -1.05, 0]} />
-      <Label id="centrosome" p={stage >= 5 ? [3.95, 0.55, 0] : [2.35, 0.6, 0]} anchor={stage >= 5 ? [3.95, 0.05, 0] : [2.35, 0.05, 0]} />
-      <Label id="centromere" p={stage >= 5 ? [-2.6, 1.15, 0.3] : [0.75, 0.55, 0.3]} anchor={stage >= 5 ? [-2.7, 0.45, 0] : [0.36, 0.55, 0]} />
+      <Label id="centrosome" p={stage >= 5 ? [3.95, 0.55, 0] : [2.95, 0.1, 0]} anchor={stage >= 5 ? [3.95, 0.05, 0] : [2.35, 0.05, 0]} onlySelected={stage === 1} />
+      <Label id="centromere" p={stage >= 5 ? [-2.6, 1.3, 0.3] : stage === 1 ? [2.15, -0.55, 0.3] : [1.5, 1.05, 0.3]} anchor={stage >= 5 ? [-2.7, 0.45, 0] : stage === 1 ? [0.35, -0.85, 0] : [0.36, 0.55, 0]} onlySelected={stage !== 5} />
     </group>
   );
 };

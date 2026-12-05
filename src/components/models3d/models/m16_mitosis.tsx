@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ModelDef, Part, Label, M, Damp, Rod, Tag } from '../engine';
-import { Chromatid, Centromere, Chromatin, AnimatedChromatid, MAT, PAT, MAT2, PAT2 } from './chromo';
+import { Chromatid, Centromere, Centrosome, Chromatin, AnimatedChromatid, MAT, PAT, MAT2, PAT2 } from './chromo';
 
 type V3 = [number, number, number];
 
@@ -67,13 +67,13 @@ const PinchingCell: React.FC<{ pinch: number }> = ({ pinch }) => {
     }
     if (mesh.current) {
       mesh.current.geometry.dispose();
-      mesh.current.geometry = new THREE.LatheGeometry(pts, 40);
+      mesh.current.geometry = new THREE.LatheGeometry(pts, 64);
     }
   });
   return (
     <mesh ref={mesh} rotation={[0, 0, Math.PI / 2]}>
       <sphereGeometry args={[0.01, 4, 4]} />
-      <M c="#38bdf8" o={0.15} r={0.8} side={THREE.DoubleSide} />
+      <M c="#5b93d6" o={0.3} r={0.55} side={THREE.DoubleSide} />
     </mesh>
   );
 };
@@ -85,13 +85,13 @@ const FurrowRing: React.FC = () => {
     const t = (clock.getElapsedTime() % 4.5) / 4.5;
     const u = t < 0.75 ? t / 0.75 : 1;
     const e = u * u * (3 - 2 * u);
-    if (g.current) g.current.scale.setScalar(1.5 - e * 1.08);
+    if (g.current) g.current.scale.setScalar(1.18 - e * 0.72);
   });
   return (
     <group ref={g}>
       <mesh rotation={[0, Math.PI / 2, 0]}>
-        <torusGeometry args={[1.5, 0.09, 10, 48]} />
-        <M c="#f472b6" e={0.35} />
+        <torusGeometry args={[1.05, 0.07, 16, 72]} />
+        <M c="#f2a0b5" e={0.3} r={0.45} />
       </mesh>
     </group>
   );
@@ -131,8 +131,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           [0, 1].map(i => (
             <Damp key={i} to={[cellX[i], 0, 0]} s={cellS}>
               <mesh scale={[1.45, 1.05, 1.05]}>
-                <sphereGeometry args={[2.25, 48, 32]} />
-                <M c="#38bdf8" o={0.13} r={0.8} />
+                <sphereGeometry args={[2.25, 56, 40]} />
+                <M c="#5b93d6" o={0.26} r={0.55} />
               </mesh>
             </Damp>
           ))
@@ -146,8 +146,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         {[0, 1].map(i => (
           <Damp key={i} to={[nucX[i], 0, 0]} s={nucS}>
             <mesh>
-              <sphereGeometry args={[1.25, 36, 24]} />
-              <M c="#818cf8" o={0.22} side={THREE.DoubleSide} />
+              <sphereGeometry args={[1.25, 48, 32]} />
+              <M c="#8f7fd6" o={0.34} r={0.5} side={THREE.DoubleSide} />
             </mesh>
           </Damp>
         ))}
@@ -156,8 +156,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         {[0, 1].map(i => (
           <Damp key={i} to={[nucX[i] + 0.2, 0.4, 0.3]} s={stage === 0 ? 1 : 0.7}>
             <mesh>
-              <sphereGeometry args={[0.22, 16, 12]} />
-              <M c="#312e81" />
+              <sphereGeometry args={[0.22, 28, 20]} />
+              <M c="#7a6fc0" r={0.45} />
             </mesh>
           </Damp>
         ))}
@@ -201,23 +201,12 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
 
       <Part id="spindle">
         {fibres.map(([a, b], i) => (
-          <Rod key={`${stage}-${i}`} a={a} b={b} r={0.01} c="#cbd5e1" o={0.7} />
+          <Rod key={`${stage}-${i}`} a={a} b={b} r={0.009} c="#f3e2c7" o={0.8} />
         ))}
       </Part>
 
       <Part id="centrosome">
-        {[0, 1].map(i => (
-          <Damp key={i} to={poles[i]}>
-            <mesh>
-              <cylinderGeometry args={[0.07, 0.07, 0.24, 10]} />
-              <M c="#fb7185" />
-            </mesh>
-            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0.12, 0, 0]}>
-              <cylinderGeometry args={[0.07, 0.07, 0.24, 10]} />
-              <M c="#fb7185" />
-            </mesh>
-          </Damp>
-        ))}
+        {[0, 1].map(i => <Centrosome key={i} to={poles[i]} />)}
       </Part>
 
       <Tag show={stage === 2} p={[0, -1.75, 0]} tone="amber">Mặt phẳng xích đạo · equator</Tag>
@@ -225,10 +214,10 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Label id="membrane" p={[stage >= 4 ? cellX[1] + 1.2 : 2.6, 1.9, 0]} />
       <Label id="nucleus_env" p={[nucX[0], 1.35, 0.4]} />
       <Label id="nucleolus" p={[nucX[0] + 0.25, 0.7, 0.5]} />
-      <Label id="chromosome" p={[stage >= 3 ? -1.6 : 0.6, stage === 2 ? 1.45 : -0.9, 0.4]} />
-      <Label id="centromere" p={[0.45, 0.2, 0.3]} />
-      <Label id="spindle" p={[1.1, 0.95, 0.4]} />
-      <Label id="centrosome" p={[poles[1][0], poles[1][1] + 0.45, 0]} />
+      <Label id="chromosome" p={[stage >= 3 ? -1.9 : -1.15, stage === 2 ? 1.5 : -1.25, 0.4]} anchor={[stage >= 3 ? -1.4 : -0.3, stage === 2 ? 0.95 : -0.4, 0.3]} />
+      <Label id="centromere" p={[0.85, -0.35, 0.3]} anchor={[0.1, 0.15, 0.28]} onlySelected={stage !== 2} />
+      <Label id="spindle" p={[1.5, 1.25, 0.4]} anchor={[1.2, 0.45, 0.2]} />
+      <Label id="centrosome" p={[poles[1][0] + 0.35, poles[1][1] + 0.62, 0]} anchor={[poles[1][0], poles[1][1], 0]} onlySelected={stage >= 4} />
       <Label id="furrow" p={[0, 1.6, 0.4]} />
     </group>
   );

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Damp, Cyl, Flow, Tag, Ring, Arrow, Spin, BoxM } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Damp, Flow, Tag, Ring, Arrow, Spin, Tube } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -19,7 +19,22 @@ const parts: ModelDef['parts'] = [
   { id: 'co2_flow', nameVi: 'CO₂ + H₂O', nameEn: 'CO₂ + H₂O', ipa: '/ˌsiː əʊ ˈtuː/', color: '#94a3b8', stages: [2], descVi: 'Sản phẩm hô hấp (CO₂, H₂O) lại là nguyên liệu cho quang hợp → hai quá trình liên hệ mật thiết.', descEn: 'Products of respiration (CO₂, H₂O) are raw materials for photosynthesis.' },
 ];
 
+/* Độ sần nhẹ kiểu hiển vi: dịch đỉnh theo noise sin xác định, biên độ rất nhỏ */
+function jitter(geo: THREE.BufferGeometry, amp: number) {
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const n = Math.sin(v.x * 9.1 + v.y * 7.3) * Math.cos(v.y * 8.7 + v.z * 6.1) * Math.sin(v.z * 10.3 + v.x * 5.7);
+    v.multiplyScalar(1 + n * amp);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 const Mito: React.FC<{ full: boolean }> = ({ full }) => {
+  const outerGeo = useMemo(() => jitter(new THREE.CapsuleGeometry(0.95, 2.4, 24, 48), 0.012), []);
   const cristae = useMemo(() => Array.from({ length: 7 }, (_, i) => -1.2 + i * 0.4), []);
   // Màng trong MỘT khối liền gấp nếp vào trong tạo mào (cristae) – không phải tấm rời
   const innerGeo = useMemo(() => {
@@ -33,27 +48,26 @@ const Mito: React.FC<{ full: boolean }> = ({ full }) => {
       const r = (0.28 + 0.52 * fold) * Math.max(0.12, endTaper);
       pts.push(new THREE.Vector2(Math.max(0.03, r), x));
     }
-    return new THREE.LatheGeometry(pts, 40);
+    return new THREE.LatheGeometry(pts, 64);
   }, []);
   return (
     <group>
       <Part id="mito_outer">
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[0.95, 2.4, 16, 32]} />
-          <M c="#fca5a5" o={0.22} side={THREE.DoubleSide} />
+        <mesh geometry={outerGeo} rotation={[0, 0, Math.PI / 2]}>
+          <M c="#d97a3f" o={0.45} r={0.72} side={THREE.DoubleSide} />
         </mesh>
       </Part>
       <Part id="cristae">
         <mesh geometry={innerGeo} rotation={[0, 0, Math.PI / 2]}>
-          <M c="#ef4444" o={0.6} side={THREE.DoubleSide} />
+          <M c="#c94f16" o={0.95} r={0.68} side={THREE.DoubleSide} />
         </mesh>
         {full && cristae.map((x, i) => <Flow key={`f${i}`} path={[[x + 0.06, -0.6, 0.3], [x + 0.06, 0, 0.35], [x + 0.06, 0.6, 0.3]]} n={2} c="#fde047" r={0.04} speed={0.5} offset={i * 0.2} />)}
       </Part>
       {full && (
         <Part id="matrix">
           <mesh rotation={[0, 0, Math.PI / 2]}>
-            <capsuleGeometry args={[0.8, 2.3, 12, 24]} />
-            <M c="#fdba74" o={0.14} />
+            <capsuleGeometry args={[0.8, 2.3, 20, 36]} />
+            <M c="#ffcf9e" o={0.1} r={0.5} />
           </mesh>
           <Ball p={[0.35, 0.55, 0.3]} r={0.05} c="#f8fafc" />
           <Ball p={[-0.55, -0.6, 0.2]} r={0.05} c="#f8fafc" />
@@ -72,33 +86,36 @@ const Mito: React.FC<{ full: boolean }> = ({ full }) => {
 };
 
 const Chloro: React.FC<{ full: boolean }> = ({ full }) => {
+  const envGeo = useMemo(() => jitter(new THREE.SphereGeometry(1, 56, 40, 0.6, Math.PI * 2 - 0.6), 0.01), []);
   const grana: V3[] = [[-1.0, -0.1, 0], [-0.2, 0.25, 0.2], [0.65, -0.2, 0], [1.3, 0.2, -0.1]];
   return (
     <group>
       <Part id="chloro_env">
-        <mesh scale={[1.9, 0.95, 1.0]}>
-          <sphereGeometry args={[1, 40, 28, 0.6, Math.PI * 2 - 0.6]} />
-          <M c="#86efac" o={0.3} side={THREE.DoubleSide} />
+        <mesh geometry={envGeo} scale={[1.9, 0.95, 1.0]}>
+          <M c="#4c8a4c" o={0.45} r={0.72} side={THREE.DoubleSide} />
         </mesh>
       </Part>
       {full && (
         <Part id="stroma">
           <mesh scale={[1.75, 0.82, 0.86]}>
             <sphereGeometry args={[1, 32, 24]} />
-            <M c="#bbf7d0" o={0.12} />
+            <M c="#cdeac0" o={0.1} r={0.5} />
           </mesh>
         </Part>
       )}
       <Part id="granum">
         {grana.map((g, gi) => (
           <group key={gi} position={g}>
-            {Array.from({ length: 5 }).map((_, k) => (
-              <Cyl key={k} p={[0, -0.24 + k * 0.12, 0]} rt={0.24} h={0.08} c="#15803d" />
+            {Array.from({ length: 6 }).map((_, k) => (
+              <mesh key={k} position={[0, -0.27 + k * 0.11, 0]} scale={[1, 0.22, 1]}>
+                <sphereGeometry args={[0.26, 36, 24]} />
+                <M c={k % 2 ? '#14532d' : '#1a6b3a'} e={0.3} r={0.65} />
+              </mesh>
             ))}
           </group>
         ))}
         {grana.slice(0, -1).map((g, i) => (
-          <Rod key={i} a={g} b={grana[i + 1]} r={0.03} c="#16a34a" />
+          <Tube key={i} pts={[g, [(g[0]+grana[i+1][0])/2, (g[1]+grana[i+1][1])/2 + 0.12, (g[2]+grana[i+1][2])/2], grana[i + 1]]} r={0.035} c="#3d995f" seg={24} />
         ))}
       </Part>
       {full && (
@@ -128,10 +145,14 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       {/* Đường phân ngoài ti thể */}
       <Part id="glycolysis">
         <group position={[-2.6, 0.2, 0]}>
-          <Cyl rt={0.3} h={0.08} c="#fbbf24" seg={6} rot={[Math.PI / 2, 0, 0]} />
-          <Arrow a={[0.35, 0, 0]} b={[0.95, 0, 0]} c="#fbbf24" r={0.03} />
-          <Cyl p={[1.25, 0.25, 0]} rt={0.18} h={0.08} c="#f59e0b" seg={3} rot={[Math.PI / 2, 0, 0]} />
-          <Cyl p={[1.25, -0.25, 0]} rt={0.18} h={0.08} c="#f59e0b" seg={3} rot={[Math.PI / 2, 0, 0]} />
+          {Array.from({ length: 6 }).map((_, i) => { const a = (i / 6) * Math.PI * 2; return <Ball key={i} p={[Math.cos(a) * 0.24, Math.sin(a) * 0.24, 0]} r={0.13} c="#e8a41c" />; })}
+          <Ball r={0.1} c="#fde9b8" />
+          <Arrow a={[0.42, 0, 0]} b={[0.95, 0, 0]} c="#f6c453" r={0.03} />
+          {[0.27, -0.27].map(y => (
+            <group key={y} position={[1.3, y, 0]}>
+              <Ball r={0.13} c="#f2994a" /><Ball p={[0.17, 0.08, 0]} r={0.1} c="#f6c453" /><Ball p={[-0.15, 0.1, 0.05]} r={0.09} c="#fde9b8" />
+            </group>
+          ))}
           <Flow path={[[1.4, 0, 0], [1.9, 0, 0], [2.3, 0, 0]]} n={2} c="#f59e0b" r={0.07} speed={0.4} />
         </group>
       </Part>
@@ -142,7 +163,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           {[-0.9, -0.3, 0.3, 0.9].map(x => (
             <Flow key={x} path={[[x - 0.4, 1.2, 0], [x, 0.4, 0], [x * 0.6, -0.6, 0]]} n={2} c="#fde047" r={0.06} speed={0.6} offset={x} />
           ))}
-          <Ball p={[-1.6, 1.3, 0]} r={0.35} c="#fde047" />
+          <Ball p={[-1.6, 1.3, 0]} r={0.34} c="#f9d976" /><Ball p={[-1.6, 1.3, -0.05]} r={0.48} c="#fde9a8" o={0.35} />
         </group>
       </Part>
 
@@ -163,14 +184,14 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
 
       <Label id="glycolysis" p={[-2.3, 0.85, 0]} />
       <Label id="mito_outer" p={stage === 2 ? [2.2, 0.75, 0] : [1.6, 1.2, 0]} />
-      <Label id="cristae" p={stage === 2 ? [3.2, -0.35, 0] : [-0.1, -0.95, 0.6]} />
+      <Label id="cristae" p={stage === 2 ? [3.3, -0.5, 0] : [-0.2, -1.15, 0.6]} anchor={stage === 2 ? [2.4, -0.3, 0.3] : [0.2, -0.5, 0.5]} />
       <Label id="matrix" p={[2.15, 0.4, 0.6]} />
       <Label id="krebs" p={[0.8, 0.35, 0.9]} />
       <Label id="chloro_env" p={stage === 2 ? [-3.1, 1.1, 0] : [-2.0, 1.15, 0]} />
-      <Label id="granum" p={stage === 2 ? [-2.3, -0.5, 0.5] : [-1.3, -0.65, 0.5]} />
+      <Label id="granum" p={stage === 2 ? [-2.4, -0.65, 0.5] : [-1.85, -0.8, 0.5]} anchor={stage === 2 ? [-2.2, -0.1, 0.3] : [-0.9, -0.15, 0.3]} />
       <Label id="stroma" p={[1.9, 0.75, 0.4]} />
-      <Label id="calvin" p={[0.4, -0.85, 0.9]} />
-      <Label id="light" p={stage === 2 ? [-3.8, 2.9, 0] : [-1.6, 4.0, 0]} />
+      <Label id="calvin" p={[1.15, -1.0, 0.9]} anchor={[0.3, -0.5, 0.55]} />
+      <Label id="light" p={stage === 2 ? [-3.9, 3.0, 0] : [-1.7, 3.9, 0]} anchor={stage === 2 ? [-3.8, 2.9, 0] : [-1.6, 3.6, 0]} />
       <Label id="glucose_flow" p={[0.4, 1.65, 0]} />
       <Label id="co2_flow" p={[0.4, -1.8, 0]} />
     </group>
