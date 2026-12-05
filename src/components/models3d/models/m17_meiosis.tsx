@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Damp, Rod, Tag, Bob } from '../engine';
+import { ModelDef, Part, Label, M, Damp, Rod, Tag, Bob, Tube, Ball, organic } from '../engine';
 import { Chromatid, Centromere, Centrosome, Chromatin, AnimatedChromatid, MAT, PAT, MAT2, PAT2 } from './chromo';
 
 type V3 = [number, number, number];
@@ -17,14 +17,22 @@ const parts: ModelDef['parts'] = [
   { id: 'gamete', nameVi: 'Tế bào con (n) → giao tử', nameEn: 'Haploid cells (gametes)', ipa: '/ˈhæplɔɪd selz/', color: '#34d399', stages: [7], descVi: 'Từ 1 tế bào tạo 4 tế bào con có số NST giảm một nửa (n), chứa tổ hợp NST khác nhau; sau đó biến đổi thành giao tử.', descEn: 'One cell gives four cells with half the chromosome number (n) and different combinations; they become gametes.' },
 ];
 
+/**
+ * Bài 17 – Giảm phân (pilot v4 cụm B): tế bào KHỐI CẦU thật, NST dày chữ X,
+ * cặp tương đồng bắt đôi sát nhau với chiasma — chromatid không chị em bắt chéo
+ * và đoạn đầu đổi màu; thoi chỉ sợi tâm động; kì sau chromatid chữ V; kết quả
+ * 4 tế bào đơn bội khối cầu có nhân. Nhãn chính ra rìa, nhãn phụ onlySelected.
+ * Theme daylight.
+ */
+
 // c: 0 A mẹ, 1 A bố, 2 B mẹ, 3 B bố
 const CH = [
-  { len: 0.88, col: MAT, pair: 0 },
-  { len: 0.88, col: PAT, pair: 0 },
-  { len: 0.58, col: MAT2, pair: 1 },
-  { len: 0.58, col: PAT2, pair: 1 },
+  { len: 1.0, col: MAT, pair: 0 },
+  { len: 1.0, col: PAT, pair: 0 },
+  { len: 0.68, col: MAT2, pair: 1 },
+  { len: 0.68, col: PAT2, pair: 1 },
 ];
-const INTER: V3[] = [[-0.35, 0.3, 0.1], [0.3, 0.25, -0.15], [-0.2, -0.35, 0.2], [0.35, -0.3, -0.1]];
+const INTER: V3[] = [[-0.42, 0.36, 0.12], [0.36, 0.3, -0.18], [-0.24, -0.42, 0.24], [0.42, -0.36, -0.12]];
 // sau kì đầu I: cặp A trao đổi chéo giữa chromatid trong (A mẹ s=1, A bố s=0)
 function tipColor(stage: number, c: number, s: number) {
   if (stage >= 1 && c === 0 && s === 1) return PAT;
@@ -33,49 +41,95 @@ function tipColor(stage: number, c: number, s: number) {
 }
 // phía của mỗi NST ở giảm phân I (cặp B xếp ngược – phân li độc lập)
 const SIDE = [-1, 1, 1, -1];
-// tế bào con sau GP I: trái (x<0) chứa A mẹ + B bố, phải chứa A bố + B mẹ
-const PAIR_Y = [0.55, 0.55, -0.55, -0.55];
+const PAIR_Y = [0.62, 0.62, -0.62, -0.62];
 
 function pos(stage: number, c: number, s: number): { to: V3; sc: number; tilt: number } {
   const sd = s === 0 ? -1 : 1;
   const side = SIDE[c];
-  const cx = side * 2.6;
-  const rowY = CH[c].pair === 0 ? 0.45 : -0.5; // vị trí trên hàng xích đạo ở GP II
+  const cx = side * 2.65;
+  const rowY = CH[c].pair === 0 ? 0.52 : -0.58;
   switch (stage) {
     case 0: return { to: [INTER[c][0], INTER[c][1], INTER[c][2]], sc: 0, tilt: 0 };
     case 1: {
-      const base = c % 2 === 0 ? -0.24 : 0.24;
-      return { to: [base + sd * 0.11, CH[c].pair === 0 ? 0.78 : -0.85, 0], sc: 1.25, tilt: 0.22 };
+      // cặp tương đồng bắt đôi sát: hai NST song song, chromatid trong bắt chéo nhau
+      const base = c % 2 === 0 ? -0.3 : 0.3;
+      return { to: [base + sd * 0.14, CH[c].pair === 0 ? 0.92 : -1.0, sd * 0.06], sc: 1.18, tilt: c % 2 === 0 ? 0.16 : -0.16 };
     }
-    case 2: return { to: [side * 0.26 + sd * 0.1, PAIR_Y[c], 0], sc: 1, tilt: sd * 0.4 };
-    case 3: return { to: [side * 1.55 + sd * 0.085, PAIR_Y[c] * 0.8, 0], sc: 1, tilt: side * 0.2 };
-    case 4: return { to: [cx + sd * 0.085, PAIR_Y[c] * 0.7, 0], sc: 0.75, tilt: 0.5 };
-    case 5: return { to: [cx + sd * 0.1, rowY, 0], sc: 0.9, tilt: sd * 0.45 };
-    case 6: return { to: [cx + sd * 0.8, rowY * 0.8, 0], sc: 0.85, tilt: sd * 0.2 };
-    default: return { to: [cx + sd * 1.05, 0, 0], sc: 0, tilt: 0 };
+    case 2: return { to: [side * 0.34 + sd * 0.13, PAIR_Y[c], 0], sc: 1.05, tilt: sd * 0.48 };
+    case 3: return { to: [side * 1.75 + sd * 0.11, PAIR_Y[c] * 0.82, 0], sc: 1.05, tilt: side * 0.25 };
+    case 4: return { to: [cx + sd * 0.11, PAIR_Y[c] * 0.72, 0], sc: 0.8, tilt: 0.5 };
+    case 5: return { to: [cx + sd * 0.13, rowY, 0], sc: 0.95, tilt: sd * 0.48 };
+    case 6: return { to: [cx + sd * 0.92, rowY * 0.82, 0], sc: 0.9, tilt: sd * 0.2 };
+    default: return { to: [cx + sd * 1.12, 0, 0], sc: 0, tilt: 0 };
   }
 }
 
+function seeded(seed: number) {
+  let s = seed;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+
+const OrgBall: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; amp?: number; rough?: number }> =
+  ({ p = [0, 0, 0], r = 0.4, c, o, s, amp = 0.03, rough }) => {
+    const geo = useMemo(() => organic(new THREE.SphereGeometry(r, 36, 26), amp * r, 2.2), [r, amp]);
+    return (
+      <mesh position={p} scale={s} geometry={geo}>
+        <M c={c} o={o} r={rough ?? 0.55} side={o !== undefined && o < 0.9 ? THREE.DoubleSide : undefined} />
+      </mesh>
+    );
+  };
+
+/** Tế bào khối cầu thật: màng + tế bào chất + ribosome + ti thể ven rìa */
+const CellBody: React.FC<{ tint?: string }> = ({ tint = '#a8a184' }) => {
+  const dots = useMemo(() => {
+    const rnd = seeded(1717);
+    return Array.from({ length: 40 }, () => {
+      const a = rnd() * Math.PI * 2, rr = 1.6 + rnd() * 0.8;
+      return [Math.cos(a) * rr * 1.1, Math.sin(a) * rr * 0.92, (rnd() - 0.5) * 1.6] as V3;
+    });
+  }, []);
+  return (
+    <group>
+      <OrgBall r={2.5} c={tint} o={0.28} s={[1.22, 1, 1]} amp={0.028} rough={0.32} />
+      <OrgBall r={2.38} c="#ece0c4" o={0.18} s={[1.22, 1, 1]} amp={0.035} />
+      {dots.map((p, i) => <Ball key={i} p={p} r={0.04} c="#b5a06a" o={0.75} seg={10} />)}
+      {([[-2.0, 1.1, -0.5, 0.6], [2.05, -1.05, -0.4, -0.5], [-2.15, -0.9, 0.3, 1.1]] as [number, number, number, number][]).map(([x, y, z, rot], i) => (
+        <group key={i} position={[x, y, z]} rotation={[0, 0, rot]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <capsuleGeometry args={[0.2, 0.42, 14, 32]} />
+            <M c="#b5654a" o={0.9} r={0.6} />
+          </mesh>
+          <Tube pts={[[-0.3, 0.05, 0.15], [-0.12, -0.09, 0.18], [0.08, 0.08, 0.18], [0.3, -0.04, 0.15]]} r={0.028} c="#e0a184" seg={36} />
+        </group>
+      ))}
+    </group>
+  );
+};
+
 const Scene: ModelDef['Scene'] = ({ stage }) => {
-  // 4 tế bào: vị trí theo bước
   const cells: { to: V3; s: number }[] = [0, 1, 2, 3].map(i => {
     const sx = i < 2 ? -1 : 1;
     const sd = i % 2 === 0 ? -1 : 1;
-    if (stage <= 3) return { to: [0, 0, 0], s: 0.85 };
-    if (stage <= 6) return { to: [sx * 2.6, 0, 0], s: 0.56 };
-    return { to: [sx * 2.6 + sd * 1.05, 0, 0], s: 0.3 };
+    if (stage <= 3) return { to: [0, 0, 0], s: 0.92 };
+    if (stage <= 6) return { to: [sx * 2.65, 0, 0], s: 0.58 };
+    return { to: [sx * 2.65 + sd * 1.12, 0, 0], s: 0.42 };
   });
-  const nucS = stage === 0 ? 0.95 : stage === 1 ? 0.5 : stage === 7 ? 0.3 : 0;
+  const nucS = stage === 0 ? 1 : stage === 1 ? 0.38 : stage === 7 ? 0.42 : 0;
 
+  /* Thoi: sợi tâm động chụm từ cực tới tâm động, không mạng nhện */
   const fibres = useMemo(() => {
     const out: [V3, V3][] = [];
     if (stage === 2 || stage === 3) {
-      for (let c = 0; c < 4; c++) for (let s = 0; s < 2; s++) out.push([[SIDE[c] * 2.3, 0, 0], pos(stage, c, s).to]);
+      for (let c = 0; c < 4; c++) for (let s = 0; s < 2; s++) {
+        const to = pos(stage, c, s).to;
+        [-0.05, 0.05].forEach(dy => out.push([[SIDE[c] * 2.55, dy * 0.7, dy], [to[0], to[1] + dy * 0.3, to[2]]]));
+      }
     }
     if (stage === 5 || stage === 6) {
       for (let c = 0; c < 4; c++) for (let s = 0; s < 2; s++) {
-        const cx = SIDE[c] * 2.6;
-        out.push([[cx + (s === 0 ? -1.3 : 1.3), 0, 0], pos(stage, c, s).to]);
+        const cx = SIDE[c] * 2.65;
+        const to = pos(stage, c, s).to;
+        [-0.05, 0.05].forEach(dy => out.push([[cx + (s === 0 ? -1.42 : 1.42), dy * 0.7, dy], [to[0], to[1] + dy * 0.3, to[2]]]));
       }
     }
     return out;
@@ -86,20 +140,14 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Part id="membrane">
         {cells.map((c, i) => (
           <Damp key={i} to={c.to} s={c.s}>
-            <mesh scale={[1.4, 1.05, 1.05]}>
-              <sphereGeometry args={[2.2, 56, 40]} />
-              <M c="#c9a877" o={0.13} r={0.55} />
-            </mesh>
+            {(stage > 3 || i === 0) && <CellBody tint={stage === 7 ? '#8fae94' : '#a8a184'} />}
           </Damp>
         ))}
       </Part>
       <Part id="gamete">
         {cells.map((c, i) => (
-          <Damp key={i} to={c.to} s={stage === 7 ? 0.32 : 0}>
-            <mesh>
-              <sphereGeometry args={[2.0, 44, 32]} />
-              <M c="#a8d8b0" o={0.2} r={0.5} />
-            </mesh>
+          <Damp key={i} to={c.to} s={stage === 7 ? 0.44 : 0}>
+            <OrgBall r={2.35} c="#9db98a" o={0.22} amp={0.03} rough={0.35} />
           </Damp>
         ))}
       </Part>
@@ -107,17 +155,15 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Part id="nucleus_env">
         {cells.map((c, i) => (
           <Damp key={i} to={stage === 7 ? c.to : [0, 0, 0]} s={stage === 7 ? nucS : i === 0 ? nucS : 0}>
-            <mesh>
-              <sphereGeometry args={[1.3, 48, 32]} />
-              <M c="#8f7fd6" o={0.18} r={0.5} side={THREE.DoubleSide} />
-            </mesh>
+            <OrgBall r={1.42} c="#8d84b8" o={0.4} amp={0.035} rough={0.35} />
+            <OrgBall r={1.3} c="#d8d2ec" o={0.32} amp={0.04} />
           </Damp>
         ))}
       </Part>
 
       <Part id="chromosome">
-        {stage === 0 && <Chromatin p={[0, 0, 0]} s={1.15} />}
-        {stage === 7 && [-3.65, -1.55, 1.55, 3.65].map(x => <Chromatin key={x} p={[x, 0, 0]} s={0.5} />)}
+        {stage === 0 && <Chromatin p={[0, 0, 0]} s={1.25} />}
+        {stage === 7 && [-3.77, -1.53, 1.53, 3.77].map(x => <Chromatin key={x} p={[x, 0, 0]} s={0.62} />)}
         {stage === 3 || stage === 6
           ? CH.map((ch, c) =>
               [0, 1].map(sd => (
@@ -127,15 +173,15 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
                   to={pos(stage, c, sd).to}
                   len={ch.len} top={ch.col} bottom={ch.col} tip={tipColor(stage, c, sd)}
                   tiltFrom={pos(stage === 3 ? 2 : 5, c, sd).tilt}
-                  tiltTo={stage === 3 ? -SIDE[c] * 0.7 : -(sd === 0 ? -1 : 1) * 0.7}
-                  r={0.095}
+                  tiltTo={stage === 3 ? -SIDE[c] * 0.75 : -(sd === 0 ? -1 : 1) * 0.8}
+                  bend={0.55}
                 />
               ))
             )
           : CH.map((ch, c) =>
               [0, 1].map(sd => {
                 const p = pos(stage, c, sd);
-                return <Chromatid key={`${c}-${sd}`} to={p.to} len={ch.len} top={ch.col} bottom={ch.col} tip={tipColor(stage, c, sd)} s={p.sc} tilt={p.tilt} r={0.095} />;
+                return <Chromatid key={`${c}-${sd}`} to={p.to} len={ch.len} top={ch.col} bottom={ch.col} tip={tipColor(stage, c, sd)} s={p.sc} tilt={p.tilt} />;
               })
             )}
       </Part>
@@ -143,23 +189,24 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         {CH.map((ch, c) =>
           [0, 1].map(sd => {
             const p = pos(stage, c, sd);
-            return <Centromere key={`${c}-${sd}`} to={p.to} s={stage >= 1 && stage <= 6 && stage !== 4 && stage !== 3 && stage !== 6 ? 1 : 0} />;
+            return <Centromere key={`${c}-${sd}`} to={p.to} s={stage >= 1 && stage <= 6 && stage !== 4 && stage !== 3 && stage !== 6 ? p.sc : 0} />;
           })
         )}
       </Part>
       <Part id="centrosome">
-        {stage <= 3 && [-2.35, 2.35].map(x => <Centrosome key={x} to={stage === 0 ? [x * 0.12, 1.45, 0.2] : [x, 0, 0]} />)}
-        {(stage === 5 || stage === 6) && [-2.6, 2.6].flatMap(cx => [-1.35, 1.35].map(d => <Centrosome key={`${cx}${d}`} to={[cx + d, 0, 0]} s={0.85} />))}
+        {stage <= 3 && [-2.55, 2.55].map(x => <Centrosome key={x} to={stage === 0 ? [x * 0.1, 1.6, 0.25] : [x, 0, 0]} s={1.12} />)}
+        {(stage === 5 || stage === 6) && [-2.65, 2.65].flatMap(cx => [-1.42, 1.42].map(d => <Centrosome key={`${cx}${d}`} to={[cx + d, 0, 0]} s={0.9} />))}
       </Part>
 
+      {/* Vòng bao cặp tương đồng (kì đầu I / giữa I) */}
       <Part id="homolog">
         {[0, 1].map(pair => {
           const a = pos(stage, pair * 2, 0).to;
           const b = pos(stage, pair * 2 + 1, 1).to;
           return (
-            <mesh key={pair} position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0]} rotation={[0, 0, stage === 1 ? 0.25 : 0]}>
-              <capsuleGeometry args={[0.38, pair === 0 ? 0.75 : 0.45, 8, 16]} />
-              <M c="#fbbf24" o={0.07} />
+            <mesh key={pair} position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0]} scale={[1, pair === 0 ? 1.25 : 0.95, 1]}>
+              <torusGeometry args={[0.62, 0.022, 12, 56]} />
+              <M c="#c9a227" o={0.75} e={0.3} r={0.4} />
             </mesh>
           );
         })}
@@ -167,33 +214,33 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
 
       <Part id="crossover">
         <Bob amp={0.03} speed={2.4}>
-          <mesh position={[0, 0.32, 0.16]} rotation={[0.3, 0, 0.22]}>
-            <torusGeometry args={[0.2, 0.04, 14, 40]} />
-            <M c="#f28bb4" e={0.55} r={0.4} />
+          <mesh position={[0, 0.38, 0.38]} rotation={[0.3, 0, 0.22]}>
+            <torusGeometry args={[0.27, 0.05, 14, 44]} />
+            <M c="#c46a82" e={0.5} r={0.4} />
           </mesh>
         </Bob>
       </Part>
 
       <Part id="spindle">
         {fibres.map(([a, b], i) => (
-          <Rod key={`${stage}-${i}`} a={a} b={b} r={0.009} c="#f3e2c7" o={0.85} />
+          <Rod key={`${stage}-${i}`} a={a} b={b} r={0.013} c="#d9c9a3" o={0.9} />
         ))}
       </Part>
 
-      <Tag show={stage === 1} p={[0, -1.95, 0]} tone="rose">Đoạn đầu đổi màu = trao đổi chéo · exchanged segment</Tag>
-      <Tag show={stage === 2} p={[0, -1.6, 0]} tone="amber">Hai hàng · two rows</Tag>
-      <Tag show={stage === 5} p={[0, -1.9, 0]} tone="amber">Một hàng trong mỗi tế bào · one row</Tag>
-      <Tag show={stage === 7} p={[0, -1.4, 0]} tone="emerald">2n = 4 → 4 tế bào n = 2</Tag>
+      <Tag show={stage === 1} p={[0, -2.25, 0]} tone="rose">Đoạn đầu đổi màu = trao đổi chéo · exchanged segment</Tag>
+      <Tag show={stage === 2} p={[0, -1.85, 0]} tone="amber">Hai hàng · two rows</Tag>
+      <Tag show={stage === 5} p={[0, -2.1, 0]} tone="amber">Một hàng trong mỗi tế bào · one row</Tag>
+      <Tag show={stage === 7} p={[0, -1.6, 0]} tone="emerald">2n = 4 → 4 tế bào n = 2</Tag>
 
-      <Label id="membrane" p={[stage >= 4 ? 3.7 : 2.9, stage >= 4 ? 1.5 : 2.0, 0]} onlySelected={stage === 1} />
-      <Label id="nucleus_env" p={stage === 7 ? [1.55, 0.95, 0] : [0, 1.45, 0.4]} />
-      <Label id="chromosome" p={stage === 7 ? [-1.6, 1.0, 0.4] : stage >= 4 ? [-2.6, -1.45, 0.4] : stage === 1 ? [-2.2, -0.7, 0.4] : [-1.7, -1.35, 0.4]} anchor={stage === 1 ? [-0.3, -0.8, 0] : undefined} />
-      <Label id="homolog" p={[-2.2, stage === 1 ? 1.35 : 1.1, 0.3]} anchor={[-0.35, stage === 1 ? 0.85 : 0.55, 0]} />
-      <Label id="crossover" p={[2.35, 1.25, 0.3]} anchor={[0.05, 0.32, 0.16]} />
-      <Label id="spindle" p={stage >= 5 ? [3.4, 1.0, 0.3] : [1.15, 1.6, 0.3]} anchor={stage >= 5 ? undefined : [1.1, 0.5, 0]} />
-      <Label id="gamete" p={[-3.65, -1.05, 0]} />
-      <Label id="centrosome" p={stage >= 5 ? [3.95, 0.55, 0] : [2.95, 0.1, 0]} anchor={stage >= 5 ? [3.95, 0.05, 0] : [2.35, 0.05, 0]} onlySelected={stage === 1} />
-      <Label id="centromere" p={stage >= 5 ? [-2.6, 1.3, 0.3] : stage === 1 ? [2.15, -0.55, 0.3] : [1.5, 1.05, 0.3]} anchor={stage >= 5 ? [-2.7, 0.45, 0] : stage === 1 ? [0.35, -0.85, 0] : [0.36, 0.55, 0]} onlySelected={stage !== 5} />
+      <Label id="membrane" p={[stage >= 4 ? 4.35 : 3.4, stage >= 4 ? 1.7 : 2.2, 0]} anchor={[stage >= 4 ? 3.9 : 2.9, stage >= 4 ? 1.05 : 1.55, 0.3]} onlySelected />
+      <Label id="nucleus_env" p={stage === 7 ? [1.53, 1.25, 0] : [-0.5, 1.9, 0.4]} anchor={stage === 7 ? [1.53, 0.55, 0.2] : [-0.8, 1.2, 0.4]} onlySelected={stage !== 0 && stage !== 7} />
+      <Label id="chromosome" p={stage === 7 ? [-1.53, -1.35, 0.4] : stage >= 4 ? [-2.65, -1.85, 0.4] : stage === 1 ? [-2.7, -0.85, 0.4] : [-2.15, -1.75, 0.4]} anchor={stage === 1 ? [-0.4, -1.0, 0] : stage >= 4 && stage < 7 ? [-2.65, -0.6, 0] : undefined} />
+      <Label id="homolog" p={[-2.75, stage === 1 ? 1.65 : 1.45, 0.3]} anchor={[-0.45, stage === 1 ? 0.95 : 0.65, 0]} />
+      <Label id="crossover" p={[2.85, 1.5, 0.3]} anchor={[0.08, 0.32, 0.22]} />
+      <Label id="spindle" p={stage >= 5 ? [3.6, 1.55, 0.3] : [1.7, 1.95, 0.3]} anchor={stage >= 5 ? [3.35, 0.55, 0] : [1.5, 0.65, 0]} onlySelected={stage === 1} />
+      <Label id="gamete" p={[-3.77, -1.35, 0]} anchor={[-3.77, -0.8, 0.2]} />
+      <Label id="centrosome" p={stage >= 5 ? [4.35, 0.65, 0] : [3.35, 0.55, 0]} anchor={stage >= 5 ? [4.07, 0.05, 0] : [2.55, 0.05, 0]} onlySelected={stage === 1} />
+      <Label id="centromere" p={stage >= 5 ? [-2.65, 1.6, 0.3] : stage === 1 ? [2.75, -0.85, 0.3] : [2.3, 1.35, 0.3]} anchor={stage >= 5 ? [-2.78, 0.52, 0] : stage === 1 ? [0.44, -1.0, 0] : [0.47, 0.62, 0]} onlySelected={stage !== 5} />
     </group>
   );
 };
@@ -215,7 +262,8 @@ const def: ModelDef = {
     { titleVi: 'Kết quả: 4 tế bào n', titleEn: 'Result: four haploid cells', descVi: 'Từ 1 tế bào qua hai lần phân bào tạo 4 tế bào con có số NST giảm đi một nửa, chứa tổ hợp NST khác nhau (nhờ phân li ngẫu nhiên và trao đổi chéo).', descEn: 'One cell produces four cells with half the chromosome number and different combinations of chromosomes.' },
   ],
   Scene,
-  camera: [1.4, 0.9, 8.8],
+  camera: [1.6, 1.0, 10.1],
+  theme: 'daylight',
   autoRotate: false,
   stageInterval: 3200,
 };

@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Damp, Rod, Tag } from '../engine';
+import { ModelDef, Part, Label, M, Damp, Rod, Tag, Tube, Ball, organic } from '../engine';
 import { Chromatid, Centromere, Centrosome, Chromatin, AnimatedChromatid, MAT, PAT, MAT2, PAT2 } from './chromo';
 
 type V3 = [number, number, number];
@@ -17,35 +17,85 @@ const parts: ModelDef['parts'] = [
   { id: 'furrow', nameVi: 'Vùng co thắt (phân chia tế bào chất)', nameEn: 'Cleavage furrow', ipa: '/ˈkliːvɪdʒ ˈfʌrəʊ/', color: '#f472b6', stages: [4], descVi: 'Ở tế bào động vật, vùng giữa tế bào dần co thắt lại; ở tế bào thực vật, vách ngăn xuất hiện ở mặt phẳng xích đạo.', descEn: 'In animal cells the middle pinches in; in plant cells a cell plate forms at the equator.' },
 ];
 
+/**
+ * Bài 16 – Nguyên phân (pilot v4 cụm B): tế bào KHỐI CẦU thật (độ sâu z = chiều cao,
+ * không đĩa dẹt), màng + tế bào chất bán trong, nhân 2 lớp màng có lỗ, trung thể
+ * 2 cực, NST dày chữ X thấy rõ 2 chromatid, thoi chỉ gồm sợi tâm động nối cực–tâm
+ * động (không mạng nhện), kì sau chromatid chữ V kéo về cực, eo thắt rõ. Theme daylight.
+ */
+
 const CH = [
-  { len: 0.72, col: MAT },
-  { len: 0.72, col: PAT },
-  { len: 0.46, col: MAT2 },
-  { len: 0.46, col: PAT2 },
+  { len: 0.92, col: MAT },
+  { len: 0.92, col: PAT },
+  { len: 0.62, col: MAT2 },
+  { len: 0.62, col: PAT2 },
 ];
-const INTER: V3[] = [[-0.35, 0.3, 0.1], [0.3, 0.25, -0.15], [-0.2, -0.35, 0.2], [0.35, -0.3, -0.1]];
-const MY = [0.95, 0.15, -0.55, -1.05];
+const INTER: V3[] = [[-0.42, 0.36, 0.12], [0.36, 0.3, -0.18], [-0.24, -0.42, 0.24], [0.42, -0.36, -0.12]];
+const MY = [1.15, 0.28, -0.62, -1.28];
 
 function chromatidPos(stage: number, k: number, s: number): { to: V3; sc: number; tilt: number } {
   const side = s === 0 ? -1 : 1;
   const b = INTER[k];
   switch (stage) {
-    case 0: return { to: [b[0], b[1], b[2]], sc: 0, tilt: 0 }; // kì trung gian: sợi nhiễm sắc dãn xoắn, chưa thành NST que
-    case 1: return { to: [b[0] * 1.7 + side * 0.09, b[1] * 1.7, b[2]], sc: 0.9, tilt: side * 0.45 + k * 0.25 };
-    case 2: return { to: [side * 0.1, MY[k], (k % 2 ? 0.28 : -0.28)], sc: 1.05, tilt: side * 0.55 }; // 2 chromatid chéo nhau hình chữ X
-    case 3: return { to: [side * 1.7, MY[k] * 0.72, 0], sc: 1, tilt: -side * 0.75 };
-    case 4: return { to: [side * 2.05, MY[k] * 0.45, 0], sc: 0, tilt: 0 }; // kì cuối: dãn xoắn
-    default: return { to: [side * 2.7, 0, 0], sc: 0, tilt: 0 }; // tế bào con: dãn xoắn
+    case 0: return { to: [b[0], b[1], b[2]], sc: 0, tilt: 0 };
+    case 1: return { to: [b[0] * 1.9 + side * 0.12, b[1] * 1.9, b[2]], sc: 0.95, tilt: side * 0.5 + k * 0.28 };
+    case 2: return { to: [side * 0.15, MY[k], (k % 2 ? 0.3 : -0.3)], sc: 1.08, tilt: side * 0.52 };
+    case 3: return { to: [side * 1.85, MY[k] * 0.72, 0], sc: 1, tilt: -side * 0.8 };
+    case 4: return { to: [side * 2.2, MY[k] * 0.45, 0], sc: 0, tilt: 0 };
+    default: return { to: [side * 2.85, 0, 0], sc: 0, tilt: 0 };
   }
 }
 
 const POLES: Record<number, [V3, V3]> = {
-  0: [[0.1, 1.35, 0.2], [0.35, 1.35, 0.2]],
-  1: [[-1.7, 0.2, 0], [1.7, 0.2, 0]],
-  2: [[-2.4, 0, 0], [2.4, 0, 0]],
-  3: [[-2.4, 0, 0], [2.4, 0, 0]],
-  4: [[-2.9, 0, 0], [2.9, 0, 0]],
-  5: [[-3.5, 0, 0], [3.5, 0, 0]],
+  0: [[0.05, 1.55, 0.25], [0.42, 1.55, 0.25]],
+  1: [[-2.15, 0.25, 0], [2.15, 0.25, 0]],
+  2: [[-2.6, 0, 0], [2.6, 0, 0]],
+  3: [[-2.6, 0, 0], [2.6, 0, 0]],
+  4: [[-3.05, 0, 0], [3.05, 0, 0]],
+  5: [[-3.55, 0, 0], [3.55, 0, 0]],
+};
+
+function seeded(seed: number) {
+  let s = seed;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+
+/** Khối cầu hữu cơ */
+const OrgBall: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; amp?: number; rough?: number }> =
+  ({ p = [0, 0, 0], r = 0.4, c, o, s, amp = 0.03, rough }) => {
+    const geo = useMemo(() => organic(new THREE.SphereGeometry(r, 36, 26), amp * r, 2.2), [r, amp]);
+    return (
+      <mesh position={p} scale={s} geometry={geo}>
+        <M c={c} o={o} r={rough ?? 0.55} side={o !== undefined && o < 0.9 ? THREE.DoubleSide : undefined} />
+      </mesh>
+    );
+  };
+
+/** Tế bào khối cầu thật: màng ngoài + tế bào chất + hạt ribosome + ti thể ven rìa */
+const CellBody: React.FC<{ s?: number }> = ({ s = 1 }) => {
+  const dots = useMemo(() => {
+    const rnd = seeded(1616);
+    return Array.from({ length: 44 }, () => {
+      const a = rnd() * Math.PI * 2, rr = 1.55 + rnd() * 0.85;
+      return [Math.cos(a) * rr * 1.12, Math.sin(a) * rr * 0.92, (rnd() - 0.5) * 1.7] as V3;
+    });
+  }, []);
+  return (
+    <group scale={s}>
+      <OrgBall r={2.5} c="#7fa8a0" o={0.3} s={[1.22, 1, 1]} amp={0.028} rough={0.32} />
+      <OrgBall r={2.38} c="#e8dfc8" o={0.2} s={[1.22, 1, 1]} amp={0.035} />
+      {dots.map((p, i) => <Ball key={i} p={p} r={0.04} c="#b5a06a" o={0.8} seg={10} />)}
+      {([[-1.95, 1.15, -0.5, 0.6], [2.0, -1.1, -0.4, -0.5], [-2.1, -0.95, 0.3, 1.1], [2.05, 1.05, 0.35, 0.2]] as [number, number, number, number][]).map(([x, y, z, rot], i) => (
+        <group key={i} position={[x, y, z]} rotation={[0, 0, rot]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <capsuleGeometry args={[0.2, 0.42, 14, 32]} />
+            <M c="#b5654a" o={0.92} r={0.6} />
+          </mesh>
+          <Tube pts={[[-0.3, 0.05, 0.15], [-0.12, -0.09, 0.18], [0.08, 0.08, 0.18], [0.3, -0.04, 0.15]]} r={0.028} c="#e0a184" seg={36} />
+        </group>
+      ))}
+    </group>
+  );
 };
 
 /** Màng tế bào kéo dài + thắt eo ở giữa (kì sau kéo dài, kì cuối thắt dần) */
@@ -58,82 +108,101 @@ const PinchingCell: React.FC<{ pinch: number }> = ({ pinch }) => {
     const t = ((now - start.current) % 4.5) / 4.5;
     const u = t < 0.75 ? t / 0.75 : 1;
     const e = u * u * (3 - 2 * u);
-    const depth = pinch > 0.5 ? 0.25 + e * 0.55 : pinch;
+    const depth = pinch > 0.5 ? 0.28 + e * 0.6 : pinch;
     const pts: THREE.Vector2[] = [];
-    for (let i = 0; i <= 40; i++) {
-      const v = -1 + (i / 40) * 2;
-      const r = 2.3 * Math.sqrt(Math.max(0.001, 1 - v * v)) * (1 - depth * Math.exp(-(v * v) / 0.06));
-      pts.push(new THREE.Vector2(Math.max(0.02, r), v * 3.45));
+    for (let i = 0; i <= 44; i++) {
+      const v = -1 + (i / 44) * 2;
+      const r = 2.5 * Math.sqrt(Math.max(0.001, 1 - v * v)) * (1 - depth * Math.exp(-(v * v) / 0.055));
+      pts.push(new THREE.Vector2(Math.max(0.02, r), v * 3.6));
     }
     if (mesh.current) {
       mesh.current.geometry.dispose();
-      mesh.current.geometry = new THREE.LatheGeometry(pts, 64);
+      mesh.current.geometry = new THREE.LatheGeometry(pts, 72);
     }
   });
   return (
     <mesh ref={mesh} rotation={[0, 0, Math.PI / 2]}>
       <sphereGeometry args={[0.01, 4, 4]} />
-      <M c="#5b93d6" o={0.3} r={0.55} side={THREE.DoubleSide} />
+      <M c="#7fa8a0" o={0.3} r={0.35} side={THREE.DoubleSide} />
     </mesh>
   );
 };
 
-/** Vùng co thắt: vòng màng thắt dần vào giữa (lặp) */
+/** Vòng co thắt actin: vòng màng thắt dần vào giữa (lặp) */
 const FurrowRing: React.FC = () => {
   const g = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const t = (clock.getElapsedTime() % 4.5) / 4.5;
     const u = t < 0.75 ? t / 0.75 : 1;
     const e = u * u * (3 - 2 * u);
-    if (g.current) g.current.scale.setScalar(1.18 - e * 0.72);
+    if (g.current) g.current.scale.setScalar(1.25 - e * 0.85);
   });
   return (
     <group ref={g}>
       <mesh rotation={[0, Math.PI / 2, 0]}>
-        <torusGeometry args={[1.05, 0.07, 16, 72]} />
-        <M c="#f2a0b5" e={0.3} r={0.45} />
+        <torusGeometry args={[1.12, 0.085, 18, 80]} />
+        <M c="#c46a82" e={0.25} r={0.5} />
       </mesh>
     </group>
   );
 };
 
+/** Nhân rõ: 2 lớp màng + lỗ nhân + hạch nhân */
+const Nucleus: React.FC<{ to: V3; s: number }> = ({ to, s }) => {
+  const pores = useMemo(() => Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2;
+    return [Math.cos(a) * 1.34, Math.sin(a) * 1.34, 0.35] as V3;
+  }), []);
+  return (
+    <Damp to={to} s={s}>
+      <OrgBall r={1.42} c="#8d84b8" o={0.42} amp={0.035} rough={0.35} />
+      <OrgBall r={1.3} c="#d8d2ec" o={0.34} amp={0.04} />
+      {pores.map((q, i) => (
+        <mesh key={i} position={q} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.08, 0.034, 10, 22]} />
+          <M c="#6d639e" r={0.55} />
+        </mesh>
+      ))}
+    </Damp>
+  );
+};
+
 const Scene: ModelDef['Scene'] = ({ stage }) => {
-  const cellX = stage <= 2 ? [0, 0] : stage === 3 ? [-0.55, 0.55] : stage === 4 ? [-1.25, 1.25] : [-2.7, 2.7];
-  const cellS = stage === 5 ? 0.72 : stage === 4 ? 0.9 : stage === 3 ? 0.97 : 1;
-  const nucX = stage <= 1 ? [0, 0] : stage === 4 ? [-2.05, 2.05] : [-2.7, 2.7];
-  const nucS = stage === 0 ? 1 : stage === 1 ? 0.8 : stage >= 4 ? 0.62 : 0;
+  const cellX = stage <= 2 ? [0, 0] : stage === 3 ? [-0.55, 0.55] : stage === 4 ? [-1.35, 1.35] : [-2.85, 2.85];
+  const cellS = stage === 5 ? 0.68 : stage === 4 ? 0.85 : stage === 3 ? 0.95 : 1;
+  const nucX = stage <= 1 ? [0, 0] : stage === 4 ? [-2.2, 2.2] : [-2.85, 2.85];
+  const nucS = stage === 0 ? 1 : stage === 1 ? 0.78 : stage >= 4 ? 0.6 : 0;
   const poles = POLES[stage];
 
+  /* Thoi: chỉ sợi tâm động (3 sợi chụm từ cực tới từng tâm động) +
+     vài sợi cực cong nối hai cực — không mạng nhện */
   const fibres = useMemo(() => {
-    if (stage < 1 || stage > 3) return [] as [V3, V3][];
+    if (stage < 2 || stage > 3) return [] as [V3, V3][];
     const out: [V3, V3][] = [];
     for (let k = 0; k < 4; k++)
       for (let s = 0; s < 2; s++) {
         const { to } = chromatidPos(stage, k, s);
-        if (stage === 1) continue;
-        out.push([poles[s], to]);
+        const pole = poles[s];
+        [-0.05, 0.05].forEach(dy => out.push([[pole[0], pole[1] + dy * 0.6, pole[2] + dy], [to[0], to[1] + dy * 0.35, to[2]]]));
       }
-    // sợi cực nối hai cực
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      out.push([[poles[0][0], poles[0][1] + Math.cos(a) * 0.05, Math.sin(a) * 0.05], [0, Math.cos(a) * 1.2, Math.sin(a) * 1.2]]);
-      out.push([[poles[1][0], poles[1][1] + Math.cos(a) * 0.05, Math.sin(a) * 0.05], [0, Math.cos(a) * 1.2, Math.sin(a) * 1.2]]);
-    }
     return out;
+  }, [stage]);
+  const polar = useMemo(() => {
+    if (stage < 2 || stage > 3) return [] as V3[][];
+    return [-1.5, -0.75, 0.75, 1.5].map(y => [
+      poles[0], [poles[0][0] * 0.45, y * 1.05, y * 0.35], [0, y * 1.12, y * 0.4], [poles[1][0] * 0.45, y * 1.05, y * 0.35], poles[1],
+    ] as V3[]);
   }, [stage]);
 
   return (
     <group>
       <Part id="membrane">
         {stage === 3 || stage === 4 ? (
-          <PinchingCell pinch={stage === 3 ? 0.18 : 0.8} />
+          <PinchingCell pinch={stage === 3 ? 0.16 : 0.85} />
         ) : (
           [0, 1].map(i => (
             <Damp key={i} to={[cellX[i], 0, 0]} s={cellS}>
-              <mesh scale={[1.45, 1.05, 1.05]}>
-                <sphereGeometry args={[2.25, 56, 40]} />
-                <M c="#5b93d6" o={0.26} r={0.55} />
-              </mesh>
+              {(stage > 2 || i === 0) && <CellBody />}
             </Damp>
           ))
         )}
@@ -143,31 +212,20 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       </Part>
 
       <Part id="nucleus_env">
-        {[0, 1].map(i => (
-          <Damp key={i} to={[nucX[i], 0, 0]} s={nucS}>
-            <mesh>
-              <sphereGeometry args={[1.25, 48, 32]} />
-              <M c="#8f7fd6" o={0.34} r={0.5} side={THREE.DoubleSide} />
-            </mesh>
-          </Damp>
-        ))}
+        {[0, 1].map(i => <Nucleus key={i} to={[nucX[i], 0, 0]} s={nucS} />)}
       </Part>
       <Part id="nucleolus">
         {[0, 1].map(i => (
-          <Damp key={i} to={[nucX[i] + 0.2, 0.4, 0.3]} s={stage === 0 ? 1 : 0.7}>
-            <mesh>
-              <sphereGeometry args={[0.22, 28, 20]} />
-              <M c="#7a6fc0" r={0.45} />
-            </mesh>
+          <Damp key={i} to={[nucX[i] + 0.28, 0.48, 0.42]} s={stage === 0 ? 1 : stage >= 4 ? 0.62 : 0}>
+            <OrgBall r={0.27} c="#5d548a" amp={0.07} />
           </Damp>
         ))}
       </Part>
 
       <Part id="chromosome">
-        {/* Kì trung gian + kì cuối + tế bào con: sợi nhiễm sắc dãn xoắn trong nhân */}
-        {stage === 0 && <Chromatin p={[0, 0, 0]} s={1.15} />}
-        {stage === 4 && [-2.05, 2.05].map(x => <Chromatin key={x} p={[x, 0, 0]} s={0.72} />)}
-        {stage === 5 && [-2.7, 2.7].map(x => <Chromatin key={x} p={[x, 0, 0]} s={0.72} />)}
+        {stage === 0 && <Chromatin p={[0, 0, 0]} s={1.25} />}
+        {stage === 4 && [-2.2, 2.2].map(x => <Chromatin key={x} p={[x, 0, 0]} s={0.78} />)}
+        {stage === 5 && [-2.85, 2.85].map(x => <Chromatin key={x} p={[x, 0, 0]} s={0.78} />)}
         {stage === 3
           ? CH.map((c, k) =>
               [0, 1].map(sd => {
@@ -175,10 +233,10 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
                 return (
                   <AnimatedChromatid
                     key={`${k}-${sd}`}
-                    from={[side * 0.1, MY[k], 0]}
-                    to={[side * 1.75, MY[k] * 0.72, 0]}
+                    from={[side * 0.15, MY[k], k % 2 ? 0.3 : -0.3]}
+                    to={[side * 1.9, MY[k] * 0.72, 0]}
                     len={c.len} top={c.col} bottom={c.col}
-                    tiltFrom={side * 0.55} tiltTo={-side * 0.8}
+                    tiltFrom={side * 0.52} tiltTo={-side * 0.85} bend={0.55}
                   />
                 );
               })
@@ -194,31 +252,34 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         {CH.map((_, k) =>
           [0, 1].map(s => {
             const p = chromatidPos(stage, k, s);
-            return <Centromere key={`${k}-${s}`} to={p.to} s={stage === 3 ? 0 : 1} />;
+            return <Centromere key={`${k}-${s}`} to={p.to} s={stage === 3 ? 0 : p.sc} />;
           })
         )}
       </Part>
 
       <Part id="spindle">
         {fibres.map(([a, b], i) => (
-          <Rod key={`${stage}-${i}`} a={a} b={b} r={0.009} c="#f3e2c7" o={0.8} />
+          <Rod key={`${stage}-${i}`} a={a} b={b} r={0.013} c="#d9c9a3" o={0.9} />
+        ))}
+        {polar.map((pts, i) => (
+          <Tube key={`p${stage}-${i}`} pts={pts} r={0.009} c="#cbb98f" o={0.35} seg={64} />
         ))}
       </Part>
 
       <Part id="centrosome">
-        {[0, 1].map(i => <Centrosome key={i} to={poles[i]} />)}
+        {[0, 1].map(i => <Centrosome key={i} to={poles[i]} s={stage === 0 ? 0.9 : 1.15} />)}
       </Part>
 
-      <Tag show={stage === 2} p={[0, -1.75, 0]} tone="amber">Mặt phẳng xích đạo · equator</Tag>
+      <Tag show={stage === 2} p={[0, -2.05, 0]} tone="amber">Mặt phẳng xích đạo · equator</Tag>
 
-      <Label id="membrane" p={[stage >= 4 ? cellX[1] + 1.2 : 2.6, 1.9, 0]} />
-      <Label id="nucleus_env" p={[nucX[0], 1.35, 0.4]} />
-      <Label id="nucleolus" p={[nucX[0] + 0.25, 0.7, 0.5]} />
-      <Label id="chromosome" p={[stage >= 3 ? -1.9 : -1.15, stage === 2 ? 1.5 : -1.25, 0.4]} anchor={[stage >= 3 ? -1.4 : -0.3, stage === 2 ? 0.95 : -0.4, 0.3]} />
-      <Label id="centromere" p={[0.85, -0.35, 0.3]} anchor={[0.1, 0.15, 0.28]} onlySelected={stage !== 2} />
-      <Label id="spindle" p={[1.5, 1.25, 0.4]} anchor={[1.2, 0.45, 0.2]} />
-      <Label id="centrosome" p={[poles[1][0] + 0.35, poles[1][1] + 0.62, 0]} anchor={[poles[1][0], poles[1][1], 0]} onlySelected={stage >= 4} />
-      <Label id="furrow" p={[0, 1.6, 0.4]} />
+      <Label id="membrane" p={[stage >= 4 ? cellX[1] + 1.35 : 3.35, 2.15, 0]} anchor={[stage >= 4 ? cellX[1] + 1.5 : 2.85, 1.55, 0.4]} onlySelected />
+      <Label id="nucleus_env" p={[nucX[0] - 0.4, 1.85, 0.4]} anchor={[nucX[0] - 0.75, 1.15, 0.4]} onlySelected={stage !== 0} />
+      <Label id="nucleolus" p={[nucX[0] + 1.15, 1.05, 0.5]} anchor={[nucX[0] + 0.3, 0.5, 0.45]} onlySelected />
+      <Label id="chromosome" p={[stage >= 3 ? -2.35 : -1.85, stage === 2 ? 1.95 : -1.7, 0.4]} anchor={[stage >= 3 ? -1.75 : -0.35, stage === 2 ? 1.15 : -0.55, 0.3]} />
+      <Label id="centromere" p={[1.35, -0.55, 0.3]} anchor={[0.15, 0.28, -0.3]} onlySelected={stage !== 2} />
+      <Label id="spindle" p={[1.95, 1.75, 0.4]} anchor={[1.45, 0.65, 0.1]} onlySelected={stage === 1} />
+      <Label id="centrosome" p={[poles[1][0] + 0.3, poles[1][1] + 0.78, 0]} anchor={[poles[1][0], poles[1][1], 0]} onlySelected={stage >= 4} />
+      <Label id="furrow" p={[0, 2.0, 0.4]} anchor={[0, 1.15, 0.3]} />
     </group>
   );
 };
@@ -238,7 +299,8 @@ const def: ModelDef = {
     { titleVi: 'Kết quả: 2 tế bào con', titleEn: 'Result: two daughter cells', descVi: 'Từ 1 tế bào mẹ tạo 2 tế bào con có bộ NST giống nhau và giống tế bào mẹ (2n) → duy trì ổn định vật chất di truyền.', descEn: 'One parent cell gives two daughter cells with identical chromosome sets (2n), keeping genetic material stable.' },
   ],
   Scene,
-  camera: [2.7, 1.9, 8.4],
+  camera: [1.7, 1.05, 9.9],
+  theme: 'daylight',
   autoRotate: false,
   stageInterval: 3200,
 };
