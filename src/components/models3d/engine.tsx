@@ -197,6 +197,20 @@ const BioStageDecor: React.FC<{ theme: VisualTheme; showGrid: boolean }> = ({ th
     }
   });
 
+  // Hạt nền phải TRÒN (pointsMaterial mặc định vẽ ô vuông – lỗi I10 Bài 13)
+  const dotTexture = useMemo(() => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 64;
+    const ctx = cv.getContext('2d')!;
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.55, 'rgba(255,255,255,0.85)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(cv);
+  }, []);
+
   const ringColor = theme === 'daylight' ? '#0284c7' : theme === 'microscope' ? '#06b6d4' : '#38bdf8';
 
   return (
@@ -208,7 +222,9 @@ const BioStageDecor: React.FC<{ theme: VisualTheme; showGrid: boolean }> = ({ th
           <bufferAttribute attach="attributes-color" args={[colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={theme === 'daylight' ? 0.065 : 0.075}
+          size={theme === 'daylight' ? 0.11 : 0.13}
+          map={dotTexture}
+          alphaTest={0.01}
           vertexColors
           transparent
           opacity={theme === 'daylight' ? 0.35 : 0.55}

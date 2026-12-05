@@ -1,7 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Flow, Tag, Cyl, Bob } from '../engine';
+import { ModelDef, Part, Label, Ball, Rod, Tube, Damp, Flow, Tag, Caps, Bob } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -19,163 +19,164 @@ const parts: ModelDef['parts'] = [
 
 const Cell: React.FC<{ p: V3; r?: number; c?: string }> = ({ p, r = 0.45, c = '#7dd3fc' }) => (
   <group position={p}>
-    <Ball r={r} c={c} o={0.55} />
-    <Ball r={r * 0.35} c="#4f46e5" />
+    <Ball r={r} c={c} o={0.78} />
+    <Ball r={r * 0.38} c="#6366f1" />
+    <Ball p={[r * 0.45, r * 0.3, r * 0.4]} r={r * 0.16} c="#fda4af" />
   </group>
 );
 
-/** Phân tử truyền tin phát sáng theo nhịp */
-const Pulse: React.FC<{ p: V3; i: number; on: boolean }> = ({ p, i, on }) => {
-  const R = 0.17 + i * 0.045; // tín hiệu được khuếch đại dần
-  const ref = useRef<THREE.MeshPhysicalMaterial>(null);
+/** Cụm protein truyền tin dạng đám mây mềm, phát sáng lan dần + khuếch đại */
+const Cloud: React.FC<{ p: V3; i: number; on: boolean; c: string }> = ({ p, i, on, c }) => {
+  const R = 0.19 + i * 0.05;
+  const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!ref.current) return;
-    const t = clock.getElapsedTime() * 2.2 - i * 0.6;
-    ref.current.emissiveIntensity = on ? 0.35 + Math.max(0, Math.sin(t)) * 1.25 : 0.15;
+    const t = clock.getElapsedTime() * 2.0 - i * 0.65;
+    const s = on ? 1 + Math.max(0, Math.sin(t)) * 0.16 : 0.94;
+    ref.current.scale.setScalar(s);
   });
   return (
     <group position={p}>
-      <mesh>
-        <sphereGeometry args={[R, 28, 20]} />
-        <meshPhysicalMaterial
-          ref={ref}
-          color="#38bdf8"
-          emissive="#38bdf8"
-          roughness={0.18}
-          clearcoat={0.85}
-        />
-      </mesh>
-      {on && (
-        <mesh>
-          <sphereGeometry args={[R + 0.09, 16, 12]} />
-          <meshBasicMaterial color="#38bdf8" transparent opacity={0.22} depthWrite={false} />
-        </mesh>
-      )}
+      <group ref={ref}>
+        <Ball r={R} c={c} />
+        <Ball p={[R * 0.75, R * 0.45, 0]} r={R * 0.72} c={c} />
+        <Ball p={[-R * 0.7, R * 0.5, 0.05]} r={R * 0.66} c={c} />
+        <Ball p={[R * 0.25, -R * 0.7, 0.1]} r={R * 0.62} c={c} />
+      </group>
+      {on && <Ball r={R + 0.14} c={c} o={0.18} />}
     </group>
   );
 };
 
-const RELAY: V3[] = [[0.15, 0.35, 0], [-0.3, -0.15, 0.1], [0.25, -0.65, 0], [-0.1, -1.1, 0.1]];
+const RELAY: V3[] = [[0.35, 0.45, 0], [-0.45, -0.05, 0.1], [0.4, -0.6, 0], [-0.25, -1.15, 0.1]];
+const RELAY_C = ['#6ee7b7', '#7dd3fc', '#fde68a', '#f9a8d4'];
 
 const Scene: ModelDef['Scene'] = ({ stage }) => {
   const overview = stage === 0;
   const docked = stage >= 1;
+  const dnaPts = useMemo(() => {
+    const a: V3[] = [], b: V3[] = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i * 0.42, x = -0.55 + i * 0.046;
+      a.push([x, Math.cos(t) * 0.17, 0.42 + Math.sin(t) * 0.1]);
+      b.push([x, Math.cos(t + Math.PI) * 0.17, 0.42 + Math.sin(t + Math.PI) * 0.1]);
+    }
+    return { a, b };
+  }, []);
   return (
     <group>
       {/* Tổng quan 4 cách truyền tin */}
       <Damp s={overview ? 1 : 0}>
-        <group position={[-3.1, 0.9, 0]}>
+        <group position={[-3.15, 1.0, 0]}>
           <Part id="direct">
-            <Cell p={[-0.45, 0, 0]} />
-            <Cell p={[0.45, 0, 0]} />
-            <Cyl rt={0.06} h={0.3} c="#38bdf8" rot={[0, 0, Math.PI / 2]} />
-            <Flow path={[[-0.3, 0, 0], [0, 0, 0], [0.3, 0, 0]]} n={2} c="#fde047" r={0.05} speed={0.6} />
+            <Cell p={[-0.48, 0, 0]} />
+            <Cell p={[0.48, 0, 0]} />
+            <Caps len={0.22} r={0.07} c="#38bdf8" rot={[0, 0, Math.PI / 2]} />
+            <Flow path={[[-0.32, 0, 0], [0, 0, 0], [0.32, 0, 0]]} n={2} c="#fde047" r={0.05} speed={0.6} />
           </Part>
         </group>
-        <group position={[-0.9, 0.9, 0]}>
+        <group position={[-1.05, 1.0, 0]}>
           <Part id="paracrine">
-            <Cell p={[0, 0, 0]} c="#c4b5fd" />
-            <Cell p={[0.95, 0.35, 0]} />
-            <Cell p={[0.95, -0.45, 0]} />
-            <Flow path={[[0.3, 0.05, 0], [0.6, 0.2, 0], [0.75, 0.3, 0]]} n={3} c="#fde047" r={0.05} speed={0.5} />
-            <Flow path={[[0.3, -0.1, 0], [0.6, -0.3, 0], [0.75, -0.4, 0]]} n={3} c="#fde047" r={0.05} speed={0.5} offset={0.4} />
+            <Cell p={[0, 0, 0]} c="#ddd6fe" />
+            <Cell p={[1.05, 0.4, 0]} />
+            <Cell p={[1.05, -0.5, 0]} />
+            <Flow path={[[0.32, 0.05, 0], [0.65, 0.25, 0], [0.82, 0.35, 0]]} n={3} c="#fde047" r={0.05} speed={0.5} />
+            <Flow path={[[0.32, -0.1, 0], [0.65, -0.35, 0], [0.82, -0.45, 0]]} n={3} c="#fde047" r={0.05} speed={0.5} offset={0.4} />
           </Part>
         </group>
-        <group position={[1.6, 0.9, 0]}>
+        <group position={[1.75, 1.0, 0]}>
           <Part id="endocrine">
-            <Cell p={[-0.4, 0.55, 0]} c="#fca5a5" />
-            <Tube pts={[[-0.9, 0, 0], [0, -0.1, 0], [0.9, 0, 0], [1.6, -0.3, 0]]} r={0.16} c="#ef4444" o={0.55} />
-            <Flow path={[[-0.4, 0.2, 0], [-0.1, -0.05, 0], [0.9, 0, 0], [1.5, -0.25, 0]]} n={4} c="#fde047" r={0.06} speed={0.3} />
-            <Cell p={[1.7, -0.8, 0]} />
+            <Cell p={[-0.45, 0.6, 0]} c="#fecaca" />
+            <Tube pts={[[-1.0, 0, 0], [0, -0.12, 0], [0.9, 0, 0], [1.6, -0.32, 0]]} r={0.17} c="#f87171" o={0.5} seg={72} />
+            <Flow path={[[-0.45, 0.22, 0], [-0.1, -0.06, 0], [0.9, 0, 0], [1.5, -0.28, 0]]} n={4} c="#fde047" r={0.06} speed={0.3} />
+            <Cell p={[1.7, -0.85, 0]} />
           </Part>
         </group>
-        <group position={[-1.0, -1.3, 0]}>
+        <group position={[-1.05, -1.35, 0]}>
           <Part id="synapse">
-            <Ball p={[-1.6, 0, 0]} r={0.4} c="#fbbf24" />
-            <Tube pts={[[-1.2, 0, 0], [-0.4, 0.1, 0], [0.4, 0, 0]]} r={0.07} c="#f59e0b" />
-            <Ball p={[0.55, 0, 0]} r={0.18} c="#f59e0b" />
-            <Cell p={[1.35, 0, 0]} r={0.5} />
-            <Flow path={[[0.7, 0, 0], [0.85, 0.02, 0], [0.95, 0, 0]]} n={3} c="#fde047" r={0.04} speed={0.8} />
+            <Ball p={[-1.7, 0, 0]} r={0.42} c="#fcd34d" />
+            <Ball p={[-1.85, 0.3, 0.15]} r={0.2} c="#fbbf24" />
+            <Tube pts={[[-1.3, 0, 0], [-0.4, 0.12, 0], [0.45, 0, 0]]} r={0.08} c="#f59e0b" seg={64} />
+            <Ball p={[0.62, 0, 0]} r={0.2} c="#fbbf24" />
+            <Cell p={[1.45, 0, 0]} r={0.52} />
+            <Flow path={[[0.78, 0, 0], [0.92, 0.02, 0], [1.02, 0, 0]]} n={3} c="#fde047" r={0.04} speed={0.8} />
           </Part>
         </group>
       </Damp>
 
-      {/* Truyền tin trong tế bào */}
+      {/* Truyền tin trong tế bào: thụ thể chữ Y xuyên màng như hình tham chiếu */}
       <Damp s={overview ? 0 : 1}>
         <Part id="membrane">
-          {/* Lớp kép phospholipid ngang qua khung */}
-          {Array.from({ length: 17 }).map((_, i) => {
-            const x = -3.2 + i * 0.4;
-            if (Math.abs(x) < 0.45) return null;
+          {Array.from({ length: 19 }).map((_, i) => {
+            const x = -3.6 + i * 0.4;
+            if (Math.abs(x) < 0.5) return null;
+            const y = 1.55 + Math.cos(x * 0.55) * 0.1;
             return (
               <group key={i}>
-                <Ball p={[x, 1.78, 0]} r={0.15} c="#38bdf8" seg={10} />
-                <Ball p={[x, 1.22, 0]} r={0.15} c="#38bdf8" seg={10} />
-                <Rod a={[x - 0.04, 1.66, 0]} b={[x - 0.04, 1.36, 0]} r={0.022} c="#fde68a" />
-                <Rod a={[x + 0.04, 1.66, 0]} b={[x + 0.04, 1.36, 0]} r={0.022} c="#fde68a" />
+                <Ball p={[x, y + 0.3, 0]} r={0.16} c="#7dd3fc" seg={20} />
+                <Ball p={[x, y - 0.3, 0]} r={0.16} c="#38bdf8" seg={20} />
+                <Tube pts={[[x - 0.05, y + 0.18, 0], [x - 0.08, y, 0], [x - 0.05, y - 0.18, 0]]} r={0.026} c="#bae6fd" seg={20} />
+                <Tube pts={[[x + 0.05, y + 0.18, 0], [x + 0.08, y, 0], [x + 0.05, y - 0.18, 0]]} r={0.026} c="#bae6fd" seg={20} />
               </group>
             );
           })}
-          <Tag show p={[-2.5, 2.25, 0]} tone="sky">Ngoài tế bào</Tag>
-          <Tag show p={[-2.5, 0.75, 0]} tone="slate">Tế bào chất</Tag>
+          <Tag show p={[-2.85, 2.35, 0]} tone="sky">Ngoài tế bào</Tag>
+          <Tag show p={[-2.85, 0.8, 0]} tone="slate">Tế bào chất</Tag>
         </Part>
-        <group position={[0, 1.5, 0]}>
-          <Part id="receptor">
-            {/* Protein thụ thể xuyên màng: bó xoắn alpha xuyên lớp kép, túi gắn tín hiệu ngoài màng, đuôi trong tế bào chất */}
-            {Array.from({ length: 7 }).map((_, i) => {
-              const a = (i / 7) * Math.PI * 2;
-              return <Cyl key={i} p={[Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2]} rt={0.085} h={0.95} c={i % 2 ? '#16a34a' : '#22c55e'} />;
-            })}
-            <mesh position={[0, 0.52, 0]} rotation={[Math.PI, 0, 0]}>
-              <sphereGeometry args={[0.3, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-              <M c="#15803d" side={THREE.DoubleSide} />
-            </mesh>
-            <Tube pts={[[0.1, -0.45, 0], [0.3, -0.75, 0.05], [0.12, -1.0, 0]]} r={0.055} c="#4ade80" />
-            <Ball p={[0.12, -1.02, 0]} r={0.09} c="#bbf7d0" />
-          </Part>
-          <Part id="signal">
-            <Damp to={docked ? [0, 0.62, 0] : [1.6, 1.6, 0]}>
-              <Bob amp={docked ? 0 : 0.1}>
-                <mesh>
-                  <octahedronGeometry args={[0.2]} />
-                  <M c="#facc15" e={0.4} />
-                </mesh>
-              </Bob>
-            </Damp>
-          </Part>
-        </group>
+        <Part id="receptor">
+          {/* Hai nhánh chữ Y ngoài màng, thân xuyên lớp kép, đuôi trong tế bào chất */}
+          <Tube pts={[[-0.42, 2.55, 0], [-0.3, 2.1, 0], [-0.12, 1.65, 0], [-0.1, 1.05, 0], [-0.22, 0.62, 0.05]]} r={0.14} c="#c4b5fd" seg={72} />
+          <Tube pts={[[0.42, 2.55, 0], [0.3, 2.1, 0], [0.12, 1.65, 0], [0.1, 1.05, 0], [0.22, 0.62, 0.05]]} r={0.14} c="#a78bfa" seg={72} />
+          <Ball p={[-0.42, 2.58, 0]} r={0.15} c="#ddd6fe" />
+          <Ball p={[0.42, 2.58, 0]} r={0.15} c="#ddd6fe" />
+          <Ball p={[-0.24, 0.58, 0.05]} r={0.11} c="#bbf7d0" />
+          <Ball p={[0.24, 0.58, 0.05]} r={0.11} c="#bbf7d0" />
+        </Part>
+        <Part id="signal">
+          <Damp to={docked ? [-0.28, 2.72, 0.1] : [1.9, 3.1, 0]}>
+            <Bob amp={docked ? 0 : 0.09}>
+              <Ball r={0.17} c="#fed7aa" />
+              <Ball p={[0.18, 0.1, 0.05]} r={0.13} c="#fdba74" />
+              <Ball p={[-0.15, 0.12, 0]} r={0.12} c="#ffedd5" />
+              <Ball p={[0.05, -0.15, 0.08]} r={0.12} c="#fdba74" />
+            </Bob>
+          </Damp>
+        </Part>
         <Part id="relay">
-          {RELAY.map((p, i) => (
-            <Pulse key={i} p={p} i={i} on={stage >= 2} />
-          ))}
+          {RELAY.map((p, i) => <Cloud key={i} p={p} i={i} on={stage >= 2} c={RELAY_C[i]} />)}
           {RELAY.slice(0, -1).map((p, i) => (
-            <Rod key={`r${i}`} a={p} b={RELAY[i + 1]} r={0.03} c="#7dd3fc" o={0.6} />
+            <Tube key={`r${i}`} pts={[p, [(p[0] + RELAY[i + 1][0]) / 2 + 0.18, (p[1] + RELAY[i + 1][1]) / 2, 0.15], RELAY[i + 1]]} r={0.035} c="#bae6fd" o={0.75} seg={40} />
           ))}
+          {stage >= 2 && <Flow path={[[0.2, 0.6, 0.15], ...RELAY, [-0.1, -1.55, 0.15]]} n={5} c="#fde047" r={0.055} speed={0.32} />}
         </Part>
         <Part id="response">
-          <group position={[0, -1.82, 0]}>
-            <Ball r={0.65} c="#6366f1" o={0.6} />
-            <Bob amp={0.05} speed={4}>
-              <Tube pts={[[-0.3, 0, 0.3], [-0.1, 0.15, 0.4], [0.1, -0.1, 0.35], [0.3, 0.05, 0.3]]} r={0.05} c="#f472b6" />
-            </Bob>
-            <Flow path={[[0.5, 0.3, 0.2], [1.1, 0.6, 0.2], [1.8, 0.9, 0.2]]} n={3} c="#f472b6" r={0.06} speed={0.35} />
+          <group position={[0, -2.15, 0]}>
+            <Ball r={0.72} c="#a5b4fc" o={0.72} s={[1.15, 0.92, 0.9]} />
+            <Ball r={0.58} c="#e0e7ff" o={0.5} s={[1.15, 0.92, 0.9]} />
+            <Tube pts={dnaPts.a} r={0.05} c="#ec4899" seg={90} />
+            <Tube pts={dnaPts.b} r={0.05} c="#f472b6" seg={90} />
+            {dnaPts.a.filter((_, i) => i % 3 === 0).map((p, i) => (
+              <Rod key={i} a={p} b={dnaPts.b[i * 3]} r={0.028} c={i % 2 ? '#7dd3fc' : '#f9a8d4'} />
+            ))}
+            {stage === 3 && <Flow path={[[0.6, 0.25, 0.3], [1.25, 0.55, 0.3], [2.0, 0.85, 0.3]]} n={3} c="#f472b6" r={0.06} speed={0.35} />}
           </group>
         </Part>
       </Damp>
 
-      <Tag show={stage === 1} p={[1.4, 2.7, 0]} tone="amber">1. Tiếp nhận · Reception</Tag>
-      <Tag show={stage === 2} p={[1.5, 0.1, 0]} tone="sky">2. Truyền tín hiệu · khuếch đại dần</Tag>
-      <Tag show={stage === 3} p={[1.4, -1.5, 0]} tone="rose">3. Đáp ứng · Response</Tag>
+      {/* Thẻ bước đặt xa nhãn màng (I8): 1.Tiếp nhận bên trái trên, nhãn màng bên phải */}
+      <Tag show={stage === 1} p={[-3.15, 3.1, 0]} tone="amber">1. Tiếp nhận · Reception</Tag>
+      <Tag show={stage === 2} p={[1.95, 0.05, 0]} tone="sky">2. Truyền tín hiệu · khuếch đại dần</Tag>
+      <Tag show={stage === 3} p={[1.85, -1.85, 0]} tone="rose">3. Đáp ứng · Response</Tag>
 
-      <Label id="direct" p={[-3.1, 1.6, 0]} />
-      <Label id="paracrine" p={[-0.6, 1.75, 0]} />
-      <Label id="endocrine" p={[1.9, 1.85, 0]} />
-      <Label id="synapse" p={[-1.0, -0.65, 0]} />
-      <Label id="signal" p={docked ? [-0.85, 2.45, 0] : [1.6, 3.6, 0]} />
-      <Label id="receptor" p={[1.05, 1.5, 0.2]} anchor={[0.28, 1.5, 0]} />
-      <Label id="relay" p={[-1.0, -0.2, 0.2]} />
-      <Label id="response" p={[-1.25, -2.0, 0.2]} />
-      <Label id="membrane" p={[2.55, 2.3, 0]} anchor={[2.4, 1.8, 0]} />
+      <Label id="direct" p={[-3.15, 1.85, 0]} anchor={[-3.15, 1.45, 0]} />
+      <Label id="paracrine" p={[-0.55, 2.0, 0]} anchor={[-0.6, 1.5, 0]} />
+      <Label id="endocrine" p={[2.15, 2.15, 0]} anchor={[2.0, 1.6, 0]} />
+      <Label id="synapse" p={[-1.05, -0.55, 0]} anchor={[-1.05, -1.05, 0]} />
+      <Label id="signal" p={docked ? [-1.05, 3.2, 0] : [1.9, 3.75, 0]} anchor={docked ? [-0.35, 2.8, 0] : [1.9, 3.25, 0]} />
+      <Label id="receptor" p={[1.2, 2.55, 0.2]} anchor={[0.42, 2.45, 0]} />
+      <Label id="relay" p={[-1.55, -0.35, 0.2]} anchor={[-0.55, -0.15, 0.1]} />
+      <Label id="response" p={[-1.7, -2.25, 0.2]} anchor={[-0.75, -2.15, 0.2]} />
+      <Label id="membrane" p={[3.25, 2.75, 0]} anchor={[2.85, 1.95, 0]} />
     </group>
   );
 };
@@ -193,7 +194,7 @@ const def: ModelDef = {
     { titleVi: 'Đáp ứng', titleEn: 'Response', descVi: 'Tế bào phát tín hiệu điều khiển phiên mã, dịch mã hoặc điều hoà hoạt động của tế bào.', descEn: 'The cell controls transcription, translation or other activities.' },
   ],
   Scene,
-  camera: [0, 0.15, 9.7],
+  camera: [0, 0.35, 10.2],
   autoRotate: false,
 };
 export default def;
