@@ -1,5 +1,7 @@
-import React, { useMemo } from 'react';
-import { ModelDef, Part, Label, M, Ball, Rod, Damp, Tag, Spin, Bob } from '../engine';
+import React, { useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
+import { ModelDef, Part, Label, M, Ball, Rod, Damp, Tag, Spin, Tube } from '../engine';
 
 type V3 = [number, number, number];
 const HX = 0.593, HY = -0.459;
@@ -22,7 +24,7 @@ const parts: ModelDef['parts'] = [
 const Water: React.FC<{ p?: V3; rot?: V3; tagged?: boolean; s?: number }> = ({ p = [0, 0, 0], rot = [0, 0, 0], tagged, s = 1 }) => {
   const body = (
     <>
-      <Ball r={0.42} c="#ef4444" />
+      <Ball r={0.42} c="#dc2626" seg={48} />
     </>
   );
   const hs = (
@@ -89,7 +91,41 @@ const Dashes: React.FC<{ a: V3; b: V3; c?: string }> = ({ a, b, c = '#38bdf8' })
   return <>{pts.map((p, i) => <Ball key={i} p={p} r={0.035} c={c} seg={8} />)}</>;
 };
 
-const Carbon: React.FC<{ p: V3 }> = ({ p }) => <Ball p={p} r={0.22} c="#475569" />;
+
+/** Phân tử nước lỏng trôi + quay nhẹ quanh vị trí gốc, biên độ nhỏ nên không đâm xuyên láng giềng */
+const DriftMol: React.FC<{ p: V3; rot: V3; phase: number }> = ({ p, rot, phase }) => {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime(), g = ref.current;
+    if (!g) return;
+    g.position.set(
+      p[0] + Math.sin(t * 0.55 + phase) * 0.11,
+      p[1] + Math.sin(t * 0.72 + phase * 1.7) * 0.09,
+      p[2] + Math.cos(t * 0.48 + phase) * 0.07,
+    );
+    g.rotation.set(rot[0] + Math.sin(t * 0.4 + phase) * 0.35, rot[1] + t * 0.12, rot[2] + Math.cos(t * 0.35 + phase) * 0.3);
+  });
+  return <group ref={ref} position={p} rotation={rot}><Water s={0.5} /></group>;
+};
+
+/** Liên kết hydrogen lỏng: đứt–nối theo nhịp (mờ dần rồi hiện lại) */
+const PulseDashes: React.FC<{ a: V3; b: V3; phase: number }> = ({ a, b, phase }) => {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const g = ref.current; if (!g) return;
+    const k = 0.5 + 0.5 * Math.sin(clock.getElapsedTime() * 1.5 + phase);
+    g.scale.setScalar(0.55 + k * 0.45);
+    g.visible = k > 0.12;
+  });
+  const mid: V3 = [(a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2];
+  return (
+    <group position={mid}><group ref={ref} position={[-mid[0],-mid[1],-mid[2]]}>
+      <Dashes a={a} b={b} c="#7dd3fc" />
+    </group></group>
+  );
+};
+
+const Carbon: React.FC<{ p: V3 }> = ({ p }) => <Ball p={p} r={0.22} c="#334155" seg={40} />;
 const H: React.FC<{ p: V3 }> = ({ p }) => <Ball p={p} r={0.12} c="#e2e8f0" />;
 
 const Scene: ModelDef['Scene'] = ({ stage }) => {
@@ -128,6 +164,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       {/* Bước 1: phân tử nước */}
       <Damp s={stage === 0 ? 1.6 : 0}>
         <Water tagged />
+        <Tube pts={Array.from({length:17},(_,i)=>{const a=Math.atan2(HY,HX)-(i/16)*(Math.PI-2*Math.abs(Math.atan2(HY,HX)));return [Math.cos(a)*0.66,Math.sin(a)*0.66,0.34] as V3;})} r={0.032} c="#fbbf24" />
         <Part id="polarity">
           <mesh position={[0, -0.15, 0]} rotation={[0, 0, 0]}>
             <torusGeometry args={[1.0, 0.018, 16, 64]} />
@@ -162,10 +199,13 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           ))}
         </Part>
         <Part id="liquid">
-          {liquid.map((m, i) => (
-            <Bob key={i} amp={0.05} speed={1.6 + i * 0.25} phase={i * 1.3}>
-              <Water p={m.p} rot={m.rot} s={0.5} />
-            </Bob>
+          {liquid.map((m, i) => <DriftMol key={i} p={m.p} rot={m.rot} phase={i * 1.37} />)}
+        </Part>
+        <Part id="hbond">
+          {[[0,1],[1,2],[3,4],[4,6],[0,3],[1,4]].map(([i,j],k)=>(
+            <PulseDashes key={k} phase={k*1.9}
+              a={[liquid[i].p[0]+0.18,liquid[i].p[1]-0.1,liquid[i].p[2]]}
+              b={[liquid[j].p[0]-0.18,liquid[j].p[1]+0.05,liquid[j].p[2]]} />
           ))}
         </Part>
       </Damp>
@@ -188,7 +228,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         <Part id="chain">
           {chain.map((p, i) => (
             <group key={i}>
-              <Carbon p={p} />
+              <Carbon p={p} /><H p={[p[0],p[1]-0.34,p[2]]} />
               {i < chain.length - 1 && <Rod a={p} b={chain[i + 1]} r={0.05} c="#a78bfa" />}
             </group>
           ))}
@@ -221,7 +261,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Label id="polarity" p={[-1.7, 0.9, 0]} />
       <Label id="hbond" p={stage === 1 ? [1.55, -1.0, 0.3] : [-2.3, 1.55, 0.2]} />
       <Label id="ice" p={[-2.3, -1.75, 0]} />
-      <Label id="liquid" p={[2.2, -1.5, 0]} />
+      <Label id="liquid" p={[2.2, -1.95, 0]} />
       <Label id="carbon" p={[-1.9, -0.05, 0]} />
       <Label id="chain" p={[-1.6, 2.15, 0]} />
       <Label id="branch" p={[1.25, 2.85, 0]} />

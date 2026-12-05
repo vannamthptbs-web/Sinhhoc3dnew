@@ -62,11 +62,11 @@ const LushTree: React.FC<{ p?: V3; s?: number; c?: string; c2?: string; pine?: b
     {pine ? (
       <>
         <mesh position={[0, 0.34, 0]}>
-          <coneGeometry args={[0.22, 0.32, 20]} />
+          <coneGeometry args={[0.22, 0.32, 36]} />
           <M c={c} r={0.35} />
         </mesh>
         <mesh position={[0, 0.5, 0]}>
-          <coneGeometry args={[0.16, 0.28, 20]} />
+          <coneGeometry args={[0.16, 0.28, 36]} />
           <M c={c2} r={0.3} />
         </mesh>
       </>
@@ -89,6 +89,31 @@ const LevelPedestal: React.FC<{ color: string; basic: boolean }> = ({ color, bas
     {basic && (
       <Ring p={[0, -0.03, 0]} R={0.52} r={0.015} c="#fde047" o={0.65} rot={[Math.PI / 2, 0, 0]} />
     )}
+  </group>
+);
+
+
+/** Hươu mềm như hình tham chiếu: thân bầu, cổ, đầu, tai, gạc, 4 chân, đốm trắng */
+const Deer: React.FC<{ p?: V3; s?: number; flip?: boolean }> = ({ p=[0,0,0], s=1, flip }) => (
+  <group position={p} scale={[flip?-s:s,s,s]}>
+    <Ball p={[0,0.34,0]} r={0.2} c="#d6a05a" s={[1.45,0.95,0.8]} seg={40} />
+    <Tube pts={[[0.22,0.42,0],[0.34,0.62,0],[0.4,0.74,0]]} r={0.07} c="#d6a05a" />
+    <Ball p={[0.46,0.78,0]} r={0.11} c="#e2b06a" s={[1.25,0.9,0.8]} seg={36} />
+    <Ball p={[0.58,0.74,0]} r={0.05} c="#8a5a2b" s={[1.1,0.8,0.8]} />
+    <Ball p={[0.48,0.82,0.08]} r={0.028} c="#1f2937" />
+    <Ball p={[0.36,0.92,0.1]} r={0.06} c="#e2b06a" s={[0.6,1.3,0.35]} />
+    <Ball p={[0.36,0.92,-0.1]} r={0.06} c="#e2b06a" s={[0.6,1.3,0.35]} />
+    {[0.09,-0.09].map(z=>(<group key={z}>
+      <Tube pts={[[0.42,0.88,z],[0.38,1.08,z*1.4],[0.3,1.2,z*1.6]]} r={0.018} c="#8a5a2b" />
+      <Tube pts={[[0.4,1.0,z*1.3],[0.5,1.12,z*1.7]]} r={0.014} c="#8a5a2b" />
+    </group>))}
+    {[[-0.18,0.09],[-0.18,-0.09],[0.18,0.09],[0.18,-0.09]].map((q,i)=>(
+      <Rod key={i} a={[q[0],0.24,q[1]]} b={[q[0],0.0,q[1]]} r={0.032} c="#c98d45" />
+    ))}
+    <Ball p={[-0.3,0.44,0]} r={0.07} c="#f5deb3" s={[0.7,1.1,0.6]} />
+    {[[-0.12,0.42,0.15],[0.05,0.3,0.16],[-0.02,0.48,0.14]].map((q,i)=>(
+      <Ball key={i} p={q as V3} r={0.032} c="#fff7ed" s={[1,1,0.4]} />
+    ))}
   </group>
 );
 
@@ -121,18 +146,15 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
 
     case 'molecule':
       return (
-        <Spin speed={0.5}>
+        <Spin speed={0.45}>
           <group>
-            {/* Cụm phân tử hữu cơ 3D (liên kết cộng hoá trị) */}
-            <Ball p={[0, 0.04, 0]} r={0.14} c="#3b82f6" />
-            <Ball p={[0.24, 0.16, 0.08]} r={0.11} c="#ef4444" />
-            <Ball p={[-0.24, 0.14, -0.06]} r={0.11} c="#ef4444" />
-            <Ball p={[0, -0.2, 0.14]} r={0.09} c="#f8fafc" />
-            <Ball p={[0.16, -0.16, -0.16]} r={0.09} c="#f8fafc" />
-            <Rod a={[0, 0.04, 0]} b={[0.24, 0.16, 0.08]} r={0.035} c="#cbd5e1" />
-            <Rod a={[0, 0.04, 0]} b={[-0.24, 0.14, -0.06]} r={0.035} c="#cbd5e1" />
-            <Rod a={[0, 0.04, 0]} b={[0, -0.2, 0.14]} r={0.03} c="#cbd5e1" />
-            <Rod a={[0, 0.04, 0]} b={[0.16, -0.16, -0.16]} r={0.03} c="#cbd5e1" />
+            {Array.from({length:15},(_,i)=>{
+              const t=i*0.62,y=-0.3+i*0.045;
+              const a=[Math.cos(t)*0.17,y,Math.sin(t)*0.17] as V3;
+              const b=[Math.cos(t+Math.PI)*0.17,y,Math.sin(t+Math.PI)*0.17] as V3;
+              return <group key={i}><Ball p={a} r={0.045} c="#38bdf8" /><Ball p={b} r={0.045} c="#f472b6" />{i%2===0&&<Rod a={a} b={b} r={0.02} c="#e2e8f0" />}</group>;
+            })}
+            <Tube pts={[[-0.3,-0.28,0.12],[-0.12,-0.42,0.18],[0.08,-0.3,0.14],[0.24,-0.44,0.1]]} r={0.045} c="#c4b5fd" />
           </group>
         </Spin>
       );
@@ -186,7 +208,7 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
             [-0.1, 0, -0.17],
           ].map((q, i) => (
             <group key={i} position={q as V3}>
-              <Cyl rt={0.1} h={0.2} c="#f472b6" o={0.82} seg={6} />
+              <Ball p={[0,0.02,0]} r={0.115} c="#f472b6" o={0.88} s={[1,0.85,1]} seg={36} />
               <Ball p={[0, 0.04, 0]} r={0.045} c="#be185d" />
             </group>
           ))}
@@ -201,7 +223,7 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
             <Ball p={[-0.1, 0.06, 0]} r={0.17} c="#e11d48" s={[1, 1.15, 0.9]} />
             <Ball p={[0.1, 0.06, 0]} r={0.17} c="#f43f5e" s={[1, 1.15, 0.9]} />
             <mesh position={[0, -0.12, 0]} rotation={[Math.PI, 0, 0]}>
-              <coneGeometry args={[0.25, 0.34, 28]} />
+              <coneGeometry args={[0.25, 0.34, 40]} />
               <M c="#e11d48" r={0.25} />
             </mesh>
             {/* Quai động mạch chủ & tĩnh mạch chủ */}
@@ -220,34 +242,33 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
       );
 
     case 'organism':
-      return <LushTree p={[0, -0.28, 0]} s={1.25} c="#16a34a" c2="#22c55e" />;
+      return (<group position={[0,-0.34,0]}><Cyl p={[0,0.01,0]} rt={0.42} h={0.04} c="#65a30d" /><Deer s={0.72} /></group>);
 
     case 'population':
       return (
-        <group position={[0, -0.28, 0]}>
-          <Cyl p={[0, 0.02, 0]} rt={0.4} h={0.04} c="#3f6212" />
-          <LushTree p={[0, 0.02, 0]} s={0.95} c="#22c55e" c2="#4ade80" />
-          <LushTree p={[-0.22, 0.02, 0.12]} s={0.75} c="#16a34a" c2="#4ade80" />
-          <LushTree p={[0.22, 0.02, 0.1]} s={0.78} c="#22c55e" c2="#86efac" />
-          <LushTree p={[-0.12, 0.02, -0.2]} s={0.68} c="#15803d" c2="#22c55e" />
-          <LushTree p={[0.16, 0.02, -0.18]} s={0.72} c="#16a34a" c2="#4ade80" />
+        <group position={[0,-0.34,0]}>
+          <Cyl p={[0,0.01,0]} rt={0.46} h={0.04} c="#65a30d" />
+          <Deer p={[-0.18,0.03,0.08]} s={0.52} />
+          <Deer p={[0.2,0.03,-0.1]} s={0.46} flip />
+          <Deer p={[0.02,0.03,0.22]} s={0.36} />
+          <LushTree p={[-0.34,0.02,-0.18]} s={0.62} />
         </group>
       );
 
     case 'community':
       return (
-        <group position={[0, -0.28, 0]}>
-          <Cyl p={[0, 0.02, 0]} rt={0.42} h={0.05} c="#4d7c0f" />
-          {/* Loài cây lá rộng */}
-          <LushTree p={[-0.2, 0.03, -0.06]} s={0.88} c="#16a34a" c2="#4ade80" />
-          {/* Loài cây thông lá kim */}
-          <LushTree p={[0.18, 0.03, -0.1]} s={0.82} c="#0d9488" c2="#2dd4bf" pine />
-          {/* Cây bụi hoa */}
-          <Ball p={[-0.15, 0.1, 0.2]} r={0.09} c="#f472b6" />
-          {/* Động vật ăn cỏ (hươu/thỏ cách điệu) */}
-          <Caps p={[0.08, 0.13, 0.18]} len={0.1} r={0.055} c="#f59e0b" rot={[0, 0.4, Math.PI / 2]} />
-          <Ball p={[0.16, 0.2, 0.2]} r={0.045} c="#fbbf24" />
-          <Ball p={[-0.02, 0.38, 0.12]} r={0.04} c="#38bdf8" />
+        <group position={[0,-0.34,0]}>
+          <Cyl p={[0,0.01,0]} rt={0.48} h={0.05} c="#4d7c0f" />
+          <LushTree p={[-0.28,0.03,-0.1]} s={0.85} c="#16a34a" c2="#4ade80" />
+          <LushTree p={[0.3,0.03,-0.16]} s={0.72} c="#0d9488" c2="#2dd4bf" pine />
+          <Deer p={[-0.02,0.03,0.14]} s={0.42} />
+          <Ball p={[0.3,0.1,0.2]} r={0.09} c="#f472b6" />
+          <Ball p={[-0.3,0.08,0.22]} r={0.07} c="#facc15" />
+          <group position={[0.12,0.52,0.12]}>
+            <Ball r={0.055} c="#38bdf8" s={[1.4,0.85,0.8]} />
+            <Ball p={[0.07,0.035,0]} r={0.04} c="#7dd3fc" />
+            <Ball p={[-0.02,0.05,0.07]} r={0.045} c="#0284c7" s={[1.3,0.35,0.7]} />
+          </group>
         </group>
       );
 
@@ -257,7 +278,7 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
         <group>
           <Ball p={[0, 0.05, 0.08]} r={0.2} c="#e11d48" s={[0.95, 1.1, 0.8]} />
           <mesh position={[0, -0.16, 0.08]} rotation={[0, 0, Math.PI]}>
-            <coneGeometry args={[0.16, 0.26, 20]} />
+            <coneGeometry args={[0.16, 0.26, 36]} />
             <M c="#be123c" />
           </mesh>
           <Ball p={[-0.34, 0.02, 0]} r={0.17} c="#fda4af" s={[0.75, 1.25, 0.6]} />
@@ -265,6 +286,8 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
           <Tube pts={[[0, 0.22, 0.05], [-0.15, 0.38, 0.02], [-0.32, 0.3, 0]]} r={0.03} c="#dc2626" />
           <Tube pts={[[0, 0.22, 0.05], [0.15, 0.38, 0.02], [0.32, 0.3, 0]]} r={0.03} c="#2563eb" />
           <Tube pts={[[0, -0.25, 0.05], [0.05, -0.42, 0.02]]} r={0.035} c="#dc2626" />
+          <Tube pts={[[0,0.55,0],[0,0.34,0.02]]} r={0.045} c="#fda4af" />
+          {[0.5,0.42,0.34].map(y=>(<Ring key={y} p={[0,y,0.01]} R={0.05} r={0.012} c="#fb7185" rot={[Math.PI/2,0,0]} />))}
         </group>
       );
     case 'biosphere':
@@ -276,7 +299,9 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
           <Ball p={[-0.18, -0.12, 0.25]} r={0.12} c="#16a34a" s={[1, 0.9, 0.5]} />
           <Ball p={[0.05, -0.24, 0.24]} r={0.09} c="#4ade80" s={[1.2, 0.7, 0.5]} />
           <Ring R={0.5} r={0.025} c="#7dd3fc" rot={[Math.PI / 2.4, 0, 0.3]} />
-          <Ball r={0.44} c="#38bdf8" o={0.14} />
+          <Ball r={0.44} c="#38bdf8" o={0.14} seg={48} />
+          {[[-0.3,0.3,0.2],[0.34,0.22,0.18],[0.1,-0.38,0.2]].map((q,i)=>(<group key={i} position={q as V3}><Ball r={0.07} c="#f8fafc" o={0.95} s={[1.5,0.65,0.8]} /><Ball p={[0.07,0.02,0]} r={0.05} c="#f8fafc" o={0.95} /></group>))}
+          <LushTree p={[-0.12,0.32,0.18]} s={0.42} />
         </group>
       );
     case 'ecosystem':
@@ -290,16 +315,18 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
           <Cyl p={[0.14, 0.085, 0.12]} rt={0.18} h={0.025} c="#0ea5e9" />
           {/* Ngọn núi đá */}
           <mesh position={[-0.16, 0.22, -0.14]}>
-            <coneGeometry args={[0.18, 0.3, 16]} />
+            <coneGeometry args={[0.18, 0.3, 36]} />
             <M c="#64748b" r={0.5} />
           </mesh>
           <mesh position={[-0.16, 0.33, -0.14]}>
-            <coneGeometry args={[0.07, 0.1, 16]} />
+            <coneGeometry args={[0.07, 0.1, 28]} />
             <M c="#f8fafc" r={0.2} />
           </mesh>
           {/* Rừng cây */}
           <LushTree p={[0.06, 0.08, -0.16]} s={0.7} pine c="#059669" c2="#34d399" />
           <LushTree p={[-0.22, 0.08, 0.12]} s={0.65} c="#16a34a" c2="#4ade80" />
+          <Deer p={[-0.05,0.09,0.2]} s={0.34} />
+          <group position={[0.28,0.12,0.24]}><Ball r={0.055} c="#22c55e" s={[1.2,0.75,1]} /><Ball p={[-0.035,0.045,0.035]} r={0.022} c="#14532d" /><Ball p={[0.035,0.045,0.035]} r={0.022} c="#14532d" /></group>
           {/* Đám mây nhỏ lơ lửng */}
           <group position={[0.15, 0.48, -0.05]}>
             <Ball p={[0, 0, 0]} r={0.07} c="#f8fafc" o={0.9} />
@@ -326,7 +353,7 @@ const Scene: ModelDef['Scene'] = () => {
             <group position={p}>
               <LevelPedestal color={l.c} basic={l.basic} />
               <Part id={l.id}>
-                <Icon id={l.id} />
+                <group scale={1.32}><Icon id={l.id} /></group>
               </Part>
             </group>
             <Label id={l.id} p={[p[0], p[1] + 1.0, 0]} anchor={[p[0], p[1] + 0.45, 0]} />
