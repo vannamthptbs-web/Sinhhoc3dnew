@@ -336,7 +336,7 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
 };
 
 /** Nhãn 3D song ngữ hiện đại có ghim định vị (3D Anchor Pin) & chống đè nhãn */
-export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3 }> = ({ id, p, anchor }) => {
+export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3; onlySelected?: boolean }> = ({ id, p, anchor, onlySelected }) => {
   const { labelMode, quizActive, partsById, selected, hovered, stage, onPick, setHovered } = useContext(SceneCtx);
   const info = partsById[id];
   const isSel = selected === id;
@@ -346,7 +346,9 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3 
   const hiddenByMode =
     labelMode === 'none' ||
     quizActive ||
-    (labelMode === 'focus' && !isSel && !isHov);
+    (labelMode === 'focus' && !isSel && !isHov) ||
+    // Nhãn phụ: chỉ hiện khi học sinh bấm chọn đúng bộ phận (giảm chen chúc nhãn)
+    (onlySelected && !isSel && !isHov);
   const hidden = hiddenByStage || hiddenByMode;
 
   const portal = usePortal();

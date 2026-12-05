@@ -1,207 +1,399 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Tube, Ring, Rod, Shell, Damp, Spin, Cyl, Caps } from '../engine';
+import { useFrame } from '@react-three/fiber';
+import { ModelDef, Part, Label, M, Ball, Tube, Ring, Damp } from '../engine';
 
+type V3 = [number, number, number];
 const ANIMAL = [0];
 const PLANT = [1];
 
+/**
+ * Bài 8 – Tế bào nhân thực (dựng lại 05/12/2026 theo hình tham chiếu visualize).
+ * Chuẩn: động vật mềm tròn, màng rung rất nhẹ, bào quan trôi nhẹ;
+ * thực vật thành dày bo góc mềm (siêu ellipsoid, không hộp sắc cạnh),
+ * không bào trung tâm ép nhân sát thành, dòng chảy tế bào chất (cyclosis)
+ * chở lục lạp chạy quanh rìa.
+ */
+
 const parts: ModelDef['parts'] = [
-  { id: 'membrane', nameVi: 'Màng tế bào (màng sinh chất)', nameEn: 'Plasma membrane', ipa: '/ˈplæzmə ˈmembreɪn/', color: '#38bdf8', descVi: 'Lớp kép phospholipid và protein theo mô hình khảm động; ngăn cách tế bào với môi trường, kiểm soát chất ra vào (thấm chọn lọc), tiếp nhận và truyền thông tin.', descEn: 'A phospholipid bilayer with proteins (fluid mosaic model); it is selectively permeable and receives signals.' },
-  { id: 'nucleus', nameVi: 'Nhân tế bào', nameEn: 'Nucleus', ipa: '/ˈnjuːkliəs/', color: '#6366f1', descVi: 'Thường hình cầu, đường kính khoảng 5 µm; màng kép có nhiều lỗ; chứa chất nhiễm sắc (DNA). Là trung tâm điều khiển mọi hoạt động sống của tế bào.', descEn: 'Usually spherical, about 5 µm across, with a double membrane and pores; it contains DNA and controls the cell.' },
-  { id: 'nucleolus', nameVi: 'Hạch nhân (nhân con)', nameEn: 'Nucleolus', ipa: '/njuːˈkliːələs/', color: '#1e1b4b', descVi: 'Nằm trong nhân, là nơi tổng hợp các phân tử rRNA.', descEn: 'Found inside the nucleus; it is where rRNA is made.' },
-  { id: 'rer', nameVi: 'Lưới nội chất hạt', nameEn: 'Rough endoplasmic reticulum', ipa: '/rʌf ˌendəʊˈplæzmɪk rɪˈtɪkjələm/', color: '#0ea5e9', descVi: 'Hệ thống ống và túi dẹp nối với màng nhân, có ribosome bám; protein tổng hợp được đưa vào túi vận chuyển tới bộ máy Golgi.', descEn: 'Tubes and flat sacs joined to the nuclear envelope, studded with ribosomes; it sends proteins to the Golgi.' },
-  { id: 'ser', nameVi: 'Lưới nội chất trơn', nameEn: 'Smooth endoplasmic reticulum', ipa: '/smuːð ˌendəʊˈplæzmɪk rɪˈtɪkjələm/', color: '#22d3ee', descVi: 'Ít hoặc không có ribosome; tổng hợp lipid, chuyển hoá đường, khử độc, dự trữ Ca²⁺ (phát triển mạnh ở tế bào gan).', descEn: 'Few or no ribosomes; makes lipids, detoxifies and stores Ca²⁺ – well developed in liver cells.' },
-  { id: 'ribosome', nameVi: 'Ribosome', nameEn: 'Ribosome', ipa: '/ˈraɪbəsəʊm/', color: '#e2e8f0', descVi: 'Không có màng, đường kính khoảng 150 Å, gồm rRNA và protein với 2 tiểu đơn vị; là "nhà máy" tổng hợp protein.', descEn: 'No membrane, about 150 Å, made of rRNA and protein with two subunits – the protein factory.' },
-  { id: 'golgi', nameVi: 'Bộ máy Golgi', nameEn: 'Golgi apparatus', ipa: '/ˈɡɒldʒi ˌæpəˈreɪtəs/', color: '#f59e0b', descVi: 'Các túi dẹp xếp song song, tách rời; chế biến, lắp ráp, đóng gói và phân phối protein, lipid.', descEn: 'Stacked, separate flat sacs that modify, package and send out proteins and lipids.' },
-  { id: 'mito', nameVi: 'Ti thể', nameEn: 'Mitochondrion', ipa: '/ˌmaɪtəˈkɒndriən/', color: '#ef4444', descVi: 'Màng kép, màng trong gấp nếp thành mào (cristae); chứa DNA và ribosome riêng; "nhà máy điện" tổng hợp ATP.', descEn: 'Double membrane with folded cristae; has its own DNA and ribosomes – the power plant that makes ATP.' },
-  { id: 'lysosome', nameVi: 'Lysosome', nameEn: 'Lysosome', ipa: '/ˈlaɪsəsəʊm/', color: '#a855f7', stages: ANIMAL, descVi: 'Túi màng đơn chứa enzyme thuỷ phân; hình thành từ bộ máy Golgi; tái chế bào quan hỏng, tiêu hoá thức ăn theo thực bào (có ở tế bào động vật).', descEn: 'A single-membrane sac of digestive enzymes formed from the Golgi; it recycles old organelles (animal cells).' },
-  { id: 'peroxisome', nameVi: 'Peroxysome', nameEn: 'Peroxisome', ipa: '/pəˈrɒksɪsəʊm/', color: '#84cc16', descVi: 'Hình cầu, màng đơn; chứa enzyme phân giải H₂O₂, khử độc và chuyển hoá lipid.', descEn: 'A small single-membrane sphere with enzymes that break down H₂O₂ and lipids.' },
-  { id: 'centrosome', nameVi: 'Trung thể', nameEn: 'Centrosome', ipa: '/ˈsentrəsəʊm/', color: '#fb7185', stages: ANIMAL, descVi: 'Gồm 2 trung tử xếp vuông góc, mỗi trung tử gồm nhiều bộ ba vi ống; hình thành thoi phân bào (tế bào động vật).', descEn: 'Two centrioles at right angles made of microtubule triplets; it forms the spindle (animal cells).' },
-  { id: 'cytoskeleton', nameVi: 'Khung xương tế bào', nameEn: 'Cytoskeleton', ipa: '/ˌsaɪtəʊˈskelɪtn/', color: '#94a3b8', descVi: 'Mạng vi sợi, sợi trung gian và vi ống; nâng đỡ, duy trì hình dạng, neo giữ bào quan, hỗ trợ di chuyển.', descEn: 'Microfilaments, intermediate filaments and microtubules that support the cell and anchor organelles.' },
-  { id: 'wall', nameVi: 'Thành tế bào', nameEn: 'Cell wall', ipa: '/sel wɔːl/', color: '#16a34a', stages: PLANT, descVi: 'Ở thực vật cấu tạo từ cellulose (gia cố lignin); ở nấm là chitin. Chức năng bảo vệ, định hình tế bào.', descEn: 'Made of cellulose in plants (chitin in fungi); it protects the cell and gives it shape.' },
-  { id: 'chloroplast', nameVi: 'Lục lạp', nameEn: 'Chloroplast', ipa: '/ˈklɒrəplɑːst/', color: '#22c55e', stages: PLANT, descVi: 'Màng kép; bên trong có thylakoid chứa diệp lục xếp chồng thành granum, chất nền stroma; nơi quang hợp.', descEn: 'Double membrane with stacks of thylakoids (grana) in the stroma; the site of photosynthesis.' },
-  { id: 'vacuole', nameVi: 'Không bào trung tâm', nameEn: 'Central vacuole', ipa: '/ˈsentrəl ˈvækjuəʊl/', color: '#7dd3fc', stages: PLANT, descVi: 'Một lớp màng; không bào lớn giữa tế bào thực vật giúp điều hoà áp suất thẩm thấu, chứa sắc tố, chất dự trữ, chất thải.', descEn: 'A large single-membrane sac in plant cells that controls osmotic pressure and stores substances.' },
+  { id: 'membrane', nameVi: 'Màng tế bào (màng sinh chất)', nameEn: 'Plasma membrane', ipa: '/ˈplæzmə ˈmembreɪn/', color: '#e58aa5', descVi: 'Lớp kép phospholipid và protein theo mô hình khảm động; ngăn cách tế bào với môi trường, kiểm soát chất ra vào (thấm chọn lọc), tiếp nhận và truyền thông tin.', descEn: 'A phospholipid bilayer with proteins (fluid mosaic model); it is selectively permeable and receives signals.' },
+  { id: 'nucleus', nameVi: 'Nhân tế bào', nameEn: 'Nucleus', ipa: '/ˈnjuːkliəs/', color: '#9a7fd4', descVi: 'Thường hình cầu, đường kính khoảng 5 µm; màng kép có nhiều lỗ; chứa chất nhiễm sắc (DNA). Là trung tâm điều khiển mọi hoạt động sống của tế bào. Ở tế bào thực vật, nhân bị không bào trung tâm ép sát thành.', descEn: 'Usually spherical, about 5 µm across, with a double membrane and pores; it contains DNA and controls the cell. In plant cells the central vacuole pushes it against the wall.' },
+  { id: 'nucleolus', nameVi: 'Hạch nhân (nhân con)', nameEn: 'Nucleolus', ipa: '/njuːˈkliːələs/', color: '#c25e7e', descVi: 'Nằm trong nhân, là nơi tổng hợp các phân tử rRNA.', descEn: 'Found inside the nucleus; it is where rRNA is made.' },
+  { id: 'rer', nameVi: 'Lưới nội chất hạt', nameEn: 'Rough endoplasmic reticulum', ipa: '/rʌf ˌendəʊˈplæzmɪk rɪˈtɪkjələm/', color: '#e58aa5', descVi: 'Hệ thống ống và túi dẹp nối với màng nhân, có ribosome bám; protein tổng hợp được đưa vào túi vận chuyển tới bộ máy Golgi.', descEn: 'Tubes and flat sacs joined to the nuclear envelope, studded with ribosomes; it sends proteins to the Golgi.' },
+  { id: 'ser', nameVi: 'Lưới nội chất trơn', nameEn: 'Smooth endoplasmic reticulum', ipa: '/smuːð ˌendəʊˈplæzmɪk rɪˈtɪkjələm/', color: '#5fc4d4', descVi: 'Ít hoặc không có ribosome; tổng hợp lipid, chuyển hoá đường, khử độc, dự trữ Ca²⁺ (phát triển mạnh ở tế bào gan).', descEn: 'Few or no ribosomes; makes lipids, detoxifies and stores Ca²⁺ – well developed in liver cells.' },
+  { id: 'ribosome', nameVi: 'Ribosome', nameEn: 'Ribosome', ipa: '/ˈraɪbəsəʊm/', color: '#d8c8e8', descVi: 'Không có màng, đường kính khoảng 150 Å, gồm rRNA và protein với 2 tiểu đơn vị; là "nhà máy" tổng hợp protein.', descEn: 'No membrane, about 150 Å, made of rRNA and protein with two subunits – the protein factory.' },
+  { id: 'golgi', nameVi: 'Bộ máy Golgi', nameEn: 'Golgi apparatus', ipa: '/ˈɡɒldʒi ˌæpəˈreɪtəs/', color: '#e8a13c', descVi: 'Các túi dẹp xếp song song, tách rời; chế biến, lắp ráp, đóng gói và phân phối protein, lipid.', descEn: 'Stacked, separate flat sacs that modify, package and send out proteins and lipids.' },
+  { id: 'mito', nameVi: 'Ti thể', nameEn: 'Mitochondrion', ipa: '/ˌmaɪtəˈkɒndriən/', color: '#e87a3c', descVi: 'Màng kép, màng trong gấp nếp thành mào (cristae); chứa DNA và ribosome riêng; "nhà máy điện" tổng hợp ATP.', descEn: 'Double membrane with folded cristae; has its own DNA and ribosomes – the power plant that makes ATP.' },
+  { id: 'lysosome', nameVi: 'Lysosome', nameEn: 'Lysosome', ipa: '/ˈlaɪsəsəʊm/', color: '#a87fd4', stages: ANIMAL, descVi: 'Túi màng đơn chứa enzyme thuỷ phân; hình thành từ bộ máy Golgi; tái chế bào quan hỏng, tiêu hoá thức ăn theo thực bào (có ở tế bào động vật).', descEn: 'A single-membrane sac of digestive enzymes formed from the Golgi; it recycles old organelles (animal cells).' },
+  { id: 'peroxisome', nameVi: 'Peroxysome', nameEn: 'Peroxisome', ipa: '/pəˈrɒksɪsəʊm/', color: '#8fc45a', descVi: 'Hình cầu, màng đơn; chứa enzyme phân giải H₂O₂, khử độc và chuyển hoá lipid.', descEn: 'A small single-membrane sphere with enzymes that break down H₂O₂ and lipids.' },
+  { id: 'centrosome', nameVi: 'Trung thể', nameEn: 'Centrosome', ipa: '/ˈsentrəsəʊm/', color: '#e58aa5', stages: ANIMAL, descVi: 'Gồm 2 trung tử xếp vuông góc, mỗi trung tử gồm nhiều bộ ba vi ống; hình thành thoi phân bào (tế bào động vật).', descEn: 'Two centrioles at right angles made of microtubule triplets; it forms the spindle (animal cells).' },
+  { id: 'cytoskeleton', nameVi: 'Khung xương tế bào', nameEn: 'Cytoskeleton', ipa: '/ˌsaɪtəʊˈskelɪtn/', color: '#8fb8c9', descVi: 'Mạng vi sợi, sợi trung gian và vi ống; nâng đỡ, duy trì hình dạng, neo giữ bào quan, hỗ trợ di chuyển.', descEn: 'Microfilaments, intermediate filaments and microtubules that support the cell and anchor organelles.' },
+  { id: 'wall', nameVi: 'Thành tế bào', nameEn: 'Cell wall', ipa: '/sel wɔːl/', color: '#7ab648', stages: PLANT, descVi: 'Ở thực vật cấu tạo từ cellulose (gia cố lignin); ở nấm là chitin. Chức năng bảo vệ, định hình tế bào.', descEn: 'Made of cellulose in plants (chitin in fungi); it protects the cell and gives it shape.' },
+  { id: 'chloroplast', nameVi: 'Lục lạp', nameEn: 'Chloroplast', ipa: '/ˈklɒrəplɑːst/', color: '#4da33c', stages: PLANT, descVi: 'Màng kép; bên trong có thylakoid chứa diệp lục xếp chồng thành granum, chất nền stroma; nơi quang hợp. Lục lạp được dòng chảy tế bào chất chở chạy quanh rìa tế bào.', descEn: 'Double membrane with stacks of thylakoids (grana) in the stroma; the site of photosynthesis. Cytoplasmic streaming carries chloroplasts around the cell edge.' },
+  { id: 'vacuole', nameVi: 'Không bào trung tâm', nameEn: 'Central vacuole', ipa: '/ˈsentrəl ˈvækjuəʊl/', color: '#8fc8dd', stages: PLANT, descVi: 'Một lớp màng; không bào lớn giữa tế bào thực vật giúp điều hoà áp suất thẩm thấu, chứa sắc tố, chất dự trữ, chất thải và ép nhân cùng bào quan sát thành.', descEn: 'A large single-membrane sac in plant cells that controls osmotic pressure, stores substances and pushes the nucleus against the wall.' },
 ];
+
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+/** Bào quan trôi rất nhẹ quanh vị trí gốc cho tế bào "sống" */
+const Drift: React.FC<{ amp?: number; phase?: number; children: React.ReactNode }> = ({ amp = 0.045, phase = 0, children }) => {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const g = ref.current;
+    if (!g) return;
+    const t = clock.getElapsedTime();
+    g.position.set(Math.sin(t * 0.5 + phase) * amp, Math.cos(t * 0.42 + phase * 1.7) * amp, Math.sin(t * 0.36 + phase * 2.3) * amp * 0.7);
+    g.rotation.z = Math.sin(t * 0.3 + phase) * 0.04;
+  });
+  return <group ref={ref}>{children}</group>;
+};
+
+/** Vỏ cầu mềm cắt mở phía trước, bề mặt gon nhẹ hữu cơ (không đa giác thô) */
+const SoftShell: React.FC<{ r: number; c: string; o: number; s?: V3; cut?: number; gon?: number }> = ({ r, c, o, s, cut = 1.25, gon = 0.012 }) => {
+  const geo = useMemo(() => {
+    const g = new THREE.SphereGeometry(r, 80, 56, cut, Math.PI * 2 - cut);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const n = 1 + gon * Math.sin(v.x * 2.1 + v.y * 1.7) * Math.cos(v.z * 2.4 - v.y);
+      v.multiplyScalar(n);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, [r, cut, gon]);
+  return (
+    <mesh geometry={geo} scale={s} rotation={[0, 0.55, 0]} raycast={() => null}>
+      <M c={c} o={o} r={0.5} side={THREE.DoubleSide} />
+    </mesh>
+  );
+};
+
+/**
+ * Hộp bo góc mềm kiểu siêu ellipsoid cắt mở phía trước:
+ * tế bào thực vật có góc nhưng bo tròn hữu cơ, không cạnh hộp sắc.
+ */
+const RoundedCellShell: React.FC<{ s: V3; c: string; o: number; cut?: number }> = ({ s, c, o, cut = 1.15 }) => {
+  const geo = useMemo(() => {
+    const g = new THREE.SphereGeometry(1, 88, 62, cut, Math.PI * 2 - cut);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const v = new THREE.Vector3();
+    const e = 0.58; // càng nhỏ càng "hộp", 1 là ellipsoid thường
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).normalize();
+      pos.setXYZ(
+        i,
+        Math.sign(v.x) * Math.pow(Math.abs(v.x), e) * s[0],
+        Math.sign(v.y) * Math.pow(Math.abs(v.y), e) * s[1],
+        Math.sign(v.z) * Math.pow(Math.abs(v.z), e) * s[2]
+      );
+    }
+    g.computeVertexNormals();
+    return g;
+  }, [s[0], s[1], s[2], cut]);
+  return (
+    <mesh geometry={geo} rotation={[0, 0.5, 0]} raycast={() => null}>
+      <M c={c} o={o} r={0.65} side={THREE.DoubleSide} />
+    </mesh>
+  );
+};
+
+/** Ti thể hạt đậu: màng ngoài bán trong, mào gấp nếp liền bên trong */
+const Mito: React.FC<{ rot?: number }> = ({ rot = 0 }) => {
+  const cristae = useMemo(() => {
+    const pts: V3[] = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      pts.push([-0.42 + t * 0.84, Math.sin(t * Math.PI * 7) * 0.13, Math.cos(t * Math.PI * 3.5) * 0.05]);
+    }
+    return pts;
+  }, []);
+  return (
+    <group rotation={[0.2, rot, 0.35]}>
+      <Ball r={0.34} c="#dd6526" o={0.68} s={[1.6, 0.78, 0.78]} seg={48} />
+      <Ball r={0.34} c="#f5a65b" o={0.28} s={[1.68, 0.85, 0.85]} seg={40} />
+      <Tube pts={cristae} r={0.045} c="#ffe9d2" seg={160} />
+      <Tube pts={cristae.map(([x, y, z]) => [x, -y * 0.8, z + 0.09] as V3)} r={0.03} c="#f9c489" seg={160} />
+    </group>
+  );
+};
+
+/** Lục lạp thấu kính xanh, grana xếp chồng thấy rõ ở mặt trước */
+const ChloroplastBody: React.FC = () => (
+  <group>
+    <Ball r={0.42} c="#4da33c" o={0.88} s={[1.35, 0.62, 0.72]} seg={48} />
+    <Ball r={0.42} c="#7cc45e" o={0.35} s={[1.42, 0.68, 0.78]} seg={40} />
+    {[-0.3, -0.05, 0.22].map((x, gi) => (
+      <group key={gi} position={[x, (gi - 1) * 0.05, 0.24]}>
+        {[0, 1, 2, 3].map(k => (
+          <mesh key={k} position={[0, k * 0.045 - 0.07, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.105, 0.105, 0.032, 28]} />
+            <M c={k % 2 ? '#2f7a24' : '#3c8f2e'} r={0.55} />
+          </mesh>
+        ))}
+      </group>
+    ))}
+    <Tube pts={[[-0.45, 0.1, 0.18], [-0.1, -0.12, 0.26], [0.3, 0.08, 0.2], [0.48, -0.05, 0.12]]} r={0.02} c="#a8d88a" seg={60} />
+  </group>
+);
+
+/** Dòng chảy tế bào chất: lục lạp chạy vòng quanh rìa, ôm theo không bào */
+const Cyclosis: React.FC = () => {
+  const refs = useRef<(THREE.Group | null)[]>([]);
+  const N = 6;
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime() * 0.14;
+    refs.current.forEach((g, i) => {
+      if (!g) return;
+      const a = t + (i / N) * Math.PI * 2;
+      // quỹ đạo elip quanh không bào, sát rìa trong của thành
+      g.position.set(0.35 + Math.cos(a) * 2.62, Math.sin(a) * 1.62, 0.72 + Math.sin(a * 2 + i) * 0.14);
+      g.rotation.z = Math.atan2(Math.cos(a) * 1.62, -Math.sin(a) * 2.62) + Math.PI / 2;
+    });
+  });
+  return (
+    <group>
+      {Array.from({ length: N }).map((_, i) => (
+        <group key={i} ref={el => (refs.current[i] = el)}>
+          <ChloroplastBody />
+        </group>
+      ))}
+    </group>
+  );
+};
 
 const Scene: ModelDef['Scene'] = ({ stage }) => {
   const plant = stage === 1;
-  const freeRibos = useMemo(() => Array.from({ length: 60 }, () => {
-    const v = new THREE.Vector3().randomDirection().multiplyScalar(1.3 + Math.random() * 1.4);
-    return [v.x, v.y * 0.8, v.z] as [number, number, number];
-  }), []);
-  const serPts = useMemo(() => Array.from({ length: 3 }, (_, k) => Array.from({ length: 8 }, (_, i) => [1.0 + i * 0.12, -0.9 + Math.sin(i * 1.3 + k) * 0.25 - k * 0.25, 0.6 + Math.cos(i + k) * 0.25] as [number, number, number])), []);
-  const fibres = useMemo(() => Array.from({ length: 14 }, () => {
-    const a = new THREE.Vector3().randomDirection().multiplyScalar(2.6);
-    const b = new THREE.Vector3().randomDirection().multiplyScalar(2.6);
-    return [[a.x, a.y * 0.85, a.z], [b.x, b.y * 0.85, b.z]] as [number, number, number][];
-  }), []);
-  const nucPos: [number, number, number] = plant ? [-2.5, 0.1, 0.55] : [-0.4, 0.1, 0];
-  const cellScale: [number, number, number] = plant ? [1.25, 0.95, 0.95] : [1, 0.85, 1];
+  const membraneRef = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const g = membraneRef.current;
+    if (!g || plant) return;
+    const t = clock.getElapsedTime();
+    // Màng tế bào động vật rung rất nhẹ, hữu cơ
+    const k = 1 + Math.sin(t * 1.15) * 0.008;
+    g.scale.set(k, 1 + Math.cos(t * 0.95) * 0.01, 1 + Math.sin(t * 0.8 + 2) * 0.008);
+  });
+
+  const freeRibos = useMemo(() => {
+    const rnd = seeded(445566);
+    return Array.from({ length: 55 }, () => {
+      const v = new THREE.Vector3().randomDirection().multiplyScalar(1.2 + rnd() * 1.5);
+      return [v.x, v.y * 0.82, Math.abs(v.z) * 0.7] as V3;
+    });
+  }, []);
+  const fibres = useMemo(() => {
+    const rnd = seeded(112233);
+    return Array.from({ length: 12 }, () => {
+      const a = new THREE.Vector3().randomDirection().multiplyScalar(2.55);
+      const b = new THREE.Vector3().randomDirection().multiplyScalar(2.55);
+      const mid = a.clone().add(b).multiplyScalar(0.32);
+      return [[a.x, a.y * 0.85, a.z * 0.7], [mid.x, mid.y, mid.z], [b.x, b.y * 0.85, b.z * 0.7]] as V3[];
+    });
+  }, []);
+  const nucPos: V3 = plant ? [-2.72, 0.18, 0.55] : [-0.45, 0.25, 0];
+  const pores = useMemo(() => {
+    const rnd = seeded(778899);
+    return Array.from({ length: 16 }, () => {
+      const v = new THREE.Vector3().randomDirection();
+      v.z = Math.abs(v.z) * 0.9 + 0.25;
+      return v.normalize();
+    }).map(v => ({
+      p: [v.x * 0.95, v.y * 0.95, v.z * 0.95] as V3,
+      q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v),
+    }));
+  }, []);
 
   return (
     <group>
-      {/* Màng tế bào – cắt mở để nhìn bên trong */}
+      {/* ---- Vỏ tế bào: động vật mềm tròn / thực vật bo góc mềm ---- */}
       <Part id="membrane">
-        {plant ? (
-          <mesh>
-            <boxGeometry args={[6.7, 4.35, 3.7]} />
-            <M c="#38bdf8" o={0.16} side={THREE.DoubleSide} />
-          </mesh>
-        ) : (
-          <Shell r={3} c="#38bdf8" o={0.22} s={cellScale} />
-        )}
+        <Damp s={plant ? 0 : 1}>
+          <group ref={membraneRef}>
+            <SoftShell r={3.0} c="#dd7f9e" o={0.45} s={[1.02, 0.9, 0.98]} />
+            <SoftShell r={2.92} c="#f7cdb4" o={0.22} s={[1.02, 0.9, 0.98]} cut={1.45} />
+          </group>
+        </Damp>
+        <Damp s={plant ? 1 : 0}>
+          <RoundedCellShell s={[3.38, 2.18, 1.85]} c="#a8d88a" o={0.2} />
+        </Damp>
       </Part>
-      {/* Thành tế bào thực vật */}
       <Part id="wall">
-        {/* Thành tế bào: hình hộp có góc rõ (không phải hình cầu) */}
-        <mesh>
-          <boxGeometry args={[7.0, 4.65, 4.0]} />
-          <M c="#16a34a" o={0.2} side={THREE.DoubleSide} r={0.9} />
-        </mesh>
-        {([[-3.5, -2.325], [3.5, -2.325], [3.5, 2.325], [-3.5, 2.325]] as [number, number][]).map(([x, y], i, arr) => {
-          const [nx, ny] = arr[(i + 1) % 4];
-          return (
-            <group key={i}>
-              <Rod a={[x, y, 2]} b={[nx, ny, 2]} r={0.045} c="#15803d" />
-              <Rod a={[x, y, -2]} b={[nx, ny, -2]} r={0.045} c="#15803d" o={0.6} />
-              <Rod a={[x, y, -2]} b={[x, y, 2]} r={0.045} c="#15803d" o={0.8} />
-            </group>
-          );
-        })}
+        <RoundedCellShell s={[3.58, 2.38, 2.02]} c="#7ab648" o={0.34} />
+        <RoundedCellShell s={[3.66, 2.46, 2.1]} c="#9ccb6e" o={0.16} cut={1.35} />
       </Part>
 
-      {/* Nhân */}
+      {/* ---- Nhân + hạch nhân + lưới nội chất hạt ---- */}
       <Damp to={nucPos}>
-        <Part id="nucleus">
-          <mesh rotation={[0, 0.6, 0]}>
-            <sphereGeometry args={[0.95, 40, 28, 1.6, Math.PI * 2 - 1.6]} />
-            <M c="#6366f1" o={0.75} side={THREE.DoubleSide} />
-          </mesh>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Ring key={i} p={[Math.cos(i) * 0.96, Math.sin(i * 1.7) * 0.5, Math.sin(i) * 0.96]} R={0.07} r={0.02} c="#c7d2fe" rot={[i, i * 0.5, 0]} />
-          ))}
-          <Tube pts={[[-0.4, 0.2, 0], [-0.1, -0.3, 0.2], [0.3, 0.1, -0.1], [0.1, 0.45, 0.2], [-0.3, 0.4, -0.2], [0.35, -0.35, 0]]} r={0.03} c="#a5b4fc" />
-        </Part>
-        <Part id="nucleolus">
-          <Ball p={[0.15, -0.05, 0.05]} r={0.32} c="#312e81" />
-        </Part>
-        {/* Lưới nội chất hạt bao quanh nhân */}
-        <Part id="rer">
-          {[0, 1, 2, 3].map(k => (
-            <group key={k}>
-              <Ring R={1.15 + k * 0.18} r={0.05} c="#0ea5e9" rot={[Math.PI / 2, 0, 0.3 + k * 0.08]} arc={Math.PI * 1.1} />
-              {Array.from({ length: 10 }).map((_, i) => {
-                const t = 0.3 + k * 0.08 + (i / 10) * Math.PI * 1.1;
-                const R = 1.15 + k * 0.18;
-                return <Ball key={i} p={[Math.cos(t) * R, 0.07, -Math.sin(t) * R * 0 + Math.sin(t) * R]} r={0.035} c="#e2e8f0" seg={6} />;
-              })}
+        <Drift amp={0.03} phase={1}>
+          <Part id="nucleus">
+            <group scale={plant ? [0.82, 0.95, 0.9] : [1, 1, 1]}>
+              <SoftShell r={0.95} c="#b388d9" o={0.62} cut={1.5} gon={0.006} />
+              <Ball r={0.88} c="#cdb2e8" o={0.3} seg={48} />
+              {pores.map(({ p, q }, i) => (
+                <mesh key={i} position={p} quaternion={q}>
+                  <torusGeometry args={[0.062, 0.024, 12, 24]} />
+                  <M c="#e6d9f7" r={0.45} />
+                </mesh>
+              ))}
+              <Tube pts={[[-0.45, 0.25, 0.1], [-0.1, -0.35, 0.3], [0.35, 0.12, 0], [0.12, 0.5, 0.25], [-0.35, 0.45, -0.1], [0.4, -0.4, 0.15]]} r={0.032} c="#8a6fc9" seg={120} />
             </group>
-          ))}
-        </Part>
+          </Part>
+          <Part id="nucleolus">
+            <Ball p={[0.18, -0.02, 0.28]} r={0.33} c="#c25e7e" o={0.95} seg={44} />
+            {([[0.05, 0.18, 0.5], [0.34, 0.12, 0.48], [0.2, -0.22, 0.5]] as V3[]).map((p, i) => (
+              <Ball key={i} p={p} r={0.1} c="#d47e9a" seg={20} />
+            ))}
+          </Part>
+          <Part id="rer">
+            {[0, 1, 2].map(k => {
+              const R = 1.22 + k * 0.2;
+              const pts: V3[] = Array.from({ length: 22 }, (_, i) => {
+                const a = Math.PI * 0.75 + (i / 21) * Math.PI * 1.15;
+                return [Math.cos(a) * R, Math.sin(a) * R * 0.92 + Math.sin(i * 1.4 + k) * 0.05, 0.25 + Math.cos(i * 0.9 + k * 2) * 0.16];
+              });
+              return (
+                <group key={k}>
+                  <Tube pts={pts} r={0.085} c="#e58aa5" o={0.92} seg={140} />
+                  {pts.filter((_, i) => i % 2 === 0).map((p, i) => (
+                    <Ball key={i} p={[p[0], p[1] + 0.09, p[2] + 0.05]} r={0.036} c="#f7e8f2" seg={10} />
+                  ))}
+                </group>
+              );
+            })}
+          </Part>
+        </Drift>
       </Damp>
 
+      {/* Lưới nội chất trơn */}
       <Part id="ser">
-        {serPts.map((pts, i) => (
-          <Tube key={i} pts={pts} r={0.06} c="#22d3ee" />
-        ))}
+        <Drift amp={0.04} phase={3}>
+          {[0, 1, 2].map(k => (
+            <Tube
+              key={k}
+              pts={Array.from({ length: 16 }, (_, i) => [0.95 + i * 0.085, -1.05 + Math.sin(i * 1.25 + k * 2) * 0.2 - k * 0.24, 0.65 + Math.cos(i * 0.8 + k) * 0.22] as V3)}
+              r={0.062}
+              c="#5fc4d4"
+              o={0.92}
+              seg={120}
+            />
+          ))}
+        </Drift>
       </Part>
 
-      {/* Bộ máy Golgi */}
-      <Damp to={plant ? [-2.35, 1.6, -0.3] : [1.5, 0.9, 0.2]} rot={[0.3, 0.4, 0.2]}>
-        <Part id="golgi">
-          {[0, 1, 2, 3, 4].map(i => (
-            <mesh key={i} position={[(i - 2) * 0.05, i * 0.13 - 0.26, 0]} scale={[1 - i * 0.07, 0.16, 0.62 - i * 0.04]}>
-              <sphereGeometry args={[0.58, 28, 18]} />
-              <M c={i % 2 ? '#fbbf24' : '#f59e0b'} />
-            </mesh>
-          ))}
-          <Ball p={[0.7, 0.35, 0.2]} r={0.08} c="#fcd34d" />
-          <Ball p={[0.75, -0.1, -0.15]} r={0.07} c="#fcd34d" />
-        </Part>
+      {/* Bộ máy Golgi: túi dẹp cong xếp lớp */}
+      <Damp to={plant ? [-2.5, 1.62, -0.25] : [1.85, 0.7, 0.6]} rot={[0.25, 0.35, 0.15]}>
+        <Drift amp={0.035} phase={5}>
+          <Part id="golgi">
+            {[0, 1, 2, 3, 4].map(i => (
+              <mesh key={i} position={[(i - 2) * 0.06, i * 0.14 - 0.28, 0]} scale={[1 - i * 0.06, 0.17, 0.6 - i * 0.035]} rotation={[0, 0, (i - 2) * 0.05]}>
+                <sphereGeometry args={[0.6, 44, 30]} />
+                <M c={i % 2 ? '#e8a13c' : '#d98a1f'} o={0.97} r={0.5} />
+              </mesh>
+            ))}
+            <Ball p={[0.72, 0.38, 0.22]} r={0.085} c="#f7cd8a" seg={20} />
+            <Ball p={[0.78, -0.12, -0.12]} r={0.07} c="#f7cd8a" seg={20} />
+            <Ball p={[-0.7, 0.1, 0.15]} r={0.065} c="#f7cd8a" seg={20} />
+          </Part>
+        </Drift>
       </Damp>
 
       {/* Ti thể */}
       <Part id="mito">
-        {((plant ? [[2.75, 0.4, 0.9, 0.4], [-0.9, -1.85, 0.9, 1.2], [1.3, 1.85, 0.8, 2.0], [-2.9, -1.55, 0.7, 0.9]] : [[1.2, -0.5, -1.2, 0.4], [-0.8, -1.3, 1.0, 1.2], [0.5, 1.4, 1.2, 2.0], [-1.7, -0.6, -1.2, 0.9]]) as number[][]).map(([x, y, z, r], i) => (
-          <group key={i} position={[x, y, z]} rotation={[0, r, 0.4]}>
-            <Caps len={0.6} r={0.24} c="#ef4444" o={0.75} rot={[0, 0, Math.PI / 2]} />
-            <Tube pts={Array.from({ length: 9 }, (_, k) => [-0.4 + k * 0.1, (k % 2 ? 0.14 : -0.14), 0] as [number, number, number])} r={0.025} c="#fecaca" />
-          </group>
+        {((plant
+          ? [[2.95, 0.15, 0.55, 0.4], [-1.15, -1.95, 0.75, 1.2], [1.5, 1.95, 0.6, 2.0]]
+          : [[1.35, -0.45, -0.7, 0.4], [-0.95, -1.45, 0.85, 1.2], [0.1, 1.8, -0.5, 2.0], [-2.0, -0.55, -0.7, 0.9]]) as number[][]).map(([x, y, z, r], i) => (
+          <Damp key={i} to={[x, y, z]}>
+            <Drift amp={0.05} phase={i * 1.9}>
+              <Mito rot={r} />
+            </Drift>
+          </Damp>
         ))}
       </Part>
 
-      {/* Lysosome & peroxysome */}
       <Part id="lysosome">
-        <Ball p={[0.6, -1.2, 1.3]} r={0.2} c="#a855f7" />
-        <Ball p={[-1.6, 1.1, 0.6]} r={0.16} c="#a855f7" />
-        <Ball p={[2.0, -0.2, -0.6]} r={0.17} c="#a855f7" />
+        <Drift amp={0.055} phase={2}>
+          {([[0.65, -1.25, 1.15, 0.21], [-1.85, 1.25, 0.55, 0.17], [2.15, -0.15, -0.5, 0.18]] as number[][]).map(([x, y, z, r], i) => (
+            <group key={i} position={[x, y, z]}>
+              <Ball r={r} c="#a87fd4" o={0.82} seg={36} />
+              <Ball p={[r * 0.3, r * 0.2, r * 0.75]} r={r * 0.32} c="#cdb2e8" seg={16} />
+              <Ball p={[-r * 0.35, -r * 0.25, r * 0.7]} r={r * 0.26} c="#8a6fc9" seg={16} />
+            </group>
+          ))}
+        </Drift>
       </Part>
       <Part id="peroxisome">
-        <Ball p={[0.2, -1.6, -0.6]} r={0.14} c="#84cc16" />
-        <Ball p={[-0.6, 1.4, -1.0]} r={0.13} c="#84cc16" />
+        <Drift amp={0.05} phase={4}>
+          <Ball p={[0.25, -1.75, -0.4]} r={0.15} c="#8fc45a" o={0.9} seg={32} />
+          <Ball p={[-0.75, 1.55, -0.7]} r={0.14} c="#8fc45a" o={0.9} seg={32} />
+        </Drift>
       </Part>
 
-      {/* Ribosome tự do */}
       <Part id="ribosome">
-        {[[-2.0, 0.35, 1.25], [-1.88, 0.48, 1.32], [-2.12, 0.5, 1.18], [-1.95, 0.22, 1.38]].map((p, i) => (
-          <Ball key={`anchor-${i}`} p={p as [number, number, number]} r={0.055} c="#f8fafc" seg={8} />
-        ))}
-        {freeRibos.map((p, i) => (
-          <Ball key={i} p={p} r={0.04} c="#e2e8f0" seg={6} />
-        ))}
+        {freeRibos
+          .filter(p => !plant || Math.abs(p[0] - 0.45) > 1.9 || Math.abs(p[1]) > 1.55)
+          .map((p, i) => (
+            <Ball key={i} p={p} r={0.042} c="#d8c8e8" seg={12} />
+          ))}
       </Part>
 
-      {/* Trung thể */}
       <Part id="centrosome">
-        <group position={[0.9, 0.2, 1.4]}>
-          <Cyl rt={0.08} h={0.32} c="#fb7185" />
-          <Cyl rt={0.08} h={0.32} c="#fb7185" rot={[Math.PI / 2, 0, 0]} p={[0.18, 0, 0]} />
-        </group>
+        <Drift amp={0.04} phase={6}>
+          <group position={[0.95, 0.3, 1.25]}>
+            <mesh rotation={[0, 0, 0.5]}>
+              <capsuleGeometry args={[0.085, 0.2, 10, 24]} />
+              <M c="#e58aa5" r={0.5} />
+            </mesh>
+            <mesh position={[0.2, 0.05, 0]} rotation={[Math.PI / 2, 0, 0.4]}>
+              <capsuleGeometry args={[0.085, 0.2, 10, 24]} />
+              <M c="#d47e9a" r={0.5} />
+            </mesh>
+            {Array.from({ length: 8 }).map((_, i) => {
+              const a = (i / 8) * Math.PI * 2;
+              return (
+                <Tube key={i} pts={[[0.08, 0.02, 0], [Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0.12]]} r={0.014} c="#f3b8c6" o={0.8} seg={24} />
+              );
+            })}
+          </group>
+        </Drift>
       </Part>
 
-      {/* Khung xương */}
       <Part id="cytoskeleton">
-        {fibres.map(([a, b], i) => (
-          <Rod key={i} a={a} b={b} r={0.012} c="#94a3b8" o={0.6} />
+        {fibres.map((pts, i) => (
+          <Tube key={i} pts={pts} r={0.014} c="#8fb8c9" o={0.55} seg={60} />
         ))}
       </Part>
 
-      {/* Thực vật: không bào và lục lạp */}
+      {/* Thực vật: không bào trung tâm + lục lạp chạy vòng */}
       <Part id="vacuole">
-        {/* Không bào trung tâm chiếm phần lớn tế bào, đẩy nhân và bào quan sát mép */}
-        <Ball p={[0.55, 0, -0.15]} r={1} c="#7dd3fc" o={0.42} s={[2.15, 1.7, 1.45]} />
-        <Ball p={[0.55, 0, -0.15]} r={1} c="#bae6fd" o={0.18} s={[2.3, 1.85, 1.6]} />
+        <Ball p={[0.45, 0, -0.15]} r={1} c="#8fc8dd" o={0.5} s={[2.25, 1.78, 1.5]} seg={56} />
+        <Ball p={[0.45, 0, -0.15]} r={1} c="#c4e4f0" o={0.22} s={[2.4, 1.92, 1.64]} seg={48} />
       </Part>
       <Part id="chloroplast">
-        {([[2.85, 1.55, 0.7], [2.9, -1.5, 0.8], [-0.5, 1.9, 0.7], [0.95, -1.95, 0.8], [-3.0, -0.9, 0.9]] as [number, number, number][]).map((p, i) => (
-          <Spin key={i} speed={0.1} position={p}>
-            <Ball r={0.42} c="#22c55e" o={0.8} s={[1.3, 0.6, 0.8]} />
-            {[-0.25, 0, 0.25].map(x => (
-              <group key={x} position={[x, 0, 0.05]}>
-                {[0, 1, 2].map(k => (
-                  <Cyl key={k} p={[0, k * 0.05 - 0.05, 0]} rt={0.09} h={0.035} c="#14532d" />
-                ))}
-              </group>
-            ))}
-          </Spin>
-        ))}
+        <Cyclosis />
       </Part>
 
-      <Label id="membrane" p={plant ? [-2.6, 2.75, 0.9] : [-2.45, 2.1, 0.9]} anchor={plant ? [-2.6, 2.18, 0.9] : [-2.05, 1.55, 0.95]} />
-      <Label id="wall" p={[2.7, 2.8, 0.6]} anchor={[3.45, 2.3, 0.6]} />
-      <Label id="nucleus" p={[nucPos[0] - 1.05, nucPos[1] + 1.35, nucPos[2]]} anchor={[nucPos[0] - 0.45, nucPos[1] + 0.75, nucPos[2]]} />
-      <Label id="nucleolus" p={[nucPos[0] + 1.15, nucPos[1] - 0.55, nucPos[2] + 0.5]} anchor={[nucPos[0] + 0.15, nucPos[1] - 0.05, nucPos[2] + 0.35]} />
-      <Label id="rer" p={[nucPos[0] - 1.55, nucPos[1] - 0.85, nucPos[2] + 0.7]} anchor={[nucPos[0] - 1.15, nucPos[1] - 0.35, nucPos[2] + 0.55]} />
-      <Label id="ser" p={[1.75, -1.7, 0.8]} anchor={[1.35, -1.15, 0.75]} />
-      <Label id="golgi" p={plant ? [-1.15, 2.0, -0.3] : [2.45, 1.65, 0.2]} anchor={plant ? [-2.1, 1.65, -0.3] : [1.65, 1.05, 0.25]} />
-      <Label id="mito" p={[-1.55, -2.0, 1.1]} anchor={[-0.85, -1.35, 1.05]} />
-      <Label id="lysosome" p={[0.75, -1.85, 1.35]} anchor={[0.6, -1.25, 1.32]} />
-      <Label id="peroxisome" p={[-0.15, -2.15, -0.5]} anchor={[0.15, -1.65, -0.55]} />
-      <Label id="ribosome" p={[-2.55, 0.75, 1.3]} anchor={[-2.0, 0.4, 1.28]} />
-      <Label id="centrosome" p={[1.35, 0.75, 1.55]} anchor={[0.98, 0.28, 1.45]} />
-      <Label id="cytoskeleton" p={[-2.35, -1.75, 0.4]} anchor={[-1.9, -1.25, 0.45]} />
-      <Label id="vacuole" p={[0.55, -0.1, 2.0]} anchor={[0.55, -0.1, 1.45]} />
-      <Label id="chloroplast" p={[3.15, 0.65, 0.8]} anchor={[2.92, -1.45, 0.8]} />
+      <Label id="membrane" p={plant ? [-2.7, 2.85, 0.8] : [-2.55, 2.25, 0.8]} anchor={plant ? [-2.7, 2.2, 0.8] : [-2.15, 1.7, 0.85]} />
+      <Label id="wall" p={[2.85, 2.9, 0.6]} anchor={[3.5, 2.3, 0.6]} />
+      <Label id="nucleus" p={[nucPos[0] - 0.95, nucPos[1] + 1.45, nucPos[2]]} anchor={[nucPos[0] - 0.4, nucPos[1] + 0.8, nucPos[2] + 0.2]} />
+      <Label id="nucleolus" p={plant ? [-1.65, -2.8, 1.0] : [nucPos[0] + 1.55, nucPos[1] - 0.85, nucPos[2] + 0.6]} anchor={[nucPos[0] + 0.22, nucPos[1] - 0.02, nucPos[2] + 0.55]} />
+      <Label id="rer" p={plant ? [-3.85, -0.15, 0.9] : [nucPos[0] - 1.6, nucPos[1] - 0.95, nucPos[2] + 0.7]} anchor={[nucPos[0] - 1.25, nucPos[1] - 0.45, nucPos[2] + 0.45]} />
+      <Label id="ser" p={[2.85, -1.95, 0.8]} anchor={[1.5, -1.3, 0.75]} />
+      <Label id="golgi" p={plant ? [-1.25, 2.15, -0.2] : [2.6, 1.8, 0.3]} anchor={plant ? [-2.25, 1.7, -0.2] : [1.95, 0.85, 0.65]} />
+      <Label id="mito" p={plant ? [-3.0, -2.55, 0.9] : [-2.75, -2.05, 0.9]} anchor={[-1.0, -1.5, 0.88]} />
+      <Label id="lysosome" p={[1.2, -2.45, 1.2]} anchor={[0.67, -1.32, 1.18]} />
+      <Label id="peroxisome" p={[0.45, -2.85, -0.3]} anchor={[0.22, -1.8, -0.35]} />
+      <Label id="ribosome" p={plant ? [-1.75, 1.55, 1.0] : [-2.7, 0.85, 1.1]} anchor={[-2.25, 0.45, 0.95]} />
+      <Label id="centrosome" p={[1.5, 0.9, 1.4]} anchor={[1.05, 0.38, 1.3]} />
+      <Label id="cytoskeleton" p={plant ? [-3.55, -1.75, 0.4] : [-3.25, -1.15, 0.4]} anchor={[-2.05, -1.4, 0.45]} />
+      <Label id="vacuole" p={[0.45, -0.15, 2.15]} anchor={[0.45, -0.15, 1.5]} />
+      <Label id="chloroplast" p={[3.35, -0.85, 0.9]} anchor={[2.95, -0.45, 0.85]} />
     </group>
   );
 };
@@ -213,11 +405,11 @@ const def: ModelDef = {
   source: 'SGK Sinh học 10 KNTT – Bài 8, tr. 48–60',
   parts,
   stages: [
-    { titleVi: 'Tế bào động vật', titleEn: 'Animal cell', descVi: 'Có nhân chính thức, hệ thống nội màng, ti thể, lysosome, trung thể, khung xương tế bào; không có thành tế bào.', descEn: 'It has a true nucleus, an endomembrane system, mitochondria, lysosomes and a centrosome, but no cell wall.' },
-    { titleVi: 'Tế bào thực vật', titleEn: 'Plant cell', descVi: 'Có thêm thành tế bào cellulose, lục lạp và không bào trung tâm lớn; không có trung thể.', descEn: 'It also has a cellulose cell wall, chloroplasts and a large central vacuole; no centrosome.' },
+    { titleVi: 'Tế bào động vật', titleEn: 'Animal cell', descVi: 'Có nhân chính thức, hệ thống nội màng, ti thể, lysosome, trung thể, khung xương tế bào; không có thành tế bào. Màng tế bào mềm, bào quan trôi nhẹ trong tế bào chất.', descEn: 'It has a true nucleus, an endomembrane system, mitochondria, lysosomes and a centrosome, but no cell wall.' },
+    { titleVi: 'Tế bào thực vật', titleEn: 'Plant cell', descVi: 'Có thêm thành tế bào cellulose, lục lạp và không bào trung tâm lớn ép nhân sát thành; dòng chảy tế bào chất chở lục lạp chạy quanh rìa; không có trung thể.', descEn: 'It also has a cellulose cell wall, chloroplasts and a large central vacuole pushing the nucleus to the wall; cytoplasmic streaming carries chloroplasts around the edge; no centrosome.' },
   ],
   Scene,
-  camera: [0, 1.6, 10.6],
-  stageInterval: 5000,
+  camera: [0, 1.3, 9.4],
+  stageInterval: 6000,
 };
 export default def;
