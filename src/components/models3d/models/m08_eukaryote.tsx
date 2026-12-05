@@ -25,7 +25,7 @@ const parts: ModelDef['parts'] = [
   { id: 'golgi', nameVi: 'Bộ máy Golgi', nameEn: 'Golgi apparatus', ipa: '/ˈɡɒldʒi ˌæpəˈreɪtəs/', color: '#e8a13c', descVi: 'Các túi dẹp xếp song song, tách rời; chế biến, lắp ráp, đóng gói và phân phối protein, lipid.', descEn: 'Stacked, separate flat sacs that modify, package and send out proteins and lipids.' },
   { id: 'mito', nameVi: 'Ti thể', nameEn: 'Mitochondrion', ipa: '/ˌmaɪtəˈkɒndriən/', color: '#e87a3c', descVi: 'Màng kép, màng trong gấp nếp thành mào (cristae); chứa DNA và ribosome riêng; "nhà máy điện" tổng hợp ATP.', descEn: 'Double membrane with folded cristae; has its own DNA and ribosomes – the power plant that makes ATP.' },
   { id: 'lysosome', nameVi: 'Lysosome', nameEn: 'Lysosome', ipa: '/ˈlaɪsəsəʊm/', color: '#a87fd4', stages: ANIMAL, descVi: 'Túi màng đơn chứa enzyme thuỷ phân; hình thành từ bộ máy Golgi; tái chế bào quan hỏng, tiêu hoá thức ăn theo thực bào (có ở tế bào động vật).', descEn: 'A single-membrane sac of digestive enzymes formed from the Golgi; it recycles old organelles (animal cells).' },
-  { id: 'peroxisome', nameVi: 'Peroxysome', nameEn: 'Peroxisome', ipa: '/pəˈrɒksɪsəʊm/', color: '#8fc45a', descVi: 'Hình cầu, màng đơn; chứa enzyme phân giải H₂O₂, khử độc và chuyển hoá lipid.', descEn: 'A small single-membrane sphere with enzymes that break down H₂O₂ and lipids.' },
+  { id: 'peroxisome', nameVi: 'Peroxisome', nameEn: 'Peroxisome', ipa: '/pəˈrɒksɪsəʊm/', color: '#8fc45a', descVi: 'Hình cầu, màng đơn; chứa enzyme phân giải H₂O₂, khử độc và chuyển hoá lipid.', descEn: 'A small single-membrane sphere with enzymes that break down H₂O₂ and lipids.' },
   { id: 'centrosome', nameVi: 'Trung thể', nameEn: 'Centrosome', ipa: '/ˈsentrəsəʊm/', color: '#e58aa5', stages: ANIMAL, descVi: 'Gồm 2 trung tử xếp vuông góc, mỗi trung tử gồm nhiều bộ ba vi ống; hình thành thoi phân bào (tế bào động vật).', descEn: 'Two centrioles at right angles made of microtubule triplets; it forms the spindle (animal cells).' },
   { id: 'cytoskeleton', nameVi: 'Khung xương tế bào', nameEn: 'Cytoskeleton', ipa: '/ˌsaɪtəʊˈskelɪtn/', color: '#8fb8c9', descVi: 'Mạng vi sợi, sợi trung gian và vi ống; nâng đỡ, duy trì hình dạng, neo giữ bào quan, hỗ trợ di chuyển.', descEn: 'Microfilaments, intermediate filaments and microtubules that support the cell and anchor organelles.' },
   { id: 'wall', nameVi: 'Thành tế bào', nameEn: 'Cell wall', ipa: '/sel wɔːl/', color: '#7ab648', stages: PLANT, descVi: 'Ở thực vật cấu tạo từ cellulose (gia cố lignin); ở nấm là chitin. Chức năng bảo vệ, định hình tế bào.', descEn: 'Made of cellulose in plants (chitin in fungi); it protects the cell and gives it shape.' },
@@ -379,19 +379,19 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         <Cyclosis />
       </Part>
 
-      <Label id="membrane" p={plant ? [-2.7, 2.85, 0.8] : [-2.55, 2.25, 0.8]} anchor={plant ? [-2.7, 2.2, 0.8] : [-2.15, 1.7, 0.85]} />
+      <Label id="membrane" p={plant ? [-1.55, 3.1, 0.8] : [-2.55, 2.25, 0.8]} anchor={plant ? [-2.45, 2.25, 0.8] : [-2.15, 1.7, 0.85]} />
       <Label id="wall" p={[2.85, 2.9, 0.6]} anchor={[3.5, 2.3, 0.6]} />
-      <Label id="nucleus" p={[nucPos[0] - 0.95, nucPos[1] + 1.45, nucPos[2]]} anchor={[nucPos[0] - 0.4, nucPos[1] + 0.8, nucPos[2] + 0.2]} />
-      <Label id="nucleolus" p={plant ? [-1.65, -2.8, 1.0] : [nucPos[0] + 1.55, nucPos[1] - 0.85, nucPos[2] + 0.6]} anchor={[nucPos[0] + 0.22, nucPos[1] - 0.02, nucPos[2] + 0.55]} />
-      <Label id="rer" p={plant ? [-3.85, -0.15, 0.9] : [nucPos[0] - 1.6, nucPos[1] - 0.95, nucPos[2] + 0.7]} anchor={[nucPos[0] - 1.25, nucPos[1] - 0.45, nucPos[2] + 0.45]} />
-      <Label id="ser" p={[2.85, -1.95, 0.8]} anchor={[1.5, -1.3, 0.75]} />
-      <Label id="golgi" p={plant ? [-1.25, 2.15, -0.2] : [2.6, 1.8, 0.3]} anchor={plant ? [-2.25, 1.7, -0.2] : [1.95, 0.85, 0.65]} />
-      <Label id="mito" p={plant ? [-3.0, -2.55, 0.9] : [-2.75, -2.05, 0.9]} anchor={[-1.0, -1.5, 0.88]} />
-      <Label id="lysosome" p={[1.2, -2.45, 1.2]} anchor={[0.67, -1.32, 1.18]} />
-      <Label id="peroxisome" p={[0.45, -2.85, -0.3]} anchor={[0.22, -1.8, -0.35]} />
-      <Label id="ribosome" p={plant ? [-1.75, 1.55, 1.0] : [-2.7, 0.85, 1.1]} anchor={[-2.25, 0.45, 0.95]} />
+      <Label id="nucleus" p={plant ? [-3.95, 1.7, nucPos[2]] : [nucPos[0] - 0.95, nucPos[1] + 1.45, nucPos[2]]} anchor={[nucPos[0] - 0.4, nucPos[1] + 0.8, nucPos[2] + 0.2]} />
+      <Label id="nucleolus" p={plant ? [-1.45, -3.1, 1.0] : [nucPos[0] + 1.55, nucPos[1] - 0.85, nucPos[2] + 0.6]} anchor={[nucPos[0] + 0.22, nucPos[1] - 0.02, nucPos[2] + 0.55]} />
+      <Label id="rer" p={plant ? [-4.0, -0.6, 0.9] : [-2.45, -0.55, 0.7]} anchor={[nucPos[0] - 1.25, nucPos[1] - 0.45, nucPos[2] + 0.45]} />
+      <Label id="ser" p={plant ? [2.6, -2.35, 0.8] : [3.15, -1.5, 0.8]} anchor={[1.5, -1.3, 0.75]} />
+      <Label id="golgi" p={plant ? [-0.55, 2.2, -0.2] : [2.6, 1.8, 0.3]} anchor={plant ? [-2.25, 1.7, -0.2] : [1.95, 0.85, 0.65]} />
+      <Label id="mito" p={plant ? [-3.35, -2.5, 0.9] : [-2.3, -2.55, 0.9]} anchor={plant ? [-1.15, -1.95, 0.8] : [-1.0, -1.5, 0.88]} />
+      <Label id="lysosome" p={[1.65, -2.65, 1.2]} anchor={[0.67, -1.32, 1.18]} />
+      <Label id="peroxisome" p={[-0.15, -2.95, -0.3]} anchor={[0.22, -1.8, -0.35]} />
+      <Label id="ribosome" p={plant ? [-4.0, 0.55, 1.0] : [-2.7, 0.85, 1.1]} anchor={plant ? [-3.15, 0.75, 0.9] : [-2.25, 0.45, 0.95]} />
       <Label id="centrosome" p={[1.5, 0.9, 1.4]} anchor={[1.05, 0.38, 1.3]} />
-      <Label id="cytoskeleton" p={plant ? [-3.55, -1.75, 0.4] : [-3.25, -1.15, 0.4]} anchor={[-2.05, -1.4, 0.45]} />
+      <Label id="cytoskeleton" p={plant ? [-3.85, -1.85, 0.4] : [-3.55, -1.7, 0.4]} anchor={[-2.05, -1.4, 0.45]} />
       <Label id="vacuole" p={[0.45, -0.15, 2.15]} anchor={[0.45, -0.15, 1.5]} />
       <Label id="chloroplast" p={[3.35, -0.85, 0.9]} anchor={[2.95, -0.45, 0.85]} />
     </group>

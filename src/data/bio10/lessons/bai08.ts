@@ -9,7 +9,7 @@ export const bai08: LessonPack = {
   pages: 'SGK tr. 48–60',
   modelId: 'm08_eukaryote',
   descriptionVi:
-    'Đặc điểm chung tế bào nhân thực; cấu trúc, chức năng của nhân, ribosome, lưới nội chất, bộ máy Golgi, lysosome, không bào, peroxysome, ti thể, lục lạp, khung xương tế bào, trung thể, màng tế bào, thành tế bào, lông – roi, chất nền ngoại bào, mối nối tế bào.',
+    'Đặc điểm chung tế bào nhân thực; cấu trúc, chức năng của nhân, ribosome, lưới nội chất, bộ máy Golgi, lysosome, không bào, peroxisome, ti thể, lục lạp, khung xương tế bào, trung thể, màng tế bào, thành tế bào, lông – roi, chất nền ngoại bào, mối nối tế bào.',
   minutes: 40,
   objectives: [
     'Nêu được cấu tạo và chức năng của tế bào chất.',
@@ -34,7 +34,7 @@ export const bai08: LessonPack = {
         'Bộ máy Golgi: các túi dẹp song song tách rời; chế biến, lắp ráp, đóng gói, phân phối protein, lipid (VD: gắn đường tạo glycoprotein).',
         'Lysosome: túi màng đơn chứa enzyme thuỷ phân; hình thành từ Golgi, có ở tế bào động vật; tái chế bào quan, tế bào hỏng; tiêu hoá thức ăn theo thực bào.',
         'Không bào: màng đơn; không bào trung tâm ở tế bào thực vật điều hoà áp suất thẩm thấu, chứa sắc tố, chất dự trữ…; trùng giày có không bào co bóp và không bào tiêu hoá.',
-        'Peroxysome: hình cầu, màng đơn; chứa enzyme phân giải H₂O₂, khử độc (gan, thận), chuyển hoá lipid; ở thực vật có glioxysome.',
+        'Peroxisome: hình cầu, màng đơn; chứa enzyme phân giải H₂O₂, khử độc (gan, thận), chuyển hoá lipid; ở thực vật có glioxysome.',
       ],
       highlightBox: 'Hệ thống nội màng: lưới nội chất, màng nhân, lysosome, bộ máy Golgi, không bào và màng tế bào – có thể kết nối trực tiếp hoặc trao đổi các đoạn màng cho nhau.',
     },
@@ -84,7 +84,7 @@ export const bai08: LessonPack = {
   ],
   mcq: [
     ['Nơi tổng hợp các phân tử rRNA trong nhân tế bào là', ['chất nhiễm sắc', 'hạch nhân', 'lỗ màng nhân', 'màng nhân'], 1, 'Hạch nhân (nhân con) là nơi tổng hợp rRNA.'],
-    ['Bào quan không có màng bao bọc, là nơi tổng hợp protein là', ['lysosome', 'ribosome', 'peroxysome', 'bộ máy Golgi'], 1, 'Ribosome không có màng, gồm rRNA và protein.'],
+    ['Bào quan không có màng bao bọc, là nơi tổng hợp protein là', ['lysosome', 'ribosome', 'peroxisome', 'bộ máy Golgi'], 1, 'Ribosome không có màng, gồm rRNA và protein.'],
     ['Lưới nội chất trơn KHÔNG có chức năng nào sau đây?', ['Tổng hợp lipid', 'Khử độc', 'Dự trữ Ca²⁺', 'Tổng hợp protein nhờ ribosome bám trên màng'], 3, 'Protein được tổng hợp ở ribosome trên lưới nội chất hạt.'],
     ['Bào quan chế biến, lắp ráp, đóng gói và phân phối sản phẩm của tế bào là', ['lưới nội chất hạt', 'bộ máy Golgi', 'ti thể', 'không bào'], 1, 'Bộ máy Golgi là nơi phân loại, đóng gói và phân phối sản phẩm.'],
     ['Lysosome được hình thành từ', ['nhân tế bào', 'bộ máy Golgi', 'ti thể', 'trung thể'], 1, 'Lysosome được hình thành từ bộ máy Golgi.'],
@@ -94,13 +94,13 @@ export const bai08: LessonPack = {
     ['Thành tế bào nấm được cấu tạo chủ yếu từ', ['cellulose', 'peptidoglycan', 'chitin', 'lignin'], 2, 'Thành tế bào thực vật là cellulose; của nấm là chitin.'],
     ['Trung thể gồm', ['hai trung tử nằm vuông góc với nhau', 'các túi dẹp xếp song song', 'hai tiểu đơn vị lớn và nhỏ', 'các thylakoid xếp chồng'], 0, 'Trung thể gồm hai trung tử vuông góc; mỗi trung tử gồm nhiều bộ ba vi ống.'],
     ['Loại mối nối nối các tế bào thực vật, cho phép tế bào trao đổi chất cho nhau là', ['mối nối kín', 'cầu sinh chất', 'chất nền ngoại bào', 'synapse'], 1, 'Các tế bào thực vật được ghép nối bằng cầu sinh chất.'],
-    ['Bào quan chứa enzyme phân giải H₂O₂ là', ['peroxysome', 'lysosome', 'ribosome', 'không bào'], 0, 'Peroxysome chứa enzyme phân giải H₂O₂ (peroxide).'],
+    ['Bào quan chứa enzyme phân giải H₂O₂ là', ['peroxisome', 'lysosome', 'ribosome', 'không bào'], 0, 'Peroxisome chứa enzyme phân giải H₂O₂ (peroxide).'],
   ],
   tf: [
     ['Ti thể và lục lạp đều có DNA và ribosome riêng nên có khả năng tự nhân đôi.', true, 'Đúng theo SGK.'],
     ['Người uống nhiều rượu có lưới nội chất trơn ở tế bào gan phát triển hơn người không uống rượu.', true, 'Đúng; lưới nội chất trơn chứa enzyme khử độc rượu.'],
     ['Tế bào thực vật và nấm có trung thể để hình thành thoi phân bào.', false, 'Sai. Tế bào thực vật và nấm không có trung thể nhưng vẫn có tổ chức vi ống tạo thoi phân bào.'],
-    ['Peroxysome có nguồn gốc từ hệ thống màng nội bào.', false, 'Sai. Peroxysome không có nguồn gốc từ hệ thống màng nội bào.'],
+    ['Peroxisome có nguồn gốc từ hệ thống màng nội bào.', false, 'Sai. Peroxisome không có nguồn gốc từ hệ thống màng nội bào.'],
     ['Màng tế bào có tính thấm chọn lọc, chỉ cho những chất nhất định ra vào tế bào.', true, 'Đúng.'],
     ['Khói thuốc lá có thể làm liệt lông rung của tế bào niêm mạc đường hô hấp.', true, 'Đúng theo câu hỏi vận dụng trong SGK; lông rung giúp đẩy dịch nhầy ra khỏi đường hô hấp.'],
   ],

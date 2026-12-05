@@ -188,11 +188,12 @@ const Scene: ModelDef['Scene'] = () => {
     if (!g) return;
     const t = clock.getElapsedTime();
     // Roi ở phía sau (-X) quay đẩy tế bào trôi chậm về phía trước (+X),
-    // dao động sin mượt để lặp vô hạn không giật reset
-    g.position.x = Math.sin(t * 0.45) * 0.38;
-    g.position.y = Math.sin(t * 0.7 + 1) * 0.06;
+    // biên độ lớn để nhìn rõ chuyển động bơi, dao động sin mượt lặp vô hạn
+    // không giật reset; thân hơi nghiêng theo hướng bơi (nghiêng theo vận tốc)
+    g.position.x = Math.sin(t * 0.45) * 0.85;
+    g.position.y = Math.sin(t * 0.7 + 1) * 0.09;
     g.rotation.x = Math.sin(t * 0.35) * 0.05;
-    g.rotation.z = Math.sin(t * 0.3) * 0.03;
+    g.rotation.z = Math.cos(t * 0.45) * 0.07 + Math.sin(t * 0.3) * 0.02;
   });
 
   // Vùng nhân: một phân tử DNA vòng cuộn rối thành khối lớn (không nối vào gốc roi)
