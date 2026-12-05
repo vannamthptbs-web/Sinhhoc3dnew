@@ -1,22 +1,22 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Ring, Spin, Cyl, Caps, Tube, Flow, Bob } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Ring, Spin, Cyl, Caps, Tube, Bob, Arrow, Tag } from '../engine';
 
 type V3 = [number, number, number];
 
 const L = [
-  { id: 'atom', vi: 'Nguyên tử', en: 'Atom', ipa: '/ˈætəm/', c: '#38bdf8', basic: false, dv: 'Cấp tổ chức trung gian nhỏ nhất; mọi vật sống và không sống đều cấu tạo từ nguyên tố hoá học (nhân proton/neutron và vỏ electron).', de: 'The smallest intermediate level; all matter is made of chemical elements.' },
-  { id: 'molecule', vi: 'Phân tử', en: 'Molecule', ipa: '/ˈmɒlɪkjuːl/', c: '#60a5fa', basic: false, dv: 'Cấp trung gian; các phân tử sinh học chỉ thể hiện đặc tính sống khi được tổ chức trong tế bào.', de: 'An intermediate level; biomolecules show life only when organised inside a cell.' },
-  { id: 'organelle', vi: 'Bào quan', en: 'Organelle', ipa: '/ˌɔːɡəˈnel/', c: '#f87171', basic: false, dv: 'Cấp trung gian cấu thành nên tế bào, thực hiện chức năng chuyên biệt (ví dụ ti thể, lục lạp).', de: 'An intermediate level that makes up the cell, e.g. a mitochondrion.' },
-  { id: 'cell', vi: 'Tế bào', en: 'Cell', ipa: '/sel/', c: '#22d3ee', basic: true, dv: 'Cấp cơ bản – đơn vị tổ chức nhỏ nhất có đầy đủ các đặc điểm của sự sống (trao đổi chất, sinh trưởng, sinh sản, cảm ứng).', de: 'A basic level – the smallest unit with all the characteristics of life.' },
-  { id: 'tissue', vi: 'Mô', en: 'Tissue', ipa: '/ˈtɪʃuː/', c: '#f472b6', basic: false, dv: 'Cấp trung gian của cơ thể đa bào; tập hợp các tế bào cùng loại cùng thực hiện một chức năng nhất định.', de: 'An intermediate level of the body made of many similar cells.' },
-  { id: 'organ', vi: 'Cơ quan', en: 'Organ', ipa: '/ˈɔːɡən/', c: '#fb7185', basic: false, dv: 'Bậc cấu trúc trung gian gồm nhiều loại mô phối hợp thực hiện một chức năng (ví dụ tim, lá cây).', de: 'An intermediate level made of several tissues working together, e.g. the heart.' },
-  { id: 'system', vi: 'Hệ cơ quan', en: 'Organ system', ipa: '/ˈɔːɡən ˈsɪstəm/', c: '#e11d48', basic: false, dv: 'Bậc cấu trúc trung gian gồm nhiều cơ quan phối hợp thực hiện các quá trình sinh lí sống còn (ví dụ hệ tuần hoàn).', de: 'Several organs working together, e.g. the circulatory system.' },
-  { id: 'organism', vi: 'Cơ thể', en: 'Organism', ipa: '/ˈɔːɡənɪzəm/', c: '#22c55e', basic: true, dv: 'Cấp cơ bản; một cá thể sống độc lập có các bậc trung gian là mô, cơ quan, hệ cơ quan.', de: 'A basic level with tissues, organs and organ systems inside.' },
-  { id: 'population', vi: 'Quần thể', en: 'Population', ipa: '/ˌpɒpjuˈleɪʃn/', c: '#a3e635', basic: true, dv: 'Cấp cơ bản; tập hợp các cá thể cùng loài cùng sống trong một khu vực địa lí nhất định, vào thời điểm nhất định.', de: 'Individuals of one species living in one area at the same time.' },
-  { id: 'community', vi: 'Quần xã', en: 'Community', ipa: '/kəˈmjuːnəti/', c: '#facc15', basic: true, dv: 'Cấp cơ bản; các quần thể của nhiều loài khác nhau cùng tồn tại và tương tác trong một khu vực ở cùng thời điểm.', de: 'Populations of different species living together in one area.' },
-  { id: 'ecosystem', vi: 'Hệ sinh thái', en: 'Ecosystem', ipa: '/ˈiːkəʊsɪstəm/', c: '#34d399', basic: true, dv: 'Cấp cơ bản; quần xã sinh vật tương tác với nhau và với sinh cảnh (môi trường vô sinh). Năng lượng chủ yếu đến từ mặt trời.', de: 'Communities interacting with each other and the environment; energy comes mainly from the Sun.' },
-  { id: 'biosphere', vi: 'Sinh quyển', en: 'Biosphere', ipa: '/ˈbaɪəsfɪə/', c: '#0ea5e9', basic: true, dv: 'Cấp cơ bản lớn nhất: toàn bộ các hệ sinh thái trên Trái Đất, nơi có sự sống.', de: 'The largest basic level: all ecosystems on Earth where life exists.' },
+  { id: 'atom', vi: 'Nguyên tử', en: 'Atom', ipa: '/ˈætəm/', c: '#5b84ad', basic: false, dv: 'Cấp tổ chức trung gian nhỏ nhất; mọi vật sống và không sống đều cấu tạo từ nguyên tố hoá học (nhân proton/neutron và vỏ electron).', de: 'The smallest intermediate level; all matter is made of chemical elements.' },
+  { id: 'molecule', vi: 'Phân tử', en: 'Molecule', ipa: '/ˈmɒlɪkjuːl/', c: '#6d8fb8', basic: false, dv: 'Cấp trung gian; các phân tử sinh học chỉ thể hiện đặc tính sống khi được tổ chức trong tế bào.', de: 'An intermediate level; biomolecules show life only when organised inside a cell.' },
+  { id: 'organelle', vi: 'Bào quan', en: 'Organelle', ipa: '/ˌɔːɡəˈnel/', c: '#b5654a', basic: false, dv: 'Cấp trung gian cấu thành nên tế bào, thực hiện chức năng chuyên biệt (ví dụ ti thể, lục lạp).', de: 'An intermediate level that makes up the cell, e.g. a mitochondrion.' },
+  { id: 'cell', vi: 'Tế bào', en: 'Cell', ipa: '/sel/', c: '#4f8296', basic: true, dv: 'Cấp cơ bản – đơn vị tổ chức nhỏ nhất có đầy đủ các đặc điểm của sự sống (trao đổi chất, sinh trưởng, sinh sản, cảm ứng).', de: 'A basic level – the smallest unit with all the characteristics of life.' },
+  { id: 'tissue', vi: 'Mô', en: 'Tissue', ipa: '/ˈtɪʃuː/', c: '#b5657d', basic: false, dv: 'Cấp trung gian của cơ thể đa bào; tập hợp các tế bào cùng loại cùng thực hiện một chức năng nhất định.', de: 'An intermediate level of the body made of many similar cells.' },
+  { id: 'organ', vi: 'Cơ quan', en: 'Organ', ipa: '/ˈɔːɡən/', c: '#a63d4d', basic: false, dv: 'Bậc cấu trúc trung gian gồm nhiều loại mô phối hợp thực hiện một chức năng (ví dụ tim, lá cây).', de: 'An intermediate level made of several tissues working together, e.g. the heart.' },
+  { id: 'system', vi: 'Hệ cơ quan', en: 'Organ system', ipa: '/ˈɔːɡən ˈsɪstəm/', c: '#96404f', basic: false, dv: 'Bậc cấu trúc trung gian gồm nhiều cơ quan phối hợp thực hiện các quá trình sinh lí sống còn (ví dụ hệ tuần hoàn).', de: 'Several organs working together, e.g. the circulatory system.' },
+  { id: 'organism', vi: 'Cơ thể', en: 'Organism', ipa: '/ˈɔːɡənɪzəm/', c: '#5d8f4a', basic: true, dv: 'Cấp cơ bản; một cá thể sống độc lập có các bậc trung gian là mô, cơ quan, hệ cơ quan.', de: 'A basic level with tissues, organs and organ systems inside.' },
+  { id: 'population', vi: 'Quần thể', en: 'Population', ipa: '/ˌpɒpjuˈleɪʃn/', c: '#7d9a4a', basic: true, dv: 'Cấp cơ bản; tập hợp các cá thể cùng loài cùng sống trong một khu vực địa lí nhất định, vào thời điểm nhất định.', de: 'Individuals of one species living in one area at the same time.' },
+  { id: 'community', vi: 'Quần xã', en: 'Community', ipa: '/kəˈmjuːnəti/', c: '#c9973f', basic: true, dv: 'Cấp cơ bản; các quần thể của nhiều loài khác nhau cùng tồn tại và tương tác trong một khu vực ở cùng thời điểm.', de: 'Populations of different species living together in one area.' },
+  { id: 'ecosystem', vi: 'Hệ sinh thái', en: 'Ecosystem', ipa: '/ˈiːkəʊsɪstəm/', c: '#5d9a7d', basic: true, dv: 'Cấp cơ bản; quần xã sinh vật tương tác với nhau và với sinh cảnh (môi trường vô sinh). Năng lượng chủ yếu đến từ mặt trời.', de: 'Communities interacting with each other and the environment; energy comes mainly from the Sun.' },
+  { id: 'biosphere', vi: 'Sinh quyển', en: 'Biosphere', ipa: '/ˈbaɪəsfɪə/', c: '#4f7d9e', basic: true, dv: 'Cấp cơ bản lớn nhất: toàn bộ các hệ sinh thái trên Trái Đất, nơi có sự sống.', de: 'The largest basic level: all ecosystems on Earth where life exists.' },
 ];
 
 const parts: ModelDef['parts'] = [
@@ -83,11 +83,11 @@ const LushTree: React.FC<{ p?: V3; s?: number; c?: string; c2?: string; pine?: b
 
 /** Đế Hologram riêng dưới mỗi cấp độ (vòng kép vàng cho Cấp cơ bản, vòng đơn cho Cấp trung gian) */
 const LevelPedestal: React.FC<{ color: string; basic: boolean }> = ({ color, basic }) => (
-  <group position={[0, -0.34, 0]}>
-    <Cyl p={[0, 0, 0]} rt={0.44} rb={0.36} h={0.05} c="#1e293b" o={0.85} />
-    <Ring p={[0, 0.03, 0]} R={0.45} r={basic ? 0.032 : 0.018} c={basic ? '#fbbf24' : color} rot={[Math.PI / 2, 0, 0]} />
+  <group position={[0, -0.78, 0]}>
+    <Cyl p={[0, 0, 0]} rt={0.86} rb={0.7} h={0.09} c="#1e293b" o={0.85} />
+    <Ring p={[0, 0.05, 0]} R={0.87} r={basic ? 0.05 : 0.03} c={basic ? '#fbbf24' : color} rot={[Math.PI / 2, 0, 0]} />
     {basic && (
-      <Ring p={[0, -0.03, 0]} R={0.52} r={0.015} c="#fde047" o={0.65} rot={[Math.PI / 2, 0, 0]} />
+      <Ring p={[0, -0.05, 0]} R={1.0} r={0.025} c="#fde047" o={0.65} rot={[Math.PI / 2, 0, 0]} />
     )}
   </group>
 );
@@ -208,7 +208,7 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
             [-0.1, 0, -0.17],
           ].map((q, i) => (
             <group key={i} position={q as V3}>
-              <Ball p={[0,0.02,0]} r={0.115} c="#f472b6" o={0.88} s={[1,0.85,1]} seg={36} />
+              <Ball p={[0,0.08,0]} r={0.125} c="#c97d97" o={0.92} s={[1,1.05,1]} seg={36} />
               <Ball p={[0, 0.04, 0]} r={0.045} c="#be185d" />
             </group>
           ))}
@@ -339,13 +339,10 @@ const Icon: React.FC<{ id: string }> = ({ id }) => {
 };
 
 const Scene: ModelDef['Scene'] = () => {
-  // Lưới 6 x 2: mỗi cấp một hình riêng, nhãn ngay trên hình của nó
-  const gridPos = (i: number): V3 => [-4.6 + (i % 6) * 1.84, i < 6 ? 1.05 : -1.5, 0];
-  const path = L.map((_, i) => gridPos(i));
+  // Lưới 6 x 2, mỗi cấp một MÔ HÌNH LỚN riêng (không icon tí hon trên đường kẻ)
+  const gridPos = (i: number): V3 => [-5.15 + (i % 6) * 2.06, i < 6 ? 1.72 : -1.88, 0];
   return (
     <group>
-      <Tube pts={path} r={0.03} c="#0284c7" o={0.55} />
-      <Flow path={path} n={14} c="#fde047" r={0.055} speed={0.06} />
       {L.map((l, i) => {
         const p = gridPos(i);
         return (
@@ -353,31 +350,37 @@ const Scene: ModelDef['Scene'] = () => {
             <group position={p}>
               <LevelPedestal color={l.c} basic={l.basic} />
               <Part id={l.id}>
-                <group scale={1.32}><Icon id={l.id} /></group>
+                <group scale={2.25}><Icon id={l.id} /></group>
               </Part>
             </group>
-            <Label id={l.id} p={[p[0], p[1] + 1.0, 0]} anchor={[p[0], p[1] + 0.45, 0]} />
+            <Label id={l.id} p={[p[0], p[1] + 1.32, 0]} anchor={[p[0], p[1] + 0.72, 0.2]} />
+            {/* Mũi tên nhỏ chỉ thứ tự cấp tăng dần */}
+            {i % 6 < 5 && (
+              <Arrow a={[p[0] + 0.88, p[1] - 0.1, -0.35]} b={[p[0] + 1.18, p[1] - 0.1, -0.35]} c="#b5a06a" r={0.035} />
+            )}
           </group>
         );
       })}
-      {/* Mặt trời ở góc trên, chiếu năng lượng xuống các cấp */}
-      <group position={[5.9, 2.6, -0.6]}>
+      <Arrow a={[5.15, 0.55, -0.35]} b={[5.15, -0.35, -0.35]} c="#b5a06a" r={0.04} />
+      <Tag show p={[-5.15, -3.35, 0]} tone="amber">Vòng vàng = cấp cơ bản · Basic levels</Tag>
+      {/* Mặt trời góc trên: nguồn năng lượng (nhãn phụ) */}
+      <group position={[-6.55, 3.3, -0.8]} scale={0.85}>
         <Part id="sun">
           <mesh>
-            <sphereGeometry args={[0.4, 32, 24]} />
-            <M c="#fbbf24" e={0.95} r={0.15} />
+            <sphereGeometry args={[0.4, 36, 26]} />
+            <M c="#d9a441" e={0.8} r={0.25} />
           </mesh>
           <mesh>
-            <sphereGeometry args={[0.52, 24, 18]} />
-            <meshBasicMaterial color="#fde047" transparent opacity={0.25} depthWrite={false} />
+            <sphereGeometry args={[0.54, 28, 20]} />
+            <meshBasicMaterial color="#e8c97a" transparent opacity={0.28} depthWrite={false} />
           </mesh>
           {Array.from({ length: 8 }).map((_, i) => {
             const a = (i / 8) * Math.PI * 2;
-            return <Rod key={i} a={[Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0]} b={[Math.cos(a) * 0.68, Math.sin(a) * 0.68, 0]} r={0.022} c="#fde047" />;
+            return <Rod key={i} a={[Math.cos(a) * 0.48, Math.sin(a) * 0.48, 0]} b={[Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0]} r={0.025} c="#d9a441" />;
           })}
         </Part>
       </group>
-      <Label id="sun" p={[5.9, 3.55, -0.6]} anchor={[5.9, 3.05, -0.6]} />
+      <Label id="sun" p={[-6.55, 4.2, -0.8]} anchor={[-6.55, 3.7, -0.8]} onlySelected />
     </group>
   );
 };
@@ -389,7 +392,8 @@ const def: ModelDef = {
   source: 'SGK Sinh học 10 KNTT – Bài 3, tr. 18–22',
   parts,
   Scene,
-  camera: [0.4, 0.5, 11.8],
+  camera: [0.3, 0.3, 12.2],
+  theme: 'daylight',
   autoRotate: false,
 };
 export default def;
