@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Damp, Flow, Tag, Ring, Arrow, Spin, Tube } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Damp, Flow, Tag, Ring, Arrow, Spin, Tube, organic } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -19,66 +19,191 @@ const parts: ModelDef['parts'] = [
   { id: 'co2_flow', nameVi: 'CO₂ + H₂O', nameEn: 'CO₂ + H₂O', ipa: '/ˌsiː əʊ ˈtuː/', color: '#94a3b8', stages: [2], descVi: 'Sản phẩm hô hấp (CO₂, H₂O) lại là nguyên liệu cho quang hợp → hai quá trình liên hệ mật thiết.', descEn: 'Products of respiration (CO₂, H₂O) are raw materials for photosynthesis.' },
 ];
 
-/* Độ sần nhẹ kiểu hiển vi: dịch đỉnh theo noise sin xác định, biên độ rất nhỏ */
-function jitter(geo: THREE.BufferGeometry, amp: number) {
-  const pos = geo.attributes.position;
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const n = Math.sin(v.x * 9.1 + v.y * 7.3) * Math.cos(v.y * 8.7 + v.z * 6.1) * Math.sin(v.z * 10.3 + v.x * 5.7);
-    v.multiplyScalar(1 + n * amp);
-    pos.setXYZ(i, v.x, v.y, v.z);
-  }
-  geo.computeVertexNormals();
-  return geo;
+/**
+ * Bài 14 – pilot v4 cụm C: ti thể hạt đậu LỚN cắt mở mặt trước, mào là PHIẾN
+ * GẤP liền với màng trong (không gai răng đối xứng), viền mặt cắt thấy độ dày
+ * màng kép; lục lạp thấu kính cắt mở, grana chồng đĩa thylakoid nối bằng ống
+ * stroma lamellae, hạt tinh bột + plastoglobuli. Hạt phân tử O₂/CO₂/ATP chảy
+ * đúng chiều, phương trình rõ không sát mép. Theme daylight, màu trầm.
+ */
+function seeded(seed: number) {
+  let s = seed;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 }
 
+const OrgBall: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; rot?: V3; amp?: number; rough?: number }> =
+  ({ p = [0, 0, 0], r = 0.4, c, o, s, rot, amp = 0.03, rough }) => {
+    const geo = useMemo(() => organic(new THREE.SphereGeometry(r, 44, 32), amp * r, 2.6), [r, amp]);
+    return (
+      <mesh position={p} scale={s} rotation={rot} geometry={geo}>
+        <M c={c} o={o} r={rough ?? 0.6} side={o !== undefined && o < 0.9 ? THREE.DoubleSide : undefined} />
+      </mesh>
+    );
+  };
+
+const Instanced: React.FC<{ items: { p: V3; s?: number }[]; r: number; c: string; o?: number }> =
+  ({ items, r, c, o }) => {
+    const ref = useRef<THREE.InstancedMesh>(null);
+    React.useEffect(() => {
+      const mesh = ref.current;
+      if (!mesh) return;
+      const m = new THREE.Matrix4();
+      items.forEach((it, i) => {
+        const sc = it.s ?? 1;
+        m.makeScale(sc, sc, sc).setPosition(...it.p);
+        mesh.setMatrixAt(i, m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }, [items]);
+    return (
+      <instancedMesh ref={ref} args={[undefined, undefined, items.length]} frustumCulled={false}>
+        <sphereGeometry args={[r, 14, 10]} />
+        <M c={c} o={o} r={0.65} />
+      </instancedMesh>
+    );
+  };
+
+/**
+ * Vỏ bào quan cắt mở wedge hướng camera: lathe biên dạng bầu dục, hai mép cắt
+ * có ống viền thấy độ dày màng. Trục dài nằm ngang (X).
+ */
+const CutShell: React.FC<{ len?: number; rad?: number; c: string; o?: number; wedge?: number; rimC?: string }> =
+  ({ len = 2.3, rad = 1.05, c, o = 0.42, wedge = 1.9, rimC }) => {
+    const geo = useMemo(() => {
+      const pts: THREE.Vector2[] = [];
+      for (let i = 0; i <= 44; i++) {
+        const u = -1 + (i / 44) * 2;
+        const r = rad * Math.sqrt(Math.max(0.0004, 1 - u * u)) * (1 + 0.03 * Math.sin(u * 3));
+        pts.push(new THREE.Vector2(Math.max(0.02, r), u * len));
+      }
+      return organic(new THREE.LatheGeometry(pts, 72, wedge / 2, Math.PI * 2 - wedge), 0.012, 2.4);
+    }, [len, rad, wedge]);
+    const rims = useMemo(() => [wedge / 2, -wedge / 2].map(phi =>
+      Array.from({ length: 25 }, (_, i) => {
+        const u = -0.985 + (i / 24) * 1.97;
+        const r = rad * Math.sqrt(Math.max(0.0004, 1 - u * u));
+        return [r * Math.sin(phi), u * len, r * Math.cos(phi)] as V3;
+      })), [len, rad, wedge]);
+    return (
+      <group rotation={[0, 0, Math.PI / 2]}>
+        <mesh geometry={geo} raycast={() => null}>
+          <M c={c} o={o} r={0.5} side={THREE.DoubleSide} />
+        </mesh>
+        {rims.map((pts, i) => (
+          <Tube key={i} pts={pts} r={0.042} c={rimC ?? c} seg={72} />
+        ))}
+      </group>
+    );
+  };
+
+/** Cụm phân tử nhỏ: O₂ xanh, CO₂ đỏ–xám–đỏ, ATP vàng */
+const Mol: React.FC<{ kind: 'o2' | 'co2' | 'atp' | 'h2o'; p?: V3; s?: number }> =
+  ({ kind, p = [0, 0, 0], s = 1 }) => (
+    <group position={p} scale={s}>
+      {kind === 'o2' && (<>
+        <Ball p={[-0.09, 0, 0]} r={0.09} c="#5d84a8" />
+        <Ball p={[0.09, 0.03, 0]} r={0.09} c="#7fa8c4" />
+      </>)}
+      {kind === 'co2' && (<>
+        <Ball p={[-0.15, 0.05, 0]} r={0.085} c="#b23a2e" />
+        <Ball r={0.095} c="#5b6670" />
+        <Ball p={[0.15, -0.05, 0]} r={0.085} c="#c25e4a" />
+      </>)}
+      {kind === 'atp' && (<>
+        <Ball r={0.1} c="#d9a83c" />
+        <Ball p={[0.16, 0.06, 0]} r={0.075} c="#e8c25c" />
+        <Ball p={[-0.14, 0.08, 0.04]} r={0.07} c="#c47a3a" />
+      </>)}
+      {kind === 'h2o' && (<>
+        <Ball r={0.09} c="#b23a2e" />
+        <Ball p={[-0.11, 0.08, 0]} r={0.055} c="#f4f1e8" />
+        <Ball p={[0.11, 0.08, 0]} r={0.055} c="#f4f1e8" />
+      </>)}
+    </group>
+  );
+
 const Mito: React.FC<{ full: boolean }> = ({ full }) => {
-  const outerGeo = useMemo(() => jitter(new THREE.CapsuleGeometry(0.95, 2.4, 24, 48), 0.012), []);
-  const cristae = useMemo(() => Array.from({ length: 7 }, (_, i) => -1.2 + i * 0.4), []);
-  // Màng trong MỘT khối liền gấp nếp vào trong tạo mào (cristae) – không phải tấm rời
-  const innerGeo = useMemo(() => {
-    const pts: THREE.Vector2[] = [];
-    const folds = 6;
-    for (let i = 0; i <= 120; i++) {
-      const u = i / 120; // dọc trục ti thể
-      const x = -1.95 + u * 3.9;
-      const endTaper = Math.sin(Math.min(1, Math.min(u, 1 - u) * 4) * Math.PI / 2);
-      const fold = 0.5 + 0.5 * Math.cos(u * folds * Math.PI * 2); // 1 ở vành ngoài, 0 ở đáy nếp gấp
-      const r = (0.28 + 0.52 * fold) * Math.max(0.12, endTaper);
-      pts.push(new THREE.Vector2(Math.max(0.03, r), x));
-    }
-    return new THREE.LatheGeometry(pts, 64);
+  const plates = useMemo(() => Array.from({ length: 6 }, (_, i) => ({
+    x: -1.55 + i * 0.62,
+    y: i % 2 ? -0.16 : 0.16,
+    tilt: (i % 2 ? -1 : 1) * 0.14,
+    c: ['#c25e2e', '#b3501f', '#c96a35'][i % 3],
+  })), []);
+  const synthase = useMemo(() => {
+    const rnd = seeded(2024);
+    const items: { p: V3; s: number }[] = [];
+    plates.forEach(pl => {
+      for (let i = 0; i < 12; i++) {
+        const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 0.68;
+        items.push({
+          p: [pl.x + (rnd() > 0.5 ? 0.15 : -0.15), pl.y + Math.cos(a) * rr, Math.sin(a) * rr * 0.85],
+          s: 0.7 + rnd() * 0.7,
+        });
+      }
+    });
+    return items;
+  }, [plates]);
+  const granules = useMemo(() => {
+    const rnd = seeded(555);
+    return Array.from({ length: 52 }, () => {
+      const x = (rnd() - 0.5) * 3.6;
+      const maxR = 0.82 * Math.sqrt(Math.max(0.05, 1 - (x / 2.3) ** 2));
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * maxR;
+      return { p: [x, Math.cos(a) * rr, Math.abs(Math.sin(a) * rr) * 0.8] as V3, s: 0.6 + rnd() * 0.9 };
+    });
   }, []);
   return (
     <group>
       <Part id="mito_outer">
-        <mesh geometry={outerGeo} rotation={[0, 0, Math.PI / 2]}>
-          <M c="#d97a3f" o={0.45} r={0.72} side={THREE.DoubleSide} />
-        </mesh>
+        <CutShell len={2.32} rad={1.06} c="#d98a4a" o={0.4} wedge={1.95} rimC="#b85a24" />
       </Part>
       <Part id="cristae">
-        <mesh geometry={innerGeo} rotation={[0, 0, Math.PI / 2]}>
-          <M c="#c94f16" o={0.95} r={0.68} side={THREE.DoubleSide} />
-        </mesh>
-        {full && cristae.map((x, i) => <Flow key={`f${i}`} path={[[x + 0.06, -0.6, 0.3], [x + 0.06, 0, 0.35], [x + 0.06, 0.6, 0.3]]} n={2} c="#fde047" r={0.04} speed={0.5} offset={i * 0.2} />)}
+        {/* màng trong lót sát màng ngoài, mép cắt rộng hơn */}
+        <CutShell len={2.22} rad={0.97} c="#c96a35" o={0.34} wedge={2.35} rimC="#a34e1f" />
+        {/* mào: phiến gấp liền màng trong, gắn luân phiên hai phía */}
+        {plates.map((pl, i) => (
+          <group key={i} position={[pl.x, pl.y, 0]} rotation={[0, i % 2 ? -0.34 : 0.34, pl.tilt]}>
+            <OrgBall r={0.9} c={pl.c} o={0.97} s={[0.19, 0.94, 0.84]} amp={0.045} rough={0.66} />
+            <group scale={[1, 0.96, 0.86]}>
+              <Ring R={0.88} r={0.03} c="#a34e1f" rot={[0, Math.PI / 2, 0]} />
+            </group>
+            {/* cổ nối phiến với màng trong */}
+            <Tube pts={[[0, pl.y > 0 ? 0.55 : -0.55, -0.3], [0.05, pl.y > 0 ? 0.85 : -0.85, -0.55], [0, pl.y > 0 ? 0.98 : -0.98, -0.72]]}
+              r={0.09} c={pl.c} seg={32} />
+          </group>
+        ))}
+        <Tube pts={plates.map(pl => [pl.x, pl.y * 0.5 + 0.74, 0.38] as V3)} r={0.065} c="#b85a24" seg={72} />
+        <Tube pts={plates.map(pl => [pl.x, pl.y * 0.5 - 0.74, 0.38] as V3)} r={0.065} c="#a34e1f" seg={72} />
+        <Instanced items={synthase} r={0.038} c="#f0e2bc" />
       </Part>
       {full && (
         <Part id="matrix">
-          <mesh rotation={[0, 0, Math.PI / 2]}>
-            <capsuleGeometry args={[0.8, 2.3, 20, 36]} />
-            <M c="#ffcf9e" o={0.1} r={0.5} />
+          <mesh scale={[2.15, 0.94, 0.94]} raycast={() => null}>
+            <sphereGeometry args={[1, 40, 28]} />
+            <M c="#f0c9a0" o={0.13} r={0.5} />
           </mesh>
-          <Ball p={[0.35, 0.55, 0.3]} r={0.05} c="#f8fafc" />
-          <Ball p={[-0.55, -0.6, 0.2]} r={0.05} c="#f8fafc" />
+          <Instanced items={granules} r={0.042} c="#e8c9a0" o={0.95} />
+          {/* DNA ti thể dạng vòng */}
+          <group position={[-1.78, 0.42, 0.42]} rotation={[0.5, 0.4, 0]}>
+            <Ring R={0.2} r={0.032} c="#7fa8c4" />
+            <Ring R={0.2} r={0.02} c="#c98a9b" rot={[0, 0, 0.5]} arc={Math.PI * 1.4} />
+          </group>
         </Part>
       )}
       {full && (
         <Part id="krebs">
-          <Spin speed={0.8} position={[0.2, 0, 0.75]} rotation={[0, 0, 0]}>
-            <Ring R={0.32} r={0.04} c="#f97316" />
-            <Ball p={[0.32, 0, 0]} r={0.07} c="#fde047" />
-          </Spin>
+          <group position={[0.55, -0.28, 1.02]}>
+            <Spin speed={0.85}>
+              <Ring R={0.34} r={0.04} c="#c47a3a" />
+              {Array.from({ length: 6 }).map((_, i) => {
+                const a = (i / 6) * Math.PI * 2;
+                return <Ball key={i} p={[Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0.03]} r={0.075}
+                  c={i % 2 ? '#d9a83c' : '#e8a85c'} />;
+              })}
+            </Spin>
+            <Mol kind="co2" p={[0.55, 0.42, 0.1]} s={0.9} />
+            <Mol kind="atp" p={[-0.58, -0.4, 0.1]} s={0.9} />
+          </group>
         </Part>
       )}
     </group>
@@ -86,114 +211,203 @@ const Mito: React.FC<{ full: boolean }> = ({ full }) => {
 };
 
 const Chloro: React.FC<{ full: boolean }> = ({ full }) => {
-  const envGeo = useMemo(() => jitter(new THREE.SphereGeometry(1, 56, 40, 0.6, Math.PI * 2 - 0.6), 0.01), []);
-  const grana: V3[] = [[-1.0, -0.1, 0], [-0.2, 0.25, 0.2], [0.65, -0.2, 0], [1.3, 0.2, -0.1]];
+  const grana = useMemo(() => [
+    { p: [-1.32, -0.08, 0.05] as V3, n: 7, r: 0.36 },
+    { p: [-0.52, 0.22, -0.18] as V3, n: 6, r: 0.32 },
+    { p: [0.28, -0.18, 0.12] as V3, n: 8, r: 0.38 },
+    { p: [1.08, 0.18, -0.12] as V3, n: 6, r: 0.31 },
+    { p: [1.62, -0.22, 0.18] as V3, n: 5, r: 0.27 },
+  ], []);
+  const dots = useMemo(() => {
+    const rnd = seeded(909);
+    return Array.from({ length: 44 }, () => {
+      const x = (rnd() - 0.5) * 3.7;
+      const maxR = 0.78 * Math.sqrt(Math.max(0.05, 1 - (x / 2.1) ** 2));
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * maxR;
+      return { p: [x, Math.cos(a) * rr, Math.abs(Math.sin(a) * rr) * 0.75] as V3, s: 0.6 + rnd() * 0.9 };
+    });
+  }, []);
   return (
     <group>
       <Part id="chloro_env">
-        <mesh geometry={envGeo} scale={[1.9, 0.95, 1.0]}>
-          <M c="#4c8a4c" o={0.45} r={0.72} side={THREE.DoubleSide} />
-        </mesh>
+        <CutShell len={2.12} rad={1.0} c="#6d9b62" o={0.4} wedge={2.0} rimC="#477f42" />
+        <CutShell len={2.04} rad={0.93} c="#548c4a" o={0.3} wedge={2.4} rimC="#3d7d44" />
       </Part>
       {full && (
         <Part id="stroma">
-          <mesh scale={[1.75, 0.82, 0.86]}>
-            <sphereGeometry args={[1, 32, 24]} />
-            <M c="#cdeac0" o={0.1} r={0.5} />
+          <mesh scale={[1.98, 0.9, 0.9]} raycast={() => null}>
+            <sphereGeometry args={[1, 40, 28]} />
+            <M c="#cde3b8" o={0.14} r={0.5} />
           </mesh>
+          <Instanced items={dots} r={0.04} c="#a9c98d" o={0.95} />
+          {/* hạt tinh bột + giọt lipid plastoglobuli */}
+          <OrgBall p={[-0.95, 0.48, 0.42]} r={0.24} c="#ece2cc" s={[1.5, 0.62, 0.8]} rot={[0, 0, 0.35]} amp={0.04} />
+          {[[0.72, 0.52, 0.4], [-1.6, -0.42, 0.35], [1.45, 0.45, 0.3]].map((p, i) => (
+            <Ball key={i} p={p as V3} r={0.075} c="#d98a4a" />
+          ))}
+          <group position={[1.72, 0.38, 0.35]} rotation={[0.4, 0.3, 0]}>
+            <Ring R={0.17} r={0.028} c="#7fa8c4" />
+          </group>
         </Part>
       )}
       <Part id="granum">
         {grana.map((g, gi) => (
-          <group key={gi} position={g}>
-            {Array.from({ length: 6 }).map((_, k) => (
-              <mesh key={k} position={[0, -0.27 + k * 0.11, 0]} scale={[1, 0.22, 1]}>
-                <sphereGeometry args={[0.26, 36, 24]} />
-                <M c={k % 2 ? '#14532d' : '#1a6b3a'} e={0.3} r={0.65} />
-              </mesh>
+          <group key={gi} position={g.p}>
+            {Array.from({ length: g.n }).map((_, k) => (
+              <OrgBall key={k}
+                p={[Math.sin(k * 2.1 + gi) * 0.035, -((g.n - 1) * 0.105) / 2 + k * 0.105, Math.cos(k * 1.7 + gi) * 0.03]}
+                r={g.r} c={k % 2 ? '#2f6b3a' : '#3d7d44'} s={[1, 0.21, 1]}
+                rot={[Math.sin(k + gi) * 0.05, 0, Math.cos(k * 1.3 + gi) * 0.05]} amp={0.03} rough={0.66} />
             ))}
+            <Ring p={[0, ((g.n - 1) * 0.105) / 2 + 0.055, 0]} R={g.r * 0.92} r={0.02} c="#548c4a" rot={[Math.PI / 2, 0, 0]} />
           </group>
         ))}
-        {grana.slice(0, -1).map((g, i) => (
-          <Tube key={i} pts={[g, [(g[0]+grana[i+1][0])/2, (g[1]+grana[i+1][1])/2 + 0.12, (g[2]+grana[i+1][2])/2], grana[i + 1]]} r={0.035} c="#3d995f" seg={24} />
-        ))}
+        {/* ống stroma lamellae nối các grana */}
+        {grana.slice(0, -1).map((g, i) => {
+          const nx = grana[i + 1];
+          return (
+            <Tube key={i}
+              pts={[g.p, [(g.p[0] + nx.p[0]) / 2, (g.p[1] + nx.p[1]) / 2 + 0.16, (g.p[2] + nx.p[2]) / 2], nx.p]}
+              r={0.045} c="#477f42" seg={36} />
+          );
+        })}
+        <Tube pts={[[-1.32, -0.35, 0.2], [-0.6, -0.55, 0.3], [0.28, -0.48, 0.25], [1.08, -0.35, 0.15]]}
+          r={0.04} c="#548c4a" seg={64} />
       </Part>
       {full && (
         <Part id="calvin">
-          <Spin speed={-0.7} position={[0.15, -0.45, 0.55]}>
-            <Ring R={0.3} r={0.04} c="#22c55e" />
-            <Ball p={[0.3, 0, 0]} r={0.07} c="#a3e635" />
-          </Spin>
+          <group position={[-0.15, -0.42, 1.0]}>
+            <Spin speed={-0.8}>
+              <Ring R={0.33} r={0.04} c="#477f42" />
+              {Array.from({ length: 6 }).map((_, i) => {
+                const a = (i / 6) * Math.PI * 2;
+                return <Ball key={i} p={[Math.cos(a) * 0.33, Math.sin(a) * 0.33, 0.03]} r={0.072}
+                  c={i % 2 ? '#a9c98d' : '#d9e8b8'} />;
+              })}
+            </Spin>
+            <Mol kind="co2" p={[-0.58, 0.4, 0.08]} s={0.9} />
+            <Mol kind="atp" p={[0.56, -0.38, 0.08]} s={0.85} />
+          </group>
         </Part>
       )}
     </group>
   );
 };
 
+/** Mặt trời + tia sáng + photon chảy xuống lục lạp */
+const Sun: React.FC<{ p: V3; target: V3 }> = ({ p, target }) => (
+  <Part id="light">
+    <group position={p}>
+      <mesh>
+        <sphereGeometry args={[0.36, 36, 26]} /><M c="#e8b84a" e={0.7} r={0.3} />
+      </mesh>
+      <Ball r={0.52} c="#f2d98c" o={0.3} seg={36} />
+      {Array.from({ length: 8 }).map((_, i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return <Rod key={i} a={[Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0]}
+          b={[Math.cos(a) * 0.66, Math.sin(a) * 0.66, 0]} r={0.028} c="#d9a83c" />;
+      })}
+    </group>
+    {[-0.55, 0, 0.55].map((dx, i) => (
+      <Flow key={i}
+        path={[[p[0] - 0.3 + dx * 0.4, p[1] - 0.45, 0.3], [(p[0] + target[0]) / 2 + dx, (p[1] + target[1]) / 2 + 0.4, 0.35], [target[0] + dx * 1.6, target[1] + 0.85, 0.3]]}
+        n={3} c="#e8c25c" r={0.055} speed={0.5} offset={i * 0.33} />
+    ))}
+  </Part>
+);
+
 const Scene: ModelDef['Scene'] = ({ stage }) => {
-  const mitoTo: V3 = stage === 0 ? [0.6, 0, 0] : stage === 2 ? [2.2, -0.2, 0] : [6, 0, 0];
-  const chloroTo: V3 = stage === 1 ? [0, 0, 0] : stage === 2 ? [-2.2, 0.3, 0] : [-6, 0, 0];
+  const mitoTo: V3 = stage === 0 ? [0.85, 0.15, 0] : stage === 2 ? [2.3, -0.1, 0] : [7, 0, 0];
+  const chloroTo: V3 = stage === 1 ? [-0.35, 0.1, 0] : stage === 2 ? [-2.3, 0.05, 0] : [-7, 0, 0];
   return (
     <group>
-      <Damp to={mitoTo} s={stage === 1 ? 0 : stage === 2 ? 0.75 : 1}>
+      <Damp to={mitoTo} s={stage === 1 ? 0 : stage === 2 ? 0.78 : 1.06}>
         <Mito full={stage === 0} />
       </Damp>
-      <Damp to={chloroTo} s={stage === 0 ? 0 : stage === 2 ? 0.8 : 1.3}>
+      <Damp to={chloroTo} s={stage === 0 ? 0 : stage === 2 ? 0.82 : 1.22}>
         <Chloro full={stage === 1} />
       </Damp>
 
-      {/* Đường phân ngoài ti thể */}
+      {/* Đường phân ở tế bào chất, ngoài ti thể */}
       <Part id="glycolysis">
-        <group position={[-2.6, 0.2, 0]}>
-          {Array.from({ length: 6 }).map((_, i) => { const a = (i / 6) * Math.PI * 2; return <Ball key={i} p={[Math.cos(a) * 0.24, Math.sin(a) * 0.24, 0]} r={0.13} c="#e8a41c" />; })}
-          <Ball r={0.1} c="#fde9b8" />
-          <Arrow a={[0.42, 0, 0]} b={[0.95, 0, 0]} c="#f6c453" r={0.03} />
-          {[0.27, -0.27].map(y => (
-            <group key={y} position={[1.3, y, 0]}>
-              <Ball r={0.13} c="#f2994a" /><Ball p={[0.17, 0.08, 0]} r={0.1} c="#f6c453" /><Ball p={[-0.15, 0.1, 0.05]} r={0.09} c="#fde9b8" />
+        <group position={[-3.4, 0.35, 0]}>
+          <group rotation={[0.3, -0.3, 0]}>
+            <Tube pts={Array.from({ length: 6 }, (_, i) => {
+              const a = (i / 6) * Math.PI * 2 + Math.PI / 2;
+              return [Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0] as V3;
+            })} r={0.07} c="#d9a83c" closed seg={72} />
+            {Array.from({ length: 6 }).map((_, i) => {
+              const a = (i / 6) * Math.PI * 2 + Math.PI / 2;
+              return <Ball key={i} p={[Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0]} r={0.14}
+                c={i === 0 ? '#b23a2e' : '#e0b44e'} />;
+            })}
+          </group>
+          <Arrow a={[0.55, 0, 0]} b={[1.15, 0, 0]} c="#c47a3a" r={0.035} />
+          {[0.34, -0.34].map(y => (
+            <group key={y} position={[1.55, y, 0]}>
+              <Ball r={0.15} c="#c96a35" />
+              <Ball p={[0.2, 0.1, 0.05]} r={0.11} c="#d9a83c" />
+              <Ball p={[-0.16, 0.12, 0.02]} r={0.1} c="#b23a2e" />
             </group>
           ))}
-          <Flow path={[[1.4, 0, 0], [1.9, 0, 0], [2.3, 0, 0]]} n={2} c="#f59e0b" r={0.07} speed={0.4} />
+          <Mol kind="atp" p={[0.85, 0.52, 0.2]} />
+          <Mol kind="atp" p={[0.85, -0.52, 0.2]} s={0.9} />
         </group>
       </Part>
 
-      {/* Ánh sáng */}
-      <Part id="light">
-        <group position={stage === 2 ? [-2.2, 1.6, 0] : [0, 2.3, 0]}>
-          {[-0.9, -0.3, 0.3, 0.9].map(x => (
-            <Flow key={x} path={[[x - 0.4, 1.2, 0], [x, 0.4, 0], [x * 0.6, -0.6, 0]]} n={2} c="#fde047" r={0.06} speed={0.6} offset={x} />
-          ))}
-          <Ball p={[-1.6, 1.3, 0]} r={0.34} c="#f9d976" /><Ball p={[-1.6, 1.3, -0.05]} r={0.48} c="#fde9a8" o={0.35} />
+      {/* Khí vào/ra ti thể */}
+      {stage === 0 && (
+        <group>
+          <Flow path={[[3.3, 1.75, 0.4], [2.6, 1.35, 0.45], [1.9, 1.05, 0.4]]} n={3} c="#7fa8c4" r={0.075} speed={0.35} />
+          <Mol kind="o2" p={[3.62, 1.5, 0.4]} s={1.15} />
+          <Flow path={[[1.6, -1.15, 0.45], [2.3, -1.5, 0.45], [3.1, -1.7, 0.4]]} n={3} c="#9aa6ad" r={0.07} speed={0.35} offset={0.4} />
+          <Mol kind="co2" p={[3.35, -1.72, 0.4]} s={1.1} />
+          <Mol kind="atp" p={[-0.6, -1.55, 0.5]} s={1.15} />
+          <Flow path={[[-0.1, -1.05, 0.5], [-0.45, -1.35, 0.5], [-0.75, -1.6, 0.5]]} n={2} c="#d9a83c" r={0.065} speed={0.4} />
         </group>
-      </Part>
+      )}
+
+      {stage === 1 && <Sun p={[2.85, 2.2, 0]} target={[-0.35, 0.1, 0]} />}
+      {stage === 2 && <Sun p={[-3.15, 2.15, 0]} target={[-2.3, 0.05, 0]} />}
+      {stage === 1 && (
+        <group>
+          <Flow path={[[-3.35, -0.9, 0.4], [-2.8, -0.55, 0.45], [-2.25, -0.25, 0.4]]} n={3} c="#9aa6ad" r={0.07} speed={0.35} />
+          <Mol kind="co2" p={[-3.55, -1.0, 0.4]} s={1.1} />
+          <Mol kind="h2o" p={[-3.15, -1.55, 0.4]} />
+          <Flow path={[[1.35, 1.15, 0.4], [1.95, 1.5, 0.4], [2.5, 1.7, 0.35]]} n={3} c="#7fa8c4" r={0.07} speed={0.4} offset={0.3} />
+          <Mol kind="o2" p={[2.45, 1.42, 0.35]} s={1.1} />
+        </group>
+      )}
 
       {/* Quan hệ hai bào quan */}
       <Part id="glucose_flow">
-        <Flow path={[[-0.6, 0.9, 0], [0, 1.25, 0], [0.9, 1.2, 0], [1.5, 0.7, 0]]} n={4} c="#facc15" r={0.08} speed={0.3} />
-        <Arrow a={[-0.6, 1.0, 0]} b={[1.4, 0.8, 0]} c="#facc15" r={0.02} />
+        <Flow path={[[-0.75, 0.95, 0.35], [0, 1.3, 0.4], [0.85, 0.95, 0.35]]} n={4} c="#d9a83c" r={0.08} speed={0.3} />
+        <Arrow a={[-0.7, 1.02, 0.3]} b={[0.78, 1.02, 0.3]} c="#c47a3a" r={0.026} />
+        <Mol kind="o2" p={[-0.35, 1.62, 0.4]} />
       </Part>
       <Part id="co2_flow">
-        <Flow path={[[1.5, -1.0, 0], [0.9, -1.4, 0], [0, -1.4, 0], [-0.8, -0.9, 0]]} n={4} c="#94a3b8" r={0.08} speed={0.3} />
-        <Arrow a={[1.4, -1.1, 0]} b={[-0.7, -1.0, 0]} c="#94a3b8" r={0.02} />
+        <Flow path={[[0.75, -1.15, 0.35], [0, -1.5, 0.4], [-0.85, -1.15, 0.35]]} n={4} c="#8fa8b8" r={0.08} speed={0.3} offset={0.5} />
+        <Arrow a={[0.7, -1.22, 0.3]} b={[-0.78, -1.22, 0.3]} c="#6d84a0" r={0.026} />
+        <Mol kind="h2o" p={[0.35, -1.85, 0.4]} s={0.95} />
       </Part>
 
-      <Tag show={stage === 0} p={[0.6, -1.45, 0]} tone="amber">C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP</Tag>
-      <Tag show={stage === 1} p={[0, -1.55, 0]} tone="emerald">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</Tag>
-      <Tag show={stage === 2} p={[-2.2, -1.3, 0]} tone="emerald">Lục lạp · Chloroplast</Tag>
-      <Tag show={stage === 2} p={[2.2, -1.3, 0]} tone="rose">Ti thể · mitochondrion</Tag>
+      <Tag show={stage === 0} p={[0.55, -2.15, 0]} tone="amber">C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP</Tag>
+      <Tag show={stage === 1} p={[-0.35, -1.88, 0]} tone="emerald">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</Tag>
+      <Tag show={stage === 2} p={[-2.3, -1.55, 0]} tone="emerald">Lục lạp · Chloroplast</Tag>
+      <Tag show={stage === 2} p={[2.3, -1.55, 0]} tone="rose">Ti thể · Mitochondrion</Tag>
 
-      <Label id="glycolysis" p={[-2.3, 0.85, 0]} />
-      <Label id="mito_outer" p={stage === 2 ? [2.2, 0.75, 0] : [1.6, 1.2, 0]} />
-      <Label id="cristae" p={stage === 2 ? [3.3, -0.5, 0] : [-0.2, -1.15, 0.6]} anchor={stage === 2 ? [2.4, -0.3, 0.3] : [0.2, -0.5, 0.5]} />
-      <Label id="matrix" p={[2.15, 0.4, 0.6]} />
-      <Label id="krebs" p={[0.8, 0.35, 0.9]} />
-      <Label id="chloro_env" p={stage === 2 ? [-3.1, 1.1, 0] : [-2.0, 1.15, 0]} />
-      <Label id="granum" p={stage === 2 ? [-2.4, -0.65, 0.5] : [-1.85, -0.8, 0.5]} anchor={stage === 2 ? [-2.2, -0.1, 0.3] : [-0.9, -0.15, 0.3]} />
-      <Label id="stroma" p={[1.9, 0.75, 0.4]} />
-      <Label id="calvin" p={[1.15, -1.0, 0.9]} anchor={[0.3, -0.5, 0.55]} />
-      <Label id="light" p={stage === 2 ? [-3.9, 3.0, 0] : [-1.7, 3.9, 0]} anchor={stage === 2 ? [-3.8, 2.9, 0] : [-1.6, 3.6, 0]} />
-      <Label id="glucose_flow" p={[0.4, 1.65, 0]} />
-      <Label id="co2_flow" p={[0.4, -1.8, 0]} />
+      <Label id="glycolysis" p={[-3.25, 1.35, 0]} anchor={[-3.4, 0.85, 0]} />
+      <Label id="mito_outer" p={stage === 2 ? [2.3, 1.25, 0] : [2.35, 1.62, 0]} anchor={stage === 2 ? [2.5, 0.8, 0] : [2.2, 1.15, 0]} />
+      <Label id="cristae" p={stage === 2 ? [3.55, -0.75, 0.4] : [-0.55, -1.55, 0.6]} anchor={stage === 2 ? [2.85, -0.35, 0.3] : [0.15, -0.75, 0.55]} />
+      <Label id="matrix" p={[2.9, 0.35, 0.7]} anchor={[1.85, 0.3, 0.6]} onlySelected />
+      <Label id="krebs" p={[1.55, -1.35, 0.9]} anchor={[1.4, -0.35, 1.0]} />
+      <Label id="chloro_env" p={stage === 2 ? [-3.55, 1.15, 0] : [-2.45, 1.5, 0]} anchor={stage === 2 ? [-3.1, 0.75, 0] : [-2.15, 1.05, 0]} />
+      <Label id="granum" p={stage === 2 ? [-3.6, -0.7, 0.4] : [-2.35, -1.25, 0.5]} anchor={stage === 2 ? [-2.9, -0.25, 0.3] : [-1.85, -0.35, 0.35]} />
+      <Label id="stroma" p={[1.75, 0.75, 0.6]} anchor={[0.95, 0.45, 0.55]} onlySelected />
+      <Label id="calvin" p={[0.85, -1.35, 0.9]} anchor={[-0.15, -0.55, 1.0]} />
+      <Label id="light" p={stage === 2 ? [-3.15, 3.05, 0] : [2.85, 3.1, 0]} anchor={stage === 2 ? [-3.15, 2.6, 0] : [2.85, 2.65, 0]} />
+      <Label id="glucose_flow" p={[0, 2.15, 0]} anchor={[0, 1.45, 0.3]} />
+      <Label id="co2_flow" p={[0, -2.35, 0]} anchor={[0, -1.65, 0.3]} />
     </group>
   );
 };
@@ -210,8 +424,9 @@ const def: ModelDef = {
     { titleVi: 'Mối quan hệ lục lạp – ti thể', titleEn: 'Chloroplast–mitochondrion link', descVi: 'Tổng hợp cung cấp nguyên liệu cho phân giải; phân giải tạo năng lượng và nguyên liệu cho tổng hợp.', descEn: 'Synthesis supplies materials for breakdown, and breakdown supplies energy and materials for synthesis.' },
   ],
   Scene,
-  camera: [0, 0.6, 7.5],
+  camera: [0, 0.45, 9.2],
   autoRotate: false,
+  theme: 'daylight',
   stageInterval: 5000,
 };
 export default def;

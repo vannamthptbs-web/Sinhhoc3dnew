@@ -1,7 +1,9 @@
-import React from 'react';
-import { ModelDef, Part, Label, Ball, Cyl, Rod, Ring, Spin, Arrow, Damp, Flow, Tube, Caps } from '../engine';
+import React, { useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { ModelDef, Part, Label, M, Ball, Cyl, Rod, Ring, Spin, Arrow, Damp, Flow, Tube, Caps, BoxM, Bob, organic } from '../engine';
 
 type V3 = [number, number, number];
+
 const EQUIP = [0];
 const PROC = [1];
 
@@ -26,158 +28,408 @@ const parts: ModelDef['parts'] = [
   ...STEPS.map(s => ({ id: s.id, nameVi: s.vi, nameEn: s.en, ipa: s.ipa, color: s.c, stages: PROC, descVi: s.dv, descEn: s.de })),
 ];
 
-/** Kính hiển vi pastel bo tròn như hình tham chiếu: đế bầu, tay cong, đầu cầu, thị kính nghiêng */
+/**
+ * Bài 2 – pilot v4 cụm C: bàn lab thật lấp khung, theme daylight.
+ * Kính hiển vi lớn đúng cấu tạo (thị kính vành mắt cao su, đầu kính, mâm vật
+ * kính 3 vật kính có vạch màu, bàn kính + tiêu bản kẹp, tụ quang, đèn chiếu
+ * sáng, ốc chỉnh thô/tinh có gờ), kính lúp lớn trên lá gân, máy li tâm nắp
+ * trong suốt thấy rotor quay, giá ống nghiệm, pipet nhỏ giọt, đĩa petri
+ * khuẩn lạc, chậu cây + thước. Nhãn chính khớp vật, phụ onlySelected.
+ */
+function seeded(seed: number) {
+  let s = seed;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+
+const OrgBall: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; rot?: V3; amp?: number; rough?: number }> =
+  ({ p = [0, 0, 0], r = 0.4, c, o, s, rot, amp = 0.03, rough }) => {
+    const geo = useMemo(() => organic(new THREE.SphereGeometry(r, 44, 32), amp * r, 2.6), [r, amp]);
+    return (
+      <mesh position={p} scale={s} rotation={rot} geometry={geo}>
+        <M c={c} o={o} r={rough ?? 0.55} side={o !== undefined && o < 0.9 ? THREE.DoubleSide : undefined} />
+      </mesh>
+    );
+  };
+
+const Instanced: React.FC<{ items: { p: V3; s?: V3 }[]; r: number; c: string; o?: number }> =
+  ({ items, r, c, o }) => {
+    const ref = useRef<THREE.InstancedMesh>(null);
+    React.useEffect(() => {
+      const mesh = ref.current;
+      if (!mesh) return;
+      const m = new THREE.Matrix4();
+      items.forEach((it, i) => {
+        m.makeScale(...(it.s ?? [1, 1, 1])).setPosition(...it.p);
+        mesh.setMatrixAt(i, m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }, [items]);
+    return (
+      <instancedMesh ref={ref} args={[undefined, undefined, items.length]} frustumCulled={false}>
+        <sphereGeometry args={[r, 14, 10]} />
+        <M c={c} o={o} r={0.65} />
+      </instancedMesh>
+    );
+  };
+
+/** Lá thật có gân chính + gân phụ */
+const Leaf: React.FC<{ p?: V3; rot?: V3; len?: number; wid?: number; c?: string }> =
+  ({ p = [0, 0, 0], rot, len = 0.9, wid = 0.24, c = '#3d7d44' }) => {
+    const geo = useMemo(() => {
+      const pts: THREE.Vector2[] = [];
+      for (let i = 0; i <= 22; i++) {
+        const u = i / 22;
+        pts.push(new THREE.Vector2(Math.max(0.004, wid * Math.pow(Math.sin(Math.PI * u), 0.72)), (u - 0.5) * len));
+      }
+      return organic(new THREE.LatheGeometry(pts, 30), 0.006, 3);
+    }, [len, wid]);
+    return (
+      <group position={p} rotation={rot}>
+        <mesh geometry={geo} scale={[1, 1, 0.18]}><M c={c} r={0.62} /></mesh>
+        <group position={[0, 0, wid * 0.18 + 0.004]}>
+          <Rod a={[0, -len * 0.5, 0]} b={[0, len * 0.48, 0]} r={0.014} c="#cfe3b8" />
+          {[-0.34, -0.18, -0.02, 0.14, 0.3].map((f, i) => (
+            <group key={i}>
+              <Rod a={[0, len * f, 0]} b={[wid * 0.74, len * (f + 0.14), 0]} r={0.007} c="#a9c98d" />
+              <Rod a={[0, len * f, 0]} b={[-wid * 0.74, len * (f + 0.14), 0]} r={0.007} c="#a9c98d" />
+            </group>
+          ))}
+        </group>
+        <Rod a={[0, -len * 0.5, 0]} b={[0, -len * 0.66, 0]} r={0.02} c="#4a7d3a" />
+      </group>
+    );
+  };
+
+const BODY = '#7d9db0';
+const BODY_D = '#5d7f92';
+const METAL = '#8a97a3';
+const DARK = '#2b2f33';
+
+/** Ốc chỉnh có gờ bám tay */
+const Knob: React.FC<{ p: V3; r?: number; c?: string }> = ({ p, r = 0.19, c = BODY_D }) => (
+  <group position={p}>
+    <Cyl rt={r} h={0.15} c={c} rot={[Math.PI / 2, 0, 0]} />
+    <Ring p={[0, 0, 0.08]} R={r * 0.92} r={0.028} c={DARK} />
+    <Ball p={[0, 0, 0.09]} r={r * 0.42} c={METAL} s={[1, 1, 0.45]} />
+    {Array.from({ length: 10 }).map((_, i) => {
+      const a = (i / 10) * Math.PI * 2;
+      return <Ball key={i} p={[Math.cos(a) * r, Math.sin(a) * r, 0]} r={0.032} c={c} s={[1, 1, 2.2]} />;
+    })}
+  </group>
+);
+
 const Microscope: React.FC = () => (
-  <group position={[-1.85, 0, 0]} scale={1.28}>
+  <group position={[-2.55, -1.55, -0.1]} scale={1.12}>
     <Part id="microscope">
-      <Ball p={[0,0.1,0]} r={0.52} c="#7dd3fc" s={[1.25,0.28,0.85]} seg={48} />
-      <Tube pts={[[-0.42,0.18,-0.08],[-0.52,0.85,-0.08],[-0.42,1.45,-0.05],[-0.08,1.78,0]]} r={0.13} c="#38bdf8" seg={80} />
-      <Ball p={[0.08,1.82,0]} r={0.34} c="#7dd3fc" s={[1,0.92,0.92]} seg={48} />
-      <Cyl p={[0.3,0.32,0]} rt={0.17} h={0.2} c="#7dd3fc" />
-      <Ball p={[0.3,0.45,0]} r={0.13} c="#fef9c3" s={[1,0.55,1]} />
-      {/* ốc chỉnh thô/tinh hai bên tay kính */}
-      <Cyl p={[-0.52,0.72,0.18]} rt={0.14} h={0.12} c="#7dd3fc" rot={[Math.PI/2,0,0]} />
-      <Cyl p={[-0.52,0.72,-0.3]} rt={0.14} h={0.12} c="#7dd3fc" rot={[Math.PI/2,0,0]} />
-      <Cyl p={[-0.52,1.12,0.16]} rt={0.1} h={0.1} c="#38bdf8" rot={[Math.PI/2,0,0]} />
+      {/* đế bầu + công tắc + dây điện */}
+      <OrgBall p={[0, 0.14, 0]} r={0.72} c={BODY} s={[1.38, 0.34, 0.98]} amp={0.015} rough={0.42} />
+      <OrgBall p={[0, 0.05, 0]} r={0.7} c={BODY_D} s={[1.34, 0.2, 0.94]} amp={0.015} rough={0.5} />
+      <Ball p={[0.62, 0.3, 0.42]} r={0.055} c="#a83a2c" s={[1, 0.7, 1]} />
+      <Tube pts={[[-0.85, 0.12, -0.3], [-1.25, 0.05, -0.55], [-1.55, 0.02, -0.2]]} r={0.035} c={DARK} seg={40} />
+      {/* tay kính cong */}
+      <Tube pts={[[-0.52, 0.25, -0.08], [-0.74, 1.05, -0.08], [-0.66, 1.9, -0.04], [-0.24, 2.34, 0]]} r={0.21} c={BODY} seg={72} />
+      <Tube pts={[[-0.52, 0.25, -0.08], [-0.74, 1.05, -0.08], [-0.66, 1.9, -0.04], [-0.24, 2.34, 0]]} r={0.13} c={BODY_D} seg={72} />
+      {/* đầu kính */}
+      <OrgBall p={[0.02, 2.42, 0]} r={0.43} c={BODY} s={[1.08, 0.92, 0.92]} amp={0.015} rough={0.42} />
+      <Ring p={[0.02, 2.3, 0]} R={0.44} r={0.03} c={BODY_D} rot={[Math.PI / 2, 0, 0]} />
+      {/* đèn chiếu sáng dưới bàn kính + chùm sáng */}
+      <Cyl p={[0.3, 0.34, 0]} rt={0.3} rb={0.34} h={0.24} c={BODY_D} />
+      <mesh position={[0.3, 0.48, 0]} scale={[1, 0.5, 1]}>
+        <sphereGeometry args={[0.24, 32, 20]} /><M c="#f2d98c" e={0.85} r={0.2} />
+      </mesh>
+      <mesh position={[0.3, 0.86, 0]}>
+        <coneGeometry args={[0.2, 0.72, 32, 1, true]} />
+        <M c="#f2d98c" o={0.14} r={0.2} side={THREE.DoubleSide} />
+      </mesh>
+      {/* tụ quang */}
+      <Cyl p={[0.3, 1.08, 0]} rt={0.13} rb={0.17} h={0.2} c={DARK} />
+      <Ring p={[0.3, 1.18, 0]} R={0.14} r={0.025} c={METAL} rot={[Math.PI / 2, 0, 0]} />
+      {/* ốc chỉnh thô (lớn) + tinh (nhỏ), hai bên tay kính */}
+      <Knob p={[-0.66, 0.92, 0.3]} r={0.2} />
+      <Knob p={[-0.66, 0.92, -0.42]} r={0.2} />
+      <Knob p={[-0.64, 1.42, 0.28]} r={0.125} c={BODY} />
+      <Knob p={[-0.64, 1.42, -0.4]} r={0.125} c={BODY} />
     </Part>
+
     <Part id="eyepiece">
-      <group position={[0.02,2.18,0]} rotation={[0,0,0.42]}>
-        <Cyl rt={0.13} h={0.52} c="#38bdf8" />
-        <Cyl p={[0,0.3,0]} rt={0.15} h={0.12} c="#334155" />
-        <Ball p={[0,0.38,0]} r={0.1} c="#e0f2fe" s={[1,0.4,1]} />
-        <Ring p={[0,-0.2,0]} R={0.14} r={0.03} c="#64748b" rot={[Math.PI/2,0,0]} />
+      <group position={[-0.14, 2.78, 0]} rotation={[0, 0, 0.42]}>
+        <Cyl rt={0.155} h={0.66} c={BODY_D} />
+        <Cyl p={[0, -0.3, 0]} rt={0.185} h={0.1} c="#39424a" />
+        {/* vành mắt cao su */}
+        <Cyl p={[0, 0.38, 0]} rt={0.2} rb={0.165} h={0.16} c={DARK} />
+        <Ring p={[0, 0.46, 0]} R={0.17} r={0.035} c={DARK} rot={[Math.PI / 2, 0, 0]} />
+        <Ball p={[0, 0.44, 0]} r={0.13} c="#bcd9e8" o={0.92} s={[1, 0.38, 1]} />
+        <Ball p={[-0.04, 0.48, 0.05]} r={0.035} c="#ffffff" o={0.9} s={[1.4, 0.4, 0.7]} />
       </group>
     </Part>
+
     <Part id="objective">
-      <Cyl p={[0.3,1.48,0]} rt={0.3} rb={0.34} h={0.12} c="#93c5fd" rot={[0,0,0.12]} />
-      {[[0.14,0.14,0.18],[0.34,-0.02,0],[0.5,0.1,-0.16]].map((q,i)=>(
-        <group key={i} position={[q[0],1.3,q[2]]} rotation={[q[2]*0.8,0,-0.18+i*0.14]}>
-          <Cyl rt={0.075} rb={0.06} h={0.3-i*0.04} c={i===1?'#fbbf24':'#cbd5e1'} />
-          <Ball p={[0,-0.17+i*0.02,0]} r={0.055} c="#7dd3fc" s={[1,0.5,1]} />
+      {/* mâm vật kính xoay */}
+      <Cyl p={[0.3, 2.04, 0]} rt={0.36} rb={0.42} h={0.17} c={METAL} rot={[0, 0, 0.08]} />
+      <Ring p={[0.3, 1.96, 0]} R={0.4} r={0.028} c="#6d7882" rot={[Math.PI / 2, 0, 0]} />
+      {([
+        [0.0, 0.22, 0.32, '#a83a2c'], [0.3, 0, 0, '#d9a83c'], [0.6, -0.22, -0.32, '#4a7fa5'],
+      ] as [number, number, number, string][]).map(([x, z, tilt, band], i) => (
+        <group key={i} position={[x, 1.82, z]} rotation={[z * 0.55, 0, tilt]}>
+          <Cyl rt={0.095} rb={0.075} h={0.36} c={METAL} />
+          <Cyl p={[0, 0.1, 0]} rt={0.1} h={0.08} c={band} />
+          <Cyl p={[0, -0.22, 0]} rt={0.058} rb={0.045} h={0.12} c="#39424a" />
+          <Ball p={[0, -0.29, 0]} r={0.04} c="#bcd9e8" s={[1, 0.5, 1]} />
         </group>
       ))}
     </Part>
+
     <Part id="stage">
-      <Ball p={[0.3,0.92,0]} r={0.42} c="#334155" s={[1.25,0.14,0.85]} seg={48} />
+      <OrgBall p={[0.3, 1.3, 0]} r={0.64} c="#39424a" s={[1.28, 0.14, 0.98]} amp={0.012} rough={0.45} />
+      <Cyl p={[0.3, 1.36, 0]} rt={0.17} h={0.03} c={DARK} />
+      <Knob p={[0.98, 1.12, 0.3]} r={0.09} c="#39424a" />
     </Part>
+
     <Part id="slide">
-      <Ball p={[0.3,1.0,0]} r={0.3} c="#bae6fd" o={0.75} s={[1.35,0.06,0.5]} seg={40} />
-      <Ball p={[0.3,1.03,0]} r={0.09} c="#22c55e" s={[1.6,0.25,0.8]} />
-      <Rod a={[0.02,1.04,0.12]} b={[0.2,1.04,0.05]} r={0.018} c="#94a3b8" />
-      <Rod a={[0.58,1.04,-0.12]} b={[0.42,1.04,-0.05]} r={0.018} c="#94a3b8" />
+      <group position={[0.3, 1.42, 0]} rotation={[0, 0.1, 0]}>
+        <BoxM s={[1.0, 0.035, 0.44]} c="#dfe9ec" o={0.55} />
+        <OrgBall p={[0, 0.035, 0]} r={0.16} c="#548c4a" s={[1.5, 0.16, 0.8]} amp={0.05} />
+        <BoxM p={[0, 0.055, 0]} s={[0.42, 0.018, 0.36]} c="#eef4f6" o={0.45} />
+        {/* kẹp tiêu bản hai đầu */}
+        {[-0.42, 0.42].map((x, i) => (
+          <group key={i}>
+            <Tube pts={[[x * 1.25, 0.02, 0.3], [x * 1.1, 0.1, 0.12], [x, 0.07, 0.02]]} r={0.028} c={METAL} seg={32} />
+            <Cyl p={[x * 1.28, 0.05, 0.32]} rt={0.07} h={0.05} c="#6d7882" />
+          </group>
+        ))}
+      </group>
     </Part>
   </group>
 );
 
-const Leaf: React.FC<{ p?: V3; s?: number }> = ({ p=[0,0,0], s=1 }) => (
-  <group position={p} rotation={[0,0,0.55]} scale={s}>
-    <Ball r={0.3} c="#22c55e" s={[1.55,0.85,0.16]} seg={48} />
-    <Rod a={[-0.42,0,0.05]} b={[0.48,0,0.05]} r={0.018} c="#bbf7d0" />
-    {[-0.25,-0.05,0.15].map(x=>(<group key={x}>
-      <Rod a={[x,0,0.05]} b={[x+0.14,0.16,0.05]} r={0.01} c="#86efac" />
-      <Rod a={[x,0,0.05]} b={[x+0.14,-0.16,0.05]} r={0.01} c="#86efac" />
-    </group>))}
+const Magnifier: React.FC = () => (
+  <group position={[0.25, 1.3, 0.5]} rotation={[0.05, -0.12, -0.06]}>
+    <Part id="magnifier">
+      <Leaf p={[-0.05, -0.08, -0.22]} rot={[0, 0, 0.72]} len={1.6} wid={0.54} c="#477f42" />
+      <Ring R={0.94} r={0.09} c="#6d7882" />
+      <Ring p={[0, 0, 0.05]} R={0.87} r={0.028} c="#39424a" />
+      <Ball r={0.9} c="#cfe4ea" o={0.16} s={[1, 1, 0.07]} seg={56} />
+      <Ball p={[-0.34, 0.42, 0.09]} r={0.09} c="#ffffff" o={0.7} s={[2.1, 0.55, 0.25]} />
+      <group position={[0.72, -0.78, 0]} rotation={[0, 0, 0.68]}>
+        <Cyl p={[0, 0.18, 0]} rt={0.11} h={0.3} c={METAL} />
+        <Caps p={[0, -0.42, 0]} len={0.8} r={0.145} c="#b98d5f" />
+        <Ball p={[0, -0.86, 0]} r={0.15} c="#a37c4e" />
+      </group>
+    </Part>
   </group>
 );
 
 const Centrifuge: React.FC = () => (
-  <group position={[0.55, 0, 0.35]}>
+  <group position={[0.6, -1.55, 0.9]}>
     <Part id="centrifuge">
-      <Ball p={[0,0.32,0]} r={0.52} c="#0ea5e9" s={[1,0.72,1]} seg={48} />
-      <Cyl p={[0,0.68,0]} rt={0.46} h={0.07} c="#bae6fd" o={0.65} />
-      <Spin speed={5} position={[0,0.72,0]}>
-        {[0,1,2,3].map(i=>(
-          <group key={i} position={[Math.cos(i*Math.PI/2)*0.28,0.08,Math.sin(i*Math.PI/2)*0.28]} rotation={[Math.sin(i*Math.PI/2)*0.35,0,-Math.cos(i*Math.PI/2)*0.35]}>
-            <Caps len={0.18} r={0.055} c="#f8fafc" o={0.92} />
-            <Ball p={[0,-0.08,0]} r={0.045} c="#f472b6" />
-          </group>
-        ))}
+      <OrgBall p={[0, 0.34, 0]} r={0.64} c="#d3dade" s={[1.06, 0.72, 1.06]} amp={0.015} rough={0.45} />
+      <Cyl p={[0, 0.06, 0]} rt={0.6} rb={0.64} h={0.12} c="#39424a" />
+      <Ring p={[0, 0.72, 0]} R={0.56} r={0.045} c={BODY_D} rot={[Math.PI / 2, 0, 0]} />
+      {/* rotor quay thấy qua nắp trong suốt */}
+      <Spin speed={3.2} position={[0, 0.74, 0]}>
+        <Cyl rt={0.13} h={0.14} c={METAL} />
+        {[0, 1, 2, 3].map(i => {
+          const a = (i / 4) * Math.PI * 2;
+          return (
+            <group key={i} position={[Math.cos(a) * 0.34, 0.02, Math.sin(a) * 0.34]}
+              rotation={[Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]}>
+              <Caps len={0.2} r={0.07} c="#eef4f6" o={0.85} />
+              <Ball p={[0, -0.1, 0]} r={0.055} c={i % 2 ? '#c25e7a' : '#d9a83c'} />
+              <Cyl p={[0, 0.17, 0]} rt={0.075} h={0.05} c="#a83a2c" />
+            </group>
+          );
+        })}
       </Spin>
-      <Ball p={[0.3,0.34,0.42]} r={0.07} c="#fde047" />
+      <OrgBall p={[0, 0.72, 0]} r={0.56} c="#cfe4ea" o={0.28} s={[1, 0.42, 1]} amp={0.008} rough={0.15} />
+      <Rod a={[0, 0.92, 0]} b={[0, 1.02, 0]} r={0.035} c={BODY_D} />
+      <Ball p={[0, 1.05, 0]} r={0.085} c={BODY_D} s={[1.3, 0.65, 1]} />
+      {/* bảng điều khiển */}
+      <OrgBall p={[0, 0.34, 0.62]} r={0.3} c="#39424a" s={[1.25, 0.72, 0.3]} amp={0.01} />
+      <BoxM p={[-0.14, 0.42, 0.72]} s={[0.3, 0.13, 0.03]} c="#59c2d4" o={0.95} />
+      <Knob p={[0.24, 0.3, 0.68]} r={0.09} c={METAL} />
+      <Ball p={[-0.2, 0.22, 0.72]} r={0.04} c="#7d9b6a" />
+      <Ball p={[-0.05, 0.22, 0.72]} r={0.04} c="#d9a83c" />
     </Part>
   </group>
 );
 
-const Scene: ModelDef['Scene'] = ({ stage }) => (
-  <group position={[0, -0.95, 0]}>
-    <Damp s={stage === 0 ? 1 : 0}>
-      <Ball p={[0,-0.12,0]} r={1} c="#334155" s={[2.9,0.14,1.15]} seg={48} />
-      <Microscope />
-      <Centrifuge />
-      {/* Giá ống nghiệm + đĩa petri như hình tham chiếu */}
-      <group position={[1.75,0,-0.55]}>
-        <Ball p={[0,0.62,0]} r={0.5} c="#fbcfe8" s={[1.5,0.14,0.55]} seg={40} />
-        <Ball p={[0,0.08,0]} r={0.5} c="#f9a8d4" s={[1.5,0.12,0.55]} seg={40} />
-        {[-0.55,-0.18,0.18,0.55].map((x,i)=>(
-          <group key={i} position={[x,0.72,0]}>
-            <Cyl rt={0.09} rb={0.075} h={0.85} c="#e0f2fe" o={0.45} open />
-            <Ball p={[0,-0.42,0]} r={0.075} c="#e0f2fe" o={0.5} s={[1,0.6,1]} />
-            <Cyl p={[0,-0.22+i*0.04,0]} rt={0.07} h={0.42-i*0.06} c={['#7dd3fc','#a3e635','#fde047','#f9a8d4'][i]} o={0.85} />
-          </group>
+const TestTubeRack: React.FC = () => (
+  <group position={[2.7, -1.55, -0.4]}>
+    {[-0.62, 0.62].map(x => (
+      <OrgBall key={x} p={[x, 0.44, 0]} r={0.42} c="#c9a0a8" s={[0.2, 1.05, 0.78]} amp={0.015} />
+    ))}
+    <group scale={[1, 1, 0.46]} position={[0, 0.84, 0]}><Cyl rt={0.72} h={0.1} c="#d4adb4" /></group>
+    <group scale={[1, 1, 0.46]} position={[0, 0.08, 0]}><Cyl rt={0.72} h={0.1} c="#c9a0a8" /></group>
+    {[-0.45, -0.15, 0.15, 0.45].map((x, i) => (
+      <group key={i} position={[x, 0, 0]}>
+        <Ring p={[0, 0.9, 0]} R={0.125} r={0.02} c="#a87f88" rot={[Math.PI / 2, 0, 0]} />
+        <Cyl p={[0, 1.02, 0]} rt={0.115} rb={0.105} h={1.1} c="#dfe9ec" o={0.38} open />
+        <Ball p={[0, 0.47, 0]} r={0.105} c="#dfe9ec" o={0.45} s={[1, 0.7, 1]} />
+        <Ring p={[0, 1.57, 0]} R={0.115} r={0.018} c="#b9c8ce" rot={[Math.PI / 2, 0, 0]} />
+        <Cyl p={[0, 0.72 + i * 0.07, 0]} rt={0.095} h={0.5 + i * 0.12}
+          c={['#7fa8c4', '#8fae7d', '#d9c26a', '#c98a9b'][i]} o={0.88} />
+        {i === 2 && [0.62, 0.78, 0.94].map((y, k) => (
+          <Ball key={k} p={[(k - 1) * 0.04, y, 0.05]} r={0.028} c="#f4ead2" o={0.85} />
         ))}
       </group>
-      <group position={[1.55,0.06,0.72]}>
-        <Cyl rt={0.52} h={0.07} c="#e0f2fe" o={0.5} />
-        <Cyl p={[0,0.045,0]} rt={0.46} h={0.03} c="#fef3c7" />
-        {Array.from({length:22},(_,i)=>{const a=i*2.4,r=0.08+(i%5)*0.07;return <Ball key={i} p={[Math.cos(a)*r,0.075,Math.sin(a)*r]} r={0.028+(i%3)*0.012} c="#fde68a" />;})}
+    ))}
+  </group>
+);
+
+const Petri: React.FC = () => {
+  const colonies = useMemo(() => {
+    const rnd = seeded(4242);
+    return Array.from({ length: 46 }, () => {
+      const cl = Math.floor(rnd() * 4);
+      const cx = [-0.24, 0.2, -0.05, 0.3][cl], cz = [-0.14, -0.2, 0.24, 0.16][cl];
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 0.17;
+      const s = 0.6 + rnd() * 1.1;
+      return { p: [cx + Math.cos(a) * rr, 0.1, cz + Math.sin(a) * rr] as V3, s: [s, s * 0.55, s] as V3 };
+    });
+  }, []);
+  return (
+    <group position={[2.35, -1.55, 0.95]}>
+      <Cyl p={[0, 0.05, 0]} rt={0.6} rb={0.56} h={0.1} c="#dfe9ec" o={0.42} />
+      <Ring p={[0, 0.1, 0]} R={0.6} r={0.022} c="#b9c8ce" rot={[Math.PI / 2, 0, 0]} />
+      <Cyl p={[0, 0.07, 0]} rt={0.53} h={0.055} c="#e3d3a8" />
+      <Instanced items={colonies} r={0.038} c="#f0e2bc" />
+      {/* nắp đĩa dựng nghiêng bên cạnh */}
+      <group position={[0.7, 0.3, 0.34]} rotation={[1.0, 0, -0.2]}>
+        <Cyl rt={0.62} h={0.07} c="#dfe9ec" o={0.3} />
+        <Ring p={[0, 0.04, 0]} R={0.62} r={0.02} c="#b9c8ce" rot={[Math.PI / 2, 0, 0]} />
       </group>
-      <group position={[2.55,0,0.55]}>
-        <Part id="pipette">
-          <group rotation={[0,0,0.28]}>
-            <Cyl p={[0,0.72,0]} rt={0.045} rb={0.012} h={1.05} c="#f9a8d4" o={0.85} />
-            <Ball p={[0,1.32,0]} r={0.1} c="#f472b6" s={[0.85,1.25,0.85]} />
-            <Ball p={[0,0.12,0]} r={0.035} c="#38bdf8" s={[0.8,1.4,0.8]} />
-          </group>
-        </Part>
-      </group>
-      <group position={[0.15,1.05,0.85]}>
-        <Part id="magnifier">
-          <Leaf p={[0,0,-0.06]} s={0.85} />
-          <Ring R={0.46} r={0.055} c="#94a3b8" />
-          <Ball r={0.43} c="#e0f2fe" o={0.22} s={[1,1,0.1]} seg={48} />
-          <Ball p={[-0.16,0.2,0.06]} r={0.06} c="#ffffff" o={0.85} s={[1.7,0.5,0.2]} />
-          <Rod a={[0.32,-0.32,0]} b={[0.72,-0.78,0]} r={0.075} c="#d6b48c" />
-          <Ball p={[0.74,-0.8,0]} r={0.085} c="#b08968" />
-        </Part>
-      </group>
-      {/* Chậu cây + thước đo */}
-      <group position={[2.85,0,-0.75]}>
-        <Cyl p={[0,0.28,0]} rt={0.3} rb={0.22} h={0.52} c="#fb923c" />
-        <Cyl p={[0,0.55,0]} rt={0.33} h={0.1} c="#f97316" />
-        <Tube pts={[[0,0.55,0],[0.03,0.95,0],[0,1.25,0]]} r={0.03} c="#15803d" />
-        <Leaf p={[-0.22,1.08,0.05]} s={0.55} />
-        <Leaf p={[0.24,1.28,0.05]} s={0.6} />
-        <Caps p={[0.48,0.72,0]} len={1.25} r={0.07} c="#fde68a" />
-      </group>
+    </group>
+  );
+};
+
+const Pipette: React.FC = () => (
+  <group position={[1.62, 0.72, 0.8]} rotation={[0, 0, 0.52]}>
+    <Part id="pipette">
+      <Cyl p={[0, 0.62, 0]} rt={0.085} rb={0.075} h={0.42} c="#c98a9b" />
+      <Cyl p={[0, 0.92, 0]} rt={0.045} h={0.2} c={METAL} />
+      <Ball p={[0, 1.06, 0]} r={0.085} c="#a87f88" s={[1, 0.75, 1]} />
+      <BoxM p={[0, 0.62, 0.085]} s={[0.09, 0.2, 0.02]} c="#39424a" o={0.95} />
+      <Cyl p={[0, 0.08, 0]} rt={0.07} rb={0.028} h={0.72} c="#e8d7dc" o={0.75} />
+      <Cyl p={[0, -0.08, 0]} rt={0.045} rb={0.02} h={0.4} c="#4a7fa5" o={0.9} />
+      <mesh position={[0, -0.36, 0]}><coneGeometry args={[0.028, 0.18, 20]} /><M c="#e8d7dc" o={0.8} r={0.3} /></mesh>
+      <Bob amp={0.05} speed={2.6}>
+        <OrgBall p={[0, -0.56, 0]} r={0.055} c="#4a7fa5" o={0.9} s={[0.8, 1.25, 0.8]} amp={0.01} rough={0.15} />
+      </Bob>
+    </Part>
+  </group>
+);
+
+const PlantRuler: React.FC = () => (
+  <group position={[3.62, -1.55, -0.55]}>
+    <Cyl p={[0, 0.28, 0]} rt={0.35} rb={0.26} h={0.56} c="#b06a48" />
+    <Cyl p={[0, 0.58, 0]} rt={0.38} h={0.13} c="#c07a52" />
+    <Cyl p={[0, 0.63, 0]} rt={0.33} h={0.05} c="#5d4630" />
+    <Tube pts={[[0, 0.62, 0], [0.03, 1.05, 0], [0, 1.42, 0]]} r={0.032} c="#4a7d3a" seg={32} />
+    <Leaf p={[-0.24, 1.12, 0.06]} rot={[0, 0.4, 0.8]} len={0.62} wid={0.17} c="#548c4a" />
+    <Leaf p={[0.26, 1.3, 0.02]} rot={[0, -0.4, -0.75]} len={0.68} wid={0.18} c="#477f42" />
+    <Leaf p={[0.05, 1.58, 0]} rot={[0, 0.2, -0.25]} len={0.55} wid={0.15} c="#5d9b52" />
+    <group position={[0.52, 0.78, 0.1]} rotation={[0, -0.15, 0.03]}>
+      <BoxM s={[0.17, 1.56, 0.045]} c="#e3cda3" />
+      {Array.from({ length: 9 }).map((_, i) => (
+        <Rod key={i} a={[-0.085, -0.68 + i * 0.17, 0.028]} b={[-0.085 + (i % 2 ? 0.05 : 0.085), -0.68 + i * 0.17, 0.028]} r={0.008} c="#6b5636" />
+      ))}
+    </group>
+  </group>
+);
+
+/** Biểu tượng thật cho từng bước quy trình */
+const StepIcon: React.FC<{ i: number; c: string }> = ({ i, c }) => {
+  switch (i) {
+    case 0: return (<group>
+      <OrgBall r={0.2} c="#f4f1e8" s={[1.25, 0.8, 0.6]} amp={0.01} />
+      <Ball p={[0, 0, 0.12]} r={0.1} c="#4a7fa5" s={[1, 1, 0.5]} />
+      <Ball p={[0, 0, 0.16]} r={0.05} c={DARK} s={[1, 1, 0.5]} />
+    </group>);
+    case 1: return (<group>
+      <Tube pts={Array.from({ length: 17 }, (_, k) => {
+        const a = Math.PI * 0.95 - (k / 16) * Math.PI * 1.55;
+        return [Math.cos(a) * 0.15, 0.1 + Math.sin(a) * 0.15, 0] as V3;
+      })} r={0.045} c={c} seg={48} />
+      <Rod a={[0.02, -0.04, 0]} b={[0, -0.14, 0]} r={0.045} c={c} />
+      <Ball p={[0, -0.27, 0]} r={0.055} c={c} />
+    </group>);
+    case 2: return (<group>
+      <OrgBall p={[0, 0.06, 0]} r={0.19} c="#f2d98c" s={[0.9, 1.05, 0.9]} amp={0.01} rough={0.25} />
+      <Cyl p={[0, -0.18, 0]} rt={0.08} h={0.12} c={METAL} />
+      <Tube pts={[[-0.05, -0.02, 0.14], [0, 0.1, 0.16], [0.05, -0.02, 0.14]]} r={0.016} c="#c47a3a" seg={24} />
+    </group>);
+    case 3: return (<group position={[0, -0.28, 0]}>
+      <mesh><latheGeometry args={[[new THREE.Vector2(0.01, 0), new THREE.Vector2(0.24, 0), new THREE.Vector2(0.11, 0.36), new THREE.Vector2(0.1, 0.56), new THREE.Vector2(0.13, 0.6)], 36]} /><M c="#dfe9ec" o={0.4} r={0.15} side={THREE.DoubleSide} /></mesh>
+      <mesh><latheGeometry args={[[new THREE.Vector2(0.01, 0.02), new THREE.Vector2(0.21, 0.02), new THREE.Vector2(0.17, 0.2), new THREE.Vector2(0.01, 0.2)], 32]} /><M c={c} o={0.9} r={0.3} /></mesh>
+      <Ball p={[0.06, 0.72, 0]} r={0.04} c="#dfe9ec" o={0.7} />
+    </group>);
+    case 4: return (<group>
+      {[0.22, 0.42, 0.32, 0.55].map((h, k) => (
+        <Caps key={k} p={[-0.21 + k * 0.14, -0.28 + h / 2, 0]} len={h - 0.09} r={0.045} c={k === 3 ? c : '#8a97a3'} />
+      ))}
+      <Rod a={[-0.3, -0.3, 0.06]} b={[0.3, -0.3, 0.06]} r={0.016} c={DARK} />
+    </group>);
+    default: return (
+      <Tube pts={[[-0.22, -0.02, 0], [-0.06, -0.2, 0], [0.26, 0.24, 0]]} r={0.055} c={c} seg={40} />
+    );
+  }
+};
+
+const Scene: ModelDef['Scene'] = ({ stage }) => (
+  <group>
+    {/* mặt bàn lab */}
+    <group scale={[4.35, 1, 1.3]} position={[0, -1.64, 0.15]}>
+      <Cyl rt={1} h={0.17} c="#93a5ae" />
+    </group>
+    <group scale={[4.35, 1, 1.3]} position={[0, -1.74, 0.15]}>
+      <Cyl rt={0.99} h={0.06} c="#7d919c" />
+    </group>
+
+    <Damp s={stage === 0 ? 1 : 0}>
+      <Microscope />
+      <Magnifier />
+      <Centrifuge />
+      <TestTubeRack />
+      <Petri />
+      <Pipette />
+      <PlantRuler />
     </Damp>
 
-    <Damp s={stage === 1 ? 1 : 0} to={[0, 0.15, 0]}>
+    <Damp s={stage === 1 ? 1 : 0}>
       {STEPS.map((s, i) => {
-        const p: V3 = [-2.6 + i * 1.04, i * 0.34, 0];
+        const x = -3.1 + i * 1.24;
+        const h = 0.85 + i * 0.34;
         return (
           <group key={s.id}>
             <Part id={s.id}>
-              <Caps p={[p[0], p[1]/2, 0]} len={Math.max(0.08,p[1])} r={0.34} c={s.c} o={0.92} />
-              <Ball p={[p[0], p[1]+0.42, 0]} r={0.2} c="#f8fafc" seg={40} />
-              <Ball p={[p[0], p[1]+0.42, 0.14]} r={0.11} c={s.c} />
+              <Cyl p={[x, -1.55 + h / 2, 0]} rt={0.35} rb={0.41} h={h} c={['#5d84a8', '#4d9aa8', '#7d6ba8', '#c47a3a', '#b85a74', '#5d8a4a'][i]} />
+              <OrgBall p={[x, -1.55 + h, 0]} r={0.36} c={['#5d84a8', '#4d9aa8', '#7d6ba8', '#c47a3a', '#b85a74', '#5d8a4a'][i]} s={[1, 0.42, 1]} amp={0.015} />
+              <Ring p={[x, -1.5, 0]} R={0.42} r={0.03} c="#7d919c" rot={[Math.PI / 2, 0, 0]} />
+              <OrgBall p={[x, -1.55 + h + 0.44, 0]} r={0.31} c="#f4f1e8" amp={0.015} rough={0.4} />
+              <group position={[x, -1.55 + h + 0.44, 0.35]} scale={0.92}><StepIcon i={i} c={s.c} /></group>
             </Part>
-            {i < STEPS.length-1 && <Arrow a={[p[0]+0.28,p[1]+0.72,0]} b={[p[0]+0.78,p[1]+1.02,0]} c="#fde68a" r={0.028} />}
+            {i < STEPS.length - 1 && (
+              <Arrow a={[x + 0.42, -0.55 + i * 0.34, 0.35]} b={[x + 0.86, -0.38 + i * 0.34, 0.35]} c="#c47a3a" r={0.032} />
+            )}
           </group>
         );
       })}
-      <Flow path={[[-2.6,0.75,0.55],[-0.6,1.4,0.55],[1.4,2.05,0.55],[2.6,2.45,0.55]]} n={5} c="#fde047" r={0.06} speed={0.16} />
+      <Flow path={[[-3.1, -0.1, 0.75], [-1.2, 0.55, 0.75], [0.8, 1.2, 0.75], [3.1, 1.85, 0.75]]} n={5} c="#d9a83c" r={0.06} speed={0.14} />
     </Damp>
 
-    <Label id="microscope" p={[-1.5,3.65,0]} anchor={[-1.75,2.75,0]} />
-    <Label id="eyepiece" p={[-3.0,3.05,0.3]} anchor={[-2.05,2.95,0]} />
-    <Label id="objective" p={[-0.95,2.25,0.4]} anchor={[-1.45,1.55,0.1]} />
-    <Label id="stage" p={[-3.05,1.05,0.5]} anchor={[-1.95,0.95,0.25]} />
-    <Label id="slide" p={[-0.3,0.95,0.7]} anchor={[-1.45,1.05,0.1]} />
-    <Label id="centrifuge" p={[0.85,1.2,0.35]} anchor={[0.55,0.85,0.35]} />
-    <Label id="pipette" p={[2.75,1.85,0.55]} anchor={[2.45,1.35,0.55]} />
-    <Label id="magnifier" p={[0.45,2.5,0.9]} anchor={[0.15,1.5,0.85]} />
-    {STEPS.map((s,i)=>(
-      <Label key={s.id} id={s.id} p={[-2.6+i*1.04+(i%2?0.3:-0.3),0.15+i*0.34+1.05+(i%2)*0.8,0.5]} anchor={[-2.6+i*1.04,0.15+i*0.34+0.62,0]} />
+    {/* Nhãn khớp vật: chính hiện, chi tiết kính onlySelected */}
+    <Label id="microscope" p={[-2.55, 3.12, 0]} anchor={[-2.75, 2.25, 0]} />
+    <Label id="eyepiece" p={[-3.9, 2.35, 0.3]} anchor={[-2.92, 2.05, 0]} />
+    <Label id="objective" p={[-1.45, 1.05, 0.5]} anchor={[-2.1, 0.68, 0.1]} />
+    <Label id="stage" p={[-3.95, -0.3, 0.5]} anchor={[-3.0, -0.12, 0.2]} onlySelected />
+    <Label id="slide" p={[-1.15, -0.35, 0.6]} anchor={[-2.1, 0.02, 0.15]} onlySelected />
+    <Label id="magnifier" p={[0.25, 2.68, 0.5]} anchor={[0.25, 2.28, 0.5]} />
+    <Label id="centrifuge" p={[0.3, -0.12, 0.9]} anchor={[0.55, -0.6, 0.9]} />
+    <Label id="pipette" p={[2.0, 2.05, 0.8]} anchor={[1.15, 1.6, 0.8]} />
+    {STEPS.map((s, i) => (
+      <Label key={s.id} id={s.id}
+        p={[-3.1 + i * 1.24 + (i % 2 ? 0.42 : -0.42), 0.55 + i * 0.34 + (i % 2) * 0.95, 0.5]}
+        anchor={[-3.1 + i * 1.24, -0.35 + i * 0.34, 0.3]} />
     ))}
   </group>
 );
@@ -193,7 +445,8 @@ const def: ModelDef = {
     { titleVi: 'Quy trình nghiên cứu khoa học', titleEn: 'The scientific method', descVi: 'Quan sát → đặt câu hỏi → hình thành giả thuyết → thí nghiệm kiểm chứng → phân tích kết quả → rút ra kết luận.', descEn: 'Observe → Ask questions → Form a hypothesis → Test with experiments → Analyse results → Draw conclusions.' },
   ],
   Scene,
-  camera: [0, 2.0, 8.2],
+  camera: [0, 0.55, 9.4],
   autoRotate: false,
+  theme: 'daylight',
 };
 export default def;
