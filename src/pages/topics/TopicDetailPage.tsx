@@ -19,6 +19,7 @@ import { TopicVideoLibrary } from '../../components/materials/TopicVideoLibrary'
 import { TopicKnowledgeViewer } from '../../components/knowledge/TopicKnowledgeViewer';
 import { TopicEnglishLab } from '../../components/english/TopicEnglishLab';
 import { getChapter } from '../../data/bio10';
+import { LessonSidebar, markLessonViewed } from '../../components/LessonSidebar';
 import { syncProgressToGoogleSheet } from '../../services/googleSheetService';
 import { formatBioFormula } from '../../utils/formulaFormatter';
 import { speakEnglish, useVoiceGender } from '../../utils/speech';
@@ -93,6 +94,7 @@ export const TopicDetailPage: React.FC = () => {
   const [practiceScore, setPracticeScore] = useState(0);
 
   // When selected topic changes, ensure 3D Model is displayed first, load randomized questions from Central Bank
+  useEffect(() => { markLessonViewed(topic.id); }, [topic.id]);
   useEffect(() => {
     if (selectedTab && VALID_TABS.includes(selectedTab) && selectedTab !== 'explore') {
       setActiveTab(selectedTab);
@@ -327,7 +329,13 @@ export const TopicDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
+      <details className="lg:hidden rounded-md border border-slate-300 bg-white">
+        <summary className="cursor-pointer px-3 py-2.5 text-sm font-bold text-slate-800">Mục lục 19 bài — đang ở: {topic.titleVi}</summary>
+        <div className="p-2 pt-0"><LessonSidebar currentId={topic.id} /></div>
+      </details>
+      <aside className="hidden lg:block sticky top-[88px]"><LessonSidebar currentId={topic.id} /></aside>
+      <div className="min-w-0 space-y-5">
       {/* Top Header & Breadcrumb */}
       <div className="flex items-center justify-between">
         <button
@@ -1090,6 +1098,6 @@ export const TopicDetailPage: React.FC = () => {
         </div>
       )}
     </div>
+      </div>
   );
 };
-

@@ -138,8 +138,8 @@ function clampCalculatePosition(el: THREE.Object3D, camera: THREE.Camera, size: 
   el.getWorldPosition(_v).project(camera);
   const x = (_v.x * 0.5 + 0.5) * size.width;
   const y = (-_v.y * 0.5 + 0.5) * size.height;
-  const mx = Math.min(64, size.width / 2);
-  const my = 34;
+  const mx = Math.min(104, size.width / 2);
+  const my = 52;
   return [
     Math.max(mx, Math.min(size.width - mx, x)),
     Math.max(my, Math.min(size.height - my, y)),
@@ -542,7 +542,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
               onClick={() => onPick(id)}
               onMouseEnter={() => setHovered(id)}
               onMouseLeave={() => setHovered(null)}
-              className={`group relative max-w-[44vw] whitespace-normal break-words sm:max-w-none sm:whitespace-nowrap rounded-md px-1.5 py-0.5 sm:px-2 text-left transition-all duration-150 ${
+              className={`group relative max-w-[min(44vw,190px)] whitespace-normal break-words rounded-md px-1.5 py-0.5 sm:px-2 text-left transition-all duration-150 ${
                 isSel
                   ? 'bg-slate-950 text-white ring-2 ring-amber-400 shadow-lg shadow-amber-500/25 scale-110'
                   : isHov
@@ -1427,6 +1427,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
         }`}
       >
         {/* 3D Viewport Canvas */}
+        <div className="min-w-0 space-y-2">
         <div
           ref={hostRef}
           onPointerEnter={() => setHoverPause(true)}
@@ -1515,10 +1516,6 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
             </button>
           </div>
 
-          <div className="absolute left-3 bottom-3 z-10 text-[10.5px] text-slate-300 hidden sm:flex items-center gap-1.5 bg-slate-950/80 border border-white/10 px-2.5 py-1.5 rounded-xl pointer-events-none">
-            <MousePointerClick className="h-3.5 w-3.5 text-cyan-400" />
-            <span>Kéo để xoay 360° · bấm vào khung rồi cuộn (hoặc giữ Ctrl + cuộn) để phóng to · bấm bộ phận/nhãn để xem giải thích</span>
-          </div>
 
           {/* Hộp thông tin nổi nhanh trên góc trái khi đang chọn bộ phận */}
           {selInfo && !quiz?.active && (
@@ -1600,6 +1597,11 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
               </button>
             </div>
           )}
+        </div>
+        <p className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700">
+          <MousePointerClick className="h-4 w-4 shrink-0 text-teal-700" />
+          Kéo để xoay 360° · bấm vào khung rồi cuộn (hoặc giữ Ctrl + cuộn) để phóng to · bấm bộ phận/nhãn để xem giải thích.
+        </p>
         </div>
 
         {/* Side Inspector Panel */}
@@ -1801,11 +1803,9 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       className="h-2.5 w-2.5 rounded-full shrink-0"
                       style={{ background: p.color, boxShadow: isActive ? `0 0 6px ${p.color}` : undefined }}
                     />
-                    <span className="font-bold text-slate-800 truncate">
-                      {quiz?.active ? '• • •' : p.nameVi}
-                    </span>
-                    <span className="text-slate-400 text-[11px] truncate ml-auto">
-                      {quiz?.active ? '' : p.nameEn}
+                    <span className="min-w-0" title={quiz?.active ? undefined : `${p.nameVi} — ${p.nameEn}`}>
+                      <span className="block font-bold text-slate-800 leading-snug">{quiz?.active ? '• • •' : p.nameVi}</span>
+                      {!quiz?.active && <span className="block text-slate-600 text-[11px] leading-snug">{p.nameEn}</span>}
                     </span>
                   </button>
                 );

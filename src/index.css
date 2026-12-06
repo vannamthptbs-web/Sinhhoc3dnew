@@ -248,6 +248,9 @@
 }
 
 @layer base {
+  :root { --header-h: 64px; }
+  html { scroll-padding-top: calc(var(--header-h) + 16px); }
+  section, [id] { scroll-margin-top: calc(var(--header-h) + 16px); }
   html, body { overflow-x: clip; max-width: 100%; }
   body {
     font-family: var(--font-sans);

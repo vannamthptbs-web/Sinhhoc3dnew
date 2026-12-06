@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { TopicCard } from '../../components/TopicCard';
 import { CHAPTERS, ChapterKey } from '../../data/bio10';
 import { Compass, Layers } from 'lucide-react';
+import { LessonSidebar } from '../../components/LessonSidebar';
 
 export const KnowledgeMapPage: React.FC = () => {
   const { userProgress } = useAuth();
@@ -14,7 +15,13 @@ export const KnowledgeMapPage: React.FC = () => {
   const shown = active === 'all' ? chapters : chapters.filter(c => c.key === active);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-800">
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start text-slate-800">
+      <details className="lg:hidden rounded-md border border-slate-300 bg-white">
+        <summary className="cursor-pointer px-3 py-2.5 text-sm font-bold text-slate-800">Mục lục 19 bài theo chương</summary>
+        <div className="p-2 pt-0"><LessonSidebar /></div>
+      </details>
+      <aside className="hidden lg:block sticky top-[88px]"><LessonSidebar /></aside>
+      <div className="min-w-0 space-y-8">
       <div className="space-y-4 pb-6 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-sky-600 mb-1">
@@ -75,5 +82,6 @@ export const KnowledgeMapPage: React.FC = () => {
         );
       })}
     </div>
+      </div>
   );
 };
