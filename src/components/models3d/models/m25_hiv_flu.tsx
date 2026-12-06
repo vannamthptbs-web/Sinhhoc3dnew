@@ -1,7 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Bob, Tag } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Bob, Tag, kf, kfV3, clamp01, smootherstep } from '../engine';
 
 type V3 = [number, number, number];
 const HIV = [0];
@@ -205,71 +204,49 @@ const HivCore: React.FC<{ s?: number }> = ({ s = 1 }) => {
   );
 };
 
-/** HIV bám thụ thể → dung hợp vỏ → lõi nón vào tế bào hướng về nhân (vòng lặp 8s) */
-const InfectingHiv: React.FC<{ active: boolean }> = ({ active }) => {
-  const [phase, setPhase] = useState(0);
-  const phaseRef = useRef(0);
-  const hiv = useRef<THREE.Group>(null);
-  const env = useRef<THREE.Group>(null);
-  const spikeG = useRef<THREE.Group>(null);
-  const core = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    const t = (clock.getElapsedTime() % 8) / 8;
-    const ph = t < 0.3 ? 0 : t < 0.55 ? 1 : 2;
-    if (ph !== phaseRef.current) { phaseRef.current = ph; setPhase(ph); }
-    const g = hiv.current, e = env.current, c = core.current, sp = spikeG.current;
-    if (!g || !e || !c) return;
-    const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
-    const bind: V3 = [0.55, 1.0, 0.3];
-    if (t < 0.3) {
-      const u = ease(t / 0.3);
-      g.position.set(lerp(2.95, bind[0], u), lerp(1.75, bind[1], u), 0.3);
-      e.scale.setScalar(1); e.visible = true; if (sp) sp.scale.setScalar(1);
-      c.position.set(0, 0, 0); c.rotation.z = 0; c.visible = true;
-    } else if (t < 0.55) {
-      const u = ease((t - 0.3) / 0.25);
-      g.position.set(bind[0], bind[1], 0.3);
-      e.scale.set(1 + u * 0.38, 1 - u * 0.62, 1 + u * 0.38); if (sp) sp.scale.setScalar(1 - u * 0.75);
-      c.position.set(0, -u * 0.2, 0);
-    } else if (t < 0.87) {
-      const u = ease((t - 0.55) / 0.32);
-      g.position.set(bind[0], bind[1], 0.3);
-      e.scale.set(1.38, 0.38, 1.38); if (sp) sp.scale.setScalar(0.25);
-      c.position.set(lerp(0, -1.3, u), lerp(-0.2, -1.0, u), 0);
-      c.rotation.z = lerp(0, 0.85, u);
-    } else {
-      const u = ease((t - 0.87) / 0.13);
-      e.scale.setScalar(Math.max(0.01, 1 - u));
-      if (u > 0.92) { g.position.set(2.95, 1.75, 0.3); c.position.set(0, 0, 0); c.rotation.z = 0; }
-    }
-  });
+/**
+ * HIV tấn công T4 theo timeline t (không vòng lặp clock): t1→1.45 trượt tới
+ * bám thụ thể, t1.45→1.75 vỏ dung hợp dẹt vào màng, t1.75→2 lõi nón vào
+ * trong hướng về nhân. Tại mốc t2 lõi đã ở trong tế bào.
+ */
+const InfectingHiv: React.FC<{ t: number }> = ({ t }) => {
+  const u = clamp01(t - 1);
+  const bind = smootherstep(clamp01(u / 0.45));
+  const fuse = smootherstep(clamp01((u - 0.45) / 0.3));
+  const enter = smootherstep(clamp01((u - 0.72) / 0.28));
+  const pos: V3 = [2.95 + (0.55 - 2.95) * bind, 1.75 + (1.0 - 1.75) * bind, 0.3];
+  const phase = u < 0.45 ? 0 : u < 0.75 ? 1 : 2;
   return (
     <>
-      <Tag show={active} p={[1.9, -2.25, 0.3]} tone="rose">
+      <Tag show={t > 1.12} p={[1.9, -2.25, 0.3]} tone="rose">
         {['1 · HIV bám thụ thể đặc hiệu', '2 · Vỏ ngoài dung hợp với màng tế bào', '3 · Lõi capsid nón vào trong, hướng về nhân'][phase]}
       </Tag>
-      <group ref={hiv} position={[2.95, 1.75, 0.3]}>
-        <group ref={env}>
+      <Damp exact to={pos} s={kf(t, [0, 0, 1])}>
+        <group scale={[1 + fuse * 0.38, 1 - fuse * 0.62, 1 + fuse * 0.38]}>
           <mesh>
             <sphereGeometry args={[0.46, 48, 34]} />
             <M c="#4f8fa3" o={0.5} r={0.45} />
           </mesh>
         </group>
-        <group ref={spikeG}>
+        <group scale={1 - fuse * 0.75}>
           <Part id="hiv_gp"><Spikes n={18} r={0.46} c="#2f7f96" len={0.26} head={0.075} /></Part>
         </group>
-        <group ref={core}>
+        <group position={[-1.3 * enter, -0.2 * fuse - 0.8 * enter, 0]} rotation={[0, 0, 0.85 * enter]}>
           <HivCore s={0.44} />
         </group>
-      </group>
+      </Damp>
     </>
   );
 };
 
-const Scene: ModelDef['Scene'] = ({ stage }) => (
+const Scene: ModelDef['Scene'] = ({ t }) => {
+  const wHiv = kf(t, [1, 0, 0]);
+  const wFlu = kf(t, [0, 1, 0]);
+  const wT4 = kf(t, [0, 0, 1]);
+  return (
   <group>
     {/* HIV cấu tạo: vỏ bán trong cắt mở, capsid nón khối lộ rõ */}
-    <Damp s={stage === 0 ? 1 : 0}>
+    <Damp exact s={wHiv} to={[-2.6 * (1 - wHiv), 0.7 * (1 - wHiv), 0]}>
       <Part id="hiv_env">
         <mesh rotation={[0, -0.5, 0]}>
           <sphereGeometry args={[1.55, 64, 44, 0.8, Math.PI * 2 - 1.6]} />
@@ -304,7 +281,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
     </Damp>
 
     {/* Virus cúm: vỏ bán trong cắt mở phía trên, 8 đoạn RNA xoắn riêng */}
-    <Damp s={stage === 1 ? 1 : 0}>
+    <Damp exact s={wFlu} to={[2.6 * (1 - wFlu), 0.7 * (1 - wFlu), 0]}>
       <Part id="flu_env">
         <mesh>
           <sphereGeometry args={[1.5, 64, 44, 0, Math.PI * 2, 0.92, Math.PI - 0.92]} />
@@ -345,7 +322,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
     </Damp>
 
     {/* HIV tấn công T4 */}
-    <Damp s={stage === 2 ? 1 : 0}>
+    <Damp exact s={wT4} to={[-1.4 * (1 - wT4), -0.5 * (1 - wT4), 0]}>
       <group position={[-0.95, -0.3, 0]}>
         <Part id="t4">
           <mesh>
@@ -395,26 +372,27 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           </Bob>
         </group>
       ))}
-      <InfectingHiv active={stage === 2} />
-      <Tag show={stage === 2} p={[-0.95, -2.5, 0]} tone="rose">HIV lây qua: máu · tình dục không an toàn · mẹ sang con</Tag>
+      <InfectingHiv t={t} />
+      <Tag show={t > 1.82} p={[-0.95, -2.5, 0]} tone="rose">HIV lây qua: máu · tình dục không an toàn · mẹ sang con</Tag>
     </Damp>
 
     {/* Nhãn chính thoáng; enzyme phụ onlySelected */}
-    <Label id="hiv_env" p={[-2.25, 1.6, 0]} anchor={[-1.3, 1.1, 0.35]} />
-    <Label id="hiv_gp" p={stage === 2 ? [3.0, 2.5, 0] : [2.3, 1.7, 0]} anchor={stage === 2 ? [2.8, 2.05, 0.3] : [1.6, 1.3, 0.3]} />
-    <Label id="hiv_capsid" p={[2.15, 0.55, 0.3]} anchor={[0.5, 0.6, 0.35]} />
-    <Label id="hiv_rna" p={[-2.2, -0.6, 0.4]} anchor={[-0.2, -0.2, 0.45]} />
-    <Label id="rt" p={[2.05, -0.8, 0.4]} anchor={[0.35, 0.15, 0.4]} />
+    <Label id="hiv_env" p={kfV3(t, [[-2.25, 1.6, 0], [-2.9, 1.7, 0]])} anchor={kfV3(t, [[-1.3, 1.1, 0.35], [-2.2, 1.3, 0.35]])} />
+    <Label id="hiv_gp" p={kfV3(t, [[2.3, 1.7, 0], [2.3, 1.7, 0], [3.0, 2.5, 0]])} anchor={kfV3(t, [[1.6, 1.3, 0.3], [2.6, 1.9, 0.3], [2.8, 2.05, 0.3]])} />
+    <Label id="hiv_capsid" p={kfV3(t, [[2.15, 0.55, 0.3], [0.9, 0.9, 0.3]])} anchor={kfV3(t, [[0.5, 0.6, 0.35], [-0.4, 0.8, 0.35]])} />
+    <Label id="hiv_rna" p={kfV3(t, [[-2.2, -0.6, 0.4], [-2.7, 0.2, 0.4]])} anchor={kfV3(t, [[-0.2, -0.2, 0.45], [-1.4, 0.4, 0.45]])} />
+    <Label id="rt" p={kfV3(t, [[2.05, -0.8, 0.4], [0.6, 0.1, 0.4]])} anchor={kfV3(t, [[0.35, 0.15, 0.4], [-0.7, 0.5, 0.4]])} />
     <Label id="integrase" p={[-2.05, 0.8, 0.4]} anchor={[-0.4, 0.5, 0.35]} onlySelected />
     <Label id="protease" p={[1.9, -1.65, 0.4]} anchor={[0.25, -0.55, 0.35]} onlySelected />
-    <Label id="flu_env" p={[-2.2, 1.4, 0]} anchor={[-1.35, 0.8, 0.4]} />
-    <Label id="flu_h" p={[2.25, 1.5, 0]} anchor={[1.5, 1.0, 0.35]} />
-    <Label id="flu_n" p={[2.35, -1.3, 0]} anchor={[1.55, -0.8, 0.35]} />
-    <Label id="flu_rna" p={[0, -2.15, 0.5]} anchor={[0.05, -0.6, 0.5]} />
-    <Label id="t4" p={[-2.95, 1.4, 0]} anchor={[-2.15, 0.8, 0.4]} />
-    <Label id="receptor" p={[0.55, 2.45, 0.3]} anchor={[0.45, 1.6, 0.3]} />
+    <Label id="flu_env" p={kfV3(t, [[-1.2, 1.3, 0], [-2.2, 1.4, 0], [-0.6, 1.5, 0]])} anchor={kfV3(t, [[-0.4, 0.7, 0.4], [-1.35, 0.8, 0.4], [0.6, 1.0, 0.4]])} />
+    <Label id="flu_h" p={kfV3(t, [[1.6, 1.4, 0], [2.25, 1.5, 0], [2.9, 1.7, 0]])} anchor={kfV3(t, [[0.9, 0.9, 0.35], [1.5, 1.0, 0.35], [2.2, 1.2, 0.35]])} />
+    <Label id="flu_n" p={kfV3(t, [[1.7, -0.7, 0], [2.35, -1.3, 0], [3.0, -0.6, 0]])} anchor={kfV3(t, [[1.0, -0.4, 0.35], [1.55, -0.8, 0.35], [2.3, -0.3, 0.35]])} />
+    <Label id="flu_rna" p={kfV3(t, [[0.8, -1.2, 0.5], [0, -2.15, 0.5], [1.6, -1.0, 0.5]])} anchor={kfV3(t, [[0.7, -0.3, 0.5], [0.05, -0.6, 0.5], [1.5, -0.2, 0.5]])} />
+    <Label id="t4" p={kfV3(t, [[-2.95, 1.4, 0], [-2.95, 1.4, 0], [-2.95, 1.4, 0]])} anchor={kfV3(t, [[-2.15, 0.8, 0.4], [-2.15, 0.8, 0.4], [-2.15, 0.8, 0.4]])} />
+    <Label id="receptor" p={kfV3(t, [[-0.4, 1.9, 0.3], [-0.4, 1.9, 0.3], [0.55, 2.45, 0.3]])} anchor={kfV3(t, [[-0.5, 1.2, 0.3], [-0.5, 1.2, 0.3], [0.45, 1.6, 0.3]])} />
   </group>
-);
+  );
+};
 
 const def: ModelDef = {
   id: 'm25_hiv_flu',
@@ -429,6 +407,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0, 0.3, 7.6],
+  timeline: true,
   autoRotate: false,
   theme: 'daylight',
 };

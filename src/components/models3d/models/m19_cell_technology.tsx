@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Damp, Arrow, Tag, Tube, Bob, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Damp, Arrow, Tag, Tube, Bob, organic, kfV3, clamp01, smootherstep } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -166,14 +166,24 @@ const BigCell: React.FC<{ p: V3; r: number; c: string; nc: string; noNucleus?: b
     </group>
   );
 
-const Scene: ModelDef['Scene'] = ({ stage }) => (
+const Scene: ModelDef['Scene'] = ({ t }) => {
+  const wClone = 1 - smootherstep(clamp01((t - 0.35) / 0.65));
+  const nucU = smootherstep(clamp01((t - 0.05) / 0.45)); // nhân chuyển donor -> phôi
+  const nucPos: V3 = [-1.15 + (0.78 + 1.15) * nucU, 1.55 + (0.05 - 1.55) * nucU + Math.sin(nucU * Math.PI) * 0.35, 0.45];
+  const wStem = smootherstep(clamp01((t - 0.3) / 0.7)) * (1 - smootherstep(clamp01((t - 1.05) / 0.7)));
+  const diffW = (i: number) =>
+    smootherstep(clamp01((t - 0.45 - i * 0.08) / 0.55)) * (1 - smootherstep(clamp01((t - 1.05 - i * 0.04) / 0.7)));
+  const wExplant = smootherstep(clamp01((t - 1.05) / 0.55));
+  const wCallus = smootherstep(clamp01((t - 1.28) / 0.58));
+  const wPlant = smootherstep(clamp01((t - 1.65) / 0.35));
+  return (
   <group>
     {/* Nhân bản vô tính: A (trắng) + B (đen) → phôi → C (đen) → Dolly (trắng) */}
-    <Damp s={stage === 0 ? 1 : 0}>
+    <Damp exact s={wClone} to={[-2.2 * (1 - wClone), 0.8 * (1 - wClone), 0]}>
       <Sheep p={[-3.45, 1.72, 0]} s={0.92} face="#e3c39c" />
-      <Tag show={stage === 0} p={[-3.45, 2.95, 0]} tone="slate">Cừu A · mặt trắng (cho nhân)</Tag>
+      <Tag show={t < 0.55} p={[-3.45, 2.95, 0]} tone="slate">Cừu A · mặt trắng (cho nhân)</Tag>
       <Sheep p={[-3.45, -1.38, 0]} s={0.92} face="#2b2b30" />
-      <Tag show={stage === 0} p={[-3.45, -0.22, 0]} tone="slate">Cừu B · mặt đen (cho trứng)</Tag>
+      <Tag show={t < 0.55} p={[-3.45, -0.22, 0]} tone="slate">Cừu B · mặt đen (cho trứng)</Tag>
       <Part id="donor">
         <Bob amp={0.05} speed={1.2}><BigCell p={[-1.15, 1.55, 0]} r={0.52} c="#d98ca6" nc="#6d4fa1" /></Bob>
       </Part>
@@ -184,31 +194,43 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
       </Part>
       <Arrow a={[-0.55, 1.3, 0]} b={[0.28, 0.42, 0]} c="#a888d9" r={0.05} />
       <Arrow a={[-0.5, -1.25, 0]} b={[0.28, -0.35, 0]} c="#d9b96a" r={0.05} />
+      {/* Nhân tế bào tuyến vú chuyển vào trứng/phôi theo t */}
+      <Damp exact to={nucPos} s={smootherstep(clamp01(t / 0.12)) * (1 - smootherstep(clamp01((t - 0.48) / 0.15)))}>
+        <OrgBall r={0.2} c="#6d4fa1" amp={0.06} rough={0.55} />
+        <Ball p={[0.05, 0.05, 0.14]} r={0.07} c="#8d6fc4" />
+      </Damp>
       <Part id="embryo">
-        <group position={[0.78, 0.05, 0]}>
+        <Damp exact to={[0.78, 0.05, 0]} s={0.72 + 0.38 * smootherstep(clamp01((t - 0.4) / 0.35))}>
           <OrgBall r={0.56} c="#f2d5ae" o={0.35} amp={0.04} rough={0.35} />
           {([[0, 0.2, 0.1], [0.2, -0.12, 0.12], [-0.2, -0.12, 0.1], [0.02, 0.02, 0.3], [-0.05, -0.28, -0.08], [0.24, 0.22, -0.12]] as V3[]).map((q, i) => (
             <OrgBall key={i} p={q} r={0.21} c={i % 2 ? '#d98a4a' : '#e09a58'} amp={0.07} rough={0.6} />
           ))}
-        </group>
+        </Damp>
       </Part>
       <Arrow a={[1.45, 0.05, 0]} b={[2.05, -0.55, 0]} c="#d98a4a" r={0.05} />
       <Sheep p={[3.15, -1.38, 0]} s={0.92} face="#2b2b30" c="#e9e0cc" flip />
-      <Tag show={stage === 0} p={[3.15, -0.22, 0]} tone="slate">Cừu C · mặt đen (mang thai hộ)</Tag>
+      <Tag show={t < 0.55} p={[3.15, -0.22, 0]} tone="slate">Cừu C · mặt đen (mang thai hộ)</Tag>
       <Arrow a={[3.3, -0.35, 0]} b={[3.35, 0.55, 0]} c="#a8b8a0" r={0.05} />
       <Part id="clone">
-        <Bob amp={0.04} speed={1.3}><Sheep p={[3.25, 1.62, 0]} s={0.85} face="#e3c39c" flip /></Bob>
+        <Damp exact to={[3.25, 1.62, 0]} s={0.5 + 0.5 * smootherstep(clamp01((t - 0.3) / 0.45))}>
+          <Bob amp={0.04} speed={1.3}><Sheep p={[0, 0, 0]} s={0.85} face="#e3c39c" flip /></Bob>
+        </Damp>
       </Part>
     </Damp>
 
     {/* Tế bào gốc → 4 loại tế bào lớn */}
-    <Damp s={stage === 1 ? 1 : 0}>
-      <Part id="stem">
-        <Bob amp={0.07} speed={1.2}><BigCell p={[0, 0, 0]} r={0.95} c="#5d9ab8" nc="#2f5f7d" /></Bob>
-      </Part>
-      {([[-2.9, 1.75, 0], [2.9, 1.75, 0], [-2.9, -1.75, 0], [2.9, -1.75, 0]] as V3[]).map((q, i) => (
-        <Arrow key={i} a={[q[0] * 0.34, q[1] * 0.34, 0]} b={[q[0] * 0.68, q[1] * 0.68, 0]} c="#7db8cc" r={0.05} />
-      ))}
+    <>
+      <Damp exact s={wStem}>
+        <Part id="stem">
+          <Bob amp={0.07} speed={1.2}><BigCell p={[0, 0, 0]} r={0.95} c="#5d9ab8" nc="#2f5f7d" /></Bob>
+        </Part>
+      </Damp>
+      <Damp exact s={wStem}>
+        {([[-2.9, 1.75, 0], [2.9, 1.75, 0], [-2.9, -1.75, 0], [2.9, -1.75, 0]] as V3[]).map((q, i) => (
+          <Arrow key={i} a={[q[0] * 0.34, q[1] * 0.34, 0]} b={[q[0] * 0.68, q[1] * 0.68, 0]} c="#7db8cc" r={0.05} />
+        ))}
+      </Damp>
+      <Damp exact s={diffW(0)}>
       <Part id="neuron">
         <group position={[-3.35, 1.95, 0]}>
           <OrgBall r={0.42} c="#8a7ab8" amp={0.07} rough={0.6} />
@@ -225,6 +247,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           ))}
         </group>
       </Part>
+      </Damp>
+      <Damp exact s={diffW(1)}>
       <Part id="blood">
         <group position={[3.3, 1.95, 0]}>
           {([[0, 0.15, 0, 0.4], [0.62, -0.28, 0.15, 1.1], [-0.55, -0.42, -0.1, -0.5], [0.15, 0.62, -0.15, 0.9]] as [number, number, number, number][]).map(([x, y, z, rot], i) => (
@@ -236,6 +260,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           <OrgBall p={[-0.15, -0.75, 0.2]} r={0.22} c="#e8e2d4" amp={0.07} rough={0.7} />
         </group>
       </Part>
+      </Damp>
+      <Damp exact s={diffW(2)}>
       <Part id="muscle">
         <group position={[-3.3, -1.95, 0]}>
           {[-0.34, 0, 0.34].map((y, i) => (
@@ -255,6 +281,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           ))}
         </group>
       </Part>
+      </Damp>
+      <Damp exact s={diffW(3)}>
       <Part id="pancreas">
         <group position={[3.3, -1.95, 0]}>
           {([[0, 0.1, 0], [0.45, 0.32, 0.1], [-0.42, 0.35, 0.08], [0.1, -0.38, 0.15], [-0.38, -0.3, -0.05], [0.5, -0.25, -0.08], [0.02, 0.55, -0.12]] as V3[]).map((q, i) => (
@@ -263,33 +291,36 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           <Tube pts={[[-0.8, -0.65, 0], [-0.3, -0.5, 0.1], [0.25, -0.62, 0.05], [0.8, -0.5, 0]]} r={0.07} c="#c9973f" seg={48} />
         </group>
       </Part>
-    </Damp>
+      </Damp>
+    </>
 
     {/* Nuôi cấy mô: đĩa mẩu lá → đĩa mô sẹo → lọ cây con */}
-    <Damp s={stage === 2 ? 1 : 0}>
+    <>
       <Part id="medium">
-        <Petri p={[-3.15, -1.05, 0]} r={1.3} />
-        <Petri p={[0, -1.05, 0]} r={1.3} />
+        <Damp exact to={[-3.15, -1.05, 0]} s={wExplant}><Petri p={[0, 0, 0]} r={1.3} /></Damp>
+        <Damp exact to={[0, -1.05, 0]} s={wCallus}><Petri p={[0, 0, 0]} r={1.3} /></Damp>
       </Part>
       <Part id="explant">
-        <Leaf p={[-3.5, -0.7, 0.28]} s={1.25} rot={[0.25, 0.5, 0.12]} />
-        <Leaf p={[-2.75, -0.66, -0.3]} s={1.0} rot={[-0.15, -0.8, -0.08]} c="#4d8f4a" />
-        <Leaf p={[-3.05, -0.6, 0.55]} s={0.68} rot={[0.4, 1.5, 0.25]} c="#35703a" />
-        <OrgBall p={[-3.7, -0.78, -0.42]} r={0.15} c="#8fbc72" s={[1.35, 0.5, 1]} amp={0.07} />
-        <OrgBall p={[-2.55, -0.76, 0.42]} r={0.12} c="#a9c98a" s={[1.25, 0.5, 1]} amp={0.07} />
+        <Damp exact to={[-3.15, -0.8, 0]} s={wExplant}>
+          <Leaf p={[-0.35, 0.1, 0.28]} s={1.25} rot={[0.25, 0.5, 0.12]} />
+          <Leaf p={[0.4, 0.14, -0.3]} s={1.0} rot={[-0.15, -0.8, -0.08]} c="#4d8f4a" />
+          <Leaf p={[0.1, 0.2, 0.55]} s={0.68} rot={[0.4, 1.5, 0.25]} c="#35703a" />
+          <OrgBall p={[-0.55, 0.02, -0.42]} r={0.15} c="#8fbc72" s={[1.35, 0.5, 1]} amp={0.07} />
+          <OrgBall p={[0.6, 0.04, 0.42]} r={0.12} c="#a9c98a" s={[1.25, 0.5, 1]} amp={0.07} />
+        </Damp>
       </Part>
       <Part id="callus">
-        <group position={[0, -0.95, 0]}>
+        <Damp exact to={[0, -0.95, 0]} s={wCallus}>
           {([[0, 0.22, 0.1, 0.42], [0.48, 0.12, 0.22, 0.34], [-0.46, 0.12, -0.14, 0.35], [0.18, 0.55, -0.2, 0.36], [-0.26, 0.5, 0.26, 0.33], [0.62, 0.02, -0.3, 0.28], [-0.64, 0.02, 0.24, 0.29], [0.04, 0.82, 0.04, 0.34], [0.4, 0.42, 0.38, 0.27], [-0.42, 0.4, -0.38, 0.26]] as [number, number, number, number][]).map(([x, y, z, r], i) => (
             <OrgBall key={i} p={[x, y, z]} r={r} c={i % 2 ? '#d9e2a8' : '#c9d68f'} amp={0.13} rough={0.92} />
           ))}
           {([[0.3, 0.62, 0.3], [-0.35, 0.68, 0.18], [0.62, 0.38, 0.05], [-0.62, 0.34, -0.05], [0.05, 1.02, 0.18], [0.45, 0.18, 0.45], [-0.5, 0.16, 0.4]] as V3[]).map((q, i) => (
             <OrgBall key={`s${i}`} p={q} r={0.17} c={i % 2 ? '#e6edba' : '#d3de9e'} amp={0.14} rough={0.92} />
           ))}
-        </group>
+        </Damp>
       </Part>
       <Part id="plantlet">
-        <group position={[3.2, -1.55, 0]}>
+        <Damp exact to={[3.2, -1.55, 0]} s={wPlant}>
           {/* Lọ thủy tinh + dung dịch + miệng lọ */}
           <mesh position={[0, 0.75, 0]}>
             <capsuleGeometry args={[0.78, 0.85, 20, 44]} />
@@ -322,30 +353,31 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           <Leaf p={[0.38, 2.12, -0.05]} s={0.9} rot={[-0.9, -0.15, 0.7]} c="#3e7d3a" />
           <Leaf p={[-0.3, 2.42, 0]} s={0.78} rot={[-0.9, 0.1, 2.45]} c="#5da34a" />
           <OrgBall p={[0, 2.62, 0]} r={0.09} c="#8fbc72" s={[0.8, 1.35, 0.8]} amp={0.06} />
-        </group>
+        </Damp>
       </Part>
-      <Arrow a={[-1.65, -0.35, 0]} b={[-0.95, -0.35, 0]} c="#7db87a" r={0.055} />
-      <Arrow a={[1.05, -0.35, 0]} b={[1.95, -0.35, 0]} c="#7db87a" r={0.055} />
-      <Tag show={stage === 2} p={[-3.15, 0.55, 0]} tone="emerald">1 · Mẫu mô lá</Tag>
-      <Tag show={stage === 2} p={[0, 0.75, 0]} tone="slate">2 · Mô sẹo (callus)</Tag>
-      <Tag show={stage === 2} p={[3.2, 2.15, 0]} tone="emerald">3 · Cây con trong lọ</Tag>
-    </Damp>
+      <Damp exact s={wCallus}><Arrow a={[-1.65, -0.35, 0]} b={[-0.95, -0.35, 0]} c="#7db87a" r={0.055} /></Damp>
+      <Damp exact s={wPlant}><Arrow a={[1.05, -0.35, 0]} b={[1.95, -0.35, 0]} c="#7db87a" r={0.055} /></Damp>
+      <Tag show={t > 1.35} p={[-3.15, 0.55, 0]} tone="emerald">1 · Mẫu mô lá</Tag>
+      <Tag show={t > 1.6} p={[0, 0.75, 0]} tone="slate">2 · Mô sẹo (callus)</Tag>
+      <Tag show={t > 1.82} p={[3.2, 2.15, 0]} tone="emerald">3 · Cây con trong lọ</Tag>
+    </>
 
     <Label id="donor" p={[-1.15, 2.45, 0]} anchor={[-1.15, 2.05, 0.2]} onlySelected />
     <Label id="egg" p={[-1.15, -2.45, 0]} anchor={[-1.15, -2.0, 0.2]} onlySelected />
     <Label id="embryo" p={[0.78, 1.15, 0]} anchor={[0.78, 0.6, 0.2]} onlySelected />
-    <Label id="clone" p={[3.25, 3.0, 0]} anchor={[3.0, 2.35, 0.2]} />
-    <Label id="stem" p={[0, 1.45, 0]} anchor={[0, 0.95, 0.2]} />
-    <Label id="neuron" p={[-3.35, 3.15, 0]} anchor={[-3.35, 2.4, 0.2]} />
-    <Label id="blood" p={[3.3, 3.15, 0]} anchor={[3.3, 2.45, 0.2]} />
-    <Label id="muscle" p={[-3.3, -3.05, 0]} anchor={[-3.3, -2.4, 0.2]} />
-    <Label id="pancreas" p={[3.3, -3.05, 0]} anchor={[3.3, -2.45, 0.2]} />
+    <Label id="clone" p={kfV3(t, [[3.25, 3.0, 0], [1.8, 3.2, 0]])} anchor={kfV3(t, [[3.0, 2.35, 0.2], [1.7, 2.6, 0.2]])} />
+    <Label id="stem" p={kfV3(t, [[0, 1.0, 0], [0, 1.45, 0], [0, 1.0, 0]])} anchor={kfV3(t, [[0, 0.6, 0.2], [0, 0.95, 0.2], [0, 0.6, 0.2]])} />
+    <Label id="neuron" p={kfV3(t, [[-2.2, 2.2, 0], [-3.35, 3.15, 0], [-2.4, 2.3, 0]])} anchor={kfV3(t, [[-2.0, 1.7, 0.2], [-3.35, 2.4, 0.2], [-2.2, 1.8, 0.2]])} />
+    <Label id="blood" p={kfV3(t, [[2.2, 2.2, 0], [3.3, 3.15, 0], [2.4, 2.3, 0]])} anchor={kfV3(t, [[2.0, 1.7, 0.2], [3.3, 2.45, 0.2], [2.2, 1.8, 0.2]])} />
+    <Label id="muscle" p={kfV3(t, [[-2.2, -2.2, 0], [-3.3, -3.05, 0], [-2.4, -2.3, 0]])} anchor={kfV3(t, [[-2.0, -1.7, 0.2], [-3.3, -2.4, 0.2], [-2.2, -1.8, 0.2]])} />
+    <Label id="pancreas" p={kfV3(t, [[2.2, -2.2, 0], [3.3, -3.05, 0], [2.4, -2.3, 0]])} anchor={kfV3(t, [[2.0, -1.7, 0.2], [3.3, -2.45, 0.2], [2.2, -1.8, 0.2]])} />
     <Label id="explant" p={[-3.15, -2.35, 0]} anchor={[-3.2, -1.15, 0.3]} onlySelected />
     <Label id="callus" p={[0, -2.35, 0]} anchor={[0, -1.2, 0.3]} onlySelected />
     <Label id="plantlet" p={[3.2, -2.35, 0]} anchor={[3.2, -1.35, 0.3]} onlySelected />
     <Label id="medium" p={[-1.55, -2.35, 0]} anchor={[-1.9, -1.25, 0.3]} onlySelected />
   </group>
-);
+  );
+};
 
 const def: ModelDef = {
   id: 'm19_cell_technology',
@@ -360,6 +392,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0, 0.55, 10.6],
+  timeline: true,
   theme: 'daylight',
   autoRotate: false,
   stageInterval: 5000,
