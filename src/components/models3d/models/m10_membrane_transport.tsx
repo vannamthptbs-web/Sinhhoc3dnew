@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Caps, Bob } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Caps, Bob, Damp, stageWeight } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -290,11 +290,13 @@ const AtpSplit: React.FC<{ x: number; z: number }> = ({ x, z }) => {
   );
 };
 
-const Scene: ModelDef['Scene'] = ({ stage }) => {
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const outside = useMemo(() => Array.from({ length: 18 }, (_, i) => [-3.7 + (i % 6) * 0.3, 1.45 + Math.floor(i / 6) * 0.34, -0.75 + (i % 3) * 0.62] as V3), []);
   const naOut = useMemo(() => Array.from({ length: 9 }, (_, i) => [2.85 + (i % 3) * 0.42, 1.5 + Math.floor(i / 3) * 0.34, -0.55 + (i % 3) * 0.55] as V3), []);
   const kIn = useMemo(() => Array.from({ length: 9 }, (_, i) => [2.85 + (i % 3) * 0.42, -1.5 - Math.floor(i / 3) * 0.34, -0.55 + (i % 3) * 0.55] as V3), []);
   const [chX, chZ] = PROT.channel, [aqX, aqZ] = PROT.aqua, [caX, caZ] = PROT.carrier, [puX, puZ] = PROT.pump, [gpX, gpZ] = PROT.glyco;
+  // Nhóm theo mốc: scale theo stageWeight quanh tâm nhóm (bù to=c*(1-w)), màng giữ xuyên suốt
+  const about = (c: V3, i: number) => { const w = stageWeight(t, i); return { s: w, to: [c[0] * (1 - w), c[1] * (1 - w), c[2] * (1 - w)] as V3 }; };
 
   return (
     <group rotation={[0.2, 0, 0]}>
@@ -324,36 +326,38 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
 
       {/* Khuếch tán đơn giản: cao (ngoài, nhiều) → thấp (trong, ít) */}
       <Part id="simple">
+       <Damp exact {...about([-3, 0, 0], 1)}>
         {outside.map((p, i) => <Ball key={i} p={p} r={0.095} c="#c44a5e" seg={18} />)}
         {[[-3.2, -1.7, 0.3], [-2.65, -2.0, -0.3]].map((p, i) => <Ball key={`in${i}`} p={p as V3} r={0.095} c="#c44a5e" seg={18} />)}
         <Flow path={[[-3.05, 1.9, 0.1], [-3.1, 0.5, 0.15], [-3.0, -0.5, 0.1], [-3.15, -2.0, 0.2]]} n={6} c="#c44a5e" r={0.1} speed={0.4} />
         <Flow path={[[-3.35, 2.05, -0.45], [-3.3, 0.4, -0.35], [-3.4, -0.6, -0.45], [-3.3, -2.1, -0.35]]} n={5} c="#a83a4c" r={0.1} speed={0.36} offset={0.3} />
         <Flow path={[[-2.55, 1.95, 0.55], [-2.5, 0.4, 0.55], [-2.6, -0.6, 0.55], [-2.5, -2.0, 0.55]]} n={5} c="#c44a5e" r={0.1} speed={0.46} offset={0.6} />
+       </Damp>
       </Part>
       {/* Khuếch tán tăng cường qua kênh / aquaporin / protein mang */}
       <Part id="ions">
+       <Damp exact {...about([-0.6, 0, 1], 2)}>
         <Flow path={[[chX, 2.05, chZ + 0.55], [chX, 0.8, chZ + 0.55], [chX, -0.8, chZ + 0.55], [chX, -2.05, chZ + 0.55]]} n={6} c="#c45a8c" r={0.105} speed={0.42} />
         <Flow path={[[aqX, 2.05, aqZ + 0.55], [aqX, 0.8, aqZ + 0.55], [aqX, -0.8, aqZ + 0.55], [aqX, -2.05, aqZ + 0.55]]} n={9} c="#2f7fbf" r={0.075} speed={0.75} />
         <Flow path={[[caX, 2.05, caZ + 0.42], [caX, 0.35, caZ + 0.42], [caX, -0.35, caZ + 0.42], [caX, -2.05, caZ + 0.42]]} n={3} c="#e8c85a" r={0.09} speed={0.24} />
+       </Damp>
       </Part>
 
       {/* Bơm: kho Na⁺ ngoài nhiều, K⁺ trong nhiều; dòng 3 Na⁺ ra / 2 K⁺ vào */}
-      <group visible={stage === 3}>
+      <Damp exact {...about([2.6, 0, 0.7], 3)}>
         {naOut.map((p, i) => <Ball key={`na${i}`} p={p} r={0.08} c="#d97a3f" seg={16} />)}
         {kIn.map((p, i) => <Ball key={`k${i}`} p={p} r={0.08} c="#8d6fc4" seg={16} />)}
         {[[1.15, -1.7, -0.3], [1.5, -2.0, 0.2]].map((p, i) => <Ball key={`naIn${i}`} p={p as V3} r={0.08} c="#d97a3f" seg={16} />)}
         {[[3.0, 2.35, 0.2]].map((p, i) => <Ball key={`kOut${i}`} p={p as V3} r={0.08} c="#8d6fc4" seg={16} />)}
-      </group>
-      {stage === 3 && (
         <group>
           <Flow path={[[puX - 0.36, -2.05, puZ + 0.98], [puX - 0.36, -0.6, puZ + 0.98], [puX - 0.36, 0.6, puZ + 0.98], [puX - 0.36, 2.05, puZ + 0.98]]} n={3} c="#d97a3f" r={0.115} speed={0.3} />
           <Flow path={[[puX + 0.38, 2.05, puZ + 0.98], [puX + 0.38, 0.6, puZ + 0.98], [puX + 0.38, -0.6, puZ + 0.98], [puX + 0.38, -2.05, puZ + 0.98]]} n={2} c="#8d6fc4" r={0.115} speed={0.3} offset={0.25} />
         </group>
-      )}
-      <Part id="atp"><group scale={1.45} position={[puX - 1.55, -1.5, puZ + 0.75]}><AtpSplit x={0} z={0} /></group></Part>
+      </Damp>
+      <Part id="atp"><Damp exact {...about([0.5, -1.5, 1.2], 3)}><group scale={1.45} position={[puX - 1.55, -1.5, puZ + 0.75]}><AtpSplit x={0} z={0} /></group></Damp></Part>
 
-      <Part id="endo"><Endocytosis x={-2.62} /></Part>
-      <Part id="exo"><Exocytosis x={3.2} /></Part>
+      <Part id="endo"><Damp exact {...about([-2.62, 0, 1.32], 4)}><Endocytosis x={-2.62} /></Damp></Part>
+      <Part id="exo"><Damp exact {...about([3.2, 0, 1.32], 4)}><Exocytosis x={3.2} /></Damp></Part>
 
       <Tag p={[3.75, 2.15, 0]} tone="sky">Ngoài tế bào · outside</Tag>
       <Tag p={[-3.85, -2.3, 0]} tone="slate">Tế bào chất · cytoplasm</Tag>
@@ -399,7 +403,8 @@ const def: ModelDef = {
   Scene,
   camera: [0, 2.2, 8.8],
   autoRotate: false,
-  stageInterval: 5000,
+  timeline: true,
+  transitionSec: 4,
   theme: 'daylight',
 };
 export default def;

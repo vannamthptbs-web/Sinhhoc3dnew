@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Rod, Damp, Bob, Tag, Spin } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Damp, Bob, Tag, Spin, kf, kfV3, stageWeight } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -69,13 +69,13 @@ const Phosphate: React.FC = () => (
 );
 
 /** Tia năng lượng khi Pi tách: tia vàng toả + hạt bay */
-const EnergyBurst: React.FC<{ p: V3 }> = ({ p }) => {
+const EnergyBurst: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (ref.current) {
       const k = 0.85 + Math.sin(t * 5) * 0.18;
-      ref.current.scale.setScalar(k);
+      ref.current.scale.setScalar(k * s);
     }
   });
   return (
@@ -98,11 +98,25 @@ const EnergyBurst: React.FC<{ p: V3 }> = ({ p }) => {
   );
 };
 
-const Scene: ModelDef['Scene'] = ({ stage }) => {
-  const split = stage === 1;
-  const atpOn = stage <= 1;
-  const enzOn = stage >= 2;
-  const subTo: V3 = stage === 2 ? [2.85, 0.2, 0.55] : [0.62, 0, 1.12];
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
+  // Timeline: ATP trượt trái thu nhỏ <-> enzyme trượt vào; Pi tách dần; cơ chất vào hốc;
+  // hàm khớp cảm ứng khép dần; sản phẩm lớn dần rời hốc trong khi cơ chất thu nhỏ (giữ danh tính)
+  const atpTo = kfV3(t, [[-0.55, 0.1, 0], [-0.55, 0.1, 0], [-3.6, 0.1, 0], [-3.6, 0.1, 0], [-3.6, 0.1, 0]]);
+  const atpS = kf(t, [1.12, 1.12, 0, 0, 0]);
+  const enzTo = kfV3(t, [[3.4, 0, 0], [3.4, 0, 0], [-0.35, 0, 0], [-0.35, 0, 0], [-0.35, 0, 0]]);
+  const enzS = kf(t, [0, 0, 1.08, 1.08, 1.08]);
+  const piTo = kfV3(t, [P_POS[2], [3.75, 0.95, 0], [3.75, 0.95, 0], [3.75, 0.95, 0], [3.75, 0.95, 0]]);
+  const subTo = kfV3(t, [[2.85, 0.2, 0.55], [2.85, 0.2, 0.55], [2.85, 0.2, 0.55], [0.62, 0, 1.12], [0.62, 0, 1.12]]);
+  const subS = kf(t, [1, 1, 1, 0.92, 0]);
+  const jawY = kf(t, [1.05, 1.05, 1.05, 0.68, 1.05]);
+  const jawRot = kf(t, [0.08, 0.08, 0.08, 0.34, 0.08]);
+  const prodS = kf(t, [0, 0, 0, 0, 1]);
+  const prod1To = kfV3(t, [[0.62, 0.19, 1.12], [0.62, 0.19, 1.12], [0.62, 0.19, 1.12], [0.62, 0.19, 1.12], [2.55, 0.95, 0.55]]);
+  const prod2To = kfV3(t, [[0.62, -0.19, 1.12], [0.62, -0.19, 1.12], [0.62, -0.19, 1.12], [0.62, -0.19, 1.12], [2.7, -0.95, 0.55]]);
+  // Nhãn bám theo cấu trúc khi ATP/enzyme trượt (delta so với vị trí mốc)
+  const atpD: V3 = [atpTo[0] + 0.55, atpTo[1] - 0.1, 0];
+  const enzD: V3 = [enzTo[0] + 0.35, enzTo[1], 0];
+  const off = (b: V3, d: V3): V3 => [b[0] + d[0], b[1] + d[1], b[2]];
   // Adenine: vòng 6 (trái) + vòng 5 (phải) dính nhau; ribose vòng 5
   const ade6 = ringAtoms(-2.15, 0.15, 0.52, 6, Math.PI / 6);
   const ade5 = ringAtoms(-1.42, 0.42, 0.38, 5, Math.PI / 2 + 0.5);
@@ -111,7 +125,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
   return (
     <group>
       {/* ---------- ATP ---------- */}
-      <Damp s={atpOn ? 1.12 : 0} to={[-0.55, 0.1, 0]}>
+      <Damp exact s={atpS} to={atpTo}>
         <Part id="adenine">
           <AtomRing atoms={ade6} cAtom="#5a6fc4" cAlt="#42539e" cBond="#7a8ad4" />
           <AtomRing atoms={ade5} cAtom="#7a6fc4" cAlt="#5a4fae" cBond="#9c8fd4" rAtom={0.155} />
@@ -133,26 +147,26 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         <Rod a={[0.42, 0.02, 0]} b={[0.74, 0.12, 0]} r={0.055} c="#8a8f98" />
         <Part id="phosphate">
           {P_POS.map((p, i) => (
-            <Damp key={i} to={split && i === 2 ? [3.75, 0.95, 0] : p}>
+            <Damp key={i} exact to={i === 2 ? piTo : p}>
               <Phosphate />
             </Damp>
           ))}
         </Part>
         <Part id="hebond">
           <Rod a={[1.2, 0.1, 0]} b={[1.55, -0.06, 0]} r={0.085} c="#e8c85a" />
-          <Damp s={split ? 0 : 1}>
+          <Damp exact s={kf(t, [1, 0, 0, 0, 0])} to={[2.2 * (1 - kf(t, [1, 0, 0, 0, 0])), 0, 0]}>
             <Bob amp={0.025} speed={6}>
               <Rod a={[2.03, -0.06, 0]} b={[2.38, 0.1, 0]} r={0.085} c="#e8c85a" />
             </Bob>
           </Damp>
         </Part>
         <Part id="energy">
-          <EnergyBurst p={[3.05, 0.55, 0.2]} />
+          <EnergyBurst p={[3.05, 0.55, 0.2]} s={stageWeight(t, 1)} />
         </Part>
       </Damp>
 
       {/* ---------- Enzyme: khối mềm vân, hốc lõm rõ, hàm khớp cảm ứng ---------- */}
-      <Damp s={enzOn ? 1.08 : 0} to={[-0.35, 0, 0]}>
+      <Damp exact s={enzS} to={enzTo}>
         <Part id="enzyme">
           <Ball p={[-0.55, 0, 0]} r={1.32} c="#27798c" s={[1, 1.08, 0.92]} seg={56} />
           <Ball p={[-1.25, 0.85, -0.3]} r={0.62} c="#27798c" seg={44} />
@@ -161,10 +175,10 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           <Ball p={[-0.3, -1.2, -0.3]} r={0.52} c="#27798c" seg={44} />
           <Ball p={[-1.55, 0.05, 0.35]} r={0.5} c="#3fa3b8" seg={40} />
           {/* Hai hàm quanh hốc: mở khi chờ/nhả, khép ôm cơ chất khi xúc tác */}
-          <Damp to={stage === 3 ? [0.62, 0.68, 0.6] : [0.62, 1.05, 0.6]} rot={[0, 0, stage === 3 ? -0.34 : -0.08]}>
+          <Damp exact to={[0.62, jawY, 0.6]} rot={[0, 0, -jawRot]}>
             <Ball r={0.58} c="#3fa3b8" s={[1.35, 0.72, 0.95]} seg={44} />
           </Damp>
-          <Damp to={stage === 3 ? [0.62, -0.68, 0.6] : [0.62, -1.05, 0.6]} rot={[0, 0, stage === 3 ? 0.34 : 0.08]}>
+          <Damp exact to={[0.62, -jawY, 0.6]} rot={[0, 0, jawRot]}>
             <Ball r={0.58} c="#3fa3b8" s={[1.35, 0.72, 0.95]} seg={44} />
           </Damp>
         </Part>
@@ -187,8 +201,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           <Ball p={[0.34, 0, 0.9]} r={0.14} c="#a83a6e" s={[0.8, 1, 0.45]} seg={24} />
         </Part>
         <Part id="substrate">
-          <Damp to={subTo} s={stage === 3 ? 0.92 : 1}>
-            <Bob amp={stage === 2 ? 0.09 : 0}>
+          <Damp exact to={subTo} s={subS}>
+            <Bob amp={0.09 * stageWeight(t, 2)}>
               <Ball p={[0, 0.19, 0]} r={0.3} c="#e0a08e" s={[1, 0.72, 1]} seg={40} />
               <Ball p={[0, -0.19, 0]} r={0.3} c="#d98a7a" s={[1, 0.72, 1]} seg={40} />
               <Ball p={[0.14, 0, 0.14]} r={0.17} c="#eec0b2" seg={28} />
@@ -197,11 +211,11 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           </Damp>
         </Part>
         <Part id="products">
-          <Damp to={stage === 4 ? [2.55, 0.95, 0.55] : [0.62, 0.19, 1.12]}>
+          <Damp exact to={prod1To} s={prodS}>
             <Ball r={0.3} c="#d98ab0" s={[1, 0.72, 1]} seg={40} />
             <Ball p={[0.18, 0.14, 0.08]} r={0.17} c="#e8a8c4" seg={28} />
           </Damp>
-          <Damp to={stage === 4 ? [2.7, -0.95, 0.55] : [0.62, -0.19, 1.12]}>
+          <Damp exact to={prod2To} s={prodS}>
             <Ball r={0.3} c="#c46a96" s={[1, 0.72, 1]} seg={40} />
             <Ball p={[-0.17, -0.12, 0.08]} r={0.17} c="#d98ab0" seg={28} />
           </Damp>
@@ -216,15 +230,15 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Tag show={stage === 4} p={[0.35, -2.15, 0]} tone="sky">(3) Hai sản phẩm tách khỏi enzyme</Tag>
 
       {/* Nhãn chính thoáng; liên kết giàu năng lượng onlySelected */}
-      <Label id="adenine" p={[-3.15, 1.75, 0]} anchor={[-2.75, 1.05, 0.2]} />
-      <Label id="ribose" p={[-1.7, -1.6, 0]} anchor={[-1.25, -0.85, 0.2]} />
-      <Label id="phosphate" p={[0.75, 1.35, 0]} anchor={[0.55, 0.65, 0.2]} />
-      <Label id="hebond" p={[0.85, -1.15, 0.2]} anchor={[0.7, -0.15, 0.2]} onlySelected />
-      <Label id="energy" p={[2.75, 1.85, 0]} anchor={[2.55, 0.95, 0.2]} />
-      <Label id="enzyme" p={[-1.6, 2.0, 0]} anchor={[-1.35, 1.25, 0.2]} />
-      <Label id="active_site" p={[0.45, 1.9, 0.6]} anchor={[0.3, 1.05, 0.9]} />
-      <Label id="substrate" p={stage === 2 ? [2.9, 1.35, 0] : [1.95, -0.95, 0.6]} anchor={stage === 2 ? [2.75, 0.65, 0.5] : [0.95, -0.3, 0.95]} />
-      <Label id="products" p={[3.7, 0, 0]} anchor={[3.15, 0.45, 0.5]} />
+      <Label id="adenine" p={off([-3.15, 1.75, 0], atpD)} anchor={off([-2.75, 1.05, 0.2], atpD)} />
+      <Label id="ribose" p={off([-1.7, -1.6, 0], atpD)} anchor={off([-1.25, -0.85, 0.2], atpD)} />
+      <Label id="phosphate" p={off([0.75, 1.35, 0], atpD)} anchor={off([0.55, 0.65, 0.2], atpD)} />
+      <Label id="hebond" p={off([0.85, -1.15, 0.2], atpD)} anchor={off([0.7, -0.15, 0.2], atpD)} onlySelected />
+      <Label id="energy" p={off([2.75, 1.85, 0], atpD)} anchor={off([2.55, 0.95, 0.2], atpD)} />
+      <Label id="enzyme" p={off([-1.6, 2.0, 0], enzD)} anchor={off([-1.35, 1.25, 0.2], enzD)} />
+      <Label id="active_site" p={off([0.45, 1.9, 0.6], enzD)} anchor={off([0.3, 1.05, 0.9], enzD)} />
+      <Label id="substrate" p={kfV3(t, [[2.9, 1.35, 0], [2.9, 1.35, 0], [2.9, 1.35, 0], [1.95, -0.95, 0.6], [1.95, -0.95, 0.6]])} anchor={kfV3(t, [[2.75, 0.65, 0.5], [2.75, 0.65, 0.5], [2.75, 0.65, 0.5], [0.95, -0.3, 0.95], [0.95, -0.3, 0.95]])} />
+      <Label id="products" p={[enzTo[0] + prod1To[0] * enzS + 1.35, 0.15, 0]} anchor={[enzTo[0] + prod1To[0] * enzS + 0.3, prod1To[1] * enzS + 0.2, 0.5]} />
     </group>
   );
 };
@@ -245,6 +259,8 @@ const def: ModelDef = {
   Scene,
   camera: [0.2, 0.5, 7.8],
   autoRotate: false,
+  timeline: true,
+  transitionSec: 4,
   theme: 'daylight',
 };
 export default def;

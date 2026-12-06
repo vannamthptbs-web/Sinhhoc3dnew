@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Flow, Tag, Bob, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Flow, Tag, Bob, organic, kf, kfV3, clamp01, lerp, stageWeight, smootherstep } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -124,13 +124,13 @@ const Bilayer: React.FC = () => {
 };
 
 /** Cụm protein truyền tin: khối đám mây hữu cơ + bản sao vệ tinh (khuếch đại) */
-const RelayCluster: React.FC<{ p: V3; i: number; on: boolean; c: string }> = ({ p, i, on, c }) => {
+const RelayCluster: React.FC<{ p: V3; i: number; act: number; c: string }> = ({ p, i, act, c }) => {
   const R = 0.34 + i * 0.085;
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!ref.current) return;
     const t = clock.getElapsedTime() * 2.0 - i * 0.7;
-    ref.current.scale.setScalar(on ? 1 + Math.max(0, Math.sin(t)) * 0.13 : 0.86);
+    ref.current.scale.setScalar(lerp(0.86, 1, act) + Math.max(0, Math.sin(t)) * 0.13 * act);
   });
   const sats = useMemo(() => Array.from({ length: i * 2 }, (_, k) => {
     const a = k * 2.4 + i;
@@ -139,13 +139,13 @@ const RelayCluster: React.FC<{ p: V3; i: number; on: boolean; c: string }> = ({ 
   return (
     <group position={p}>
       <group ref={ref}>
-        <OrgBall r={R} c={c} o={on ? 0.96 : 0.55} amp={0.09} />
-        <OrgBall p={[R * 0.78, R * 0.42, 0.05]} r={R * 0.7} c={c} o={on ? 0.96 : 0.55} amp={0.09} />
-        <OrgBall p={[-R * 0.72, R * 0.5, 0.08]} r={R * 0.64} c={c} o={on ? 0.96 : 0.55} amp={0.09} />
-        <OrgBall p={[R * 0.2, -R * 0.72, 0.12]} r={R * 0.6} c={c} o={on ? 0.96 : 0.55} amp={0.09} />
-        {on && <OrgBall r={R + 0.17} c={c} o={0.16} amp={0.05} />}
+        <OrgBall r={R} c={c} o={lerp(0.55, 0.96, act)} amp={0.09} />
+        <OrgBall p={[R * 0.78, R * 0.42, 0.05]} r={R * 0.7} c={c} o={lerp(0.55, 0.96, act)} amp={0.09} />
+        <OrgBall p={[-R * 0.72, R * 0.5, 0.08]} r={R * 0.64} c={c} o={lerp(0.55, 0.96, act)} amp={0.09} />
+        <OrgBall p={[R * 0.2, -R * 0.72, 0.12]} r={R * 0.6} c={c} o={lerp(0.55, 0.96, act)} amp={0.09} />
+        {act > 0.02 && <OrgBall r={R + 0.17} c={c} o={0.16 * act} amp={0.05} />}
       </group>
-      {sats.map((q, k) => <OrgBall key={k} p={q} r={R * 0.3} c={c} o={on ? 0.9 : 0.4} amp={0.1} />)}
+      {sats.map((q, k) => <OrgBall key={k} p={q} r={R * 0.3} c={c} o={lerp(0.4, 0.9, act)} amp={0.1} />)}
     </group>
   );
 };
@@ -154,7 +154,7 @@ const RELAY: V3[] = [[-1.2, 0.05, 0.15], [1.15, -0.35, 0.2], [-0.95, -1.3, 0.2],
 const RELAY_C = ['#5d9a7d', '#5b84ad', '#c9973f', '#b5657d'];
 
 /** Nhân lớn với DNA xoắn kép dày, lỗ nhân, hạch nhân */
-const Nucleus: React.FC<{ active: boolean }> = ({ active }) => {
+const Nucleus: React.FC<{ glow: number }> = ({ glow }) => {
   const dna = useMemo(() => {
     const a: V3[] = [], b: V3[] = [];
     for (let i = 0; i <= 44; i++) {
@@ -184,13 +184,24 @@ const Nucleus: React.FC<{ active: boolean }> = ({ active }) => {
         <Rod key={i} a={q} b={dna.b[i * 3]} r={0.042} c={i % 2 ? '#5b84ad' : '#e0c9a0'} />
       ))}
       <OrgBall p={[0.55, 0.45, 0.3]} r={0.24} c="#5d548a" amp={0.07} />
-      {active && <OrgBall r={1.24} c="#e8b64c" o={0.14} s={[1.28, 1, 0.85]} amp={0.03} />}
+      {glow > 0.02 && <OrgBall r={1.24} c="#e8b64c" o={0.14 * glow} s={[1.28, 1, 0.85]} amp={0.03} />}
     </group>
   );
 };
 
-const Scene: ModelDef['Scene'] = ({ stage }) => {
-  const overview = stage === 0;
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
+  // Timeline: tổng quan trượt lên thu nhỏ <-> tế bào đích trượt lên lớn dần;
+  // tín hiệu bay vào gắn thụ thể (mốc 1->2 ngồi chặt), chuỗi relay sáng lan
+  // từng cụm theo t tới nhân, đáp ứng hiện dần ở mốc 3
+  const sigP = kfV3(t, [[-2.7, 4.5, 0.18], [-0.88, 3.92, 0.18], [-0.88, 3.74, 0.18], [-0.88, 3.74, 0.18]]);
+  const relayAct = (i: number) => clamp01((t - 1.05 - i * 0.17) / 0.4);
+  // Tổng quan mờ/trượt lên trước, tế bào đích lớn dần sau (tránh chồng hình giữa mốc)
+  const ovS = 1 - smootherstep(clamp01(t / 0.85));
+  const ovY = 2.4 * smootherstep(clamp01(t / 0.85));
+  const cellS = smootherstep(clamp01((t - 0.15) / 0.85));
+  const cellY = -2.4 * (1 - cellS);
+  const ovL = (b: V3): V3 => [b[0] * ovS, ovY + b[1] * ovS, b[2]];
+  const cellL = (b: V3): V3 => [b[0] * cellS, cellY + b[1] * cellS, b[2]];
   const granules = useMemo(() => {
     const rnd = seeded(2024);
     return Array.from({ length: 130 }, () => ({
@@ -201,7 +212,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
   return (
     <group>
       {/* ===== Tổng quan: 4 cách truyền tin, tế bào khối thật lớn ===== */}
-      <Damp s={overview ? 1 : 0}>
+      <Damp exact s={ovS} to={[0, ovY, 0]}>
         <group position={[-3.35, 1.62, 0]}>
           <Part id="direct">
             <BigCell p={[-0.94, 0, 0]} r={0.98} />
@@ -279,7 +290,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       </Damp>
 
       {/* ===== Tế bào đích khối thật: màng lớp kép + thụ thể Y + chuỗi truyền tin ===== */}
-      <Damp s={overview ? 0 : 1}>
+      <Damp exact s={cellS} to={[0, cellY, 0]}>
         <Part id="membrane">
           {/* Thân tế bào đích lấp khung phía dưới màng */}
           <OrgBall p={[0, -1.5, -0.75]} r={2.5} c="#a8bfb2" o={0.34} s={[2.0, 1.3, 0.8]} amp={0.035} rough={0.35} />
@@ -317,17 +328,19 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           <Tube pts={[[0.88, 3.28, 0], [1.08, 3.62, 0.05]]} r={0.13} c="#968ec0" seg={24} />
           <OrgBall p={[-0.45, 0.55, 0.1]} r={0.2} c="#5d9a7d" amp={0.08} />
           <OrgBall p={[0.45, 0.55, 0.1]} r={0.2} c="#5d9a7d" amp={0.08} />
-          {stage >= 1 && (
-            <mesh position={[-0.88, 3.45, 0.1]} rotation={[Math.PI / 2.6, 0, 0.4]}>
-              <torusGeometry args={[0.42, 0.045, 12, 40]} />
-              <M c="#e8b64c" e={0.7} r={0.3} />
-            </mesh>
-          )}
+          <group position={[-0.88, 3.45, 0.1]}>
+            <Damp exact s={kf(t, [0, 0.55, 1, 1])}>
+              <mesh rotation={[Math.PI / 2.6, 0, 0.4]}>
+                <torusGeometry args={[0.42, 0.045, 12, 40]} />
+                <M c="#e8b64c" e={0.7} r={0.3} />
+              </mesh>
+            </Damp>
+          </group>
         </Part>
 
         <Part id="signal">
           <Bob amp={0.05} speed={1.4}>
-            <group position={[-0.88, 3.78, 0.18]}>
+            <group position={sigP}>
               <OrgBall r={0.34} c="#d99a5b" amp={0.08} />
               <OrgBall p={[0.32, 0.16, 0.08]} r={0.26} c="#e0aa6e" amp={0.08} />
               <OrgBall p={[-0.3, 0.2, 0]} r={0.24} c="#e8bc85" amp={0.08} />
@@ -348,23 +361,21 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         </Part>
 
         <Part id="relay">
-          {RELAY.map((q, i) => <RelayCluster key={i} p={q} i={i} on={stage >= 2} c={RELAY_C[i]} />)}
+          {RELAY.map((q, i) => <RelayCluster key={i} p={q} i={i} act={relayAct(i)} c={RELAY_C[i]} />)}
           <Tube pts={[[-0.42, 0.55, 0.12], [-0.7, 0.3, 0.18], RELAY[0]]} r={0.07} c="#9dbec9" o={0.9} seg={36} />
           {RELAY.slice(0, -1).map((q, i) => (
             <Tube key={i} pts={[q, [(q[0] + RELAY[i + 1][0]) / 2 + 0.22, (q[1] + RELAY[i + 1][1]) / 2, 0.32], RELAY[i + 1]]} r={0.07} c="#9dbec9" o={0.9} seg={44} />
           ))}
           <Tube pts={[RELAY[3], [1.85, -2.15, 0.3], [2.3, -2.35, 0.35]]} r={0.07} c="#9dbec9" o={0.9} seg={40} />
-          {stage >= 2 && <Flow path={[[0, 0.55, 0.3], ...RELAY, [1.9, -2.2, 0.35], [2.5, -2.4, 0.4]]} n={7} c="#e8b64c" r={0.085} speed={0.3} />}
+          <Damp exact s={kf(t, [0, 0, 1, 1])} to={[0, -0.9 * (1 - kf(t, [0, 0, 1, 1])), 0.25 * (1 - kf(t, [0, 0, 1, 1]))]}><Flow path={[[0, 0.55, 0.3], ...RELAY, [1.9, -2.2, 0.35], [2.5, -2.4, 0.4]]} n={7} c="#e8b64c" r={0.085} speed={0.3} /></Damp>
         </Part>
 
         <Part id="response">
-          <Nucleus active={stage === 3} />
-          {stage === 3 && (
-            <>
-              <Flow path={[[1.6, -2.7, 0.5], [0.6, -3.05, 0.5], [-0.6, -3.2, 0.5]]} n={4} c="#b5657d" r={0.09} speed={0.4} />
-              <Tag show p={[0.35, -3.78, 0]} tone="rose">mRNA → tổng hợp protein</Tag>
-            </>
-          )}
+          <Nucleus glow={stageWeight(t, 3)} />
+          <Damp exact s={stageWeight(t, 3)} to={[0.5 * (1 - stageWeight(t, 3)), -3.0 * (1 - stageWeight(t, 3)), 0.5 * (1 - stageWeight(t, 3))]}>
+            <Flow path={[[1.6, -2.7, 0.5], [0.6, -3.05, 0.5], [-0.6, -3.2, 0.5]]} n={4} c="#b5657d" r={0.09} speed={0.4} />
+          </Damp>
+          <Tag show={stage === 3} p={[0.35, -3.78, 0]} tone="rose">mRNA → tổng hợp protein</Tag>
         </Part>
       </Damp>
 
@@ -372,15 +383,15 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Tag show={stage === 2} p={[-3.55, -3.85, 0]} tone="sky">2. Truyền tín hiệu · khuếch đại dần</Tag>
       <Tag show={stage === 3} p={[-3.55, -3.85, 0]} tone="rose">3. Đáp ứng · Response</Tag>
 
-      <Label id="direct" p={[-3.35, 3.15, 0]} anchor={[-3.35, 2.6, 0.3]} />
-      <Label id="paracrine" p={[2.75, 3.15, 0]} anchor={[2.2, 2.55, 0.3]} />
-      <Label id="endocrine" p={[-2.85, -3.85, 0]} anchor={[-2.85, -2.95, 0.3]} />
-      <Label id="synapse" p={[2.85, -3.85, 0]} anchor={[3.6, -2.6, 0.3]} />
-      <Label id="signal" p={[-2.95, 4.35, 0]} anchor={[-1.15, 3.9, 0.2]} />
-      <Label id="receptor" p={[2.45, 4.05, 0]} anchor={[0.95, 3.45, 0.1]} />
-      <Label id="relay" p={[-3.1, -0.5, 0.2]} anchor={[-1.45, 0.0, 0.2]} />
-      <Label id="response" p={[4.55, -2.42, 0.2]} anchor={[3.95, -2.42, 0.2]} />
-      <Label id="membrane" p={[3.9, 3.0, 0]} anchor={[3.55, 2.3, 0.3]} onlySelected />
+      <Label id="direct" p={ovL([-3.35, 3.15, 0])} anchor={ovL([-3.35, 2.6, 0.3])} />
+      <Label id="paracrine" p={ovL([2.75, 3.15, 0])} anchor={ovL([2.2, 2.55, 0.3])} />
+      <Label id="endocrine" p={ovL([-2.85, -3.85, 0])} anchor={ovL([-2.85, -2.95, 0.3])} />
+      <Label id="synapse" p={ovL([2.85, -3.85, 0])} anchor={ovL([3.6, -2.6, 0.3])} />
+      <Label id="signal" p={cellL([-2.95, 4.35, 0])} anchor={cellL([sigP[0] - 0.27, sigP[1] + 0.12, 0.2])} />
+      <Label id="receptor" p={cellL([2.45, 4.05, 0])} anchor={cellL([0.95, 3.45, 0.1])} />
+      <Label id="relay" p={cellL([-3.1, -0.5, 0.2])} anchor={cellL([-1.45, 0.0, 0.2])} />
+      <Label id="response" p={cellL([4.55, -2.42, 0.2])} anchor={cellL([3.95, -2.42, 0.2])} />
+      <Label id="membrane" p={cellL([3.9, 3.0, 0])} anchor={cellL([3.55, 2.3, 0.3])} onlySelected />
     </group>
   );
 };
@@ -401,5 +412,7 @@ const def: ModelDef = {
   camera: [0, 0.1, 10.6],
   theme: 'daylight',
   autoRotate: false,
+  timeline: true,
+  transitionSec: 4,
 };
 export default def;

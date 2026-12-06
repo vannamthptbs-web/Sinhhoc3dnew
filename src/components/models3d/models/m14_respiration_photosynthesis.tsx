@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Damp, Flow, Tag, Ring, Arrow, Spin, Tube, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Damp, Flow, Tag, Ring, Arrow, Spin, Tube, organic, kf, kfV3, stageWeight } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -122,7 +122,7 @@ const Mol: React.FC<{ kind: 'o2' | 'co2' | 'atp' | 'h2o'; p?: V3; s?: number }> 
     </group>
   );
 
-const Mito: React.FC<{ full: boolean }> = ({ full }) => {
+const Mito: React.FC<{ w: number }> = ({ w }) => {
   const plates = useMemo(() => Array.from({ length: 6 }, (_, i) => ({
     x: -1.55 + i * 0.62,
     y: i % 2 ? -0.16 : 0.16,
@@ -176,8 +176,9 @@ const Mito: React.FC<{ full: boolean }> = ({ full }) => {
         <Tube pts={plates.map(pl => [pl.x, pl.y * 0.5 - 0.74, 0.38] as V3)} r={0.065} c="#a34e1f" seg={72} />
         <Instanced items={synthase} r={0.038} c="#f0e2bc" />
       </Part>
-      {full && (
+      {w > 0.02 && (
         <Part id="matrix">
+        <Damp exact s={w}>
           <mesh scale={[2.15, 0.94, 0.94]} raycast={() => null}>
             <sphereGeometry args={[1, 40, 28]} />
             <M c="#f0c9a0" o={0.13} r={0.5} />
@@ -188,10 +189,12 @@ const Mito: React.FC<{ full: boolean }> = ({ full }) => {
             <Ring R={0.2} r={0.032} c="#7fa8c4" />
             <Ring R={0.2} r={0.02} c="#c98a9b" rot={[0, 0, 0.5]} arc={Math.PI * 1.4} />
           </group>
+        </Damp>
         </Part>
       )}
-      {full && (
+      {w > 0.02 && (
         <Part id="krebs">
+        <Damp exact s={w} to={[0.55 * (1 - w), -0.28 * (1 - w), 1.02 * (1 - w)]}>
           <group position={[0.55, -0.28, 1.02]}>
             <Spin speed={0.85}>
               <Ring R={0.34} r={0.04} c="#c47a3a" />
@@ -204,13 +207,14 @@ const Mito: React.FC<{ full: boolean }> = ({ full }) => {
             <Mol kind="co2" p={[0.55, 0.42, 0.1]} s={0.9} />
             <Mol kind="atp" p={[-0.58, -0.4, 0.1]} s={0.9} />
           </group>
+        </Damp>
         </Part>
       )}
     </group>
   );
 };
 
-const Chloro: React.FC<{ full: boolean }> = ({ full }) => {
+const Chloro: React.FC<{ w: number }> = ({ w }) => {
   const grana = useMemo(() => [
     { p: [-1.32, -0.08, 0.05] as V3, n: 7, r: 0.36 },
     { p: [-0.52, 0.22, -0.18] as V3, n: 6, r: 0.32 },
@@ -233,8 +237,9 @@ const Chloro: React.FC<{ full: boolean }> = ({ full }) => {
         <CutShell len={2.12} rad={1.0} c="#6d9b62" o={0.4} wedge={2.0} rimC="#477f42" />
         <CutShell len={2.04} rad={0.93} c="#548c4a" o={0.3} wedge={2.4} rimC="#3d7d44" />
       </Part>
-      {full && (
+      {w > 0.02 && (
         <Part id="stroma">
+        <Damp exact s={w}>
           <mesh scale={[1.98, 0.9, 0.9]} raycast={() => null}>
             <sphereGeometry args={[1, 40, 28]} />
             <M c="#cde3b8" o={0.14} r={0.5} />
@@ -248,6 +253,7 @@ const Chloro: React.FC<{ full: boolean }> = ({ full }) => {
           <group position={[1.72, 0.38, 0.35]} rotation={[0.4, 0.3, 0]}>
             <Ring R={0.17} r={0.028} c="#7fa8c4" />
           </group>
+        </Damp>
         </Part>
       )}
       <Part id="granum">
@@ -274,8 +280,9 @@ const Chloro: React.FC<{ full: boolean }> = ({ full }) => {
         <Tube pts={[[-1.32, -0.35, 0.2], [-0.6, -0.55, 0.3], [0.28, -0.48, 0.25], [1.08, -0.35, 0.15]]}
           r={0.04} c="#548c4a" seg={64} />
       </Part>
-      {full && (
+      {w > 0.02 && (
         <Part id="calvin">
+        <Damp exact s={w} to={[-0.15 * (1 - w), -0.42 * (1 - w), 1.0 * (1 - w)]}>
           <group position={[-0.15, -0.42, 1.0]}>
             <Spin speed={-0.8}>
               <Ring R={0.33} r={0.04} c="#477f42" />
@@ -288,6 +295,7 @@ const Chloro: React.FC<{ full: boolean }> = ({ full }) => {
             <Mol kind="co2" p={[-0.58, 0.4, 0.08]} s={0.9} />
             <Mol kind="atp" p={[0.56, -0.38, 0.08]} s={0.85} />
           </group>
+        </Damp>
         </Part>
       )}
     </group>
@@ -316,20 +324,26 @@ const Sun: React.FC<{ p: V3; target: V3 }> = ({ p, target }) => (
   </Part>
 );
 
-const Scene: ModelDef['Scene'] = ({ stage }) => {
-  const mitoTo: V3 = stage === 0 ? [0.85, 0.15, 0] : stage === 2 ? [2.3, -0.1, 0] : [7, 0, 0];
-  const chloroTo: V3 = stage === 1 ? [-0.35, 0.1, 0] : stage === 2 ? [-2.3, 0.05, 0] : [-7, 0, 0];
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
+  // Timeline: ti thể trượt phải thu nhỏ <-> lục lạp trượt vào; mốc 2 hai bào quan
+  // trượt về hai phía co lại, dòng chất giữa chúng hiện dần
+  const mitoTo = kfV3(t, [[0.85, 0.15, 0], [4.6, -1.7, 0], [2.3, -0.1, 0]]);
+  const chloroTo = kfV3(t, [[-4.6, 1.7, 0], [-0.35, 0.1, 0], [-2.3, 0.05, 0]]);
+  const sunP = kfV3(t, [[2.85, 2.2, 0], [2.85, 2.2, 0], [-3.15, 2.15, 0]]);
+  const sunTarget = kfV3(t, [[-0.35, 0.1, 0], [-0.35, 0.1, 0], [-2.3, 0.05, 0]]);
+  const about = (c: V3, i: number) => { const w = stageWeight(t, i); return { s: w, to: [c[0] * (1 - w), c[1] * (1 - w), c[2] * (1 - w)] as V3 }; };
   return (
     <group>
-      <Damp to={mitoTo} s={stage === 1 ? 0 : stage === 2 ? 0.78 : 1.06}>
-        <Mito full={stage === 0} />
+      <Damp exact to={mitoTo} s={kf(t, [1.06, 0, 0.78])}>
+        <Mito w={kf(t, [1, 0, 0])} />
       </Damp>
-      <Damp to={chloroTo} s={stage === 0 ? 0 : stage === 2 ? 0.82 : 1.22}>
-        <Chloro full={stage === 1} />
+      <Damp exact to={chloroTo} s={kf(t, [0, 1.22, 0.82])}>
+        <Chloro w={kf(t, [0, 1, 0])} />
       </Damp>
 
       {/* Đường phân ở tế bào chất, ngoài ti thể */}
       <Part id="glycolysis">
+       <Damp exact to={kfV3(t, [[0, 0, 0], [-2.6, 0, 0], [-2.6, 0, 0]])} s={kf(t, [1, 0, 0])}>
         <group position={[-3.4, 0.35, 0]}>
           <group rotation={[0.3, -0.3, 0]}>
             <Tube pts={Array.from({ length: 6 }, (_, i) => {
@@ -353,10 +367,11 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           <Mol kind="atp" p={[0.85, 0.52, 0.2]} />
           <Mol kind="atp" p={[0.85, -0.52, 0.2]} s={0.9} />
         </group>
+       </Damp>
       </Part>
 
       {/* Khí vào/ra ti thể */}
-      {stage === 0 && (
+      <Damp exact {...about([1.6, 0, 0.45], 0)}>
         <group>
           <Flow path={[[3.3, 1.75, 0.4], [2.6, 1.35, 0.45], [1.9, 1.05, 0.4]]} n={3} c="#7fa8c4" r={0.075} speed={0.35} />
           <Mol kind="o2" p={[3.62, 1.5, 0.4]} s={1.15} />
@@ -365,11 +380,12 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           <Mol kind="atp" p={[-0.6, -1.55, 0.5]} s={1.15} />
           <Flow path={[[-0.1, -1.05, 0.5], [-0.45, -1.35, 0.5], [-0.75, -1.6, 0.5]]} n={2} c="#d9a83c" r={0.065} speed={0.4} />
         </group>
-      )}
+      </Damp>
 
-      {stage === 1 && <Sun p={[2.85, 2.2, 0]} target={[-0.35, 0.1, 0]} />}
-      {stage === 2 && <Sun p={[-3.15, 2.15, 0]} target={[-2.3, 0.05, 0]} />}
-      {stage === 1 && (
+      <Damp exact s={kf(t, [0, 1, 1])} to={[sunP[0] * (1 - kf(t, [0, 1, 1])), sunP[1] * (1 - kf(t, [0, 1, 1])), 0]}>
+        <Sun p={sunP} target={sunTarget} />
+      </Damp>
+      <Damp exact {...about([-0.6, 0.2, 0.4], 1)}>
         <group>
           <Flow path={[[-3.35, -0.9, 0.4], [-2.8, -0.55, 0.45], [-2.25, -0.25, 0.4]]} n={3} c="#9aa6ad" r={0.07} speed={0.35} />
           <Mol kind="co2" p={[-3.55, -1.0, 0.4]} s={1.1} />
@@ -377,18 +393,22 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           <Flow path={[[1.35, 1.15, 0.4], [1.95, 1.5, 0.4], [2.5, 1.7, 0.35]]} n={3} c="#7fa8c4" r={0.07} speed={0.4} offset={0.3} />
           <Mol kind="o2" p={[2.45, 1.42, 0.35]} s={1.1} />
         </group>
-      )}
+      </Damp>
 
       {/* Quan hệ hai bào quan */}
       <Part id="glucose_flow">
+       <Damp exact {...about([0, 1.3, 0.35], 2)}>
         <Flow path={[[-0.75, 0.95, 0.35], [0, 1.3, 0.4], [0.85, 0.95, 0.35]]} n={4} c="#d9a83c" r={0.08} speed={0.3} />
         <Arrow a={[-0.7, 1.02, 0.3]} b={[0.78, 1.02, 0.3]} c="#c47a3a" r={0.026} />
         <Mol kind="o2" p={[-0.35, 1.62, 0.4]} />
+       </Damp>
       </Part>
       <Part id="co2_flow">
+       <Damp exact {...about([0, -1.45, 0.35], 2)}>
         <Flow path={[[0.75, -1.15, 0.35], [0, -1.5, 0.4], [-0.85, -1.15, 0.35]]} n={4} c="#8fa8b8" r={0.08} speed={0.3} offset={0.5} />
         <Arrow a={[0.7, -1.22, 0.3]} b={[-0.78, -1.22, 0.3]} c="#6d84a0" r={0.026} />
         <Mol kind="h2o" p={[0.35, -1.85, 0.4]} s={0.95} />
+       </Damp>
       </Part>
 
       <Tag show={stage === 0} p={[0.55, -2.15, 0]} tone="amber">C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP</Tag>
@@ -396,17 +416,17 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <Tag show={stage === 2} p={[-2.3, -1.55, 0]} tone="emerald">Lục lạp · Chloroplast</Tag>
       <Tag show={stage === 2} p={[2.3, -1.55, 0]} tone="rose">Ti thể · Mitochondrion</Tag>
 
-      <Label id="glycolysis" p={[-3.25, 1.35, 0]} anchor={[-3.4, 0.85, 0]} />
-      <Label id="mito_outer" p={stage === 2 ? [2.3, 1.25, 0] : [2.35, 1.62, 0]} anchor={stage === 2 ? [2.5, 0.8, 0] : [2.2, 1.15, 0]} />
-      <Label id="cristae" p={stage === 2 ? [3.55, -0.75, 0.4] : [-0.55, -1.55, 0.6]} anchor={stage === 2 ? [2.85, -0.35, 0.3] : [0.15, -0.75, 0.55]} />
-      <Label id="matrix" p={[2.9, 0.35, 0.7]} anchor={[1.85, 0.3, 0.6]} onlySelected />
-      <Label id="krebs" p={[1.55, -1.35, 0.9]} anchor={[1.4, -0.35, 1.0]} />
-      <Label id="chloro_env" p={stage === 2 ? [-3.55, 1.15, 0] : [-2.45, 1.5, 0]} anchor={stage === 2 ? [-3.1, 0.75, 0] : [-2.15, 1.05, 0]} />
-      <Label id="granum" p={stage === 2 ? [-3.6, -0.7, 0.4] : [-2.35, -1.25, 0.5]} anchor={stage === 2 ? [-2.9, -0.25, 0.3] : [-1.85, -0.35, 0.35]} />
-      <Label id="stroma" p={[1.75, 0.75, 0.6]} anchor={[0.95, 0.45, 0.55]} onlySelected />
-      <Label id="calvin" p={[0.85, -1.35, 0.9]} anchor={[-0.15, -0.55, 1.0]} />
-      <Label id="light" p={stage === 2 ? [-3.15, 3.05, 0] : [2.85, 3.1, 0]} anchor={stage === 2 ? [-3.15, 2.6, 0] : [2.85, 2.65, 0]} />
-      <Label id="glucose_flow" p={[0, 2.15, 0]} anchor={[0, 1.45, 0.3]} />
+      <Label id="glycolysis" p={kfV3(t, [[-3.25, 1.35, 0], [-5.85, 1.35, 0], [-5.85, 1.35, 0]])} anchor={kfV3(t, [[-3.4, 0.85, 0], [-6, 0.85, 0], [-6, 0.85, 0]])} />
+      <Label id="mito_outer" p={[Math.min(3.9, mitoTo[0] + 1.5), mitoTo[1] + 1.47, 0]} anchor={[mitoTo[0] + 1.35, mitoTo[1] + 1.0, 0]} />
+      <Label id="cristae" p={[mitoTo[0] - 1.4, mitoTo[1] - 1.7, 0.6]} anchor={[mitoTo[0] - 0.7, mitoTo[1] - 0.9, 0.55]} />
+      <Label id="matrix" p={[mitoTo[0] + 2.05, mitoTo[1] + 0.2, 0.7]} anchor={[mitoTo[0] + 1.0, mitoTo[1] + 0.15, 0.6]} onlySelected />
+      <Label id="krebs" p={[mitoTo[0] + 0.7, mitoTo[1] - 1.5, 0.9]} anchor={[mitoTo[0] + 0.55, mitoTo[1] - 0.5, 1.0]} />
+      <Label id="chloro_env" p={[Math.max(-3.9, chloroTo[0] - 2.1), chloroTo[1] + 1.4, 0]} anchor={[chloroTo[0] - 1.8, chloroTo[1] + 0.95, 0]} />
+      <Label id="granum" p={[chloroTo[0] - 2.0, chloroTo[1] - 1.35, 0.5]} anchor={[chloroTo[0] - 1.5, chloroTo[1] - 0.45, 0.35]} />
+      <Label id="stroma" p={[chloroTo[0] + 2.1, chloroTo[1] + 0.65, 0.6]} anchor={[chloroTo[0] + 1.3, chloroTo[1] + 0.35, 0.55]} onlySelected />
+      <Label id="calvin" p={[chloroTo[0] + 1.2, chloroTo[1] - 1.45, 0.9]} anchor={[chloroTo[0] + 0.2, chloroTo[1] - 0.65, 1.0]} />
+      <Label id="light" p={[sunP[0], sunP[1] + 0.9, 0]} anchor={[sunP[0], sunP[1] + 0.45, 0]} />
+      <Label id="glucose_flow" p={[0.95, 2.0, 0]} anchor={[0.3, 1.45, 0.3]} />
       <Label id="co2_flow" p={[0, -2.35, 0]} anchor={[0, -1.65, 0.3]} />
     </group>
   );
@@ -427,6 +447,7 @@ const def: ModelDef = {
   camera: [0, 0.45, 9.2],
   autoRotate: false,
   theme: 'daylight',
-  stageInterval: 5000,
+  timeline: true,
+  transitionSec: 4,
 };
 export default def;
