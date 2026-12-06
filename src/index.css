@@ -1,33 +1,290 @@
 @import "tailwindcss";
 
+/* ============================================================
+   BIOGEN 10 — Hệ thiết kế "tạp chí khoa học / phòng thí nghiệm"
+   Một màu nhấn duy nhất: teal trầm. Nền giấy ấm, mực gần đen,
+   thẻ phẳng viền 1px, không gradient/glow/bóng lòe.
+   Các thang màu cũ (sky/indigo/rose/amber...) được ánh xạ về
+   teal / xám ấm / olive để toàn web chỉ còn một giọng màu.
+   ============================================================ */
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+  --radius-4xl: 0.875rem;
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: 0 8px 24px rgb(18 21 18 / 0.10);
+  --shadow-2xl: 0 12px 32px rgb(18 21 18 / 0.14);
+  --color-teal-50: #f0f7f4;
+  --color-teal-100: #dcefe7;
+  --color-teal-200: #b9dfd0;
+  --color-teal-300: #8cc7b2;
+  --color-teal-400: #57a98e;
+  --color-teal-500: #358a70;
+  --color-teal-600: #0f766e;
+  --color-teal-700: #0b5f57;
+  --color-teal-800: #0a4a44;
+  --color-teal-900: #083832;
+  --color-teal-950: #052420;
+  --color-emerald-50: #f0f7f4;
+  --color-emerald-100: #dcefe7;
+  --color-emerald-200: #b9dfd0;
+  --color-emerald-300: #8cc7b2;
+  --color-emerald-400: #57a98e;
+  --color-emerald-500: #358a70;
+  --color-emerald-600: #0f766e;
+  --color-emerald-700: #0b5f57;
+  --color-emerald-800: #0a4a44;
+  --color-emerald-900: #083832;
+  --color-emerald-950: #052420;
+  --color-sky-50: #f0f7f4;
+  --color-sky-100: #dcefe7;
+  --color-sky-200: #b9dfd0;
+  --color-sky-300: #8cc7b2;
+  --color-sky-400: #57a98e;
+  --color-sky-500: #358a70;
+  --color-sky-600: #0f766e;
+  --color-sky-700: #0b5f57;
+  --color-sky-800: #0a4a44;
+  --color-sky-900: #083832;
+  --color-sky-950: #052420;
+  --color-cyan-50: #f0f7f4;
+  --color-cyan-100: #dcefe7;
+  --color-cyan-200: #b9dfd0;
+  --color-cyan-300: #8cc7b2;
+  --color-cyan-400: #57a98e;
+  --color-cyan-500: #358a70;
+  --color-cyan-600: #0f766e;
+  --color-cyan-700: #0b5f57;
+  --color-cyan-800: #0a4a44;
+  --color-cyan-900: #083832;
+  --color-cyan-950: #052420;
+  --color-indigo-50: #f7f7f4;
+  --color-indigo-100: #eeeeea;
+  --color-indigo-200: #dcdcd4;
+  --color-indigo-300: #c2c4ba;
+  --color-indigo-400: #9a9e92;
+  --color-indigo-500: #73786c;
+  --color-indigo-600: #565b50;
+  --color-indigo-700: #43473f;
+  --color-indigo-800: #2e322c;
+  --color-indigo-900: #1e221e;
+  --color-indigo-950: #121512;
+  --color-violet-50: #f7f7f4;
+  --color-violet-100: #eeeeea;
+  --color-violet-200: #dcdcd4;
+  --color-violet-300: #c2c4ba;
+  --color-violet-400: #9a9e92;
+  --color-violet-500: #73786c;
+  --color-violet-600: #565b50;
+  --color-violet-700: #43473f;
+  --color-violet-800: #2e322c;
+  --color-violet-900: #1e221e;
+  --color-violet-950: #121512;
+  --color-purple-50: #f7f7f4;
+  --color-purple-100: #eeeeea;
+  --color-purple-200: #dcdcd4;
+  --color-purple-300: #c2c4ba;
+  --color-purple-400: #9a9e92;
+  --color-purple-500: #73786c;
+  --color-purple-600: #565b50;
+  --color-purple-700: #43473f;
+  --color-purple-800: #2e322c;
+  --color-purple-900: #1e221e;
+  --color-purple-950: #121512;
+  --color-fuchsia-50: #f7f7f4;
+  --color-fuchsia-100: #eeeeea;
+  --color-fuchsia-200: #dcdcd4;
+  --color-fuchsia-300: #c2c4ba;
+  --color-fuchsia-400: #9a9e92;
+  --color-fuchsia-500: #73786c;
+  --color-fuchsia-600: #565b50;
+  --color-fuchsia-700: #43473f;
+  --color-fuchsia-800: #2e322c;
+  --color-fuchsia-900: #1e221e;
+  --color-fuchsia-950: #121512;
+  --color-pink-50: #f7f7f4;
+  --color-pink-100: #eeeeea;
+  --color-pink-200: #dcdcd4;
+  --color-pink-300: #c2c4ba;
+  --color-pink-400: #9a9e92;
+  --color-pink-500: #73786c;
+  --color-pink-600: #565b50;
+  --color-pink-700: #43473f;
+  --color-pink-800: #2e322c;
+  --color-pink-900: #1e221e;
+  --color-pink-950: #121512;
+  --color-rose-50: #f7f7f4;
+  --color-rose-100: #eeeeea;
+  --color-rose-200: #dcdcd4;
+  --color-rose-300: #c2c4ba;
+  --color-rose-400: #9a9e92;
+  --color-rose-500: #73786c;
+  --color-rose-600: #565b50;
+  --color-rose-700: #43473f;
+  --color-rose-800: #2e322c;
+  --color-rose-900: #1e221e;
+  --color-rose-950: #121512;
+  --color-amber-50: #f6f6ee;
+  --color-amber-100: #e9ead6;
+  --color-amber-200: #d3d5ae;
+  --color-amber-300: #b7ba7f;
+  --color-amber-400: #9a9c57;
+  --color-amber-500: #7d7f3e;
+  --color-amber-600: #626430;
+  --color-amber-700: #4c4e27;
+  --color-amber-800: #3c3e21;
+  --color-amber-900: #2c2d1a;
+  --color-amber-950: #171809;
+  --color-orange-50: #f6f6ee;
+  --color-orange-100: #e9ead6;
+  --color-orange-200: #d3d5ae;
+  --color-orange-300: #b7ba7f;
+  --color-orange-400: #9a9c57;
+  --color-orange-500: #7d7f3e;
+  --color-orange-600: #626430;
+  --color-orange-700: #4c4e27;
+  --color-orange-800: #3c3e21;
+  --color-orange-900: #2c2d1a;
+  --color-orange-950: #171809;
+  --color-yellow-50: #f6f6ee;
+  --color-yellow-100: #e9ead6;
+  --color-yellow-200: #d3d5ae;
+  --color-yellow-300: #b7ba7f;
+  --color-yellow-400: #9a9c57;
+  --color-yellow-500: #7d7f3e;
+  --color-yellow-600: #626430;
+  --color-yellow-700: #4c4e27;
+  --color-yellow-800: #3c3e21;
+  --color-yellow-900: #2c2d1a;
+  --color-yellow-950: #171809;
+  --color-lime-50: #f6f6ee;
+  --color-lime-100: #e9ead6;
+  --color-lime-200: #d3d5ae;
+  --color-lime-300: #b7ba7f;
+  --color-lime-400: #9a9c57;
+  --color-lime-500: #7d7f3e;
+  --color-lime-600: #626430;
+  --color-lime-700: #4c4e27;
+  --color-lime-800: #3c3e21;
+  --color-lime-900: #2c2d1a;
+  --color-lime-950: #171809;
+  --color-green-50: #f6f6ee;
+  --color-green-100: #e9ead6;
+  --color-green-200: #d3d5ae;
+  --color-green-300: #b7ba7f;
+  --color-green-400: #9a9c57;
+  --color-green-500: #7d7f3e;
+  --color-green-600: #626430;
+  --color-green-700: #4c4e27;
+  --color-green-800: #3c3e21;
+  --color-green-900: #2c2d1a;
+  --color-green-950: #171809;
+  --color-slate-50: #f7f7f4;
+  --color-slate-100: #eeeeea;
+  --color-slate-200: #dcdcd4;
+  --color-slate-300: #c2c4ba;
+  --color-slate-400: #9a9e92;
+  --color-slate-500: #73786c;
+  --color-slate-600: #565b50;
+  --color-slate-700: #43473f;
+  --color-slate-800: #2e322c;
+  --color-slate-900: #1e221e;
+  --color-slate-950: #121512;
+  --color-gray-50: #f7f7f4;
+  --color-gray-100: #eeeeea;
+  --color-gray-200: #dcdcd4;
+  --color-gray-300: #c2c4ba;
+  --color-gray-400: #9a9e92;
+  --color-gray-500: #73786c;
+  --color-gray-600: #565b50;
+  --color-gray-700: #43473f;
+  --color-gray-800: #2e322c;
+  --color-gray-900: #1e221e;
+  --color-gray-950: #121512;
+  --color-zinc-50: #f7f7f4;
+  --color-zinc-100: #eeeeea;
+  --color-zinc-200: #dcdcd4;
+  --color-zinc-300: #c2c4ba;
+  --color-zinc-400: #9a9e92;
+  --color-zinc-500: #73786c;
+  --color-zinc-600: #565b50;
+  --color-zinc-700: #43473f;
+  --color-zinc-800: #2e322c;
+  --color-zinc-900: #1e221e;
+  --color-zinc-950: #121512;
+  --color-neutral-50: #f7f7f4;
+  --color-neutral-100: #eeeeea;
+  --color-neutral-200: #dcdcd4;
+  --color-neutral-300: #c2c4ba;
+  --color-neutral-400: #9a9e92;
+  --color-neutral-500: #73786c;
+  --color-neutral-600: #565b50;
+  --color-neutral-700: #43473f;
+  --color-neutral-800: #2e322c;
+  --color-neutral-900: #1e221e;
+  --color-neutral-950: #121512;
+  --color-stone-50: #f7f7f4;
+  --color-stone-100: #eeeeea;
+  --color-stone-200: #dcdcd4;
+  --color-stone-300: #c2c4ba;
+  --color-stone-400: #9a9e92;
+  --color-stone-500: #73786c;
+  --color-stone-600: #565b50;
+  --color-stone-700: #43473f;
+  --color-stone-800: #2e322c;
+  --color-stone-900: #1e221e;
+  --color-stone-950: #121512;
+}
+
 @layer base {
-  html,
+  html, body { overflow-x: clip; max-width: 100%; }
   body {
-    overflow-x: clip;
-    max-width: 100%;
+    font-family: var(--font-sans);
+    color: #1e221e;
+    background-color: #f7f7f4;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
-  body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    color: #1e293b;
-    background-color: #f8fafc;
-  }
+  h1, h2 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; }
+  ::selection { background: #b9dfd0; color: #052420; }
+  :focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+  table { font-variant-numeric: tabular-nums; }
+  th { font-weight: 600; }
 }
 
-/* Custom scrollbar for bright scientific dashboard */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
+/* Phẳng hóa: bỏ gradient, glow, blur trang trí, phóng to khi hover */
+[class*="bg-gradient"] { background-image: none !important; }
+[class*="bg-gradient"][class*="text-white"] { background-color: #0f766e !important; }
+.bg-clip-text { background: none !important; color: #0b5f57 !important; -webkit-text-fill-color: #0b5f57; }
+[class*="backdrop-blur"] { backdrop-filter: none !important; }
+[class*="hover:scale"]:hover, [class*="group-hover:scale"] { transform: none !important; }
+.animate-pulse, .animate-bounce { animation: none !important; }
+[class*="shadow-"] { box-shadow: none !important; }
+.shadow-xl, .shadow-2xl { box-shadow: 0 8px 24px rgb(18 21 18 / 0.10) !important; }
 
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
+/* Nút chính/phụ rõ ràng, trạng thái bấm nhìn thấy */
+button, a { -webkit-tap-highlight-color: transparent; }
+button:disabled, a[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+input, select, textarea { font-variant-numeric: tabular-nums; }
+input:focus, select:focus, textarea:focus { border-color: #0f766e !important; box-shadow: 0 0 0 3px rgb(15 118 110 / .15) !important; outline: none; }
 
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
+/* Bảng biểu đường kẻ mảnh, số căn phải qua tabular-nums ở trên */
+thead th { border-bottom: 1px solid #c2c4ba; }
+tbody tr { border-bottom: 1px solid #eeeeea; }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #0284c7;
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #eeeeea; }
+::-webkit-scrollbar-thumb { background: #c2c4ba; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #0f766e; }
