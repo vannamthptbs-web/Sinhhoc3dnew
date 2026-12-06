@@ -14,8 +14,8 @@ export const MAT2 = '#d97c2b';
 export const PAT2 = '#6d4fa1';
 
 /** Một cánh tay chromatid: capsule hữu cơ + 2 vân băng ngang */
-const Arm: React.FC<{ len: number; dir: 1 | -1; c: string; tip?: string; r: number; bend?: number }> =
-  ({ len, dir, c, tip, r, bend = 0 }) => {
+const Arm: React.FC<{ len: number; dir: 1 | -1; c: string; tip?: string; tipScale?: number; r: number; bend?: number }> =
+  ({ len, dir, c, tip, tipScale = 1, r, bend = 0 }) => {
     const geo = useMemo(
       () => organic(new THREE.CapsuleGeometry(r, len * 0.52, 10, 22), r * 0.1, 3.2),
       [len, r]
@@ -31,8 +31,8 @@ const Arm: React.FC<{ len: number; dir: 1 | -1; c: string; tip?: string; r: numb
             <M c={c} r={0.6} o={0.55} />
           </mesh>
         ))}
-        {tip && (
-          <mesh position={[0, dir * len * 0.58, 0]}>
+        {tip && tipScale > 0.02 && (
+          <mesh position={[0, dir * len * 0.58, 0]} scale={tipScale}>
             <capsuleGeometry args={[r * 1.02, len * 0.2, 10, 22]} />
             <M c={tip} r={0.48} />
           </mesh>
@@ -49,18 +49,21 @@ export const Chromatid: React.FC<{
   top: string;
   bottom: string;
   tip?: string;
+  tipScale?: number;
   s?: number;
   tilt?: number;
   r?: number;
-}> = ({ to, len, top, bottom, tip, s = 1, tilt = 0, r = 0.135 }) => (
-  <Damp to={to} s={s} rot={[0, 0, tilt]} speed={2.6}>
-    <Arm len={len * 0.82} dir={1} c={top} r={r} />
-    <Arm len={len} dir={-1} c={bottom} tip={tip} r={r} />
+  /** Cánh tay quặp ngược hướng kéo (chữ V kì sau), nội suy theo t */
+  bend?: number;
+}> = ({ to, len, top, bottom, tip, tipScale, s = 1, tilt = 0, r = 0.135, bend = 0 }) => (
+  <Damp to={to} s={s} rot={[0, 0, tilt]} exact>
+    <Arm len={len * 0.82} dir={1} c={top} r={r} bend={bend} />
+    <Arm len={len} dir={-1} c={bottom} tip={tip} tipScale={tipScale} r={r} bend={-bend} />
   </Damp>
 );
 
 export const Centromere: React.FC<{ to: V3; s?: number }> = ({ to, s = 1 }) => (
-  <Damp to={to} s={s} speed={2.6}>
+  <Damp to={to} s={s} exact>
     <mesh>
       <sphereGeometry args={[0.115, 28, 20]} />
       <M c="#e8c84a" e={0.35} r={0.35} />
@@ -102,7 +105,7 @@ export const Chromatin: React.FC<{ p?: V3; s?: number; colors?: string[] }> = ({
 
 /** Trung thể: 2 trung tử capsule vuông góc rõ + tia sao ngắn (không mạng nhện) */
 export const Centrosome: React.FC<{ to: V3; s?: number }> = ({ to, s = 1 }) => (
-  <Damp to={to} s={s} speed={2.6}>
+  <Damp to={to} s={s} exact>
     <mesh>
       <capsuleGeometry args={[0.095, 0.2, 14, 24]} />
       <M c="#d96a5a" r={0.5} />

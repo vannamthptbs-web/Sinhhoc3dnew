@@ -38,7 +38,11 @@ export interface StageInfo {
 }
 
 export interface SceneProps {
+  /** Mốc giai đoạn gần nhất (0-based) – thuyết minh/nhãn theo mốc này */
   stage: number;
+  /** Thời gian timeline liên tục: số nguyên = mốc giai đoạn, phần lẻ = đang chuyển.
+   *  Bài chưa bật timeline thì t === stage. Scene timeline nội suy mọi cấu trúc theo t. */
+  t: number;
 }
 
 export interface ModelDef {
@@ -54,6 +58,11 @@ export interface ModelDef {
   autoRotate?: boolean;
   /** Tự chạy các bước khi bấm Play (ms mỗi bước) */
   stageInterval?: number;
+  /** Chuyển động liên tục: giai đoạn là keyframe trên timeline t, nội suy giữa mốc
+   *  (không nhảy cóc). Bật cho bài cơ chế nhiều giai đoạn. Pilot: Bài 16, 17. */
+  timeline?: boolean;
+  /** Giây cho mỗi chuyển đoạn timeline ở tốc độ 1× (mặc định 4) */
+  transitionSec?: number;
   /** Môi trường mặc định: microscope = nền tối kiểu hiển vi (hình thái), daylight = nền sáng (cơ chế) */
   theme?: VisualTheme;
 }
@@ -68,6 +77,7 @@ interface Ctx {
   quizActive: boolean;
   partsById: Record<string, PartInfo>;
   stage: number;
+  t: number;
   onPick: (id: string) => void;
   setHovered: (id: string | null) => void;
 }
@@ -79,11 +89,45 @@ const SceneCtx = createContext<Ctx>({
   quizActive: false,
   partsById: {},
   stage: 0,
+  t: 0,
   onPick: () => {},
   setHovered: () => {},
 });
 
 const PartIdCtx = createContext<string | null>(null);
+
+/* ------------------------------------------------------------------ */
+/* Timeline liên tục: giai đoạn = keyframe, nội suy giữa hai mốc       */
+/* Cách dùng cho bài mới: def.timeline = true; Scene nhận { stage, t }; */
+/* mọi vị trí/scale/opacity tính bằng kf/kfV3 theo t (không mount/unmount */
+/* theo stage, không vòng lặp clock riêng) -> scrub tua được, không nhảy. */
+/* ------------------------------------------------------------------ */
+export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+export const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+/** Easing chậm đầu – nhanh giữa – chậm cuối */
+export const smootherstep = (u: number) => { const x = clamp01(u); return x * x * x * (x * (x * 6 - 15) + 10); };
+/** Nội suy vô hướng qua các mốc: kf(t, [v0, v1, v2, …]) */
+export function kf(t: number, vals: number[]): number {
+  const max = vals.length - 1;
+  const x = Math.min(max, Math.max(0, t));
+  const i = Math.min(max - 1, Math.floor(x));
+  return lerp(vals[i], vals[i + 1], smootherstep(x - i));
+}
+/** Nội suy điểm 3D qua các mốc */
+export function kfV3(t: number, pts: [number, number, number][]): [number, number, number] {
+  const max = pts.length - 1;
+  const x = Math.min(max, Math.max(0, t));
+  const i = Math.min(max - 1, Math.floor(x));
+  const u = smootherstep(x - i);
+  return [lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u), lerp(pts[i][2], pts[i + 1][2], u)];
+}
+/** Trọng số hiện diện của mốc i tại t (1 ở đúng mốc, mờ dần sang mốc kề) – cho scale/opacity */
+export const stageWeight = (t: number, i: number) => smootherstep(1 - Math.abs(t - i));
+/** Bộ phận có hiện ở t không: hiện suốt chuyển đoạn nếu thuộc mốc đầu hoặc mốc cuối */
+export function visibleAtT(stages: number[] | undefined, t: number): boolean {
+  if (!stages) return true;
+  return stages.includes(Math.floor(t)) || stages.includes(Math.ceil(t));
+}
 
 /** Lớp phủ DOM tự quản lý cho nhãn <Html>, tránh lỗi removeChild khi gỡ mô hình (React 19 + drei) */
 const PortalCtx = createContext<React.MutableRefObject<HTMLDivElement | null> | null>(null);
@@ -405,9 +449,9 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
   children,
   ...rest
 }) => {
-  const { onPick, setHovered, partsById, stage } = useContext(SceneCtx);
+  const { onPick, setHovered, partsById, t } = useContext(SceneCtx);
   const info = partsById[id];
-  if (info?.stages && !info.stages.includes(stage)) return null;
+  if (!visibleAtT(info?.stages, t)) return null;
 
   return (
     <PartIdCtx.Provider value={id}>
@@ -436,12 +480,12 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
 
 /** Nhãn 3D song ngữ hiện đại có ghim định vị (3D Anchor Pin) & chống đè nhãn */
 export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3; onlySelected?: boolean }> = ({ id, p, anchor, onlySelected }) => {
-  const { labelMode, quizActive, partsById, selected, hovered, stage, onPick, setHovered } = useContext(SceneCtx);
+  const { labelMode, quizActive, partsById, selected, hovered, t, onPick, setHovered } = useContext(SceneCtx);
   const info = partsById[id];
   const isSel = selected === id;
   const isHov = hovered === id;
 
-  const hiddenByStage = !info || (info.stages && !info.stages.includes(stage));
+  const hiddenByStage = !info || !visibleAtT(info.stages, t);
   const hiddenByMode =
     labelMode === 'none' ||
     quizActive ||
@@ -688,20 +732,23 @@ export const Shell: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3
   </group>
 );
 
-/** Nhóm tự chuyển động mượt tới vị trí/tỉ lệ/góc quay đích */
+/** Nhóm tự chuyển động mượt tới vị trí/tỉ lệ/góc quay đích.
+ *  exact=true (timeline): đặt đúng giá trị nội suy theo t mỗi khung hình,
+ *  scrub tua tới đâu hình ở đó, không trễ damp. */
 export const Damp: React.FC<{
   to?: V3;
   s?: number;
   rot?: V3;
   speed?: number;
+  exact?: boolean;
   children: React.ReactNode;
-}> = ({ to = [0, 0, 0], s = 1, rot = [0, 0, 0], speed = 3, children }) => {
+}> = ({ to = [0, 0, 0], s = 1, rot = [0, 0, 0], speed = 3, exact, children }) => {
   const ref = useRef<THREE.Group>(null);
   const tp = useMemo(() => new THREE.Vector3(...to), [to[0], to[1], to[2]]);
   const te = useMemo(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), [rot[0], rot[1], rot[2]]);
   useFrame((_, dt) => {
     const g = ref.current;
-    if (!g) return;
+    if (!g || exact) return;
     const k = 1 - Math.exp(-dt * speed);
     g.position.lerp(tp, k);
     const cs = g.scale.x + (Math.max(0.0001, s) - g.scale.x) * k;
@@ -709,6 +756,13 @@ export const Damp: React.FC<{
     g.quaternion.slerp(te, k);
     g.visible = cs > 0.02;
   });
+  if (exact) {
+    return (
+      <group position={to} scale={Math.max(0.0001, s)} rotation={rot} visible={s > 0.02}>
+        {children}
+      </group>
+    );
+  }
   return (
     <group ref={ref} position={to} scale={Math.max(0.0001, s)}>
       {children}
@@ -841,6 +895,10 @@ export const Tag: React.FC<{
 export function useStage() {
   return useContext(SceneCtx).stage;
 }
+/** Thời gian timeline liên tục t (số nguyên = mốc giai đoạn) */
+export function useTimeline() {
+  return useContext(SceneCtx).t;
+}
 
 /* ------------------------------------------------------------------ */
 /* Shell – Khung giao diện Studio 3D quanh Canvas                      */
@@ -858,7 +916,9 @@ const AutoFitCamera: React.FC<{
   defCamera: [number, number, number];
   fov: number;
   controlsRef: React.RefObject<any>;
-}> = ({ groupRef, stage, defCamera, fov, controlsRef }) => {
+  /** Timeline: fit một lần, không tiến gần hơn camera tác giả (mốc sau trải rộng hơn mốc đầu) */
+  timeline?: boolean;
+}> = ({ groupRef, stage, defCamera, fov, controlsRef, timeline }) => {
   const { camera, size } = useThree();
   useEffect(() => {
     const fit = () => {
@@ -895,7 +955,7 @@ const AutoFitCamera: React.FC<{
       const distW = w / 2 / (Math.tan(vFov / 2) * aspect);
       const needed = Math.max(distH, distW) + dims.z / 2;
       const defDist = Math.hypot(defCamera[0], defCamera[1], defCamera[2]);
-      const dist = Math.min(17, Math.max(needed, defDist * 0.7));
+      const dist = Math.min(17, Math.max(needed, defDist * (timeline ? 1 : 0.7)));
       const dir = new THREE.Vector3(defCamera[0], defCamera[1], defCamera[2]).normalize();
       // tâm nhìn: giữ gần gốc nhưng dịch theo tâm mô hình nếu lệch nhiều
       const target = center.clone();
@@ -957,7 +1017,18 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     };
   }, []);
 
-  const [stage, setStage] = useState(0);
+  const [stageState, setStageState] = useState(0);
+  /* Timeline liên tục: t float, số nguyên = mốc. playing chạy chuyển đoạn
+     ~transitionSec giây rồi dừng ~1s ở mốc; target = đích animate của nút
+     trước/sau/chọn mốc (không nhảy). Scrub đặt t trực tiếp. */
+  const [t, setT] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const tRef = useRef(0);
+  const playingRef = useRef(false);
+  const speedRef = useRef(1);
+  const targetRef = useRef<number | null>(null);
+  const dwellRef = useRef(0);
+  const setTBoth = (v: number) => { tRef.current = v; setT(v); };
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [labelMode, setLabelMode] = useState<LabelMode>('both');
@@ -1012,30 +1083,121 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   } | null>(null);
 
   const stages = def.stages || [];
+  const isTl = !!def.timeline && stages.length > 1;
+  const maxT = Math.max(0, stages.length - 1);
+  const stage = isTl ? Math.min(maxT, Math.max(0, Math.round(t))) : stageState;
   const partsById = useMemo(() => Object.fromEntries(def.parts.map(p => [p.id, p])), [def]);
-  const visibleParts = def.parts.filter(p => !p.stages || p.stages.includes(stage));
+  const visibleParts = def.parts.filter(p => visibleAtT(p.stages, isTl ? t : stage));
   const selInfo = selected ? partsById[selected] : null;
 
   useEffect(() => {
-    setStage(0);
+    setStageState(0);
+    setTBoth(0);
+    targetRef.current = null;
+    dwellRef.current = 0;
+    setPlaying(false);
+    playingRef.current = false;
     setSelected(null);
     setQuiz(null);
     setAutoRotate(false);
     setZoomActive(false);
     setVisualTheme(def.theme || 'studio');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [def.id]);
 
   useEffect(() => {
-    if (selected && partsById[selected]?.stages && !partsById[selected].stages!.includes(stage)) {
+    if (selected && !visibleAtT(partsById[selected]?.stages, isTl ? t : stage)) {
       setSelected(null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
 
+  /* Vòng rAF timeline: chạy chuyển đoạn, dừng ở mốc, animate tới target */
   useEffect(() => {
-    if (!playing || stages.length < 2) return;
-    const t = setInterval(() => setStage(s => (s + 1) % stages.length), def.stageInterval || 3500);
-    return () => clearInterval(t);
-  }, [playing, stages.length]);
+    if (!isTl) return;
+    let raf = 0;
+    let last = performance.now();
+    const transSec = def.transitionSec || 4;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const rate = speedRef.current / transSec; // mốc/giây
+      if (targetRef.current !== null) {
+        const target = targetRef.current;
+        const cur = tRef.current;
+        const step = rate * dt;
+        if (Math.abs(target - cur) <= step) {
+          setTBoth(target);
+          targetRef.current = null;
+        } else {
+          setTBoth(cur + Math.sign(target - cur) * step);
+        }
+        return;
+      }
+      if (!playingRef.current) return;
+      if (dwellRef.current > 0) {
+        dwellRef.current -= dt;
+        return;
+      }
+      const cur = tRef.current;
+      const next = cur + rate * dt;
+      const nextInt = Math.floor(cur) + 1;
+      if (next >= maxT) {
+        setTBoth(maxT);
+        playingRef.current = false;
+        setPlaying(false);
+      } else if (next >= nextInt) {
+        setTBoth(nextInt);
+        dwellRef.current = 1.5 / speedRef.current; // dừng ~1.5s ở mốc để đọc thuyết minh
+      } else {
+        setTBoth(next);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTl, def.id]);
+
+  const togglePlay = () => {
+    if (!isTl) { setPlaying(p => !p); return; }
+    if (playingRef.current) {
+      playingRef.current = false;
+      setPlaying(false);
+      return;
+    }
+    if (tRef.current >= maxT - 1e-6) setTBoth(0); // chạy lại từ đầu
+    targetRef.current = null;
+    dwellRef.current = 0;
+    playingRef.current = true;
+    setPlaying(true);
+  };
+  const goToStage = (i: number) => {
+    if (!isTl) { setStageState(((i % stages.length) + stages.length) % stages.length); return; }
+    playingRef.current = false;
+    setPlaying(false);
+    dwellRef.current = 0;
+    targetRef.current = Math.min(maxT, Math.max(0, i));
+  };
+  const stepStage = (dir: 1 | -1) => {
+    if (!isTl) { setStageState(s => (s + dir + stages.length) % stages.length); return; }
+    const cur = tRef.current;
+    const dest = dir > 0 ? Math.min(maxT, Math.floor(cur + 1e-6) + 1) : Math.max(0, Math.ceil(cur - 1e-6) - 1);
+    goToStage(dest);
+  };
+  const scrubTo = (v: number) => {
+    playingRef.current = false;
+    setPlaying(false);
+    targetRef.current = null;
+    dwellRef.current = 0;
+    setTBoth(Math.min(maxT, Math.max(0, v)));
+  };
+
+  useEffect(() => {
+    if (isTl || !playing || stages.length < 2) return;
+    const iv = setInterval(() => setStageState(s => (s + 1) % stages.length), def.stageInterval || 3500);
+    return () => clearInterval(iv);
+  }, [playing, stages.length, isTl]);
 
   const startQuiz = () => {
     const pool = visibleParts.map(p => p.id);
@@ -1096,6 +1258,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     quizActive: !!quiz?.active,
     partsById,
     stage,
+    t: isTl ? t : stage,
     onPick,
     setHovered,
   };
@@ -1291,16 +1454,17 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                     <ContactShadows position={[0, -3.05, 0]} scale={15} far={4.6} blur={2.6} opacity={visualTheme === 'daylight' ? 0.34 : 0.62} resolution={512} color="#0a1620" />
                     <Suspense fallback={null}>
                       <group ref={sceneGroupRef}>
-                        <def.Scene stage={stage} />
+                        <def.Scene stage={stage} t={isTl ? t : stage} />
                       </group>
                     </Suspense>
-                    <Shadowify groupRef={sceneGroupRef} stage={stage} />
+                    <Shadowify groupRef={sceneGroupRef} stage={isTl ? 0 : stage} />
                     <AutoFitCamera
                       groupRef={sceneGroupRef}
-                      stage={stage}
+                      stage={isTl ? 0 : stage}
                       defCamera={def.camera || [0, 1.5, 7]}
                       fov={def.fov || 44}
                       controlsRef={controlsRef}
+                      timeline={isTl}
                     />
                     <OrbitControls
                       ref={controlsRef}
@@ -1448,39 +1612,89 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                 </span>
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => setStage(s => (s - 1 + stages.length) % stages.length)}
+                    onClick={() => stepStage(-1)}
+                    aria-label="Giai đoạn trước"
                     className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
                   <button
-                    onClick={() => setPlaying(p => !p)}
+                    onClick={togglePlay}
                     className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1 text-xs font-bold transition ${
                       playing ? 'bg-amber-500 text-white' : 'bg-sky-600 hover:bg-sky-500 text-white'
                     }`}
                   >
                     {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                    <span>{playing ? 'Tạm dừng' : 'Mô phỏng'}</span>
+                    <span>{playing ? 'Tạm dừng' : isTl && t >= maxT - 1e-6 ? 'Chạy lại' : 'Mô phỏng'}</span>
                   </button>
                   <button
-                    onClick={() => setStage(s => (s + 1) % stages.length)}
+                    onClick={() => stepStage(1)}
+                    aria-label="Giai đoạn sau"
                     className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
-              <div className="flex gap-1">
-                {stages.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setStage(i)}
-                    className={`h-1.5 flex-1 rounded-full transition-all ${
-                      i === stage ? 'bg-sky-600' : i < stage ? 'bg-sky-300' : 'bg-slate-200'
-                    }`}
+              {isTl ? (
+                <div className="space-y-1.5">
+                  {/* Thanh trượt tua liên tục: kéo tới đâu hình ở đó */}
+                  <input
+                    type="range"
+                    min={0}
+                    max={maxT}
+                    step={0.001}
+                    value={t}
+                    onChange={e => scrubTo(parseFloat(e.target.value))}
+                    aria-label="Tua mô phỏng"
+                    className="w-full accent-sky-600 cursor-pointer"
                   />
-                ))}
-              </div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-1">
+                      {stages.map((s, i) => (
+                        <button
+                          key={i}
+                          title={s.titleVi}
+                          onClick={() => goToStage(i)}
+                          className={`h-1.5 w-6 rounded-full transition-all ${
+                            i === stage ? 'bg-sky-600' : i < t ? 'bg-sky-300' : 'bg-slate-200'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-0.5 text-[10px] font-bold">
+                      {[0.5, 1, 2].map(v => (
+                        <button
+                          key={v}
+                          onClick={() => { setSpeed(v); speedRef.current = v; }}
+                          className={`px-1.5 py-0.5 rounded-md transition ${
+                            speed === v ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-800'
+                          }`}
+                        >
+                          {v}×
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {Math.abs(t - stage) > 0.04 && (
+                    <div className="text-[10.5px] font-semibold text-sky-600">
+                      Đang chuyển: {stages[Math.floor(t)].titleVi} → {stages[Math.min(maxT, Math.ceil(t))].titleVi}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex gap-1">
+                  {stages.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => goToStage(i)}
+                      className={`h-1.5 flex-1 rounded-full transition-all ${
+                        i === stage ? 'bg-sky-600' : i < stage ? 'bg-sky-300' : 'bg-slate-200'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
               <div>
                 <div className="text-sm font-extrabold text-slate-900">{stages[stage].titleVi}</div>
                 <div className="text-[11px] font-bold text-sky-600 flex items-center gap-1 mt-0.5">
