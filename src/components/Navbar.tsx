@@ -42,9 +42,9 @@ export const Navbar: React.FC = () => {
             <div className="flex flex-col text-left">
               <div className="flex items-baseline gap-1 leading-tight">
                 <span className="font-extrabold tracking-tight text-base sm:text-lg text-slate-900">BIOGEN</span>
-                <span className="font-mono font-black text-sky-600 text-base">10</span>
+                <span className="font-black text-teal-700 text-base">10</span>
               </div>
-              <span className="hidden xl:block text-[11px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5 whitespace-nowrap">
+              <span className="hidden 2xl:block text-[11px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5 whitespace-nowrap">
                 Nội dung Sinh học 10: Thầy Nguyễn Văn Nam - THPT Bình Sơn
               </span>
             </div>
@@ -54,7 +54,7 @@ export const Navbar: React.FC = () => {
           <nav className="hidden lg:flex items-center gap-1 shrink-0">
             <a
               href={hrefFor('knowledge_map')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              className={`px-3 py-2 text-[13px] font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'knowledge_map'
                   ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200/80 shadow-xs'
                   : 'text-slate-600 hover:text-sky-600 hover:bg-sky-50/60'
@@ -66,7 +66,7 @@ export const Navbar: React.FC = () => {
 
             <a
               href={hrefFor('english_bio')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              className={`px-3 py-2 text-[13px] font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'english_bio'
                   ? 'bg-amber-50 text-amber-800 font-bold border border-amber-200 shadow-xs'
                   : 'text-slate-600 hover:text-amber-600 hover:bg-amber-50/60'
@@ -78,7 +78,7 @@ export const Navbar: React.FC = () => {
 
             <a
               href={hrefFor('challenges')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              className={`px-3 py-2 text-[13px] font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'challenges' || currentView === 'live_battle'
                   ? 'bg-rose-50 text-rose-700 font-bold border border-rose-200 shadow-xs'
                   : 'text-slate-600 hover:text-rose-600 hover:bg-rose-50/60'
@@ -88,21 +88,10 @@ export const Navbar: React.FC = () => {
               <span>Đấu trường</span>
             </a>
 
-            <a
-              href={hrefFor(role === 'teacher' ? 'teacher_dashboard' : 'student_assignments')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                currentView === 'student_assignments' || (currentView === 'teacher_dashboard' && selectedTab === 'assignments')
-                  ? 'bg-sky-600 text-white font-bold shadow-xs'
-                  : 'text-slate-600 hover:text-sky-600 hover:bg-sky-50/60'
-              }`}
-            >
-              <FileText className="h-3.5 w-3.5 text-sky-500" />
-              <span>{role === 'teacher' ? 'Giao bài & chấm' : 'Phiếu bài tập'}</span>
-            </a>
 
             <a
               href={hrefFor('bio_bot')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              className={`px-3 py-2 text-[13px] font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 currentView === 'bio_bot'
                   ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 shadow-xs'
                   : 'text-slate-600 hover:text-emerald-600 hover:bg-emerald-50/60'
@@ -117,38 +106,12 @@ export const Navbar: React.FC = () => {
         {/* Right Section */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Role Indicator / Switcher */}
-          {role === 'admin' ? (
-            <button
-              onClick={() => navigate('admin_dashboard')}
-              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-900 to-indigo-900 border border-purple-500/50 text-white font-bold text-[11px] shadow-sm flex items-center gap-1.5 hover:from-purple-800 hover:to-indigo-800 transition-all cursor-pointer"
-              title="Mở bảng quản trị hệ thống toàn quyền"
-            >
-              <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
-              <span>Quản trị hệ thống</span>
+          {role === 'admin' && (
+            <button onClick={() => navigate('admin_dashboard')} className="px-3 py-2 rounded-md bg-teal-700 text-white font-bold text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở bảng quản trị hệ thống">
+              <ShieldCheck className="h-4 w-4" /><span className="hidden sm:inline">Quản trị</span>
             </button>
-          ) : (
-            <div className="hidden xl:flex items-center bg-slate-100 border border-slate-200/80 rounded-xl p-0.5 text-xs">
-              <button
-                onClick={() => navigate(user ? 'student_dashboard' : 'login')}
-                className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] transition-all flex items-center gap-1 ${
-                  role === 'student' ? 'bg-sky-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <GraduationCap className="h-3 w-3" />
-                <span>Học sinh</span>
-              </button>
-              <button
-                onClick={() => navigate(user && role !== 'student' ? 'teacher_dashboard' : 'login')}
-                className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] transition-all flex items-center gap-1 ${
-                  role === 'teacher' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <School className="h-3 w-3" />
-                <span>Giáo viên</span>
-              </button>
-            </div>
           )}
-
+          <button onClick={openJoinClassModal} className="hidden md:inline-flex px-3 py-2 rounded-md border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-teal-700 hover:text-teal-800 whitespace-nowrap">Tham gia lớp</button>
 
           {user ? (
             <div className="relative">
@@ -252,12 +215,6 @@ export const Navbar: React.FC = () => {
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Đăng nhập</span>
               </a>
-              <a
-                href={hrefFor('register')}
-                className="px-3 py-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-500 rounded-xl shadow-xs transition-colors hidden sm:block"
-              >
-                Đăng ký
-              </a>
             </div>
           )}
 
@@ -275,36 +232,6 @@ export const Navbar: React.FC = () => {
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-2 text-xs text-slate-700 shadow-md">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <span className="text-slate-500 font-medium">Vai trò:</span>
-            {role === 'admin' ? (
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  navigate('admin_dashboard');
-                }}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-900 text-purple-200 flex items-center gap-1"
-              >
-                <ShieldCheck className="h-3 w-3 text-amber-400" />
-                <span>Admin toàn quyền</span>
-              </button>
-            ) : (
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => navigate(user ? 'student_dashboard' : 'login')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${role === 'student' ? 'bg-sky-500 text-white' : 'text-slate-600 bg-slate-100'}`}
-                >
-                  Học sinh
-                </button>
-                <button
-                  onClick={() => navigate(user && role !== 'student' ? 'teacher_dashboard' : 'login')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${role === 'teacher' ? 'bg-purple-600 text-white' : 'text-slate-600 bg-slate-100'}`}
-                >
-                  Giáo viên
-                </button>
-              </div>
-            )}
-          </div>
 
           <a
             href={hrefFor('knowledge_map')}

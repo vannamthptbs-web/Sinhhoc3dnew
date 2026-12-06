@@ -48,18 +48,13 @@ export const LandingPage: React.FC = () => {
           >
             <KeyRound className="h-4 w-4" /> Tham gia lớp
           </button>
-          {!user && (
-            <a href={hrefFor('login')} className="px-2 py-2.5 text-sm font-semibold text-slate-700 hover:text-teal-800 underline underline-offset-4">
-              Đăng nhập
-            </a>
-          )}
         </div>
 
         <dl className="mt-10 grid grid-cols-1 sm:grid-cols-3 border-t border-slate-300">
           {STATS.map(s => (
             <div key={s.label} className="py-4 sm:pr-6 border-b sm:border-b-0 border-slate-200">
               <dt className="sr-only">{s.label}</dt>
-              <dd className="font-mono text-lg font-semibold text-slate-900">{s.value}</dd>
+              <dd className="text-lg font-bold text-slate-900">{s.value}</dd>
               <dd className="text-xs text-slate-500 mt-0.5">{s.label}</dd>
             </div>
           ))}

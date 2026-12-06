@@ -1034,6 +1034,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const [labelMode, setLabelMode] = useState<LabelMode>('both');
   const [visualTheme, setVisualTheme] = useState<VisualTheme>(def.theme || 'studio');
   const [showGrid, setShowGrid] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false); // mặc định đứng yên để bấm nhãn/bộ phận cho trúng
   const [hoverPause, setHoverPause] = useState(false);
@@ -1280,14 +1281,14 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
       }`}
     >
       {/* Top Studio Header Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 p-3 rounded-2xl bg-slate-900 border border-slate-800 shadow-lg">
+      <div className="flex flex-col gap-2.5 p-3 rounded-md bg-teal-900 border border-teal-950">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-sky-500 to-emerald-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-cyan-500/20">
             <Box className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm sm:text-base font-black text-white leading-tight">{def.titleVi}</div>
-            <div className="text-[11px] font-semibold text-cyan-300">
+            <div className="text-sm sm:text-base font-bold text-white leading-tight">{def.titleVi}</div>
+            <div className="text-xs font-semibold text-teal-100">
               {def.titleEn} <span className="text-slate-500">·</span>{' '}
               <span className="text-slate-400">{def.source}</span>
             </div>
@@ -1295,6 +1296,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-teal-200">Nhãn</span>
           {/* Chế độ nhãn */}
           <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
             <Tags className="h-3.5 w-3.5 text-cyan-400 mx-1.5" />
@@ -1310,7 +1312,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
               <button
                 key={m.id}
                 onClick={() => setLabelMode(m.id)}
-                className={`px-2 py-1 rounded-lg font-bold transition whitespace-nowrap ${
+                className={`min-h-9 px-2.5 py-1.5 rounded-md font-bold text-xs transition whitespace-nowrap ${
                   labelMode === m.id
                     ? 'bg-cyan-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
@@ -1321,6 +1323,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
             ))}
           </div>
 
+          <span className="text-[11px] font-bold uppercase tracking-wide text-teal-200">Giọng đọc</span>
           {/* Chọn giọng đọc nữ / nam (tên giọng thật hiện ở title) */}
           <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
             <Volume2 className="h-3.5 w-3.5 text-rose-400 mx-1.5" />
@@ -1330,7 +1333,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                 speakEnglish(selInfo?.nameEn || def.titleEn, 'female');
               }}
               title={`Giọng nữ – đang đọc bằng: ${voiceInfo.label}`}
-              className={`px-2 py-1 rounded-lg font-bold transition whitespace-nowrap ${
+              className={`min-h-9 px-2.5 py-1.5 rounded-md font-bold text-xs transition whitespace-nowrap ${
                 voiceGender === 'female' ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -1342,14 +1345,18 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                 speakEnglish(selInfo?.nameEn || def.titleEn, 'male');
               }}
               title={`Giọng nam – đang đọc bằng: ${voiceInfo.label}`}
-              className={`px-2 py-1 rounded-lg font-bold transition whitespace-nowrap ${
+              className={`min-h-9 px-2.5 py-1.5 rounded-md font-bold text-xs transition whitespace-nowrap ${
                 voiceGender === 'male' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
               }`}
             >
               Giọng nam
             </button>
+            <span className="max-w-[220px] px-1.5 text-[11px] leading-tight text-teal-100" title={voiceInfo.warning || undefined}>Đang đọc: {voiceInfo.label}</span>
           </div>
 
+          <span className="text-[11px] font-bold uppercase tracking-wide text-teal-200">Góc máy / Hiển thị</span>
+          <button onClick={() => setShowAdvanced(v => !v)} aria-expanded={showAdvanced} className="min-h-9 px-3 py-1.5 rounded-md font-bold bg-white text-teal-900 whitespace-nowrap">{showAdvanced ? 'Ẩn nâng cao' : 'Nâng cao'}</button>
+          {showAdvanced && (<>
           {/* Môi trường ánh sáng 3D */}
           <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
             {(
@@ -1364,7 +1371,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                 <button
                   key={t.id}
                   onClick={() => setVisualTheme(t.id)}
-                  className={`px-2 py-1 rounded-lg font-bold flex items-center gap-1 transition whitespace-nowrap ${
+                  className={`min-h-9 px-2.5 py-1.5 rounded-md font-bold text-xs flex items-center gap-1 transition whitespace-nowrap ${
                     visualTheme === t.id
                       ? 'bg-sky-600 text-white'
                       : 'text-slate-400 hover:text-white'
@@ -1380,7 +1387,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
           <button
             onClick={() => setShowGrid(g => !g)}
             title="Bật/tắt đế hologram"
-            className={`px-2 py-1.5 rounded-xl font-bold flex items-center gap-1 border transition whitespace-nowrap ${
+            className={`min-h-9 px-3 py-1.5 rounded-md font-bold text-xs flex items-center gap-1 border transition whitespace-nowrap ${
               showGrid
                 ? 'bg-slate-800 text-cyan-300 border-cyan-500/30'
                 : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
@@ -1391,7 +1398,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
           <button
             onClick={() => setAutoRotate(a => !a)}
-            className={`px-2.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+            className={`min-h-9 px-3 py-1.5 rounded-md font-bold text-xs transition whitespace-nowrap ${
               autoRotate
                 ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-500/20'
                 : 'bg-slate-800 text-slate-300 hover:text-white'
@@ -1405,19 +1412,20 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
               controlsRef.current?.reset?.();
               setResetKey(k => k + 1);
             }}
-            className="px-2.5 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1 transition whitespace-nowrap"
+            className="min-h-9 px-3 py-1.5 rounded-md font-bold text-xs bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1 transition whitespace-nowrap"
           >
             <RotateCcw className="h-3 w-3" /> Đặt lại
           </button>
 
           <button
             onClick={() => setIsExpanded(e => !e)}
-            className="px-2.5 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-200 hover:bg-sky-600 hover:text-white flex items-center gap-1 transition whitespace-nowrap"
+            className="min-h-9 px-3 py-1.5 rounded-md font-bold text-xs bg-slate-800 text-slate-200 hover:bg-sky-600 hover:text-white flex items-center gap-1 transition whitespace-nowrap"
             title={isExpanded ? 'Thu nhỏ' : 'Toàn màn hình'}
           >
             {isExpanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
             <span className="hidden sm:inline">{isExpanded ? 'Thu nhỏ' : 'Mở rộng'}</span>
           </button>
+          </>)}
         </div>
       </div>
 
@@ -1488,29 +1496,29 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
           {/* Vignette hậu kỳ bằng CSS (nhẹ, không thêm dependency postprocessing) */}
           <div className="pointer-events-none absolute inset-0 z-[4]" style={{ background: 'radial-gradient(ellipse 78% 68% at 50% 46%, transparent 62%, rgba(2,6,12,0.34) 100%)' }} />
           {/* Thanh chọn nhanh góc nhìn Camera (Bottom-Right) */}
-          <div className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl bg-slate-950/85 border border-white/10 p-1 text-[10px] font-bold text-slate-300 shadow-lg">
+          <div className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl bg-teal-900/95 border border-teal-700 p-1 text-xs font-bold text-slate-300 shadow-lg">
             <Compass className="h-3.5 w-3.5 text-cyan-400 mx-1" />
             <button
               onClick={() => setCameraPreset('default')}
-              className="px-2 py-1 rounded-lg hover:bg-slate-800 hover:text-white transition"
+              className="min-h-9 px-2.5 py-1.5 rounded-md text-white hover:bg-teal-700 transition"
             >
               Chuẩn
             </button>
             <button
               onClick={() => setCameraPreset('close')}
-              className="px-2 py-1 rounded-lg hover:bg-slate-800 hover:text-white transition"
+              className="min-h-9 px-2.5 py-1.5 rounded-md text-white hover:bg-teal-700 transition"
             >
               Cận cảnh
             </button>
             <button
               onClick={() => setCameraPreset('top')}
-              className="px-2 py-1 rounded-lg hover:bg-slate-800 hover:text-white transition"
+              className="min-h-9 px-2.5 py-1.5 rounded-md text-white hover:bg-teal-700 transition"
             >
               Từ trên
             </button>
             <button
               onClick={() => setCameraPreset('side')}
-              className="px-2 py-1 rounded-lg hover:bg-slate-800 hover:text-white transition"
+              className="min-h-9 px-2.5 py-1.5 rounded-md text-white hover:bg-teal-700 transition"
             >
               Góc nghiêng
             </button>

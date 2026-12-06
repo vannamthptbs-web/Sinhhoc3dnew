@@ -84,9 +84,17 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 }
 
 /** Chọn giọng tiếng Anh: ưu tiên en-GB (khớp IPA BrE), sau đó theo bảng ưu tiên tên giọng */
+export function voiceMatchesGender(v: SpeechSynthesisVoice, gender: VoiceGender): boolean {
+  const pats = gender === 'female' ? FEMALE_PRIORITY_PATTERNS : MALE_PRIORITY_PATTERNS;
+  const opp = gender === 'female' ? MALE_PRIORITY_PATTERNS : FEMALE_PRIORITY_PATTERNS;
+  return pats.some(p => p.test(v.name)) && !opp.some(p => p.test(v.name));
+}
 export function selectBestEnglishVoice(gender: VoiceGender): SpeechSynthesisVoice | null {
-  const enVoices = loadVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
-  if (enVoices.length === 0) return null;
+  const all = loadVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+  if (all.length === 0) return null;
+  // Giới tính giọng thắng mã vùng: giọng nữ en-GB không được thắng giọng nam en-US
+  const matched = all.filter(v => voiceMatchesGender(v, gender));
+  const enVoices = matched.length ? matched : all;
   const patterns = gender === 'female' ? FEMALE_PRIORITY_PATTERNS : MALE_PRIORITY_PATTERNS;
   const opposite = gender === 'female' ? MALE_PRIORITY_PATTERNS : FEMALE_PRIORITY_PATTERNS;
   const score = (v: SpeechSynthesisVoice) => {
@@ -121,12 +129,15 @@ export function getVoiceInfo(gender: VoiceGender): VoiceInfo {
     };
   }
   const isBritish = /^en[-_]gb/i.test(voice.lang);
+  const genderOk = voiceMatchesGender(voice, gender);
   return {
     voice,
     hasEnglishVoice: true,
     isBritish,
     label: `${voice.name} (${voice.lang})`,
-    warning: isBritish
+    warning: !genderOk
+      ? `Máy không có giọng ${gender === 'male' ? 'nam' : 'nữ'} tiếng Anh nên đang đọc bằng giọng thật: ${voice.name} (${voice.lang}).`
+      : isBritish
       ? null
       : `Máy không có giọng Anh-Anh (en-GB) nên đang đọc bằng giọng ${voice.name} (${voice.lang}); IPA trong app theo chuẩn Anh-Anh.`,
   };
