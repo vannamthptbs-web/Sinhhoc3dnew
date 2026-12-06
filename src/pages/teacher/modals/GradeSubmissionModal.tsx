@@ -65,7 +65,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-50 backdrop-blur-sm overflow-y-auto">
       <div className="relative w-full max-w-4xl rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-6 max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-emerald-50 via-white to-sky-50">
@@ -265,7 +265,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
                           alt={att.name}
                           className="h-full w-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity">
+                        <div className="absolute inset-0 bg-slate-50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-slate-900 text-xs font-bold transition-opacity">
                           Xem to
                         </div>
                       </div>
@@ -374,7 +374,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
               />
               <button
                 onClick={() => setSelectedImagePreview(null)}
-                className="absolute top-2 right-2 p-2 bg-black/60 rounded-full text-white hover:bg-black/90"
+                className="absolute top-2 right-2 p-2 bg-black/60 rounded-full text-slate-900 hover:bg-black/90"
               >
                 <X className="h-5 w-5" />
               </button>

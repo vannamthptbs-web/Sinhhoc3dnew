@@ -93,18 +93,16 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-md px-4 py-8 sm:py-14">
-      <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xl">
+      <div className="rounded-lg border border-slate-300 bg-white p-6 sm:p-8">
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-500 to-teal-500 text-white shadow-md shadow-sky-500/30 mb-3">
-            <Dna className="h-6 w-6" />
-          </div>
+          
           <h2 className="text-2xl font-black text-slate-900 tracking-tight">Đăng nhập vào BIOGEN 10</h2>
           <p className="text-xs text-slate-500 mt-1">Cổng học tập &amp; quản trị Sinh học 10 THPT</p>
         </div>
 
         {/* Role Selector Tabs */}
-        <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-2xl border border-slate-200/80 mb-5">
+        <div className="grid grid-cols-2 border-b border-slate-300 mb-5">
           <button
             type="button"
             onClick={() => handleRoleToggle('student')}
@@ -134,7 +132,7 @@ export const LoginPage: React.FC = () => {
         {/* Helpful Tip for Students */}
         {role === 'student' && (
           <div className="mb-4 rounded-xl bg-sky-50 border border-sky-200/80 p-3 text-[11px] text-sky-800 leading-relaxed">
-            <span className="font-bold">💡 Học sinh lưu ý:</span> Tên đăng nhập và Mật khẩu do Thầy/Cô bộ môn Sinh học cấp sau khi tải danh sách lớp lên hệ thống.
+            <span className="font-bold">Học sinh lưu ý:</span> Tên đăng nhập và Mật khẩu do Thầy/Cô bộ môn Sinh học cấp sau khi tải danh sách lớp lên hệ thống.
           </div>
         )}
 

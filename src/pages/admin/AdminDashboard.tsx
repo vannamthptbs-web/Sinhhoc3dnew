@@ -639,7 +639,7 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* TOP HEADER - ADMIN IDENTITY */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-purple-950 to-indigo-950 p-6 sm:p-8 text-white shadow-2xl border border-purple-800/40">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-white via-purple-950 to-indigo-950 p-6 sm:p-8 text-white shadow-2xl border border-purple-800/40">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -652,7 +652,7 @@ export const AdminDashboard: React.FC = () => {
                 <span>Firestore Cloud &amp; Google Sheets Online</span>
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
               Cổng Quản Trị Toàn Quyền Hệ Thống BIOGEN 10
             </h1>
             <p className="text-xs sm:text-sm text-purple-200/80 max-w-2xl leading-relaxed">
@@ -668,7 +668,7 @@ export const AdminDashboard: React.FC = () => {
 
             <button
               onClick={() => setIsGasCodeModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-purple-200 border border-purple-600/40 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-purple-200 border border-purple-600/40 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <FileText className="h-4 w-4 text-purple-400" />
               <span>Xem Code Apps Script</span>
@@ -759,7 +759,7 @@ export const AdminDashboard: React.FC = () => {
               onClick={() => setActiveTab(tab.id as any)}
               className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-purple-900 text-white shadow-md shadow-purple-950/20'
+                  ? 'bg-purple-900 text-slate-900 shadow-md shadow-purple-950/20'
                   : 'bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200'
               }`}
             >
@@ -1764,7 +1764,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* 1. Modal Thêm Giáo Viên */}
       {isAddTeacherOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
           <div className="max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -1846,7 +1846,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* 2. Modal Đổi Mật Khẩu Giáo Viên */}
       {editingTeacher && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
           <div className="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Key className="h-5 w-5 text-purple-600" />
@@ -1896,7 +1896,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* 3. Modal Tạo Lớp Học Mới */}
       {isAddClassOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
           <div className="max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -1970,7 +1970,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* 4. Modal Đổi Mật Khẩu Học Sinh */}
       {editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
           <div className="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Key className="h-5 w-5 text-emerald-600" />
@@ -2020,7 +2020,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* 5. Modal Xem & Sao Chép Mã Google Apps Script */}
       {isGasCodeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
           <div className="max-w-3xl w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4 border border-slate-200 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -2036,7 +2036,7 @@ export const AdminDashboard: React.FC = () => {
               Mã kịch bản Google Apps Script hoàn chỉnh để dán vào <strong>Tiện ích mở rộng &gt; Apps Script</strong> trong file Google Sheets. Hỗ trợ đầy đủ 6 Sheet: <code>GiaoVien</code>, <code>LopHoc</code>, <code>HocSinh</code>, <code>KetQuaHocTap</code>, <code>KienThucChuan_GV</code>, <code>NganHangCauHoi</code>.
             </p>
 
-            <div className="relative flex-1 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 p-4">
+            <div className="relative flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
               <pre className="h-full overflow-y-auto font-mono text-[11px] text-teal-300 leading-relaxed">
                 {RECOMMENDED_GAS_CODE}
               </pre>

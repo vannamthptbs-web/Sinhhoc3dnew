@@ -61,7 +61,7 @@ export const StudentDashboard: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Welcome Banner */}
-      <div className="rounded-3xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900/90 to-cyan-950/40 p-6 sm:p-8 relative overflow-hidden shadow-2xl">
+      <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-white via-white/90 to-cyan-950/40 p-6 sm:p-8 relative overflow-hidden shadow-2xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-8 space-y-3">
             <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -70,11 +70,11 @@ export const StudentDashboard: React.FC = () => {
               <span>{currentClass ? `${currentClass.name} (${currentClass.code})` : 'Chưa tham gia lớp'}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-white">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
               Xin chào, {user.fullName}! 👋
             </h1>
 
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
               Chào mừng bạn quay lại với hành trình khám phá tế bào, vi sinh vật và virus.
               Tiếp tục giữ vững chuỗi ngày học để mở khóa huy hiệu mới nhé!
             </p>
@@ -111,7 +111,7 @@ export const StudentDashboard: React.FC = () => {
                     resetProgressToZero();
                   }
                 }}
-                className="px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-950/60 border border-slate-800 hover:border-slate-700 transition-colors flex items-center gap-1.5"
+                className="px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-900 bg-slate-50 border border-slate-200 hover:border-slate-300 transition-colors flex items-center gap-1.5"
                 title="Đặt lại toàn bộ tiến độ học tập về 0%"
               >
                 <span>Reset 0%</span>
@@ -120,13 +120,13 @@ export const StudentDashboard: React.FC = () => {
           </div>
 
           {/* Gamification Stats Card */}
-          <div className="lg:col-span-4 rounded-2xl bg-slate-950/80 border border-slate-800 p-5 space-y-4">
+          <div className="lg:col-span-4 rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
                   Cấp độ hiện tại
                 </span>
-                <span className="text-2xl font-black text-white font-mono">
+                <span className="text-2xl font-black text-slate-900 font-mono">
                   Level {user.level}
                 </span>
               </div>
@@ -144,7 +144,7 @@ export const StudentDashboard: React.FC = () => {
               height="sm"
             />
 
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-900 text-xs text-slate-300">
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-900 text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <Flame className="h-4 w-4 text-orange-400 shrink-0" />
                 <span>Chuỗi {user.streakDays} ngày học</span>
@@ -163,14 +163,14 @@ export const StudentDashboard: React.FC = () => {
         {/* Left Column: Continue Learning & Knowledge Map */}
         <div className="lg:col-span-8 space-y-6">
           {/* Online Worksheets & Assignments Banner Card */}
-          <div className="rounded-2xl border border-indigo-500/40 bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+          <div className="rounded-2xl border border-indigo-500/40 bg-gradient-to-r from-white via-indigo-950/60 to-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-indigo-400 font-bold text-xs">
                 <FileText className="h-4 w-4" />
                 <span>PHIẾU HỌC TẬP &amp; BÀI TẬP TRỰC TUYẾN</span>
               </div>
-              <h4 className="text-lg font-black text-white">Làm bài &amp; nộp phiếu học tập số hóa</h4>
-              <p className="text-xs text-slate-300 max-w-xl">
+              <h4 className="text-lg font-black text-slate-900">Làm bài &amp; nộp phiếu học tập số hóa</h4>
+              <p className="text-xs text-slate-600 max-w-xl">
                 Tương tác trực tiếp trên phiếu học tập, điền bảng dữ liệu sinh học, nộp bài đúng hạn và xem lời phê, điểm số từ thầy cô giáo.
               </p>
             </div>
@@ -184,11 +184,11 @@ export const StudentDashboard: React.FC = () => {
           </div>
 
           {/* Active Lesson Card (Section 33: Continue Learning) */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
               <div className="flex items-center gap-2">
                 <Compass className="h-5 w-5 text-cyan-400" />
-                <h3 className="text-base font-bold text-white">Bài học đang tiếp diễn (continue learning)</h3>
+                <h3 className="text-base font-bold text-slate-900">Bài học đang tiếp diễn (continue learning)</h3>
               </div>
               <span className="text-xs font-mono text-cyan-400 font-semibold">
                 {currentTopicProg}% hoàn thành
@@ -200,9 +200,9 @@ export const StudentDashboard: React.FC = () => {
                 <span className="text-xs font-mono text-slate-400">
                   {getChapter(currentTopic.module).titleVi}
                 </span>
-                <h4 className="text-lg font-bold text-white mt-0.5">{currentTopic.titleVi}</h4>
+                <h4 className="text-lg font-bold text-slate-900 mt-0.5">{currentTopic.titleVi}</h4>
                 <p className="text-xs text-slate-400 font-mono">{currentTopic.titleEn}</p>
-                <p className="text-xs text-slate-300 mt-2 line-clamp-2 max-w-xl">
+                <p className="text-xs text-slate-600 mt-2 line-clamp-2 max-w-xl">
                   {currentTopic.descriptionVi}
                 </p>
               </div>
@@ -216,16 +216,16 @@ export const StudentDashboard: React.FC = () => {
               </button>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-800/80">
+            <div className="mt-4 pt-3 border-t border-slate-200/80">
               <ProgressBar value={currentTopicProg} color="cyan" height="md" />
             </div>
           </div>
 
           {/* Knowledge Map Progress summary */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-white">Bản đồ tiến độ toàn khóa</h3>
+                <h3 className="text-base font-bold text-slate-900">Bản đồ tiến độ toàn khóa</h3>
                 <p className="text-xs text-slate-400">Tổng quan các bài Sinh học 10</p>
               </div>
               <button
@@ -239,9 +239,9 @@ export const StudentDashboard: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Module A status */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
+              <div className="p-4 rounded-xl bg-white border border-slate-200">
                 <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-bold text-white">Mở đầu & phần một: Sinh học tế bào</span>
+                  <span className="font-bold text-slate-900">Mở đầu & phần một: Sinh học tế bào</span>
                   <span className="font-mono text-cyan-400 font-medium">
                     {topics.filter(t => partOf(t.module) === 'A').length} Chủ đề
                   </span>
@@ -261,9 +261,9 @@ export const StudentDashboard: React.FC = () => {
               </div>
 
               {/* Module B status */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
+              <div className="p-4 rounded-xl bg-white border border-slate-200">
                 <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-bold text-white">Phần hai: Vi sinh vật & virus</span>
+                  <span className="font-bold text-slate-900">Phần hai: Vi sinh vật & virus</span>
                   <span className="font-mono text-indigo-400 font-medium">
                     {topics.filter(t => partOf(t.module) === 'B').length} Chủ đề
                   </span>
@@ -292,12 +292,12 @@ export const StudentDashboard: React.FC = () => {
                   <div
                     key={topic.id}
                     onClick={() => openTopic(topic.id)}
-                    className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 cursor-pointer transition-colors"
+                    className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div className={`w-2 h-2 rounded-full ${isComp ? 'bg-emerald-400' : prog > 0 ? 'bg-amber-400' : 'bg-slate-600'}`} />
                       <div>
-                        <p className="text-xs font-semibold text-white">{topic.titleVi}</p>
+                        <p className="text-xs font-semibold text-slate-900">{topic.titleVi}</p>
                         <p className="text-[11px] text-slate-400 font-mono">{topic.titleEn}</p>
                       </div>
                     </div>
@@ -315,17 +315,17 @@ export const StudentDashboard: React.FC = () => {
         {/* Right Column: English Biology, Badges & AI Tutor */}
         <div className="lg:col-span-4 space-y-6">
           {/* AI Tutor Bio-Bot Card */}
-          <div className="rounded-2xl border border-emerald-900/40 bg-gradient-to-br from-slate-900 to-emerald-950/20 p-5 shadow-xl">
+          <div className="rounded-2xl border border-emerald-900/40 bg-gradient-to-br from-white to-emerald-950/20 p-5 shadow-xl">
             <div className="flex items-center gap-3 mb-3">
               <div className="p-2.5 rounded-xl bg-emerald-950 text-emerald-400 border border-emerald-800/50">
                 <Bot className="h-6 w-6" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white">AI Tutor – Bio-Bot</h4>
+                <h4 className="text-sm font-bold text-slate-900">AI Tutor – Bio-Bot</h4>
                 <p className="text-[11px] text-slate-400">Trợ lý ôn tập Sinh học 10</p>
               </div>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed mb-4">
+            <p className="text-xs text-slate-600 leading-relaxed mb-4">
               Cần giải đáp về cấu trúc nucleotide, cơ chế nhân đôi bán bảo tồn hay thoi vô sắc phân bào? Bio-Bot luôn sẵn sàng hỗ trợ!
             </p>
             <button
@@ -338,11 +338,11 @@ export const StudentDashboard: React.FC = () => {
           </div>
 
           {/* English Biology Quick Card */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-amber-400" />
-                <h4 className="text-sm font-bold text-white">English Biology Hub</h4>
+                <h4 className="text-sm font-bold text-slate-900">English Biology Hub</h4>
               </div>
               <button
                 onClick={() => navigate('english_bio')}
@@ -355,16 +355,16 @@ export const StudentDashboard: React.FC = () => {
               Luyện thuật ngữ chuyên ngành Sinh học kèm phiên âm IPA Anh-Anh (BrE):
             </p>
             <div className="space-y-2 text-xs">
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
                 <div>
-                  <span className="font-bold text-white block">Double Helix</span>
+                  <span className="font-bold text-slate-900 block">Double Helix</span>
                   <span className="text-[11px] text-slate-400">Cấu trúc xoắn kép</span>
                 </div>
                 <span className="font-mono text-[10px] text-cyan-400">/ˈdʌbl ˈhiːlɪks/</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
                 <div>
-                  <span className="font-bold text-white block">Mitosis</span>
+                  <span className="font-bold text-slate-900 block">Mitosis</span>
                   <span className="text-[11px] text-slate-400">Nguyên phân</span>
                 </div>
                 <span className="font-mono text-[10px] text-cyan-400">/maɪˈtəʊsɪs/</span>
@@ -373,11 +373,11 @@ export const StudentDashboard: React.FC = () => {
           </div>
 
           {/* Badges / Achievements */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Award className="h-4 w-4 text-amber-400" />
-                <h4 className="text-sm font-bold text-white">Huy hiệu thành tích</h4>
+                <h4 className="text-sm font-bold text-slate-900">Huy hiệu thành tích</h4>
               </div>
               <span className="text-xs font-mono text-amber-400 font-semibold">
                 {user.badges.length}/{DEMO_BADGES.length}

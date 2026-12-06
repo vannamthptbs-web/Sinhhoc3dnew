@@ -105,7 +105,7 @@ export const StudentAssignmentsSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-sky-900 via-indigo-900 to-slate-900 p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-sky-800">
+      <div className="rounded-3xl bg-gradient-to-r from-sky-900 via-indigo-900 to-white p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-sky-800">
         <div className="relative z-10 space-y-3 max-w-2xl">
           <div className="flex items-center gap-2 text-xs font-bold text-sky-400">
             <FileText className="h-4 w-4" />
@@ -114,22 +114,22 @@ export const StudentAssignmentsSection: React.FC = () => {
           <h2 className="text-xl sm:text-3xl font-black tracking-tight">
             Phiếu học tập &amp; bài tập được giao
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Làm bài trực tiếp trên phiếu số hóa, điền bảng dữ liệu sinh học tương tác, nộp bài đúng hạn và nhận nhận xét, điểm số chi tiết từ thầy cô giáo.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2 text-xs">
             <span className="px-3 py-1.5 rounded-xl bg-sky-950/80 border border-sky-700/60 font-bold text-sky-300 flex items-center gap-1.5">
               <span>Cần làm:</span>
-              <strong className="text-white font-mono text-sm">{todoCount}</strong>
+              <strong className="text-slate-900 font-mono text-sm">{todoCount}</strong>
             </span>
             <span className="px-3 py-1.5 rounded-xl bg-indigo-950/80 border border-indigo-700/60 font-bold text-indigo-300 flex items-center gap-1.5">
               <span>Đã nộp chờ chấm:</span>
-              <strong className="text-white font-mono text-sm">{submittedWaitingCount}</strong>
+              <strong className="text-slate-900 font-mono text-sm">{submittedWaitingCount}</strong>
             </span>
             <span className="px-3 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/60 font-bold text-emerald-300 flex items-center gap-1.5">
               <span>Đã có điểm:</span>
-              <strong className="text-white font-mono text-sm">{gradedCount}</strong>
+              <strong className="text-slate-900 font-mono text-sm">{gradedCount}</strong>
             </span>
           </div>
         </div>
@@ -196,7 +196,7 @@ export const StudentAssignmentsSection: React.FC = () => {
       <div className="space-y-4">
         {filteredAssignments.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
-            <FileText className="h-10 w-10 text-slate-300 mx-auto" />
+            <FileText className="h-10 w-10 text-slate-600 mx-auto" />
             <h3 className="font-bold text-slate-700 text-sm">Không có phiếu học tập nào trong mục này</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Khi giáo viên giao phiếu bài tập cho lớp của em, phiếu sẽ tự động xuất hiện tại đây.
@@ -271,7 +271,7 @@ export const StudentAssignmentsSection: React.FC = () => {
                         isGraded
                           ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30'
                           : isSubmitted
-                          ? 'bg-slate-800 hover:bg-slate-700 text-white'
+                          ? 'bg-slate-100 hover:bg-slate-200 text-white'
                           : 'bg-sky-600 hover:bg-sky-500 text-white shadow-sky-600/30'
                       }`}
                     >

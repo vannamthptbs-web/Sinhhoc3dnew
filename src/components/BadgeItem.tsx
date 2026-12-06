@@ -35,15 +35,15 @@ export const BadgeItem: React.FC<BadgeItemProps> = ({ badge, isUnlocked = false 
     <div
       className={`relative flex items-center gap-3 rounded-2xl border p-3.5 transition-all ${
         isUnlocked
-          ? 'border-amber-500/30 bg-gradient-to-br from-amber-950/20 to-slate-900 shadow-md shadow-amber-950/20'
-          : 'border-slate-800 bg-slate-900/40 opacity-60'
+          ? 'border-amber-500/30 bg-gradient-to-br from-amber-950/20 to-white shadow-md shadow-amber-950/20'
+          : 'border-slate-200 bg-slate-50 opacity-60'
       }`}
     >
       <div
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
           isUnlocked
             ? 'bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950 shadow-md shadow-amber-500/20'
-            : 'bg-slate-800 text-slate-500'
+            : 'bg-slate-100 text-slate-500'
         }`}
       >
         {isUnlocked ? getIcon() : <Lock className="h-5 w-5" />}
@@ -51,7 +51,7 @@ export const BadgeItem: React.FC<BadgeItemProps> = ({ badge, isUnlocked = false 
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-1">
-          <h4 className="text-xs font-bold text-white truncate">{badge.titleVi}</h4>
+          <h4 className="text-xs font-bold text-slate-900 truncate">{badge.titleVi}</h4>
           {isUnlocked && (
             <span className="text-[10px] font-mono font-medium text-amber-400 shrink-0">ĐÃ MỞ</span>
           )}

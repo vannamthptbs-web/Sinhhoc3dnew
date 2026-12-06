@@ -644,7 +644,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
                           alt={att.name}
                           className="h-full w-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity">
+                        <div className="absolute inset-0 bg-slate-50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-slate-900 text-xs font-bold transition-opacity">
                           Xem to
                         </div>
                       </div>
@@ -727,7 +727,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
 
       {/* Confirmation Modal before Submit */}
       {isConfirmSubmitOpen && (
-        <div className="fixed inset-0 z-60 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-60 bg-slate-50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-3xl bg-white shadow-2xl p-6 space-y-4 border border-slate-200 animate-in fade-in zoom-in-95">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 mx-auto">
               <Send className="h-6 w-6" />
@@ -780,7 +780,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
             />
             <button
               onClick={() => setSelectedImagePreview(null)}
-              className="absolute top-2 right-2 p-2 bg-black/60 rounded-full text-white hover:bg-black/90"
+              className="absolute top-2 right-2 p-2 bg-black/60 rounded-full text-slate-900 hover:bg-black/90"
             >
               <X className="h-5 w-5" />
             </button>

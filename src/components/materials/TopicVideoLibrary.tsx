@@ -349,7 +349,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Banner: Video Library Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-gradient-to-r from-sky-900/90 via-slate-900 to-indigo-950 border border-sky-700/50 text-white shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-gradient-to-r from-sky-900/90 via-white to-indigo-950 border border-sky-700/50 text-white shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-2xl bg-sky-500 text-white shadow-md">
@@ -366,14 +366,14 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
               </span>
             </h3>
           </div>
-          <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+          <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
             Giáo viên lưu video trên Google Drive cá nhân và dán link chia sẻ vào kho. Học sinh nhấp để <strong>xem trực tiếp mượt mà ngay trên App</strong> mà không bị chuyển trang.
           </p>
         </div>
 
         {/* Action Buttons: Add Video & Role Toggle */}
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1 p-1 bg-slate-950/80 rounded-2xl border border-slate-800 text-[11px] font-bold">
+          <div className="flex items-center gap-1 p-1 bg-slate-50 rounded-2xl border border-slate-200 text-[11px] font-bold">
             <span className="text-slate-400 px-2 hidden sm:inline">Xem với vai:</span>
             <button
               onClick={() => setPreviewRole('teacher')}
@@ -455,7 +455,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
               {/* Card Top: Thumbnail Mockup with Play Overlay */}
               <div
                 onClick={() => setActiveVideo(vid)}
-                className="relative aspect-video w-full bg-gradient-to-tr from-slate-900 via-sky-950 to-slate-900 flex items-center justify-center cursor-pointer overflow-hidden group-hover:opacity-95 transition-opacity"
+                className="relative aspect-video w-full bg-gradient-to-tr from-white via-sky-950 to-white flex items-center justify-center cursor-pointer overflow-hidden group-hover:opacity-95 transition-opacity"
               >
                 {/* Background decorative grid/glow */}
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.15)_0,transparent_70%)]" />
@@ -467,7 +467,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
 
                 {/* Top Badges */}
                 <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-[11px] font-bold z-10">
-                  <span className="px-2.5 py-1 rounded-xl bg-slate-950/80 text-sky-300 backdrop-blur-md border border-sky-400/30 flex items-center gap-1.5">
+                  <span className="px-2.5 py-1 rounded-xl bg-slate-50 text-sky-300 backdrop-blur-md border border-sky-400/30 flex items-center gap-1.5">
                     {vid.provider === 'gdrive' ? (
                       <>
                         <span className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -481,14 +481,14 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                     )}
                   </span>
 
-                  <span className="px-2.5 py-1 rounded-xl bg-slate-950/80 text-white font-mono backdrop-blur-md flex items-center gap-1">
+                  <span className="px-2.5 py-1 rounded-xl bg-slate-50 text-slate-900 font-mono backdrop-blur-md flex items-center gap-1">
                     <Clock className="h-3 w-3 text-sky-400" />
                     <span>{vid.durationMinutes}:00</span>
                   </span>
                 </div>
 
                 {/* Bottom subtle bar */}
-                <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] text-slate-300 z-10">
+                <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] text-slate-600 z-10">
                   <span className="font-mono bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm">
                     {vid.gradeLevel}
                   </span>
@@ -561,16 +561,16 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
       {/* 1. IN-APP VIDEO PLAYER MODAL (XEM TRỰC TIẾP VIDEO TRÊN APP) */}
       {/* ============================================================== */}
       {activeVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-5xl max-h-[94vh] bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-50 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="relative w-full max-w-5xl max-h-[94vh] bg-white border border-slate-300/80 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-900">
             {/* Modal Header */}
-            <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-slate-800 bg-slate-950/90">
+            <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50">
               <div className="flex items-center gap-2.5 min-w-0 pr-3">
                 <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 shrink-0">
                   <Video className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm sm:text-base font-extrabold text-white truncate">
+                  <h4 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
                     {activeVideo.title}
                   </h4>
                   <div className="flex items-center gap-2 text-[11px] text-slate-400 font-medium">
@@ -587,7 +587,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={() => handleCopyShareLink(activeVideo.shareUrl)}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1 transition-colors"
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1 transition-colors"
                   title="Sao chép link chia sẻ"
                 >
                   {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
@@ -598,7 +598,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   href={activeVideo.shareUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                  className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
                   title="Mở trong tab mới"
                 >
                   <ExternalLink className="h-4 w-4" />
@@ -606,7 +606,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
 
                 <button
                   onClick={() => setActiveVideo(null)}
-                  className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                  className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-900 transition-colors"
                   title="Đóng video"
                 >
                   <X className="h-5 w-5" />
@@ -628,13 +628,13 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
               </div>
 
               {/* Right: Notes, Timestamps & Interactive 3D Link */}
-              <div className="lg:col-span-4 p-4 sm:p-5 bg-slate-900/90 border-t lg:border-t-0 lg:border-l border-slate-800 space-y-4 text-xs">
+              <div className="lg:col-span-4 p-4 sm:p-5 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 space-y-4 text-xs">
                 {/* Topic context */}
-                <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+                <div className="p-3 rounded-2xl bg-white border border-slate-200 space-y-1">
                   <span className="text-[10px] text-sky-400 font-mono uppercase tracking-wider block font-bold">
                     Chủ đề bài học
                   </span>
-                  <p className="font-extrabold text-white text-xs">{topicTitle}</p>
+                  <p className="font-extrabold text-slate-900 text-xs">{topicTitle}</p>
                   <p className="text-slate-400 text-[11px] leading-relaxed">
                     {activeVideo.description}
                   </p>
@@ -643,7 +643,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                 {/* Key Timestamps (Mốc thời gian quan trọng) */}
                 {activeVideo.keyTimestamps && activeVideo.keyTimestamps.length > 0 && (
                   <div className="space-y-2">
-                    <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5 uppercase font-mono">
+                    <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5 uppercase font-mono">
                       <Clock className="h-3.5 w-3.5 text-sky-400" />
                       <span>Mốc thời gian trọng tâm:</span>
                     </span>
@@ -651,7 +651,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                       {activeVideo.keyTimestamps.map((ts, idx) => (
                         <div
                           key={idx}
-                          className="p-2 rounded-xl bg-slate-950/70 border border-slate-800/80 flex items-start gap-2 text-[11px] text-slate-300 hover:border-sky-500/40 transition-colors"
+                          className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2 text-[11px] text-slate-600 hover:border-sky-500/40 transition-colors"
                         >
                           <span className="font-mono font-bold text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded-md border border-sky-400/20 shrink-0">
                             {ts.time}
@@ -681,7 +681,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                 )}
 
                 {/* Drive Sharing Hint */}
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-[11px] text-slate-400 space-y-1">
+                <div className="p-3 rounded-xl bg-white border border-slate-200/80 text-[11px] text-slate-400 space-y-1">
                   <div className="flex items-center gap-1.5 text-amber-400 font-bold">
                     <HelpCircle className="h-3.5 w-3.5" />
                     <span>Lưu ý về quyền xem:</span>
@@ -700,7 +700,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
       {/* 2. MODAL THÊM VIDEO MỚI TỪ GOOGLE DRIVE CHO GIÁO VIÊN */}
       {/* ============================================================== */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-xl max-h-[92vh] bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col overflow-hidden text-slate-800 space-y-4">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -848,7 +848,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
 
               {/* Live Preview If URL is valid */}
               {parsedPreview && parsedPreview.isValid && (
-                <div className="p-3 rounded-2xl bg-slate-950 text-white space-y-2 border border-slate-800">
+                <div className="p-3 rounded-2xl bg-white text-slate-900 space-y-2 border border-slate-200">
                   <div className="flex items-center justify-between text-[11px] font-bold text-sky-400">
                     <span>Xem thử trình phát nhúng:</span>
                     <span>{parsedPreview.provider === 'gdrive' ? 'Google Drive Embed' : 'YouTube Embed'}</span>

@@ -59,8 +59,6 @@ const AppRouter: React.FC = () => {
     }
   };
 
-  // Các trang thiết kế giao diện tối được đặt trên nền tối riêng
-  const DARK_VIEWS = ['bio_bot', 'english_bio', 'teacher_dashboard', 'student_dashboard', 'admin_dashboard'];
   const view = renderView();
   return (
     <MainLayout>
@@ -71,7 +69,7 @@ const AppRouter: React.FC = () => {
           </div>
         }
       >
-        {DARK_VIEWS.includes(currentView) ? <div className="bg-slate-950 min-h-[calc(100vh-4rem)]">{view}</div> : view}
+        {view}
       </React.Suspense>
     </MainLayout>
   );

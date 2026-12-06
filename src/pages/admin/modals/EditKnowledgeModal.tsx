@@ -100,7 +100,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
       <div className="max-w-4xl w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 border border-slate-200 max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">

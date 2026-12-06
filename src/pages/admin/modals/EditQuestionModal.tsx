@@ -81,7 +81,7 @@ export const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
       <div className="max-w-2xl w-full bg-white rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4 border border-slate-200 max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">

@@ -330,7 +330,7 @@ export const AssignmentManagementTab: React.FC = () => {
                 triggerToast('Vui lòng nhập đường dẫn Google Sheet trong tab bảng Google Sheets.');
               }
             }}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5 border border-slate-700 transition-all cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 border border-slate-300 transition-all cursor-pointer"
             title="Mở Google Sheet trên tab mới để xem bài nộp và điểm số trực tiếp"
           >
             <ExternalLink className="h-4 w-4 text-cyan-400" />
@@ -354,7 +354,7 @@ export const AssignmentManagementTab: React.FC = () => {
       <div className="space-y-4">
         {filteredAssignments.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
-            <FileText className="h-10 w-10 text-slate-300 mx-auto" />
+            <FileText className="h-10 w-10 text-slate-600 mx-auto" />
             <h3 className="font-bold text-slate-700 text-sm">Chưa có phiếu học tập nào phù hợp</h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
               Bấm nút &quot;Tạo phiếu học tập &amp; giao bài mới&quot; ở trên để soạn phiếu câu hỏi, điền bảng và giao cho học sinh.
@@ -594,7 +594,7 @@ export const AssignmentManagementTab: React.FC = () => {
                                         {sub.score}/{asg.maxScore}
                                       </span>
                                     ) : (
-                                      <span className="text-slate-300 font-mono">—</span>
+                                      <span className="text-slate-600 font-mono">—</span>
                                     )}
                                   </td>
                                   <td className="py-2.5 px-3 text-right">

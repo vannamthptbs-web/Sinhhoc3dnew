@@ -57,7 +57,7 @@ export const EnglishVocabQuiz: React.FC<Props> = ({ terms, theme = 'light', coun
   const [done, setDone] = useState(false);
 
   const dark = theme === 'dark';
-  const card = dark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-sky-100 text-slate-800';
+  const card = dark ? 'bg-white border-slate-200 text-slate-900' : 'bg-white border-sky-100 text-slate-800';
   const sub = dark ? 'text-slate-400' : 'text-slate-500';
 
   const restart = (newModes?: QuizMode[]) => {
@@ -124,7 +124,7 @@ export const EnglishVocabQuiz: React.FC<Props> = ({ terms, theme = 'light', coun
                   if (nm.length) restart(nm);
                 }}
                 className={`px-2.5 py-1 rounded-lg border font-bold transition ${
-                  on ? 'bg-sky-600 border-sky-600 text-white' : dark ? 'border-slate-700 text-slate-400' : 'border-slate-200 text-slate-500'
+                  on ? 'bg-sky-600 border-sky-600 text-white' : dark ? 'border-slate-300 text-slate-400' : 'border-slate-200 text-slate-500'
                 }`}
               >
                 {MODE_INFO[m].label}
@@ -137,7 +137,7 @@ export const EnglishVocabQuiz: React.FC<Props> = ({ terms, theme = 'light', coun
         </span>
       </div>
 
-      <div className={`p-5 rounded-2xl border text-center space-y-2 ${dark ? 'bg-slate-950 border-slate-800' : 'bg-sky-50 border-sky-100'}`}>
+      <div className={`p-5 rounded-2xl border text-center space-y-2 ${dark ? 'bg-white border-slate-200' : 'bg-sky-50 border-sky-100'}`}>
         <div className={`flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${sub}`}>
           <Icon className="h-3.5 w-3.5" /> {info.hint}
         </div>
@@ -170,14 +170,14 @@ export const EnglishVocabQuiz: React.FC<Props> = ({ terms, theme = 'light', coun
           const isPicked = opt === chosen;
           const cls = !chosen
             ? dark
-              ? 'border-slate-700 bg-slate-950 hover:border-sky-500'
+              ? 'border-slate-300 bg-white hover:border-sky-500'
               : 'border-slate-200 bg-white hover:border-sky-400'
             : isAns
             ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
             : isPicked
             ? 'border-rose-500 bg-rose-50 text-rose-800'
             : dark
-            ? 'border-slate-800 bg-slate-950 opacity-60'
+            ? 'border-slate-200 bg-white opacity-60'
             : 'border-slate-200 bg-white opacity-60';
           return (
             <button key={opt} onClick={() => choose(opt)} className={`p-3 rounded-xl border text-left text-sm font-semibold flex items-center justify-between gap-2 transition ${cls}`}>
@@ -190,7 +190,7 @@ export const EnglishVocabQuiz: React.FC<Props> = ({ terms, theme = 'light', coun
       </div>
 
       {chosen && (
-        <div className={`p-3 rounded-xl border text-xs space-y-1 ${dark ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+        <div className={`p-3 rounded-xl border text-xs space-y-1 ${dark ? 'bg-white border-slate-200' : 'bg-slate-50 border-slate-200'}`}>
           <div>
             <strong>{q.term.englishTerm}</strong> <span className="font-mono">{q.term.pronunciation}</span> — {q.term.vietnameseMeaning}
           </div>

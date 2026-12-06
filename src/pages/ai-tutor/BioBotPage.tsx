@@ -129,13 +129,13 @@ export const BioBotPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-1">
             <Bot className="h-4 w-4" />
             <span>TRỢ LÝ HỌC TẬP SINH HỌC 10</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
             Bio-Bot – Trợ lý học tập Sinh học 10
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
@@ -144,7 +144,7 @@ export const BioBotPage: React.FC = () => {
         </div>
 
         {/* Mode Selector (Section 18 & 43) */}
-        <div className="flex items-center p-1 bg-slate-900 rounded-xl border border-slate-800 text-xs shrink-0 self-start sm:self-center">
+        <div className="flex items-center p-1 bg-white rounded-xl border border-slate-200 text-xs shrink-0 self-start sm:self-center">
           <button
             onClick={() => setMode('guided')}
             className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
@@ -181,7 +181,7 @@ export const BioBotPage: React.FC = () => {
       </div>
 
       {/* Chat Window */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/90 flex flex-col h-[520px] shadow-2xl overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-slate-50 flex flex-col h-[520px] shadow-2xl overflow-hidden">
         {/* Messages Scroll Area */}
         <div className="flex-1 p-5 overflow-y-auto space-y-4">
           {messages.map(msg => (
@@ -205,7 +205,7 @@ export const BioBotPage: React.FC = () => {
                 className={`max-w-[80%] rounded-2xl p-4 text-xs sm:text-sm whitespace-pre-line leading-relaxed ${
                   msg.sender === 'user'
                     ? 'bg-cyan-600 text-white rounded-tr-none'
-                    : 'bg-slate-950 border border-slate-800 text-slate-200 rounded-tl-none'
+                    : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
                 }`}
               >
                 {msg.text}
@@ -229,7 +229,7 @@ export const BioBotPage: React.FC = () => {
         </div>
 
         {/* Input Bar */}
-        <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-800 bg-slate-950/80 flex items-center gap-2">
+        <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
           <input
             type="text"
             value={inputText}
@@ -239,7 +239,7 @@ export const BioBotPage: React.FC = () => {
                 ? 'Nhập câu hỏi hoặc suy luận của bạn (ví dụ: Vì sao lá rau héo khi ngâm nước muối?)...'
                 : 'Đặt câu hỏi Sinh học 10 cần giải đáp...'
             }
-            className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
           />
           <button
             type="submit"

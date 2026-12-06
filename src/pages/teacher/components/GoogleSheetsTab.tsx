@@ -509,7 +509,7 @@ export const GoogleSheetsTab: React.FC = () => {
       )}
 
       {/* Hero Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-900/60 bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950/40 p-6 sm:p-7 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-emerald-900/60 bg-gradient-to-r from-white via-white to-emerald-950/40 p-6 sm:p-7 shadow-2xl">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
@@ -522,10 +522,10 @@ export const GoogleSheetsTab: React.FC = () => {
                 Online &amp; Auto Sync
               </span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               Quản Trị Dữ Liệu &amp; Kết Nối Trực Tiếp Google Sheets
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
               Tất cả dữ liệu từ nhỏ đến lớn: Hồ sơ giáo viên, Lớp học, Tài khoản học sinh, Phiếu học tập, Bài làm chi tiết của từng học sinh, Điểm số, Lời phê và Lịch sử lưu nháp được lưu trữ bền vững trên Google Sheets.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-400 font-mono">
@@ -539,7 +539,7 @@ export const GoogleSheetsTab: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               onClick={handleOpenSpreadsheet}
-              className="px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-2 shadow-lg transition-all cursor-pointer hover:scale-105 active:scale-95"
+              className="px-4 py-2.5 rounded-xl font-bold text-xs text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center gap-2 shadow-lg transition-all cursor-pointer hover:scale-105 active:scale-95"
               title="Mở Google Sheet trên tab trình duyệt mới"
             >
               <ExternalLink className="h-4 w-4 text-cyan-400" />
@@ -557,7 +557,7 @@ export const GoogleSheetsTab: React.FC = () => {
 
             <button
               onClick={handleInitSheets}
-              className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-emerald-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-emerald-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Tự động tạo 14 sheet và định dạng tiêu đề màu sắc"
             >
               <Layers className="h-3.5 w-3.5 text-emerald-400" />
@@ -568,12 +568,12 @@ export const GoogleSheetsTab: React.FC = () => {
 
         {/* Progress Bar when syncing */}
         {isSyncingAll && (
-          <div className="mt-4 p-3 rounded-2xl bg-slate-950/90 border border-emerald-500/50 space-y-2">
+          <div className="mt-4 p-3 rounded-2xl bg-slate-50 border border-emerald-500/50 space-y-2">
             <div className="flex items-center justify-between text-xs text-emerald-300 font-mono font-bold">
               <span>{syncMessage}</span>
               <span>{syncProgress}%</span>
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
               <div
                 className="bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 h-2 rounded-full transition-all duration-300"
                 style={{ width: `${syncProgress}%` }}
@@ -584,17 +584,17 @@ export const GoogleSheetsTab: React.FC = () => {
       </div>
 
       {/* URL Configuration Card */}
-      <div className="rounded-3xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 shadow-xl space-y-4">
-        <h3 className="text-sm font-bold text-white flex items-center gap-2">
+      <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 sm:p-6 shadow-xl space-y-4">
+        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <Terminal className="h-4 w-4 text-emerald-400" />
           <span>Cấu hình đường dẫn Google Sheet &amp; Webhook tự động</span>
         </h3>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
           {/* Input 1: Spreadsheet URL */}
-          <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <label className="font-bold text-slate-300 flex items-center gap-1.5">
+              <label className="font-bold text-slate-600 flex items-center gap-1.5">
                 <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
                 <span>1. Liên kết Google spreadsheet của bạn:</span>
               </label>
@@ -614,7 +614,7 @@ export const GoogleSheetsTab: React.FC = () => {
                 value={spreadsheetUrl}
                 onChange={(e) => setSpreadsheetUrlState(e.target.value)}
                 placeholder="https://docs.google.com/spreadsheets/d/1BxiMVs.../edit"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 font-mono text-xs text-cyan-300 focus:border-emerald-500"
+                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-mono text-xs text-cyan-300 focus:border-emerald-500"
               />
               <button
                 onClick={handleSaveSpreadsheet}
@@ -629,9 +629,9 @@ export const GoogleSheetsTab: React.FC = () => {
           </div>
 
           {/* Input 2: Google Apps Script Webhook URL */}
-          <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <label className="font-bold text-slate-300 flex items-center gap-1.5">
+              <label className="font-bold text-slate-600 flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />
                 <span>2. Webhook URL Google Apps Script:</span>
               </label>
@@ -641,7 +641,7 @@ export const GoogleSheetsTab: React.FC = () => {
                   setGoogleSheetWebhookUrl(DEFAULT_GOOGLE_SHEET_WEBAPP_URL);
                   triggerToast('Đã khôi phục Webhook mặc định của hệ thống.');
                 }}
-                className="text-[10px] text-slate-400 hover:text-white underline cursor-pointer"
+                className="text-[10px] text-slate-400 hover:text-slate-900 underline cursor-pointer"
               >
                 Mặc định hệ thống
               </button>
@@ -652,7 +652,7 @@ export const GoogleSheetsTab: React.FC = () => {
                 value={webhookUrl}
                 onChange={(e) => setWebhookUrl(e.target.value)}
                 placeholder="https://script.google.com/macros/s/.../exec"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 font-mono text-xs text-emerald-300 focus:border-emerald-500"
+                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-mono text-xs text-emerald-300 focus:border-emerald-500"
               />
               <button
                 onClick={handleSaveWebhook}
@@ -669,13 +669,13 @@ export const GoogleSheetsTab: React.FC = () => {
       </div>
 
       {/* Sub-view switcher: Inspector vs Setup Guide vs Logs */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
         <button
           onClick={() => setActiveSubView('inspector')}
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeSubView === 'inspector'
               ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
-              : 'text-slate-400 hover:text-white bg-slate-900 border border-slate-800'
+              : 'text-slate-400 hover:text-white bg-white border border-slate-200'
           }`}
         >
           <Database className="h-3.5 w-3.5" />
@@ -687,7 +687,7 @@ export const GoogleSheetsTab: React.FC = () => {
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeSubView === 'guide'
               ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
-              : 'text-slate-400 hover:text-white bg-slate-900 border border-slate-800'
+              : 'text-slate-400 hover:text-white bg-white border border-slate-200'
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
@@ -699,7 +699,7 @@ export const GoogleSheetsTab: React.FC = () => {
           className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeSubView === 'logs'
               ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
-              : 'text-slate-400 hover:text-white bg-slate-900 border border-slate-800'
+              : 'text-slate-400 hover:text-white bg-white border border-slate-200'
           }`}
         >
           <Clock className="h-3.5 w-3.5" />
@@ -724,7 +724,7 @@ export const GoogleSheetsTab: React.FC = () => {
                   className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
                     isSelected
                       ? `${meta.colorBg} ${meta.colorBorder} ring-2 ring-emerald-500 shadow-lg scale-[1.02]`
-                      : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-300'
+                      : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-600'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-0.5">
@@ -733,7 +733,7 @@ export const GoogleSheetsTab: React.FC = () => {
                       Sheet
                     </span>
                   </div>
-                  <h4 className={`font-bold text-xs truncate ${isSelected ? meta.colorText : 'text-white'}`}>
+                  <h4 className={`font-bold text-xs truncate ${isSelected ? meta.colorText : 'text-slate-900'}`}>
                     {meta.name}
                   </h4>
                   <p className="text-[10px] text-slate-400 truncate mt-0.5">{meta.vietnameseTitle}</p>
@@ -743,15 +743,15 @@ export const GoogleSheetsTab: React.FC = () => {
           </div>
 
           {/* Active Sheet Detail Card */}
-          <div className="rounded-3xl border border-slate-800 bg-slate-900 p-5 sm:p-6 space-y-4 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className={`text-sm font-black font-mono ${selectedSheetMeta.colorText}`}>
                     [{selectedSheetMeta.name}]
                   </span>
-                  <span className="text-sm font-bold text-white">— {selectedSheetMeta.vietnameseTitle}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-slate-300 font-mono">
+                  <span className="text-sm font-bold text-slate-900">— {selectedSheetMeta.vietnameseTitle}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] text-slate-600 font-mono">
                     {filteredPreviewRows.length} bản ghi
                   </span>
                 </div>
@@ -766,7 +766,7 @@ export const GoogleSheetsTab: React.FC = () => {
                   value={searchTableQuery}
                   onChange={(e) => setSearchTableQuery(e.target.value)}
                   placeholder="Tìm kiếm trong bảng..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:border-emerald-500"
+                  className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -780,7 +780,7 @@ export const GoogleSheetsTab: React.FC = () => {
                 {selectedSheetMeta.columns.map((col, cIdx) => (
                   <span
                     key={cIdx}
-                    className="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-[10px] font-mono text-slate-300"
+                    className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[10px] font-mono text-slate-600"
                   >
                     <strong className="text-emerald-400 mr-1">{cIdx + 1}.</strong> {col}
                   </span>
@@ -789,9 +789,9 @@ export const GoogleSheetsTab: React.FC = () => {
             </div>
 
             {/* Live Data Preview Table */}
-            <div className="overflow-x-auto rounded-2xl border border-slate-800 max-h-96">
-              <table className="w-full text-left text-xs text-slate-300 border-collapse">
-                <thead className="bg-slate-950 text-slate-400 font-mono text-[10px] uppercase sticky top-0 z-10 border-b border-slate-800">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 max-h-96">
+              <table className="w-full text-left text-xs text-slate-600 border-collapse">
+                <thead className="bg-white text-slate-400 font-mono text-[10px] uppercase sticky top-0 z-10 border-b border-slate-200">
                   <tr>
                     <th className="p-3 w-12 text-center">STT</th>
                     {selectedSheetMeta.columns.map((c, i) => (
@@ -801,7 +801,7 @@ export const GoogleSheetsTab: React.FC = () => {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 font-sans">
+                <tbody className="divide-y divide-slate-200/60 font-sans">
                   {filteredPreviewRows.length === 0 ? (
                     <tr>
                       <td colSpan={selectedSheetMeta.columns.length + 1} className="p-8 text-center text-slate-500 text-xs">
@@ -810,7 +810,7 @@ export const GoogleSheetsTab: React.FC = () => {
                     </tr>
                   ) : (
                     filteredPreviewRows.map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-slate-800/40 transition-colors">
+                      <tr key={rIdx} className="hover:bg-slate-100 transition-colors">
                         <td className="p-3 text-center text-slate-500 font-mono text-[10px]">{rIdx + 1}</td>
                         {row.map((cell, cIdx) => (
                           <td key={cIdx} className="p-3 whitespace-nowrap max-w-xs truncate font-mono text-[11px]">
@@ -829,10 +829,10 @@ export const GoogleSheetsTab: React.FC = () => {
 
       {/* VIEW 2: 4-STEP SETUP GUIDE & APPS SCRIPT CODE */}
       {activeSubView === 'guide' && (
-        <div className="rounded-3xl border border-slate-800 bg-slate-900 p-6 space-y-6 shadow-xl text-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-6 shadow-xl text-xs">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-emerald-400" />
                 <span>Hướng dẫn 4 bước cài đặt Google Apps Script cho bảng tính của bạn</span>
               </h3>
@@ -850,41 +850,41 @@ export const GoogleSheetsTab: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-            <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
               <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
                 1
               </div>
-              <h4 className="font-bold text-white">Tạo Google Sheet mới</h4>
+              <h4 className="font-bold text-slate-900">Tạo Google Sheet mới</h4>
               <p className="text-slate-400 text-[11px]">
                 Truy cập <a href="https://sheets.new" target="_blank" rel="noreferrer" className="text-cyan-400 underline">sheets.new</a> hoặc mở Google Drive tạo một bảng tính mới. Đặt tên ví dụ &quot;BioGen 10 - Quản lý bài tập&quot;.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
               <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
                 2
               </div>
-              <h4 className="font-bold text-white">Mở Apps Script</h4>
+              <h4 className="font-bold text-slate-900">Mở Apps Script</h4>
               <p className="text-slate-400 text-[11px]">
                 Trên thanh menu Google Sheet, chọn: <strong>Tiện ích mở rộng (extensions)</strong> &gt; <strong>Apps Script</strong>.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
               <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
                 3
               </div>
-              <h4 className="font-bold text-white">Dán mã nguồn</h4>
+              <h4 className="font-bold text-slate-900">Dán mã nguồn</h4>
               <p className="text-slate-400 text-[11px]">
                 Xóa toàn bộ mã mặc định trong tệp <code>Code.gs</code>, dán toàn bộ mã nguồn bên dưới vào rồi bấm <strong>Lưu (Ctrl + S)</strong>.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
               <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
                 4
               </div>
-              <h4 className="font-bold text-white">Triển khai web App</h4>
+              <h4 className="font-bold text-slate-900">Triển khai web App</h4>
               <p className="text-slate-400 text-[11px]">
                 Bấm <strong>Triển khai (deploy)</strong> &gt; <strong>Tùy chọn triển khai mới</strong> &gt; chọn <strong>Ứng dụng web</strong>. Ai có quyền truy cập: chọn <strong>Bất kỳ ai (anyone)</strong>. Copy Web App URL dán vào ô số 2 ở trên!
               </p>
@@ -894,7 +894,7 @@ export const GoogleSheetsTab: React.FC = () => {
           {/* Apps script code box */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-300 font-mono text-xs">Mã nguồn Code.gs (hỗ trợ 14 Sheet):</span>
+              <span className="font-bold text-slate-600 font-mono text-xs">Mã nguồn Code.gs (hỗ trợ 14 Sheet):</span>
               <button
                 onClick={() => handleCopy(RECOMMENDED_GAS_CODE, 'Mã nguồn Apps Script 14 Sheet')}
                 className="text-xs text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
@@ -903,7 +903,7 @@ export const GoogleSheetsTab: React.FC = () => {
                 <span>Sao chép mã</span>
               </button>
             </div>
-            <pre className="max-h-80 overflow-y-auto bg-slate-950 border border-slate-800 rounded-2xl p-4 font-mono text-[11px] text-emerald-300 whitespace-pre">
+            <pre className="max-h-80 overflow-y-auto bg-white border border-slate-200 rounded-2xl p-4 font-mono text-[11px] text-emerald-300 whitespace-pre">
               {RECOMMENDED_GAS_CODE}
             </pre>
           </div>
@@ -912,10 +912,10 @@ export const GoogleSheetsTab: React.FC = () => {
 
       {/* VIEW 3: LIVE SYNC LOGS */}
       {activeSubView === 'logs' && (
-        <div className="rounded-3xl border border-slate-800 bg-slate-900 p-6 space-y-4 shadow-xl text-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4 shadow-xl text-xs">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Clock className="h-4 w-4 text-slate-400" />
                 <span>Nhật ký truyền dữ liệu lên Google Sheets</span>
               </h3>
@@ -925,27 +925,27 @@ export const GoogleSheetsTab: React.FC = () => {
             </div>
             <button
               onClick={() => flushPendingSyncQueue().then((cnt) => triggerToast(`Đã gửi ${cnt} gói tin chờ!`))}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs cursor-pointer flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs cursor-pointer flex items-center gap-1.5"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Đẩy hàng đợi chờ gửi</span>
             </button>
           </div>
 
-          <div className="max-h-96 overflow-y-auto rounded-2xl border border-slate-800 bg-slate-950 divide-y divide-slate-800/80">
+          <div className="max-h-96 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200/80">
             {syncLogs.length === 0 ? (
               <div className="p-8 text-center text-slate-500 italic">
                 Chưa có lượt gửi dữ liệu nào được ghi nhận trong phiên này. Bấm &quot;⚡ Đồng Bộ 14 Sheet Ngay&quot; để kích hoạt.
               </div>
             ) : (
               syncLogs.map((log) => (
-                <div key={log.id} className="p-3 flex items-center justify-between text-xs hover:bg-slate-900/60">
+                <div key={log.id} className="p-3 flex items-center justify-between text-xs hover:bg-slate-50">
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-slate-500 text-[10px]">[{log.timestamp}]</span>
-                    <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-slate-800 text-cyan-300 text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-slate-100 text-cyan-300 text-[10px]">
                       [{log.sheet}]
                     </span>
-                    <span className="text-slate-300 font-medium">{log.description}</span>
+                    <span className="text-slate-600 font-medium">{log.description}</span>
                   </div>
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${

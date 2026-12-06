@@ -612,14 +612,14 @@ export const ChallengesPage: React.FC = () => {
 
           {/* Result Banner if submitted */}
           {soloSubmitted && (
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-slate-900 border border-emerald-700/80 text-white space-y-3 animate-in fade-in">
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-white to-white border border-emerald-700/80 text-white space-y-3 animate-in fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-lg">
                     <Trophy className="h-6 w-6" />
                   </div>
                   <div>
-                    <h3 className="text-base sm:text-lg font-black text-white">
+                    <h3 className="text-base sm:text-lg font-black text-slate-900">
                       KẾT QUẢ THỬ THÁCH ĐƠN: {soloScore} / 15 CÂU ĐÚNG
                     </h3>
                     <p className="text-xs text-emerald-300">
@@ -829,28 +829,28 @@ export const ChallengesPage: React.FC = () => {
           {!battleStarted && !battleFinished && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* TEACHER CODE PROVISION PANEL (lg:col-span-5) */}
-              <div className="lg:col-span-5 rounded-3xl border border-rose-900/60 bg-gradient-to-b from-slate-900 via-slate-900 to-rose-950/30 p-6 space-y-5 shadow-2xl">
+              <div className="lg:col-span-5 rounded-3xl border border-rose-900/60 bg-gradient-to-b from-white via-white to-rose-950/30 p-6 space-y-5 shadow-2xl">
                 <div className="flex items-center gap-2">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-950 text-rose-400 border border-rose-800">
                     <Shield className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-white">Giáo viên cung cấp mã phòng</h3>
+                    <h3 className="text-base font-black text-slate-900">Giáo viên cung cấp mã phòng</h3>
                     <span className="text-[10px] text-rose-400 font-mono">Teacher Battle Room Manager</span>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                  <label className="text-xs font-semibold text-slate-300 block">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+                  <label className="text-xs font-semibold text-slate-600 block">
                     Mã phòng thi đấu hiện tại (GV cấp cho 2 HS):
                   </label>
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 p-3 rounded-xl bg-slate-900 border border-slate-700 text-center font-mono font-black text-xl tracking-widest text-cyan-300">
+                    <div className="flex-1 p-3 rounded-xl bg-white border border-slate-300 text-center font-mono font-black text-xl tracking-widest text-cyan-300">
                       {roomCode}
                     </div>
                     <button
                       onClick={handleCopyRoomCode}
-                      className="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors shrink-0"
+                      className="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors shrink-0"
                       title="Sao chép mã phòng"
                      aria-label="Sao chép mã phòng">
                       {codeCopied ? <Check className="h-5 w-5 text-emerald-400" /> : <Copy className="h-5 w-5" />}
@@ -860,7 +860,7 @@ export const ChallengesPage: React.FC = () => {
                   <div className="flex gap-2 pt-1">
                     <button
                       onClick={handleGenerateNewRoomCode}
-                      className="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                      className="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-750 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>Đổi mã phòng ngẫu nhiên mới</span>
@@ -869,40 +869,40 @@ export const ChallengesPage: React.FC = () => {
                 </div>
 
                 {/* Rules Recap */}
-                <div className="p-4 rounded-2xl bg-slate-950 border border-rose-900/40 text-xs space-y-2 text-slate-300">
+                <div className="p-4 rounded-2xl bg-white border border-rose-900/40 text-xs space-y-2 text-slate-600">
                   <span className="text-[11px] font-bold text-rose-400 font-mono uppercase block">
                     📜 Thể Lệ Trận Đấu 1 vs 1:
                   </span>
                   <ul className="space-y-1 text-[11px] text-slate-400 list-disc pl-4">
                     <li>
-                      <strong className="text-white">Điểm ban đầu:</strong> Mỗi đội khởi đầu từ đúng{' '}
+                      <strong className="text-slate-900">Điểm ban đầu:</strong> Mỗi đội khởi đầu từ đúng{' '}
                       <span className="text-cyan-400 font-bold">0 điểm</span>.
                     </li>
                     <li>
-                      <strong className="text-white">Thời gian:</strong> 20 giây cho mỗi câu hỏi.
+                      <strong className="text-slate-900">Thời gian:</strong> 20 giây cho mỗi câu hỏi.
                     </li>
                     <li>
-                      <strong className="text-white">Quy tắc điểm:</strong>{' '}
+                      <strong className="text-slate-900">Quy tắc điểm:</strong>{' '}
                       <span className="text-amber-300 font-bold">Giảm 1 giây trừ 2 điểm</span>. Trả lời đúng ở giây thứ T nhận{' '}
                       <span className="text-emerald-400 font-bold">T × 2 điểm</span>.
                     </li>
                     <li>
-                      <strong className="text-white">Hết giờ:</strong> Hết 20 giây không trả lời tính{' '}
+                      <strong className="text-slate-900">Hết giờ:</strong> Hết 20 giây không trả lời tính{' '}
                       <span className="text-rose-400 font-bold">0 điểm</span>.
                     </li>
                     <li>
-                      <strong className="text-white">Nội dung câu hỏi:</strong> Ngẫu nhiên từ ngân hàng câu hỏi 19 bài SGK Sinh học 10.
+                      <strong className="text-slate-900">Nội dung câu hỏi:</strong> Ngẫu nhiên từ ngân hàng câu hỏi 19 bài SGK Sinh học 10.
                     </li>
                   </ul>
                 </div>
               </div>
 
               {/* 2 REPRESENTATIVE STUDENTS ENTRY (lg:col-span-7) */}
-              <div className="lg:col-span-7 rounded-3xl border border-slate-800 bg-slate-900/90 p-6 sm:p-8 space-y-6 shadow-2xl flex flex-col justify-between">
+              <div className="lg:col-span-7 rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8 space-y-6 shadow-2xl flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <Swords className="h-5 w-5 text-rose-400" />
-                    <h3 className="text-lg font-black text-white">
+                    <h3 className="text-lg font-black text-slate-900">
                       2 Học Sinh Đại Diện Tham Gia Đấu Trực Tiếp
                     </h3>
                   </div>
@@ -912,8 +912,8 @@ export const ChallengesPage: React.FC = () => {
                 </div>
 
                 {/* Room code entry verification */}
-                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                  <label className="text-xs font-semibold text-slate-300 block">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+                  <label className="text-xs font-semibold text-slate-600 block">
                     Học sinh nhập mã phòng đấu từ giáo viên:
                   </label>
                   <div className="flex gap-2">
@@ -922,11 +922,11 @@ export const ChallengesPage: React.FC = () => {
                       value={inputRoomCode}
                       onChange={e => setInputRoomCode(e.target.value.toUpperCase())}
                       placeholder={`Nhập mã phòng (Ví dụ: ${roomCode})`}
-                      className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm font-mono text-cyan-300 uppercase tracking-widest focus:border-cyan-500 focus:outline-none"
+                      className="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono text-cyan-300 uppercase tracking-widest focus:border-cyan-500 focus:outline-none"
                     />
                     <button
                       onClick={() => setInputRoomCode(roomCode)}
-                      className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold"
                     >
                       Dùng mã GV
                     </button>
@@ -952,7 +952,7 @@ export const ChallengesPage: React.FC = () => {
                         type="text"
                         value={student1Name}
                         onChange={e => setStudent1Name(e.target.value)}
-                        className="w-full bg-slate-900 border border-cyan-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold"
+                        className="w-full bg-white border border-cyan-800 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-bold"
                       />
                     </div>
                     <div className="text-[11px] text-cyan-300/80 flex items-center gap-1.5">
@@ -978,7 +978,7 @@ export const ChallengesPage: React.FC = () => {
                         type="text"
                         value={student2Name}
                         onChange={e => setStudent2Name(e.target.value)}
-                        className="w-full bg-slate-900 border border-rose-800 rounded-xl px-3 py-1.5 text-xs text-white font-bold"
+                        className="w-full bg-white border border-rose-800 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-bold"
                       />
                     </div>
                     <div className="text-[11px] text-rose-300/80 flex items-center gap-1.5">
@@ -1015,7 +1015,7 @@ export const ChallengesPage: React.FC = () => {
                       {student1Answer ? 'Đã bấm chọn' : 'Đang suy nghĩ...'}
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-white truncate">{student1Name}</h4>
+                  <h4 className="text-sm font-bold text-slate-900 truncate">{student1Name}</h4>
                   <div className="text-3xl sm:text-4xl font-black font-mono text-cyan-300">
                     {teamAScore} <span className="text-xs text-cyan-500 font-sans">điểm</span>
                   </div>
@@ -1031,7 +1031,7 @@ export const ChallengesPage: React.FC = () => {
                 </div>
 
                 {/* Central Timer & Points Ticker (Col 2) */}
-                <div className="md:col-span-2 flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-900 border border-slate-800 text-center shadow-lg">
+                <div className="md:col-span-2 flex flex-col items-center justify-center p-3 rounded-2xl bg-white border border-slate-200 text-center shadow-lg">
                   <span className="text-[10px] text-slate-400 font-mono font-bold uppercase">
                     Thời Gian Còn
                   </span>
@@ -1057,7 +1057,7 @@ export const ChallengesPage: React.FC = () => {
                       ĐỘI ĐỎ
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-white truncate">{student2Name}</h4>
+                  <h4 className="text-sm font-bold text-slate-900 truncate">{student2Name}</h4>
                   <div className="text-3xl sm:text-4xl font-black font-mono text-rose-300">
                     {teamBScore} <span className="text-xs text-rose-500 font-sans">điểm</span>
                   </div>
@@ -1074,7 +1074,7 @@ export const ChallengesPage: React.FC = () => {
               </div>
 
               {/* Progress bar of current 20s time */}
-              <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800">
+              <div className="w-full bg-white h-2.5 rounded-full overflow-hidden border border-slate-200">
                 <div
                   className={`h-full transition-all duration-1000 ${
                     battleTimeLeft > 10 ? 'bg-cyan-500' : battleTimeLeft > 5 ? 'bg-amber-500' : 'bg-rose-500'
@@ -1084,15 +1084,15 @@ export const ChallengesPage: React.FC = () => {
               </div>
 
               {/* Question Card */}
-              <div className="rounded-3xl border border-slate-800 bg-slate-900/90 p-6 sm:p-8 space-y-6 shadow-2xl">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800 text-xs">
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8 space-y-6 shadow-2xl">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200 text-xs">
                   <span className="font-mono text-cyan-400 font-bold">
                     CÂU HỎI {battleCurrentQIndex + 1} / {battleQuestions.length} (Ngẫu nhiên)
                   </span>
                   <span className="text-slate-400 font-mono">Chủ đề: {currentBattleQ.topic}</span>
                 </div>
 
-                <h3 className="text-base sm:text-xl font-bold text-white leading-relaxed text-center py-2">
+                <h3 className="text-base sm:text-xl font-bold text-slate-900 leading-relaxed text-center py-2">
                   {formatBioFormula(currentBattleQ.question)}
                 </h3>
 
@@ -1107,10 +1107,10 @@ export const ChallengesPage: React.FC = () => {
                         className={`p-4 rounded-2xl border text-xs sm:text-sm font-semibold transition-all flex items-start gap-3 ${
                           isCorrect
                             ? 'border-emerald-500 bg-emerald-950/70 text-emerald-200 ring-2 ring-emerald-500'
-                            : 'border-slate-800 bg-slate-950 text-slate-200'
+                            : 'border-slate-200 bg-white text-slate-800'
                         }`}
                       >
-                        <span className="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-mono font-bold shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-white border border-slate-300 flex items-center justify-center font-mono font-bold shrink-0">
                           {opt.id}
                         </span>
                         <span className="leading-relaxed flex-1 mt-0.5">{formatBioFormula(opt.text)}</span>
@@ -1120,7 +1120,7 @@ export const ChallengesPage: React.FC = () => {
                 </div>
 
                 {/* DUAL PLAYER ANSWER PADS (Cho 2 học sinh đại diện bấm trực tiếp) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-800">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
                   {/* Student 1 Pad (Blue) */}
                   <div className="p-4 rounded-2xl bg-cyan-950/30 border border-cyan-800/60 space-y-3">
                     <div className="flex items-center justify-between text-xs font-bold">
@@ -1200,7 +1200,7 @@ export const ChallengesPage: React.FC = () => {
 
                 {/* Round Result & Next Button */}
                 {isBattleTimeUp && (
-                  <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3 animate-in fade-in">
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 animate-in fade-in">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                       <div>
                         <span className="font-bold text-emerald-400 block">
@@ -1229,7 +1229,7 @@ export const ChallengesPage: React.FC = () => {
 
           {/* FINAL BATTLE PODIUM & SUMMARY */}
           {battleFinished && (
-            <div className="max-w-2xl mx-auto rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:p-8 space-y-6 text-center shadow-2xl animate-in zoom-in-95">
+            <div className="max-w-2xl mx-auto rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 text-center shadow-2xl animate-in zoom-in-95">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950 shadow-2xl animate-bounce">
                 <Trophy className="h-10 w-10" />
               </div>
@@ -1238,7 +1238,7 @@ export const ChallengesPage: React.FC = () => {
                 <span className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-widest block">
                   KẾT QUẢ THI ĐẤU ĐỐI KHÁNG TRỰC TIẾP
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
                   {teamAScore > teamBScore
                     ? `🎉 ${student1Name} (ĐỘI XANH) CHIẾN THẮNG!`
                     : teamBScore > teamAScore
@@ -1256,13 +1256,13 @@ export const ChallengesPage: React.FC = () => {
                   className={`p-5 rounded-2xl border text-center ${
                     teamAScore >= teamBScore
                       ? 'border-cyan-500 bg-cyan-950/60 ring-2 ring-cyan-500/40'
-                      : 'border-slate-800 bg-slate-950'
+                      : 'border-slate-200 bg-white'
                   }`}
                 >
                   <span className="text-xs text-cyan-400 font-bold block truncate">
                     {student1Name}
                   </span>
-                  <div className="text-3xl sm:text-4xl font-black font-mono text-white mt-1">
+                  <div className="text-3xl sm:text-4xl font-black font-mono text-slate-900 mt-1">
                     {teamAScore} <span className="text-xs text-cyan-400 font-sans">điểm</span>
                   </div>
                   {teamAScore > teamBScore && (
@@ -1274,13 +1274,13 @@ export const ChallengesPage: React.FC = () => {
                   className={`p-5 rounded-2xl border text-center ${
                     teamBScore >= teamAScore
                       ? 'border-rose-500 bg-rose-950/60 ring-2 ring-rose-500/40'
-                      : 'border-slate-800 bg-slate-950'
+                      : 'border-slate-200 bg-white'
                   }`}
                 >
                   <span className="text-xs text-rose-400 font-bold block truncate">
                     {student2Name}
                   </span>
-                  <div className="text-3xl sm:text-4xl font-black font-mono text-white mt-1">
+                  <div className="text-3xl sm:text-4xl font-black font-mono text-slate-900 mt-1">
                     {teamBScore} <span className="text-xs text-rose-400 font-sans">điểm</span>
                   </div>
                   {teamBScore > teamAScore && (
@@ -1290,7 +1290,7 @@ export const ChallengesPage: React.FC = () => {
               </div>
 
               {/* Round details table */}
-              <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-left space-y-2 text-xs">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 text-left space-y-2 text-xs">
                 <span className="text-[11px] font-mono font-bold text-slate-400 block uppercase">
                   Chi tiết từng vòng đấu:
                 </span>
@@ -1298,7 +1298,7 @@ export const ChallengesPage: React.FC = () => {
                   {roundHistory.map(r => (
                     <div
                       key={r.qIndex}
-                      className="p-2 rounded-lg bg-slate-900 flex items-center justify-between text-slate-300"
+                      className="p-2 rounded-lg bg-white flex items-center justify-between text-slate-600"
                     >
                       <span>Vòng {r.qIndex} (Đáp án: {r.correctAnswer})</span>
                       <div className="flex gap-4">
@@ -1325,7 +1325,7 @@ export const ChallengesPage: React.FC = () => {
                 </button>
                 <button
                   onClick={handleRestartBattleLobby}
-                  className="px-5 py-3 rounded-xl font-bold text-xs text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
+                  className="px-5 py-3 rounded-xl font-bold text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
                 >
                   Về phòng chờ
                 </button>
