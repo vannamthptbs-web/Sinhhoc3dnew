@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Spin, Bob, Tag, Cyl, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Spin, Bob, Tag, Cyl, organic, kfV3, clamp01, smootherstep } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -155,7 +155,16 @@ const BasePlate: React.FC<{ p?: V3; r?: number; c: string; rot?: V3 }> =
     );
   };
 
-const Scene: ModelDef['Scene'] = ({ stage }) => {
+const Scene: ModelDef['Scene'] = ({ t }) => {
+  /* Timeline: từng phân nhóm phân tử trượt + co giãn lệch pha khi chuyển
+     mốc (nhóm ra trượt một phía, nhóm vào trượt từ phía ngược lại). */
+  const gw = (st: number, ph: number, px: number, py: number, dx: number, dy: number) => {
+    const enter = st === 0 ? 1 : smootherstep(clamp01((t - (st - 1) - 0.15 - ph) / 0.7));
+    const exit = st === 3 ? 1 : 1 - smootherstep(clamp01((t - st - 0.1 - ph) / 0.6));
+    const w = enter * exit;
+    const u = Math.max(-1, Math.min(1, t - st));
+    return { s: w, to: [px + dx * u * (1.15 - w), py + dy * u * (1.15 - w), 0] as V3 };
+  };
   /* Tinh bột: chuỗi glucose xoắn ốc đều, một nhánh ngắn (ít phân nhánh) */
   const starch = useMemo(() => Array.from({ length: 30 }, (_, i) => {
     const t = i * 0.62;
@@ -241,8 +250,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
   return (
     <group>
       {/* ================= Carbohydrate ================= */}
-      <Damp s={stage === 0 ? 1 : 0}>
-        <group position={[-3.3, 0, 0]}>
+      <>
+        <Damp exact {...gw(0, 0.0, -3.3, 0, 2.6, 0.9)}>
           <Part id="glucose">
             <Bob amp={0.05} speed={1.3}>
               <SugarRing p={[0, 0.95, 0]} r={0.58} rot={[0.32, -0.25, 0]} />
@@ -255,16 +264,16 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             <Rod a={[0, -1.28, 0.08]} b={[0.18, -1.35, 0.05]} r={0.05} c="#c47a3a" />
             <Ball p={[0, -1.27, 0.09]} r={0.11} c="#b23a2e" />
           </Part>
-        </group>
-        <group position={[-1.1, 0, 0]}>
+        </Damp>
+        <Damp exact {...gw(0, 0.06, -1.1, 0, 2.6, 0.9)}>
           <Part id="starch">
             <Spin speed={0.35}>
               <Chain pts={starch} r={0.165} tubeR={0.085} c="#d9b45c" tubeC="#c9a24a" seg={220} />
               <Chain pts={starchBranch} r={0.14} tubeR={0.07} c="#d9b45c" tubeC="#c9a24a" />
             </Spin>
           </Part>
-        </group>
-        <group position={[1.1, 0.05, 0]}>
+        </Damp>
+        <Damp exact {...gw(0, 0.12, 1.1, 0.05, 2.6, 0.9)}>
           <Part id="glycogen">
             <Spin speed={0.22}>
               <OrgBall r={0.24} c="#a85a2e" amp={0.05} />
@@ -274,8 +283,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               {glyco.ends.map((p, i) => <Ball key={`e${i}`} p={p} r={0.14} c="#e8a85c" />)}
             </Spin>
           </Part>
-        </group>
-        <group position={[3.3, 0, 0]}>
+        </Damp>
+        <Damp exact {...gw(0, 0.18, 3.3, 0, 2.6, 0.9)}>
           <Part id="cellulose">
             {[-0.34, 0.34].map(z => [-0.36, 0, 0.36].map(x => {
               const pts: V3[] = Array.from({ length: 11 }, (_, i) => [x, -1.8 + i * 0.36, z]);
@@ -294,16 +303,16 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               <Rod key={`${x}${y}`} a={[x - 0.12, y, 0.36]} b={[x + 0.12, y, 0.36]} r={0.016} c="#dfe9ec" />
             )))}
           </Part>
-        </group>
-        <Tag show={stage === 0} p={[-1.1, -2.3, 0]} tone="amber">Chuỗi xoắn · helix</Tag>
-        <Tag show={stage === 0} p={[1.1, -2.3, 0]} tone="amber">Phân nhánh nhiều · branched</Tag>
-        <Tag show={stage === 0} p={[3.3, -2.3, 0]} tone="emerald">Bó sợi thẳng · straight fibres</Tag>
-      </Damp>
+        </Damp>
+        <Tag show={t < 0.45} p={[-1.1, -2.3, 0]} tone="amber">Chuỗi xoắn · helix</Tag>
+        <Tag show={t < 0.45} p={[1.1, -2.3, 0]} tone="amber">Phân nhánh nhiều · branched</Tag>
+        <Tag show={t < 0.45} p={[3.3, -2.3, 0]} tone="emerald">Bó sợi thẳng · straight fibres</Tag>
+      </>
 
       {/* ================= Lipid ================= */}
-      <Damp s={stage === 1 ? 1 : 0}>
+      <>
         {/* Triglyceride: glycerol 3C + đúng 3 đuôi */}
-        <group position={[-3.5, 0.1, 0]}>
+        <Damp exact {...gw(1, 0.0, -3.5, 0.1, 2.6, 0.9)}>
           <Part id="glycerol">
             <Chain pts={[[0, 0.95, 0], [0, 0, 0], [0, -0.95, 0]]} r={0.21} tubeR={0.09} c="#c46a7d" tubeC="#a85568" />
           </Part>
@@ -318,9 +327,9 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               </group>
             ))}
           </Part>
-        </group>
+        </Damp>
         {/* Phospholipid: 1 phân tử lớn + lớp kép màng */}
-        <group position={[0.25, 0, 0]}>
+        <Damp exact {...gw(1, 0.08, 0.25, 0, 2.6, 0.9)}>
           <Part id="phospholipid">
             <group position={[-0.95, 0, 0]}>
               <OrgBall p={[0, 1.15, 0]} r={0.36} c="#7d6ba8" amp={0.03} />
@@ -348,9 +357,9 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               </group>
             ))}
           </Part>
-        </group>
+        </Damp>
         {/* Steroid 4 vòng dính */}
-        <group position={[3.02, 0.15, 0]}>
+        <Damp exact {...gw(1, 0.16, 3.02, 0.15, 2.6, 0.9)}>
           <Part id="steroid">
             <group scale={0.62} rotation={[0.1, -0.28, 0.06]}>
               {steroidRings.map((pts, ri) => (
@@ -366,14 +375,14 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
                 r={0.1} tubeR={0.055} c="#8a6bb8" seg={48} />
             </group>
           </Part>
-        </group>
-        <Tag show={stage === 1} p={[1.15, -1.85, 0]} tone="sky">Lớp kép màng · bilayer</Tag>
-        <Tag show={stage === 1} p={[-2.5, -2.15, 0]} tone="emerald">Đuôi gấp khúc = không no · unsaturated</Tag>
-      </Damp>
+        </Damp>
+        <Tag show={t > 0.5 && t < 1.45} p={[1.15, -1.85, 0]} tone="sky">Lớp kép màng · bilayer</Tag>
+        <Tag show={t > 0.5 && t < 1.45} p={[-2.5, -2.15, 0]} tone="emerald">Đuôi gấp khúc = không no · unsaturated</Tag>
+      </>
 
       {/* ================= Protein ================= */}
-      <Damp s={stage === 2 ? 1 : 0}>
-        <group position={[-3.35, 0, 0]}>
+      <>
+        <Damp exact {...gw(2, 0.0, -3.35, 0, 2.6, 0.9)}>
           <Part id="amino_acid">
             <group position={[0, 1.05, 0]}>
               <Ball r={0.22} c="#5b6670" />
@@ -405,8 +414,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               ))}
             </Part>
           </group>
-        </group>
-        <group position={[-1.55, 0, 0]}>
+        </Damp>
+        <Damp exact {...gw(2, 0.05, -1.55, 0, 2.6, 0.9)}>
           <Part id="secondary">
             <Spin speed={0.4}>
               <Tube pts={helix} r={0.155} c="#c46a7d" seg={220} />
@@ -416,8 +425,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               })}
             </Spin>
           </Part>
-        </group>
-        <group position={[-0.05, 0, 0]}>
+        </Damp>
+        <Damp exact {...gw(2, 0.1, -0.05, 0, 2.6, 0.9)}>
           <Part id="secondary">
             {[-0.54, -0.18, 0.18, 0.54].map((x, k) => (
               <BetaArrow key={k} p={[x, 0, k % 2 ? 0.1 : -0.04]} len={3.1} flip={k % 2 === 1}
@@ -427,8 +436,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               <Rod key={`${x}${y}`} a={[x - 0.09, y, 0.12]} b={[x + 0.09, y, 0.12]} r={0.016} c="#dfe9ec" />
             )))}
           </Part>
-        </group>
-        <group position={[1.65, 0, 0]}>
+        </Damp>
+        <Damp exact {...gw(2, 0.15, 1.65, 0, 2.6, 0.9)}>
           <Part id="tertiary">
             <Spin speed={0.3}>
               <Tube pts={fold} r={0.16} c="#b85a74" seg={160} />
@@ -441,8 +450,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               <Ball p={[0.3, 0.95, -0.1]} r={0.07} c="#d9a83c" />
             </Spin>
           </Part>
-        </group>
-        <group position={[3.4, 0, 0]}>
+        </Damp>
+        <Damp exact {...gw(2, 0.2, 3.4, 0, 2.6, 0.9)}>
           <Part id="quaternary">
             <Spin speed={0.28}>
               {([[-0.42, 0.48, 0.1], [0.44, 0.5, -0.12], [-0.44, -0.5, -0.1], [0.42, -0.48, 0.14]] as V3[]).map((p, i) => (
@@ -456,14 +465,14 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               ))}
             </Spin>
           </Part>
-        </group>
-        <Tag show={stage === 2} p={[-1.55, -2.15, 0]} tone="rose">Xoắn α · α-helix</Tag>
-        <Tag show={stage === 2} p={[-0.05, -2.15, 0]} tone="rose">Phiến β · β-sheet</Tag>
-      </Damp>
+        </Damp>
+        <Tag show={t > 1.5 && t < 2.45} p={[-1.55, -2.15, 0]} tone="rose">Xoắn α · α-helix</Tag>
+        <Tag show={t > 1.5 && t < 2.45} p={[-0.05, -2.15, 0]} tone="rose">Phiến β · β-sheet</Tag>
+      </>
 
       {/* ================= Nucleic acid ================= */}
-      <Damp s={stage === 3 ? 1 : 0}>
-        <group position={[-3.25, 0.1, 0]}>
+      <>
+        <Damp exact {...gw(3, 0.0, -3.25, 0.1, 2.6, 0.9)}>
           <Part id="nucleotide">
             <OrgBall p={[0, 1.25, 0]} r={0.3} c="#c47a3a" amp={0.03} />
             <Ball p={[-0.3, 1.5, 0.12]} r={0.14} c="#b23a2e" />
@@ -479,8 +488,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             <Rod a={[0.3, -0.25, 0]} b={[0.62, -0.62, 0]} r={0.06} c="#8a97a3" />
             <BasePlate p={[0.78, -1.05, -0.05]} r={0.42} c="#b23a2e" rot={[0.15, -0.2, 0.3]} />
           </Part>
-        </group>
-        <group position={[-0.45, 0, 0]}>
+        </Damp>
+        <Damp exact {...gw(3, 0.08, -0.45, 0, 2.6, 0.9)}>
           <Spin speed={0.3}>
             <Part id="backbone">
               <Tube pts={dna.map(d => d.a)} r={0.085} c="#5d84a8" seg={180} />
@@ -516,8 +525,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               );
             })}
           </Spin>
-        </group>
-        <group position={[2.55, 0, 0]}>
+        </Damp>
+        <Damp exact {...gw(3, 0.16, 2.55, 0, 2.6, 0.9)}>
           <Part id="rna">
             <Bob amp={0.05} speed={1.1}>
               <Tube pts={rna} r={0.08} c="#8a6bb8" seg={200} />
@@ -536,35 +545,35 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
               ))}
             </Bob>
           </Part>
-        </group>
-        <Tag show={stage === 3} p={[-0.45, -2.45, 0]} tone="sky">A–T: 2 liên kết H · G–C: 3 liên kết H</Tag>
-        <Tag show={stage === 3} p={[2.9, -2.45, 0]} tone="slate">A · U · G · C (không có T)</Tag>
-      </Damp>
+        </Damp>
+        <Tag show={t > 2.5} p={[-0.45, -2.45, 0]} tone="sky">A–T: 2 liên kết H · G–C: 3 liên kết H</Tag>
+        <Tag show={t > 2.5} p={[2.9, -2.45, 0]} tone="slate">A · U · G · C (không có T)</Tag>
+      </>
 
       {/* Nhãn chính thoáng; phụ onlySelected */}
-      <Label id="glucose" p={[-3.3, 2.6, 0]} anchor={[-3.3, 1.95, 0]} />
-      <Label id="glycosidic" p={[-3.3, -2.35, 0]} anchor={[-3.3, -1.55, 0]} />
-      <Label id="starch" p={[-1.1, 2.6, 0]} anchor={[-1.1, 1.95, 0]} />
-      <Label id="glycogen" p={[1.1, 2.6, 0]} anchor={[1.1, 1.85, 0]} />
-      <Label id="cellulose" p={[3.3, 2.6, 0]} anchor={[3.3, 1.95, 0]} />
+      <Label id="glucose" p={kfV3(t, [[-3.3, 2.6, 0], [-4.85, 3.87, 0], [-5.37, 4.27, 0], [-5.89, 4.67, 0]])} anchor={kfV3(t, [[-3.3, 1.95, 0], [-4.18, 2.67, 0], [-4.47, 2.89, 0], [-4.76, 3.12, 0]])} />
+      <Label id="glycosidic" p={kfV3(t, [[-3.3, -2.35, 0], [-4.85, -1.09, 0], [-5.37, -0.68, 0], [-5.89, -0.28, 0]])} anchor={kfV3(t, [[-3.3, -1.55, 0], [-4.18, -0.83, 0], [-4.47, -0.61, 0], [-4.76, -0.38, 0]])} />
+      <Label id="starch" p={kfV3(t, [[-1.1, 2.6, 0], [-2.65, 3.87, 0], [-3.17, 4.27, 0], [-3.69, 4.67, 0]])} anchor={kfV3(t, [[-1.1, 1.95, 0], [-1.98, 2.67, 0], [-2.27, 2.89, 0], [-2.56, 3.12, 0]])} />
+      <Label id="glycogen" p={kfV3(t, [[1.1, 2.6, 0], [2.65, 3.87, 0], [3.17, 4.27, 0], [3.69, 4.67, 0]])} anchor={kfV3(t, [[1.1, 1.85, 0], [1.98, 2.57, 0], [2.27, 2.79, 0], [2.56, 3.02, 0]])} />
+      <Label id="cellulose" p={kfV3(t, [[3.3, 2.6, 0], [4.85, 3.87, 0], [5.37, 4.27, 0], [5.89, 4.67, 0]])} anchor={kfV3(t, [[3.3, 1.95, 0], [4.18, 2.67, 0], [4.47, 2.89, 0], [4.76, 3.12, 0]])} />
 
-      <Label id="glycerol" p={[-3.9, 1.95, 0]} anchor={[-3.5, 1.2, 0]} />
-      <Label id="fatty_acid" p={[-2.15, -1.7, 0.3]} anchor={[-2.1, -0.85, 0.1]} />
-      <Label id="phospholipid" p={[-0.1, 2.45, 0]} anchor={[-0.7, 1.6, 0]} />
-      <Label id="steroid" p={[3.02, 1.6, 0]} anchor={[3.02, 0.75, 0]} />
+      <Label id="glycerol" p={kfV3(t, [[-5.45, 0.69, 0], [-3.9, 1.95, 0], [-5.45, 3.21, 0], [-5.97, 3.62, 0]])} anchor={kfV3(t, [[-4.38, 0.48, 0], [-3.5, 1.2, 0], [-4.38, 1.92, 0], [-4.67, 2.14, 0]])} />
+      <Label id="fatty_acid" p={kfV3(t, [[-3.7, -2.96, 0.3], [-2.15, -1.7, 0.3], [-3.7, -0.44, 0.3], [-4.22, -0.03, 0.3]])} anchor={kfV3(t, [[-2.98, -1.56, 0.1], [-2.1, -0.85, 0.1], [-2.98, -0.13, 0.1], [-3.27, 0.09, 0.1]])} />
+      <Label id="phospholipid" p={kfV3(t, [[-1.65, 1.19, 0], [-0.1, 2.45, 0], [-1.65, 3.71, 0], [-2.17, 4.12, 0]])} anchor={kfV3(t, [[-1.58, 0.89, 0], [-0.7, 1.6, 0], [-1.58, 2.32, 0], [-1.87, 2.54, 0]])} />
+      <Label id="steroid" p={kfV3(t, [[4.57, 0.34, 0], [3.02, 1.6, 0], [4.57, 2.87, 0], [5.09, 3.27, 0]])} anchor={kfV3(t, [[3.9, 0.03, 0], [3.02, 0.75, 0], [3.9, 1.47, 0], [4.19, 1.69, 0]])} />
 
-      <Label id="amino_acid" p={[-3.35, 2.65, 0]} anchor={[-3.35, 1.85, 0]} />
-      <Label id="primary" p={[-3.35, -2.05, 0]} anchor={[-3.35, -1.35, 0]} />
-      <Label id="peptide" p={[-2.25, -0.85, 0.4]} anchor={[-2.75, -1.1, 0.1]} onlySelected />
-      <Label id="secondary" p={[-0.8, 2.6, 0]} anchor={[-0.9, 1.8, 0]} />
-      <Label id="tertiary" p={[1.65, 2.35, 0]} anchor={[1.65, 1.15, 0]} />
-      <Label id="quaternary" p={[3.4, 2.15, 0]} anchor={[3.4, 1.1, 0]} />
+      <Label id="amino_acid" p={kfV3(t, [[-5.42, 0.98, 0], [-4.9, 1.39, 0], [-3.35, 2.65, 0], [-4.9, 3.92, 0]])} anchor={kfV3(t, [[-4.52, 0.91, 0], [-4.23, 1.14, 0], [-3.35, 1.85, 0], [-4.23, 2.57, 0]])} />
+      <Label id="primary" p={kfV3(t, [[-5.42, -3.72, 0], [-4.9, -3.31, 0], [-3.35, -2.05, 0], [-4.9, -0.78, 0]])} anchor={kfV3(t, [[-4.52, -2.29, 0], [-4.23, -2.07, 0], [-3.35, -1.35, 0], [-4.23, -0.64, 0]])} />
+      <Label id="peptide" p={kfV3(t, [[-4.32, -2.52, 0.4], [-3.8, -2.11, 0.4], [-2.25, -0.85, 0.4], [-3.8, 0.41, 0.4]])} anchor={kfV3(t, [[-3.92, -2.04, 0.1], [-3.63, -1.82, 0.1], [-2.75, -1.1, 0.1], [-3.63, -0.39, 0.1]])} onlySelected />
+      <Label id="secondary" p={kfV3(t, [[-2.87, 0.93, 0], [-2.35, 1.34, 0], [-0.8, 2.6, 0], [-2.35, 3.87, 0]])} anchor={kfV3(t, [[-2.07, 0.86, 0], [-1.78, 1.08, 0], [-0.9, 1.8, 0], [-1.78, 2.52, 0]])} />
+      <Label id="tertiary" p={kfV3(t, [[3.72, 0.68, 0], [3.2, 1.09, 0], [1.65, 2.35, 0], [3.2, 3.62, 0]])} anchor={kfV3(t, [[2.82, 0.21, 0], [2.53, 0.43, 0], [1.65, 1.15, 0], [2.53, 1.86, 0]])} />
+      <Label id="quaternary" p={kfV3(t, [[5.47, 0.48, 0], [4.95, 0.89, 0], [3.4, 2.15, 0], [4.95, 3.42, 0]])} anchor={kfV3(t, [[4.57, 0.16, 0], [4.28, 0.39, 0], [3.4, 1.1, 0], [4.28, 1.82, 0]])} />
 
-      <Label id="nucleotide" p={[-3.25, 2.6, 0]} anchor={[-3.25, 1.85, 0]} />
-      <Label id="backbone" p={[-0.45, 2.75, 0]} anchor={[-0.45, 2.05, 0]} />
-      <Label id="at_pair" p={[-1.95, 0.75, 0.4]} anchor={[-1.05, 0.55, 0.2]} />
-      <Label id="gc_pair" p={[1.05, -0.75, 0.4]} anchor={[0.15, -0.55, 0.2]} />
-      <Label id="rna" p={[2.85, 2.75, 0]} anchor={[2.85, 2.05, 0]} />
+      <Label id="nucleotide" p={kfV3(t, [[-5.84, 0.53, 0], [-5.32, 0.93, 0], [-4.8, 1.34, 0], [-3.25, 2.6, 0]])} anchor={kfV3(t, [[-4.71, 0.68, 0], [-4.42, 0.91, 0], [-4.13, 1.14, 0], [-3.25, 1.85, 0]])} />
+      <Label id="backbone" p={kfV3(t, [[-3.04, 0.68, 0], [-2.52, 1.08, 0], [-2, 1.49, 0], [-0.45, 2.75, 0]])} anchor={kfV3(t, [[-1.91, 0.88, 0], [-1.62, 1.11, 0], [-1.33, 1.33, 0], [-0.45, 2.05, 0]])} />
+      <Label id="at_pair" p={kfV3(t, [[-4.54, -1.32, 0.4], [-4.02, -0.92, 0.4], [-3.5, -0.51, 0.4], [-1.95, 0.75, 0.4]])} anchor={kfV3(t, [[-2.51, -0.62, 0.2], [-2.22, -0.39, 0.2], [-1.93, -0.17, 0.2], [-1.05, 0.55, 0.2]])} />
+      <Label id="gc_pair" p={kfV3(t, [[3.64, -2.82, 0.4], [3.12, -2.42, 0.4], [2.6, -2.01, 0.4], [1.05, -0.75, 0.4]])} anchor={kfV3(t, [[1.61, -1.72, 0.2], [1.32, -1.49, 0.2], [1.03, -1.27, 0.2], [0.15, -0.55, 0.2]])} />
+      <Label id="rna" p={kfV3(t, [[5.44, 0.68, 0], [4.92, 1.08, 0], [4.4, 1.49, 0], [2.85, 2.75, 0]])} anchor={kfV3(t, [[4.31, 0.88, 0], [4.02, 1.11, 0], [3.73, 1.33, 0], [2.85, 2.05, 0]])} />
     </group>
   );
 };
@@ -583,6 +592,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0, 0.35, 9.6],
+  timeline: true,
   autoRotate: false,
   theme: 'daylight',
   stageInterval: 5000,

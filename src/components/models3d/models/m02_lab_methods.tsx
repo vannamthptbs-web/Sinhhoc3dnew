@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Cyl, Rod, Ring, Spin, Arrow, Damp, Flow, Tube, Caps, BoxM, Bob, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Cyl, Rod, Ring, Spin, Arrow, Damp, Flow, Tube, Caps, BoxM, Bob, organic, kfV3, clamp01, smootherstep } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -375,7 +375,14 @@ const StepIcon: React.FC<{ i: number; c: string }> = ({ i, c }) => {
   }
 };
 
-const Scene: ModelDef['Scene'] = ({ stage }) => (
+const Scene: ModelDef['Scene'] = ({ t }) => {
+  /* Timeline: thiết bị co + trượt ra lệch pha, 6 bước quy trình hiện dần
+     từng bước (mỗi bước trễ 0,09 mốc) trồi lên từ mặt bàn. */
+  const equipW = (i: number) => 1 - smootherstep(clamp01((t - i * 0.04) / 0.95));
+  const equipTo = (i: number, dx: number, dy: number): V3 =>
+    [dx * (1 - equipW(i)), dy * (1 - equipW(i)), 0];
+  const stepW = (i: number) => smootherstep(clamp01((t - 0.08 - i * 0.08) / 0.55));
+  return (
   <group>
     {/* mặt bàn lab */}
     <group scale={[4.35, 1, 1.3]} position={[0, -1.64, 0.15]}>
@@ -385,22 +392,21 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
       <Cyl rt={0.99} h={0.06} c="#7d919c" />
     </group>
 
-    <Damp s={stage === 0 ? 1 : 0}>
-      <Microscope />
-      <Magnifier />
-      <Centrifuge />
-      <TestTubeRack />
-      <Petri />
-      <Pipette />
-      <PlantRuler />
-    </Damp>
+    <Damp exact s={equipW(0)} to={equipTo(0, -2.4, -0.7)}><Microscope /></Damp>
+    <Damp exact s={equipW(1)} to={equipTo(1, -0.6, 2.2)}><Magnifier /></Damp>
+    <Damp exact s={equipW(2)} to={equipTo(2, -0.8, -2.0)}><Centrifuge /></Damp>
+    <Damp exact s={equipW(3)} to={equipTo(3, 2.2, -0.6)}><TestTubeRack /></Damp>
+    <Damp exact s={equipW(4)} to={equipTo(4, 2.4, -1.6)}><Petri /></Damp>
+    <Damp exact s={equipW(5)} to={equipTo(5, 1.8, 1.9)}><Pipette /></Damp>
+    <Damp exact s={equipW(6)} to={equipTo(6, 2.6, 0.4)}><PlantRuler /></Damp>
 
-    <Damp s={stage === 1 ? 1 : 0}>
-      {STEPS.map((s, i) => {
-        const x = -3.1 + i * 1.24;
-        const h = 0.85 + i * 0.34;
-        return (
-          <group key={s.id}>
+    {STEPS.map((s, i) => {
+      const x = -3.1 + i * 1.24;
+      const h = 0.85 + i * 0.34;
+      const w = stepW(i);
+      return (
+        <group key={s.id}>
+          <Damp exact s={w} to={[0, -1.1 * (1 - w), 0]}>
             <Part id={s.id}>
               <Cyl p={[x, -1.55 + h / 2, 0]} rt={0.35} rb={0.41} h={h} c={['#5d84a8', '#4d9aa8', '#7d6ba8', '#c47a3a', '#b85a74', '#5d8a4a'][i]} />
               <OrgBall p={[x, -1.55 + h, 0]} r={0.36} c={['#5d84a8', '#4d9aa8', '#7d6ba8', '#c47a3a', '#b85a74', '#5d8a4a'][i]} s={[1, 0.42, 1]} amp={0.015} />
@@ -408,31 +414,42 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
               <OrgBall p={[x, -1.55 + h + 0.44, 0]} r={0.31} c="#f4f1e8" amp={0.015} rough={0.4} />
               <group position={[x, -1.55 + h + 0.44, 0.35]} scale={0.92}><StepIcon i={i} c={s.c} /></group>
             </Part>
-            {i < STEPS.length - 1 && (
+          </Damp>
+          {i < STEPS.length - 1 && (
+            <Damp exact s={smootherstep(clamp01((t - 0.3 - i * 0.09) / 0.5))}>
               <Arrow a={[x + 0.42, -0.55 + i * 0.34, 0.35]} b={[x + 0.86, -0.38 + i * 0.34, 0.35]} c="#c47a3a" r={0.032} />
-            )}
-          </group>
-        );
-      })}
+            </Damp>
+          )}
+        </group>
+      );
+    })}
+    <Damp exact s={smootherstep(clamp01((t - 0.58) / 0.42))}>
       <Flow path={[[-3.1, -0.1, 0.75], [-1.2, 0.55, 0.75], [0.8, 1.2, 0.75], [3.1, 1.85, 0.75]]} n={5} c="#d9a83c" r={0.06} speed={0.14} />
     </Damp>
 
-    {/* Nhãn khớp vật: chính hiện, chi tiết kính onlySelected */}
-    <Label id="microscope" p={[-2.55, 3.12, 0]} anchor={[-2.75, 2.25, 0]} />
-    <Label id="eyepiece" p={[-3.9, 2.35, 0.3]} anchor={[-2.92, 2.05, 0]} />
-    <Label id="objective" p={[-1.45, 1.05, 0.5]} anchor={[-2.1, 0.68, 0.1]} />
-    <Label id="stage" p={[-3.95, -0.3, 0.5]} anchor={[-3.0, -0.12, 0.2]} onlySelected />
-    <Label id="slide" p={[-1.15, -0.35, 0.6]} anchor={[-2.1, 0.02, 0.15]} onlySelected />
-    <Label id="magnifier" p={[0.25, 2.68, 0.5]} anchor={[0.25, 2.28, 0.5]} />
-    <Label id="centrifuge" p={[0.3, -0.12, 0.9]} anchor={[0.55, -0.6, 0.9]} />
-    <Label id="pipette" p={[2.0, 2.05, 0.8]} anchor={[1.15, 1.6, 0.8]} />
+    {/* Nhãn bám vật theo t: nhãn thiết bị trượt ra ngoài, nhãn bước trồi lên */}
+    <Label id="microscope" p={kfV3(t, [[-2.55, 3.12, 0], [-4.6, 3.6, 0]])} anchor={kfV3(t, [[-2.75, 2.25, 0], [-4.2, 2.4, 0]])} />
+    <Label id="eyepiece" p={kfV3(t, [[-3.9, 2.35, 0.3], [-5.2, 3.0, 0.3]])} anchor={kfV3(t, [[-2.92, 2.05, 0], [-4.4, 2.3, 0]])} />
+    <Label id="objective" p={kfV3(t, [[-1.45, 1.05, 0.5], [-3.4, 1.7, 0.5]])} anchor={kfV3(t, [[-2.1, 0.68, 0.1], [-3.8, 1.1, 0.1]])} />
+    <Label id="stage" p={kfV3(t, [[-3.95, -0.3, 0.5], [-5.4, -0.9, 0.5]])} anchor={kfV3(t, [[-3.0, -0.12, 0.2], [-4.6, -0.6, 0.2]])} onlySelected />
+    <Label id="slide" p={kfV3(t, [[-1.15, -0.35, 0.6], [-3.2, -1.1, 0.6]])} anchor={kfV3(t, [[-2.1, 0.02, 0.15], [-3.9, -0.5, 0.15]])} onlySelected />
+    <Label id="magnifier" p={kfV3(t, [[0.25, 2.68, 0.5], [-0.4, 4.3, 0.5]])} anchor={kfV3(t, [[0.25, 2.28, 0.5], [-0.35, 3.9, 0.5]])} />
+    <Label id="centrifuge" p={kfV3(t, [[0.3, -0.12, 0.9], [-0.7, -2.3, 0.9]])} anchor={kfV3(t, [[0.55, -0.6, 0.9], [-0.4, -2.4, 0.9]])} />
+    <Label id="pipette" p={kfV3(t, [[2.0, 2.05, 0.8], [4.1, 3.6, 0.8]])} anchor={kfV3(t, [[1.15, 1.6, 0.8], [3.2, 3.1, 0.8]])} />
     {STEPS.map((s, i) => (
       <Label key={s.id} id={s.id}
-        p={[-3.1 + i * 1.24 + (i % 2 ? 0.42 : -0.42), 0.55 + i * 0.34 + (i % 2) * 0.95, 0.5]}
-        anchor={[-3.1 + i * 1.24, -0.35 + i * 0.34, 0.3]} />
+        p={kfV3(t, [
+          [-3.1 + i * 1.24 + (i % 2 ? 0.42 : -0.42), -1.75 + i * 0.34 + (i % 2) * 0.95, 0.5],
+          [-3.1 + i * 1.24 + (i % 2 ? 0.42 : -0.42), 0.55 + i * 0.34 + (i % 2) * 0.95, 0.5],
+        ])}
+        anchor={kfV3(t, [
+          [-3.1 + i * 1.24, -2.45 + i * 0.34, 0.3],
+          [-3.1 + i * 1.24, -0.35 + i * 0.34, 0.3],
+        ])} />
     ))}
   </group>
-);
+  );
+};
 
 const def: ModelDef = {
   id: 'm02_lab_methods',
@@ -446,6 +463,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0, 0.55, 9.4],
+  timeline: true,
   autoRotate: false,
   theme: 'daylight',
 };

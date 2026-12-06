@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Rod, Damp, Tag, Spin, Tube } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Damp, Tag, Spin, Tube, kf, kfV3, clamp01, smootherstep } from '../engine';
 
 type V3 = [number, number, number];
 /** Hướng O→H: góc H–O–H = 104,5° (nửa góc 52,25° so với trục phân giác hướng xuống) */
@@ -24,17 +24,17 @@ const parts: ModelDef['parts'] = [
 ];
 
 /** Một phân tử nước lớn, chất liệu trầm vân (engine), góc H–O–H đúng 104,5° */
-const Water: React.FC<{ p?: V3; rot?: V3; tagged?: boolean; s?: number; lone?: boolean }> =
-  ({ p = [0, 0, 0], rot = [0, 0, 0], tagged, s = 1, lone }) => {
+const Water: React.FC<{ p?: V3; rot?: V3; tagged?: boolean; s?: number; lone?: boolean; loneS?: number }> =
+  ({ p = [0, 0, 0], rot = [0, 0, 0], tagged, s = 1, lone, loneS = 1 }) => {
     const body = (
       <>
         <Ball r={0.6} c="#a8402f" seg={56} />
-        {lone && (
-          <>
+        {lone && loneS > 0.02 && (
+          <group scale={loneS}>
             {/* Hai cặp electron không liên kết phía δ– (thuỳ mềm, không phải quỹ đạo) */}
             <Ball p={[-0.3, 0.47, 0.16]} r={0.17} c="#7fb3c9" o={0.42} s={[1, 1.25, 0.7]} />
             <Ball p={[0.3, 0.47, 0.16]} r={0.17} c="#7fb3c9" o={0.42} s={[1, 1.25, 0.7]} />
-          </>
+          </group>
         )}
       </>
     );
@@ -140,7 +140,7 @@ const PulseDashes: React.FC<{ a: V3; b: V3; phase: number }> = ({ a, b, phase })
 const Carbon: React.FC<{ p: V3 }> = ({ p }) => <Ball p={p} r={0.26} c="#3f4756" seg={44} />;
 const H: React.FC<{ p: V3 }> = ({ p }) => <Ball p={p} r={0.14} c="#ece7dd" seg={28} />;
 
-const Scene: ModelDef['Scene'] = ({ stage }) => {
+const Scene: ModelDef['Scene'] = ({ t }) => {
   const tet: V3[] = [[0.68, 0.68, 0.68], [-0.68, -0.68, 0.68], [-0.68, 0.68, -0.68], [0.68, -0.68, -0.68]];
   const hex = (cx: number, cy: number, r: number): V3[] =>
     Array.from({ length: 6 }, (_, i) => [cx + Math.cos((i * Math.PI) / 3 + Math.PI / 6) * r, cy + Math.sin((i * Math.PI) / 3 + Math.PI / 6) * r, 0]);
@@ -173,43 +173,98 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
     return [Math.cos(a) * 0.78, Math.sin(a) * 0.78, 0.3];
   });
 
+  /* Timeline giữ danh tính: phân tử trung tâm lớn (mốc 0) thu nhỏ thành
+     tâm mạng H-bond (mốc 1) rồi trượt thành một đỉnh mạng đá lục giác
+     (mốc 2); 4 láng giềng mọc ra từ trung tâm rồi thành 4 đỉnh đá còn
+     lại (+1 phân tử mới); khung carbon hiện dần lệch pha ở mốc 3. */
+  const ss = (a: number, b: number) => smootherstep(clamp01((t - a) / (b - a)));
+  const wPol = 1 - ss(0.15, 0.75);
+  const wDash1 = ss(0.45, 0.95) * (1 - ss(1.3, 1.85));
+  const wIce = ss(1.1, 1.75) * (1 - ss(2.15, 2.75));
+  const wLiq = ss(1.15, 1.8) * (1 - ss(2.15, 2.75));
+  const wCarbon = ss(2.1, 2.7);
+  const wChain = ss(2.2, 2.8);
+  const wBranch = ss(2.2, 2.8);
+  const wRing = ss(2.3, 2.9);
+  const pivot = (w: number, px: number, py: number, dx: number, dy: number): V3 =>
+    [px + dx * (1 - w), py + dy * (1 - w), 0];
+
   return (
     <group>
-      {/* Bước 1: một phân tử nước lớn */}
-      <Damp s={stage === 0 ? 1.55 : 0} to={[0, 0.35, 0]}>
-        <Water tagged lone />
-        <Part id="polarity">
-          <Tube pts={arcPts} r={0.03} c="#c98a2d" seg={64} />
-          <Rod a={[HD[0] * 0.62, HD[1] * 0.62, 0.3]} b={[HD[0] * 0.9, HD[1] * 0.9, 0.3]} r={0.022} c="#c98a2d" />
-          <Rod a={[-HD[0] * 0.62, HD[1] * 0.62, 0.3]} b={[-HD[0] * 0.9, HD[1] * 0.9, 0.3]} r={0.022} c="#c98a2d" />
+      {/* Phân tử trung tâm giữ danh tính 0 -> 1 -> 2, co mất ở mốc 3.
+          Vỏ bấm chọn (Part) trong suốt nhẹ phủ đúng O/H/liên kết để nhãn
+          mốc 0–1 vẫn bấm được trong lúc phân tử thành đỉnh mạng đá. */}
+      <Damp exact
+        to={kfV3(t, [[0, 0.35, 0], [0, 0, 0], iceHex[0], [iceHex[0][0] - 0.7, iceHex[0][1] - 0.6, 0]])}
+        s={kf(t, [1.55, CS, 0.55, 0.001])}
+        rot={[0, 0, kf(t, [0, 0, iceMols[0].rz, iceMols[0].rz])]}>
+        <Water lone loneS={1 - ss(1.15, 1.75)} />
+        <Part id="oxygen"><Ball r={0.62} c="#a8402f" o={0.03} seg={24} /></Part>
+        <Part id="hydrogen">
+          <Ball p={[HX, HY, 0]} r={0.39} c="#ece7dd" o={0.03} seg={20} />
+          <Ball p={[-HX, HY, 0]} r={0.39} c="#ece7dd" o={0.03} seg={20} />
         </Part>
+        <Part id="covalent">
+          <Rod a={[HD[0] * 0.35, HD[1] * 0.35, 0]} b={[HX, HY, 0]} r={0.11} c="#8a8f98" o={0.03} />
+          <Rod a={[-HD[0] * 0.35, HD[1] * 0.35, 0]} b={[-HX, HY, 0]} r={0.11} c="#8a8f98" o={0.03} />
+        </Part>
+        <Damp exact s={wPol}>
+          <Part id="polarity">
+            <Tube pts={arcPts} r={0.03} c="#c98a2d" seg={64} />
+            <Rod a={[HD[0] * 0.62, HD[1] * 0.62, 0.3]} b={[HD[0] * 0.9, HD[1] * 0.9, 0.3]} r={0.022} c="#c98a2d" />
+            <Rod a={[-HD[0] * 0.62, HD[1] * 0.62, 0.3]} b={[-HD[0] * 0.9, HD[1] * 0.9, 0.3]} r={0.022} c="#c98a2d" />
+          </Part>
+        </Damp>
       </Damp>
 
-      {/* Bước 2: liên kết hydrogen */}
-      <Damp s={stage === 1 ? 1 : 0}>
-        <Water tagged s={CS} lone />
-        {NEIGH.map((n, i) => <Water key={i} p={n.p} rot={[0, 0, n.rz]} s={CS} />)}
-        <Part id="hbond">
+      {/* 4 láng giềng: mọc ra quanh trung tâm (mốc 1) -> 4 đỉnh đá (mốc 2) */}
+      {NEIGH.map((n, i) => (
+        <Damp key={i} exact
+          to={kfV3(t, [
+            [n.p[0] * 0.35, n.p[1] * 0.35, 0], n.p, iceHex[i + 1],
+            [iceHex[i + 1][0] - 0.6, iceHex[i + 1][1] - 0.5, 0],
+          ])}
+          s={kf(t, [CS, CS, 0.55, 0.001]) * ss(0.02 + i * 0.07, 0.75 + i * 0.07)}
+          rot={[0, 0, kf(t, [n.rz, n.rz, iceMols[i + 1].rz, iceMols[i + 1].rz])]}>
+          <Water />
+        </Damp>
+      ))}
+      {/* Đỉnh đá thứ 6 hiện dần */}
+      <Damp exact to={iceHex[5]} s={0.55 * ss(1.5, 2.0) * (1 - ss(2.35, 2.95))}
+        rot={[0, 0, iceMols[5].rz]}>
+        <Water />
+      </Damp>
+      <Part id="hbond">
+        <Damp exact s={wDash1}>
           {NEIGH.map((n, i) => <Dashes key={i} a={n.a} b={n.b} />)}
-        </Part>
-      </Damp>
+        </Damp>
+      </Part>
 
-      {/* Bước 3: nước đá lục giác và nước lỏng trôi */}
-      <Damp s={stage === 2 ? 1 : 0}>
+      {/* Mốc 2: nền đá + nước lỏng trôi, trượt vào từ hai phía */}
+      <Damp exact s={wIce} to={[-1.6 * (1 - wIce), 0, 0]}>
         <mesh position={[-2.35, 0.05, -0.55]} scale={[1.25, 1.25, 0.4]}>
           <sphereGeometry args={[1.55, 48, 34]} />
           <M c="#bcd9e8" o={0.14} r={0.4} />
         </mesh>
+        <Part id="ice">
+          <mesh position={[-2.35, 0.05, -0.2]} scale={[1.15, 1.15, 0.35]}>
+            <sphereGeometry args={[1.55, 40, 28]} />
+            <M c="#bcd9e8" o={0.05} r={0.4} />
+          </mesh>
+        </Part>
+        <Part id="hbond">
+          <group position={[-2.35, 0.05, 0]}>
+            <group position={[2.35, -0.05, 0]}>
+              {iceMols.map((m, i) => <Dashes key={i} a={m.a} b={m.b} />)}
+            </group>
+          </group>
+        </Part>
+      </Damp>
+      <Damp exact s={wLiq} to={[2.2 * (1 - wLiq), 0, 0]}>
         <mesh position={[2.5, -0.1, -0.6]} scale={[1.3, 1.1, 0.4]}>
           <sphereGeometry args={[1.55, 48, 34]} />
           <M c="#a8cfe0" o={0.16} r={0.35} />
         </mesh>
-        <Part id="ice">
-          {iceMols.map((m, i) => <Water key={i} p={m.p} rot={[0, 0, m.rz]} s={0.55} />)}
-        </Part>
-        <Part id="hbond">
-          {iceMols.map((m, i) => <Dashes key={i} a={m.a} b={m.b} />)}
-        </Part>
         <Part id="liquid">
           {liquid.map((m, i) => <DriftMol key={i} p={m.p} rot={m.rot} phase={i * 1.37} />)}
         </Part>
@@ -222,65 +277,99 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         </Part>
       </Damp>
 
-      {/* Bước 4: carbon và bộ khung carbon */}
-      <Damp s={stage === 3 ? 1 : 0}>
-        <group position={[-2.15, -1.25, 0]}>
+      {/* Mốc 3: carbon + khung mạch thẳng/nhánh/vòng hiện dần lệch pha */}
+      <Damp exact s={wCarbon} to={pivot(wCarbon, -2.15, -1.25, -1.4, -0.9)}>
+        <group>
           <Part id="carbon">
             <Spin speed={0.45}>
               <Carbon p={[0, 0, 0]} />
-              {tet.map((t, i) => (
+              {tet.map((q, i) => (
                 <group key={i}>
-                  <Rod a={[0, 0, 0]} b={t} r={0.055} c="#8a8f98" />
-                  <H p={t} />
+                  <Rod a={[0, 0, 0]} b={q} r={0.055} c="#8a8f98" />
+                  <H p={q} />
                 </group>
               ))}
             </Spin>
           </Part>
         </group>
-        <Part id="chain">
-          {chain.map((p, i) => (
-            <group key={i}>
-              <Carbon p={p} />
-              <Rod a={p} b={[p[0], p[1] - 0.42, p[2]]} r={0.04} c="#8a8f98" />
-              <H p={[p[0], p[1] - 0.5, p[2]]} />
-              {i < chain.length - 1 && <Rod a={p} b={chain[i + 1]} r={0.06} c="#7a6fc4" />}
-            </group>
-          ))}
-        </Part>
-        <Part id="branch">
-          {branch.map((p, i) => <Carbon key={i} p={p} />)}
-          <Rod a={branch[0]} b={branch[1]} r={0.06} c="#c46a96" />
-          <Rod a={branch[1]} b={branch[2]} r={0.06} c="#c46a96" />
-          <Rod a={branch[1]} b={branch[3]} r={0.06} c="#c46a96" />
-        </Part>
-        <Part id="ring">
-          {ring.map((p, i) => (
-            <group key={i}>
-              <Carbon p={p} />
-              <Rod a={p} b={ring[(i + 1) % 6]} r={0.06} c="#4c9a6e" />
-            </group>
-          ))}
-        </Part>
+      </Damp>
+      <Damp exact s={wChain} to={pivot(wChain, -1.8, 1.55, -1.8, 0.9)}>
+        <group position={[1.8, -1.55, 0]}>
+          <Part id="chain">
+            {chain.map((p, i) => (
+              <group key={i}>
+                <Carbon p={p} />
+                <Rod a={p} b={[p[0], p[1] - 0.42, p[2]]} r={0.04} c="#8a8f98" />
+                <H p={[p[0], p[1] - 0.5, p[2]]} />
+                {i < chain.length - 1 && <Rod a={p} b={chain[i + 1]} r={0.06} c="#7a6fc4" />}
+              </group>
+            ))}
+          </Part>
+        </group>
+      </Damp>
+      <Damp exact s={wBranch} to={pivot(wBranch, 1.45, 1.75, 1.8, 0.9)}>
+        <group position={[-1.45, -1.75, 0]}>
+          <Part id="branch">
+            {branch.map((p, i) => <Carbon key={i} p={p} />)}
+            <Rod a={branch[0]} b={branch[1]} r={0.06} c="#c46a96" />
+            <Rod a={branch[1]} b={branch[2]} r={0.06} c="#c46a96" />
+            <Rod a={branch[1]} b={branch[3]} r={0.06} c="#c46a96" />
+          </Part>
+        </group>
+      </Damp>
+      <Damp exact s={wRing} to={pivot(wRing, 1.0, -1.25, 0.6, -1.6)}>
+        <group position={[-1.0, 1.25, 0]}>
+          <Part id="ring">
+            {ring.map((p, i) => (
+              <group key={i}>
+                <Carbon p={p} />
+                <Rod a={p} b={ring[(i + 1) % 6]} r={0.06} c="#4c9a6e" />
+              </group>
+            ))}
+          </Part>
+        </group>
       </Damp>
 
-      <Tag show={stage === 0} p={[0, 2.05, 0.4]} tone="rose">δ– phía oxygen</Tag>
-      <Tag show={stage === 0} p={[0, -1.55, 0.4]} tone="amber">Góc H–O–H ≈ 104,5° · δ+ phía hydrogen</Tag>
-      <Tag show={stage === 1} p={[0, -2.9, 0]} tone="amber">Tối đa 4 liên kết hydrogen · up to 4 H-bonds</Tag>
-      <Tag show={stage === 2} p={[-2.35, 2.15, 0]} tone="sky">Mạng lục giác – phân tử xa nhau</Tag>
-      <Tag show={stage === 2} p={[2.5, 2.0, 0]} tone="sky">Trôi tự do – liên kết đứt/nối</Tag>
+      <Tag show={t < 0.6} p={[0, 2.05, 0.4]} tone="rose">δ– phía oxygen</Tag>
+      <Tag show={t < 0.6} p={[0, -1.55, 0.4]} tone="amber">Góc H–O–H ≈ 104,5° · δ+ phía hydrogen</Tag>
+      <Tag show={t > 0.55 && t < 1.45} p={[0, -2.9, 0]} tone="amber">Tối đa 4 liên kết hydrogen · up to 4 H-bonds</Tag>
+      <Tag show={t > 1.45 && t < 2.45} p={[-2.35, 2.15, 0]} tone="sky">Mạng lục giác – phân tử xa nhau</Tag>
+      <Tag show={t > 1.45 && t < 2.45} p={[2.95, 2.0, 0]} tone="sky">Trôi tự do – liên kết đứt/nối</Tag>
 
-      {/* Nhãn chính đặt xa, không che H; phụ onlySelected */}
-      <Label id="oxygen" p={stage === 0 ? [2.05, 1.35, 0] : [2.65, 1.25, 0]} anchor={stage === 0 ? [0.75, 0.85, 0.3] : [0.4, 0.35, 0.3]} />
-      <Label id="hydrogen" p={stage === 0 ? [2.6, -0.9, 0] : [2.75, -0.35, 0.3]} anchor={stage === 0 ? [1.45, -0.55, 0.3] : [0.75, -0.5, 0.3]} />
-      <Label id="covalent" p={[-2.15, -0.35, 0]} anchor={[-0.85, -0.25, 0.3]} onlySelected />
-      <Label id="polarity" p={[-2.2, 1.25, 0]} anchor={[-0.6, 1.15, 0.3]} onlySelected />
-      <Label id="hbond" p={stage === 1 ? [-2.75, -0.85, 0.3] : [-2.35, -2.15, 0.2]} anchor={stage === 1 ? [-1.55, -1.05, 0.3] : [-1.6, -1.15, 0.2]} />
-      <Label id="ice" p={[-3.6, -1.55, 0]} anchor={[-3.35, -0.85, 0.2]} />
-      <Label id="liquid" p={[3.55, -2.1, 0]} anchor={[3.3, -1.3, 0.2]} />
-      <Label id="carbon" p={[-2.15, 0.05, 0]} anchor={[-2.15, -0.75, 0.3]} />
-      <Label id="chain" p={[-1.8, 2.5, 0]} anchor={[-1.8, 1.85, 0.2]} />
-      <Label id="branch" p={[2.85, 2.2, 0]} anchor={[2.1, 1.6, 0.2]} />
-      <Label id="ring" p={[2.45, -1.25, 0]} anchor={[1.75, -1.25, 0.2]} />
+      {/* Nhãn bám cấu trúc theo t, lệch pha tránh chồng khi chuyển mốc */}
+      <Label id="oxygen"
+        p={kfV3(t, [[2.05, 1.35, 0], [2.65, 1.25, 0], [-0.75, 2.6, 0], [-0.75, 3.5, 0]])}
+        anchor={kfV3(t, [[0.75, 0.85, 0.3], [0.4, 0.35, 0.3], [-0.95, 0.95, 0.3], [-1.4, 0.6, 0.3]])} />
+      <Label id="hydrogen"
+        p={kfV3(t, [[2.6, -0.9, 0], [2.75, -0.35, 0.3], [0.3, -2.6, 0.3], [0.3, -3.6, 0.3]])}
+        anchor={kfV3(t, [[1.45, -0.55, 0.3], [0.75, -0.5, 0.3], [-0.6, 0.45, 0.3], [-1.2, 0.1, 0.3]])} />
+      <Label id="covalent"
+        p={kfV3(t, [[-2.15, -0.35, 0], [-2.9, 0.6, 0], [-3.6, 1.4, 0], [-2.15, -0.35, 0]])}
+        anchor={kfV3(t, [[-0.85, -0.25, 0.3], [-0.55, -0.3, 0.3], [-1.1, 0.7, 0.3], [-2.15, -1.0, 0.3]])} onlySelected />
+      <Label id="polarity"
+        p={kfV3(t, [[-2.2, 1.25, 0], [-3.4, 2.2, 0], [-3.4, 3.2, 0], [-3.4, 3.2, 0]])}
+        anchor={kfV3(t, [[-0.6, 1.15, 0.3], [-0.45, 0.6, 0.3], [-1.0, 1.1, 0.3], [-1.0, 1.1, 0.3]])} onlySelected />
+      <Label id="hbond"
+        p={kfV3(t, [[-3.7, -2.7, 0.3], [-2.75, -0.85, 0.3], [-2.35, -2.15, 0.2], [-3.7, -3.2, 0.2]])}
+        anchor={kfV3(t, [[-2.2, -1.8, 0.3], [-1.55, -1.05, 0.3], [-1.6, -1.15, 0.2], [-2.4, -1.9, 0.2]])} />
+      <Label id="ice"
+        p={kfV3(t, [[-4.4, -2.6, 0], [-4.2, -2.4, 0], [-3.6, -1.55, 0], [-4.6, -2.8, 0]])}
+        anchor={kfV3(t, [[-3.6, -1.6, 0.2], [-3.4, -1.4, 0.2], [-3.35, -0.85, 0.2], [-3.8, -1.8, 0.2]])} />
+      <Label id="liquid"
+        p={kfV3(t, [[4.6, -3.0, 0], [4.4, -2.8, 0], [3.55, -2.1, 0], [4.7, -3.2, 0]])}
+        anchor={kfV3(t, [[4.0, -2.0, 0.2], [3.9, -1.9, 0.2], [3.3, -1.3, 0.2], [4.1, -2.2, 0.2]])} />
+      <Label id="carbon"
+        p={kfV3(t, [[-2.15, -3.4, 0], [-2.15, -3.2, 0], [-2.15, -3.0, 0], [-2.15, 0.05, 0]])}
+        anchor={kfV3(t, [[-2.15, -2.8, 0.3], [-2.15, -2.7, 0.3], [-2.15, -2.4, 0.3], [-2.15, -0.75, 0.3]])} />
+      <Label id="chain"
+        p={kfV3(t, [[-1.8, 3.05, 0], [-1.8, 2.9, 0], [-1.8, 2.75, 0], [-1.8, 2.5, 0]])}
+        anchor={kfV3(t, [[-1.8, 3.0, 0.2], [-1.8, 2.9, 0.2], [-1.8, 2.7, 0.2], [-1.8, 1.85, 0.2]])} />
+      <Label id="branch"
+        p={kfV3(t, [[3.6, 3.1, 0], [3.5, 3.0, 0], [3.4, 2.85, 0], [2.85, 2.2, 0]])}
+        anchor={kfV3(t, [[3.2, 2.6, 0.2], [3.1, 2.5, 0.2], [3.0, 2.4, 0.2], [2.1, 1.6, 0.2]])} />
+      <Label id="ring"
+        p={kfV3(t, [[3.4, -3.2, 0], [3.3, -3.1, 0], [3.2, -2.9, 0], [2.45, -1.25, 0]])}
+        anchor={kfV3(t, [[2.8, -2.6, 0.2], [2.7, -2.5, 0.2], [2.6, -2.3, 0.2], [1.75, -1.25, 0.2]])} />
     </group>
   );
 };
@@ -299,6 +388,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0, 0.5, 8.8],
+  timeline: true,
   autoRotate: false,
   theme: 'daylight',
 };

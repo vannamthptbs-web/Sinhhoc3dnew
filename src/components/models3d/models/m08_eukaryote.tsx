@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Tube, Ring, Damp, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Tube, Ring, Damp, organic, kf, kfV3, clamp01, smootherstep } from '../engine';
 
 type V3 = [number, number, number];
 const ANIMAL = [0];
@@ -163,8 +163,12 @@ const Cyclosis: React.FC = () => {
   );
 };
 
-const Scene: ModelDef['Scene'] = ({ stage }) => {
-  const plant = stage === 1;
+const Scene: ModelDef['Scene'] = ({ t }) => {
+  /* Timeline động vật -> thực vật giữ danh tính: nhân/ti thể/Golgi trượt
+     theo t (nhân bị không bào lớn dần ép sát thành), thành + không bào +
+     lục lạp hiện dần, trung thể + lysosome mất dần, ribosome bị đẩy ra rìa. */
+  const ss = (a: number, b: number) => smootherstep(clamp01((t - a) / (b - a)));
+  const plant = t > 0.85;
   const membraneRef = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const g = membraneRef.current;
@@ -191,7 +195,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       return [[a.x, a.y * 0.85, a.z * 0.7], [mid.x, mid.y, mid.z], [b.x, b.y * 0.85, b.z * 0.7]] as V3[];
     });
   }, []);
-  const nucPos: V3 = plant ? [-2.72, 0.18, 0.55] : [-0.45, 0.25, 0];
+  const nucPos: V3 = kfV3(t, [[-0.45, 0.25, 0], [-2.72, 0.18, 0.55]]);
   const pores = useMemo(() => {
     const rnd = seeded(778899);
     return Array.from({ length: 16 }, () => {
@@ -208,26 +212,28 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
     <group>
       {/* ---- Vỏ tế bào: động vật mềm tròn / thực vật bo góc mềm ---- */}
       <Part id="membrane">
-        <Damp s={plant ? 0 : 1}>
+        <Damp exact s={kf(t, [1, 0.94]) * (1 - ss(0.55, 0.97))} to={[-1.1 * ss(0.55, 0.97), 0, 0]}>
           <group ref={membraneRef}>
             <SoftShell r={3.0} c="#c97b8e" o={0.5} s={[1.02, 0.9, 0.98]} />
             <SoftShell r={2.92} c="#e8bfa8" o={0.26} s={[1.02, 0.9, 0.98]} cut={1.45} />
           </group>
         </Damp>
-        <Damp s={plant ? 1 : 0}>
+        <Damp exact s={kf(t, [0.55, 1])}>
           <RoundedCellShell s={[3.38, 2.18, 1.85]} c="#a8d88a" o={0.2} />
         </Damp>
       </Part>
       <Part id="wall">
-        <RoundedCellShell s={[3.58, 2.38, 2.02]} c="#6d9a4e" o={0.42} />
-        <RoundedCellShell s={[3.66, 2.46, 2.1]} c="#9ccb6e" o={0.16} cut={1.35} />
+        <Damp exact s={kf(t, [0.55, 1])}>
+          <RoundedCellShell s={[3.58, 2.38, 2.02]} c="#6d9a4e" o={0.42} />
+          <RoundedCellShell s={[3.66, 2.46, 2.1]} c="#9ccb6e" o={0.16} cut={1.35} />
+        </Damp>
       </Part>
 
       {/* ---- Nhân + hạch nhân + lưới nội chất hạt ---- */}
-      <Damp to={nucPos}>
+      <Damp exact to={nucPos}>
         <Drift amp={0.03} phase={1}>
           <Part id="nucleus">
-            <group scale={plant ? [0.82, 0.95, 0.9] : [1, 1, 1]}>
+            <group scale={[kf(t, [1, 0.82]), kf(t, [1, 0.95]), kf(t, [1, 0.9])]}>
               <SoftShell r={0.95} c="#9a7a8e" o={0.66} cut={1.5} gon={0.006} />
               <Ball r={0.88} c="#c4a3a8" o={0.32} seg={48} />
               {pores.map(({ p, q }, i) => (
@@ -246,7 +252,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             ))}
           </Part>
           <Part id="rer">
-            <group scale={plant ? 0.68 : 1}>
+            <group scale={kf(t, [1, 0.68])}>
             {[0, 1, 2, 3].map(k => {
               const R = 1.18 + k * 0.19;
               const sacs = Array.from({ length: 7 }, (_, i) => {
@@ -276,6 +282,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
 
       {/* Lưới nội chất trơn */}
       <Part id="ser">
+        <Damp exact to={kfV3(t, [[0, 0, 0], [0.35, -0.2, -0.15]])}>
         <Drift amp={0.04} phase={3}>
           {[0, 1, 2].map(k => (
             <Tube
@@ -288,10 +295,11 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             />
           ))}
         </Drift>
+        </Damp>
       </Part>
 
       {/* Bộ máy Golgi: túi dẹp cong xếp lớp */}
-      <Damp to={plant ? [-2.5, 1.62, -0.25] : [1.85, 0.7, 0.6]} rot={[0.25, 0.35, 0.15]}>
+      <Damp exact to={kfV3(t, [[1.85, 0.7, 0.6], [-2.5, 1.62, -0.25]])} rot={[0.25, 0.35, 0.15]}>
         <Drift amp={0.035} phase={5}>
           <Part id="golgi">
             {[0, 1, 2, 3, 4].map(i => (
@@ -307,12 +315,15 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         </Drift>
       </Damp>
 
-      {/* Ti thể */}
+      {/* Ti thể giữ danh tính trượt theo t; ti thể thứ 4 co mất dần */}
       <Part id="mito">
-        {((plant
-          ? [[2.95, 0.15, 0.55, 0.4], [-1.15, -1.95, 0.75, 1.2], [1.5, 1.95, 0.6, 2.0]]
-          : [[1.35, -0.45, -0.7, 0.4], [-0.95, -1.45, 0.85, 1.2], [0.1, 1.8, -0.5, 2.0], [-2.0, -0.55, -0.7, 0.9]]) as number[][]).map(([x, y, z, r], i) => (
-          <Damp key={i} to={[x, y, z]}>
+        {([
+          [[1.35, -0.45, -0.7], [2.95, 0.15, 0.55], 0.4, 1],
+          [[-0.95, -1.45, 0.85], [-1.15, -1.95, 0.75], 1.2, 1],
+          [[0.1, 1.8, -0.5], [1.5, 1.95, 0.6], 2.0, 1],
+          [[-2.0, -0.55, -0.7], [-3.0, -1.3, -0.7], 0.9, 0.001],
+        ] as [V3, V3, number, number][]).map(([a, b, r, endS], i) => (
+          <Damp key={i} exact to={kfV3(t, [a, b])} s={kf(t, [1, endS])}>
             <Drift amp={0.05} phase={i * 1.9}>
               <Mito rot={r} />
             </Drift>
@@ -321,6 +332,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       </Part>
 
       <Part id="lysosome">
+        <Damp exact s={1 - ss(0.35, 0.95)} to={[-0.7 * ss(0.35, 0.95), -0.9 * ss(0.35, 0.95), 0]}>
         <Drift amp={0.055} phase={2}>
           {([[0.65, -1.25, 1.15, 0.21], [-1.85, 1.25, 0.55, 0.17], [2.15, -0.15, -0.5, 0.18]] as number[][]).map(([x, y, z, r], i) => (
             <group key={i} position={[x, y, z]}>
@@ -330,6 +342,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             </group>
           ))}
         </Drift>
+        </Damp>
       </Part>
       <Part id="peroxisome">
         <Drift amp={0.05} phase={4}>
@@ -339,14 +352,17 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       </Part>
 
       <Part id="ribosome">
-        {freeRibos
-          .filter(p => !plant || Math.abs(p[0] - 0.45) > 1.9 || Math.abs(p[1]) > 1.55)
-          .map((p, i) => (
-            <Ball key={i} p={p} r={0.042} c="#d8c8e8" seg={12} />
-          ))}
+        {freeRibos.map((p, i) => {
+          const inside = Math.abs(p[0] - 0.45) <= 1.9 && Math.abs(p[1]) <= 1.55;
+          const rim: V3 = inside
+            ? [0.45 + (p[0] - 0.45) * 1.6, p[1] * 1.55, p[2]]
+            : p;
+          return <Ball key={i} p={kfV3(t, [p, rim])} r={0.042} c="#d8c8e8" seg={12} />;
+        })}
       </Part>
 
       <Part id="centrosome">
+        <Damp exact s={1 - ss(0.2, 0.8)} to={[0.6 * ss(0.2, 0.8), 0.9 * ss(0.2, 0.8), 0]}>
         <Drift amp={0.04} phase={6}>
           <group position={[0.95, 0.3, 1.25]}>
             <mesh rotation={[0, 0, 0.5]}>
@@ -365,6 +381,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             })}
           </group>
         </Drift>
+        </Damp>
       </Part>
 
       <Part id="cytoskeleton">
@@ -375,28 +392,32 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
 
       {/* Thực vật: không bào trung tâm + lục lạp chạy vòng */}
       <Part id="vacuole">
-        <Ball p={[0.45, 0, -0.15]} r={1} c="#7fb3c4" o={0.55} s={[2.25, 1.78, 1.5]} seg={56} />
-        <Ball p={[0.45, 0, -0.15]} r={1} c="#c4e4f0" o={0.22} s={[2.4, 1.92, 1.64]} seg={48} />
+        <Damp exact to={[0.45, 0, -0.15]} s={kf(t, [0.12, 1])}>
+          <Ball r={1} c="#7fb3c4" o={0.55} s={[2.25, 1.78, 1.5]} seg={56} />
+          <Ball r={1} c="#c4e4f0" o={0.22} s={[2.4, 1.92, 1.64]} seg={48} />
+        </Damp>
       </Part>
       <Part id="chloroplast">
-        <Cyclosis />
+        <Damp exact s={kf(t, [0.35, 1])}>
+          <Cyclosis />
+        </Damp>
       </Part>
 
-      <Label id="membrane" p={plant ? [-1.55, 3.1, 0.8] : [-2.55, 2.25, 0.8]} anchor={plant ? [-2.45, 2.25, 0.8] : [-2.15, 1.7, 0.85]} />
-      <Label id="wall" p={[2.85, 2.9, 0.6]} anchor={[3.5, 2.3, 0.6]} />
-      <Label id="nucleus" p={plant ? [-3.95, 1.7, nucPos[2]] : [nucPos[0] - 0.95, nucPos[1] + 1.45, nucPos[2]]} anchor={[nucPos[0] - 0.4, nucPos[1] + 0.8, nucPos[2] + 0.2]} />
-      <Label id="nucleolus" p={plant ? [-1.45, -3.1, 1.0] : [nucPos[0] + 1.55, nucPos[1] - 0.85, nucPos[2] + 0.6]} anchor={[nucPos[0] + 0.22, nucPos[1] - 0.02, nucPos[2] + 0.55]} onlySelected />
-      <Label id="rer" p={plant ? [-4.0, -0.6, 0.9] : [-2.45, -0.55, 0.7]} anchor={[nucPos[0] - 1.25, nucPos[1] - 0.45, nucPos[2] + 0.45]} />
-      <Label id="ser" p={plant ? [2.6, -2.35, 0.8] : [3.15, -1.5, 0.8]} anchor={[1.5, -1.3, 0.75]} onlySelected />
-      <Label id="golgi" p={plant ? [-0.55, 2.2, -0.2] : [2.6, 1.8, 0.3]} anchor={plant ? [-2.25, 1.7, -0.2] : [1.95, 0.85, 0.65]} />
-      <Label id="mito" p={plant ? [-3.35, -2.5, 0.9] : [-2.3, -2.55, 0.9]} anchor={plant ? [-1.15, -1.95, 0.8] : [-1.0, -1.5, 0.88]} />
-      <Label id="lysosome" p={[1.65, -2.65, 1.2]} anchor={[0.67, -1.32, 1.18]} onlySelected />
-      <Label id="peroxisome" p={[-0.15, -2.95, -0.3]} anchor={[0.22, -1.8, -0.35]} onlySelected />
-      <Label id="ribosome" p={plant ? [-4.0, 0.55, 1.0] : [-2.7, 0.85, 1.1]} anchor={plant ? [-3.15, 0.75, 0.9] : [-2.25, 0.45, 0.95]} onlySelected />
-      <Label id="centrosome" p={[1.5, 0.9, 1.4]} anchor={[1.05, 0.38, 1.3]} onlySelected />
-      <Label id="cytoskeleton" p={plant ? [-3.85, -1.85, 0.4] : [-3.55, -1.7, 0.4]} anchor={[-2.05, -1.4, 0.45]} onlySelected />
-      <Label id="vacuole" p={[0.45, -0.15, 2.15]} anchor={[0.45, -0.15, 1.5]} />
-      <Label id="chloroplast" p={[3.35, -0.85, 0.9]} anchor={[2.95, -0.45, 0.85]} />
+      <Label id="membrane" p={kfV3(t, [[-2.55, 2.25, 0.8], [-1.55, 3.1, 0.8]])} anchor={kfV3(t, [[-2.15, 1.7, 0.85], [-2.45, 2.25, 0.8]])} />
+      <Label id="wall" p={kfV3(t, [[3.6, 3.3, 0.6], [2.85, 2.9, 0.6]])} anchor={kfV3(t, [[3.9, 2.7, 0.6], [3.5, 2.3, 0.6]])} />
+      <Label id="nucleus" p={kfV3(t, [[-1.4, 1.7, 0], [-3.95, 1.7, 0.55]])} anchor={kfV3(t, [[-0.85, 1.05, 0.2], [-3.12, 0.98, 0.75]])} />
+      <Label id="nucleolus" p={kfV3(t, [[1.1, -0.6, 0.6], [-1.45, -3.1, 1.0]])} anchor={kfV3(t, [[-0.23, 0.23, 0.55], [-2.5, 0.16, 1.1]])} onlySelected />
+      <Label id="rer" p={kfV3(t, [[-2.45, -0.55, 0.7], [-4.0, -0.6, 0.9]])} anchor={kfV3(t, [[-1.7, -0.2, 0.45], [-3.97, -0.27, 1.0]])} />
+      <Label id="ser" p={kfV3(t, [[3.15, -1.5, 0.8], [2.6, -2.35, 0.8]])} anchor={kfV3(t, [[1.5, -1.3, 0.75], [1.85, -1.5, 0.6]])} onlySelected />
+      <Label id="golgi" p={kfV3(t, [[2.6, 1.8, 0.3], [-0.55, 2.2, -0.2]])} anchor={kfV3(t, [[1.95, 0.85, 0.65], [-2.25, 1.7, -0.2]])} />
+      <Label id="mito" p={kfV3(t, [[-2.3, -2.55, 0.9], [-3.35, -2.5, 0.9]])} anchor={kfV3(t, [[-1.0, -1.5, 0.88], [-1.15, -1.95, 0.8]])} />
+      <Label id="lysosome" p={kfV3(t, [[1.65, -2.65, 1.2], [2.6, -3.8, 1.2]])} anchor={kfV3(t, [[0.67, -1.32, 1.18], [0.1, -2.4, 1.18]])} onlySelected />
+      <Label id="peroxisome" p={kfV3(t, [[-0.15, -2.95, -0.3], [0.6, -3.3, -0.3]])} anchor={[0.22, -1.8, -0.35]} onlySelected />
+      <Label id="ribosome" p={kfV3(t, [[-2.7, 0.85, 1.1], [-4.0, 0.55, 1.0]])} anchor={kfV3(t, [[-2.25, 0.45, 0.95], [-3.15, 0.75, 0.9]])} onlySelected />
+      <Label id="centrosome" p={kfV3(t, [[1.5, 0.9, 1.4], [2.7, 2.2, 1.4]])} anchor={kfV3(t, [[1.05, 0.38, 1.3], [1.8, 1.4, 1.3]])} onlySelected />
+      <Label id="cytoskeleton" p={kfV3(t, [[-3.55, -1.7, 0.4], [-3.85, -1.85, 0.4]])} anchor={[-2.05, -1.4, 0.45]} onlySelected />
+      <Label id="vacuole" p={kfV3(t, [[0.45, -2.7, 2.15], [0.45, -0.15, 2.15]])} anchor={kfV3(t, [[0.45, -1.9, 1.5], [0.45, -0.15, 1.5]])} />
+      <Label id="chloroplast" p={kfV3(t, [[4.1, -1.7, 0.9], [3.35, -0.85, 0.9]])} anchor={kfV3(t, [[3.5, -1.2, 0.85], [2.95, -0.45, 0.85]])} />
     </group>
   );
 };
@@ -413,6 +434,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0, 1.3, 9.4],
+  timeline: true,
   theme: 'daylight',
   stageInterval: 6000,
 };
