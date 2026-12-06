@@ -345,7 +345,7 @@ export const TopicDetailPage: React.FC = () => {
       </div>
 
       {/* Topic Title Card */}
-      <div className="rounded-3xl border border-sky-100 bg-white p-5 sm:p-6 shadow-sm">
+      <div className="border-b-2 border-slate-900 pb-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-extrabold text-sky-600 mb-1">
@@ -358,7 +358,7 @@ export const TopicDetailPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <div className="p-3 rounded-2xl bg-sky-50 border border-sky-100 text-center">
+            <div className="text-right">
               <span className="text-[10px] text-slate-500 font-medium block">Thời lượng</span>
               <span className="font-mono text-xs font-extrabold text-sky-700 flex items-center gap-1">
                 <Clock className="h-3 w-3 text-sky-500 inline" /> {topic.estimatedMinutes}p
@@ -369,7 +369,7 @@ export const TopicDetailPage: React.FC = () => {
       </div>
 
       {/* Streamlined Compact Sub-Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-1.5 p-1.5 bg-white rounded-2xl border border-slate-200/80 shadow-xs text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 border-b border-slate-300 text-xs">
         {[
           { key: 'interactive', label: '1. Mô hình 3D', icon: Play },
           { key: 'knowledge', label: '2. Kiến thức chuẩn', icon: BookOpen },
@@ -385,10 +385,10 @@ export const TopicDetailPage: React.FC = () => {
               key={tab.key}
               href={hrefFor('topic_detail', { topicId: topic.id, tab: tab.key })}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-2.5 py-2 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-xs text-center ${
+              className={`px-2.5 py-2.5 font-semibold border-b-2 -mb-px transition-colors flex items-center justify-center gap-1.5 text-xs text-center ${
                 (activeTab === tab.key || (!VALID_TABS.includes(activeTab) && tab.key === 'interactive'))
-                  ? 'bg-sky-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'border-teal-700 text-teal-800'
+                  : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />

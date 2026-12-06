@@ -29,10 +29,10 @@ export const KnowledgeMapPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white rounded-2xl border border-slate-200 shadow-xs text-xs">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-slate-300 text-xs">
           <button
             onClick={() => setActive('all')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all ${active === 'all' ? 'bg-sky-600 text-white' : 'text-slate-600 hover:text-slate-900'}`}
+            className={`px-3 py-2 font-semibold border-b-2 -mb-px transition-colors ${active === 'all' ? 'border-teal-700 text-teal-800' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
           >
             Tất cả ({topics.length})
           </button>
@@ -40,8 +40,7 @@ export const KnowledgeMapPage: React.FC = () => {
             <button
               key={c.key}
               onClick={() => setActive(c.key)}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all ${active === c.key ? 'text-white' : 'text-slate-600 hover:text-slate-900'}`}
-              style={active === c.key ? { background: c.color } : undefined}
+              className={`px-3 py-2 font-semibold border-b-2 -mb-px transition-colors ${active === c.key ? 'border-teal-700 text-teal-800' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
             >
               {c.key === 'mo_dau' ? 'Mở đầu' : c.titleVi.split('.')[0]} ({topics.filter(t => t.module === c.key).length})
             </button>
@@ -54,11 +53,9 @@ export const KnowledgeMapPage: React.FC = () => {
         return (
           <section key={c.key} className={`space-y-5 ${ci > 0 ? 'pt-6 border-t border-slate-200' : ''}`}>
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-2xl text-white shadow-md" style={{ background: c.color }}>
-                <Layers className="h-5 w-5" />
-              </div>
+              
               <div>
-                <span className="text-xs font-mono font-bold uppercase" style={{ color: c.color }}>{c.part}</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">{c.part}</span>
                 <h2 className="text-lg font-black text-slate-900">
                   {c.titleVi} <span className="text-sm font-semibold italic text-slate-500">· {c.titleEn}</span>
                 </h2>

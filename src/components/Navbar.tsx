@@ -28,7 +28,7 @@ export const Navbar: React.FC = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-sky-100/80 bg-white/95 backdrop-blur-md shadow-xs">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-300 bg-white">
       <div className="mx-auto flex min-h-14 py-1.5 max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2">
         {/* Brand */}
         <div className="flex items-center gap-3 sm:gap-4">
@@ -36,8 +36,8 @@ export const Navbar: React.FC = () => {
             href={hrefFor('landing')}
             className="flex items-center gap-2.5 text-left group focus:outline-none"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-500 to-teal-500 shadow-sm shadow-sky-500/30 group-hover:scale-105 transition-transform">
-              <Dna className="h-5 w-5 text-white animate-pulse" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-700">
+              <Dna className="h-5 w-5 text-white" />
             </div>
             <div className="flex flex-col text-left">
               <div className="flex items-baseline gap-1 leading-tight">
@@ -149,18 +149,6 @@ export const Navbar: React.FC = () => {
             </div>
           )}
 
-          {/* Quick Reset 0% Button (Item 1) */}
-          <button
-            onClick={() => {
-              resetProgressToZero();
-              alert('Đã đặt lại toàn bộ tiến độ học tập và điểm XP về 0% cho tài khoản sạch!');
-            }}
-            className="hidden 2xl:flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg hover:border-slate-300 transition-colors shadow-2xs"
-            title="Đặt lại toàn bộ tiến độ học tập 0%"
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span>Đặt lại 0%</span>
-          </button>
 
           {user ? (
             <div className="relative">

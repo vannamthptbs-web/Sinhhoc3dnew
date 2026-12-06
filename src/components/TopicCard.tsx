@@ -23,24 +23,24 @@ export const TopicCard: React.FC<TopicCardProps> = ({
   const getStatusBadge = () => {
     switch (status) {
       case 'mastered':
-        return <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold text-[11px] flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-600" /> Thành thạo</span>;
+        return <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-600" /> Thành thạo</span>;
       case 'completed':
-        return <span className="text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full font-bold text-[11px] flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-sky-600" /> Hoàn thành</span>;
+        return <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-sky-600" /> Hoàn thành</span>;
       case 'in_progress':
-        return <span className="text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-bold text-[11px] flex items-center gap-1"><Play className="h-3 w-3 text-amber-600" /> Đang học ({progressPercent}%)</span>;
+        return <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1"><Play className="h-3 w-3 text-amber-600" /> Đang học ({progressPercent}%)</span>;
       case 'locked':
-        return <span className="text-slate-400 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-medium text-[11px] flex items-center gap-1"><Lock className="h-3 w-3 text-slate-400" /> Chưa mở khóa</span>;
+        return <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1"><Lock className="h-3 w-3 text-slate-400" /> Chưa mở khóa</span>;
       default:
-        return <span className="text-sky-600 bg-sky-50 border border-sky-100 px-2 py-0.5 rounded-full font-bold text-[11px]">Sẵn sàng học</span>;
+        return <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">Sẵn sàng học</span>;
     }
   };
 
   return (
     <div
-      className={`group relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 transition-all duration-200 ${
+      className={`group relative flex flex-col justify-between rounded-lg border p-5 transition-all duration-200 ${
         isLocked
           ? 'border-slate-200 bg-slate-50/60 opacity-60'
-          : 'border-sky-100 bg-white hover:border-sky-300 hover:shadow-xl hover:shadow-sky-100/60'
+          : 'border-slate-200 bg-white hover:border-teal-600'
       }`}
     >
       <div>
@@ -72,7 +72,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
           {topic.keyConcepts.slice(0, 3).map((concept, idx) => (
             <span
               key={idx}
-              className="text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200/80 px-2.5 py-0.5 rounded-lg"
+              className="text-[11px] text-slate-500 border border-slate-200 px-2 py-0.5 rounded"
             >
               {concept}
             </span>
@@ -99,7 +99,7 @@ export const TopicCard: React.FC<TopicCardProps> = ({
               <Clock className="h-3.5 w-3.5 text-sky-500" />
               <span>{topic.estimatedMinutes}p</span>
             </span>
-            <span className="flex items-center gap-1 text-amber-600 font-mono font-bold">
+            <span className="flex items-center gap-1 text-slate-500 font-mono">
               <Sparkles className="h-3.5 w-3.5 text-amber-500" />
               <span>+{topic.xpReward} XP</span>
             </span>
@@ -108,10 +108,10 @@ export const TopicCard: React.FC<TopicCardProps> = ({
           <a
             href={isLocked ? undefined : hrefFor('topic_detail', { topicId: topic.id })}
             aria-disabled={isLocked}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition-all ${
+            className={`px-3.5 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1 transition-all ${
               isLocked
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                : 'bg-sky-600 hover:bg-sky-500 text-white shadow-sm shadow-sky-600/25 hover:scale-105 active:scale-95'
+                : 'bg-teal-700 hover:bg-teal-800 text-white'
             }`}
           >
             <span>{isCompleted ? 'Ôn tập' : progressPercent > 0 ? 'Tiếp tục' : 'Bắt đầu'}</span>

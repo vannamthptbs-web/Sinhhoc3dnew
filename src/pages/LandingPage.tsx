@@ -3,282 +3,141 @@ import { useNavigation, hrefFor } from '../hooks/useNavigation';
 import { useAuth } from '../hooks/useAuth';
 import { ModelLoader } from '../components/models3d/ModelLoader';
 import { LESSONS, CHAPTERS, TOTAL_TERMS } from '../data/bio10';
-import {
-  Dna,
-  BookOpen,
-  Sparkles,
-  KeyRound,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Atom,
-  Boxes,
-  School,
-  GraduationCap,
-  Bot,
-  Swords,
-  Flame,
-} from 'lucide-react';
+import { ArrowRight, KeyRound } from 'lucide-react';
 
 const PARTS = [
-  {
-    title: 'Phần mở đầu',
-    subtitle: 'Giới thiệu môn Sinh học & các cấp độ tổ chức sống',
-    chapters: ['mo_dau'],
-    icon: BookOpen,
-    iconBg: 'bg-gradient-to-tr from-sky-500 to-cyan-500',
-    accent: 'text-sky-600',
-    border: 'border-sky-100 shadow-sky-100/50',
-  },
-  {
-    title: 'Phần một',
-    subtitle: 'Sinh học tế bào (cell Biology)',
-    chapters: ['chuong1', 'chuong2', 'chuong3', 'chuong4'],
-    icon: Atom,
-    iconBg: 'bg-gradient-to-tr from-emerald-500 to-teal-500',
-    accent: 'text-emerald-600',
-    border: 'border-emerald-100 shadow-emerald-100/50',
-  },
-  {
-    title: 'Phần hai',
-    subtitle: 'Sinh học vi sinh vật và virus (microbiology & viruses)',
-    chapters: ['chuong5', 'chuong6'],
-    icon: Boxes,
-    iconBg: 'bg-gradient-to-tr from-rose-500 to-pink-500',
-    accent: 'text-rose-600',
-    border: 'border-rose-100 shadow-rose-100/50',
-  },
+  { title: 'Phần mở đầu', subtitle: 'Giới thiệu môn Sinh học và các cấp độ tổ chức sống', chapters: ['mo_dau'] },
+  { title: 'Phần một', subtitle: 'Sinh học tế bào', chapters: ['chuong1', 'chuong2', 'chuong3', 'chuong4'] },
+  { title: 'Phần hai', subtitle: 'Sinh học vi sinh vật và virus', chapters: ['chuong5', 'chuong6'] },
+];
+
+const STATS = [
+  { value: `${LESSONS.length} bài`, label: 'Lý thuyết kèm mô hình 3D song ngữ' },
+  { value: `${TOTAL_TERMS} thuật ngữ`, label: 'English Biology, IPA và phát âm' },
+  { value: `${CHAPTERS.length - 1} chương`, label: 'Theo SGK Kết nối tri thức với cuộc sống' },
 ];
 
 export const LandingPage: React.FC = () => {
   const { openJoinClassModal } = useNavigation();
-  const { user, role } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <div className="space-y-16 py-6 md:py-10">
-      {/* Hero Section */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-12 space-y-6 max-w-4xl">
-            <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-700 bg-sky-100/70 border border-sky-200/80 px-3.5 py-1.5 rounded-full shadow-xs">
-              <Sparkles className="h-4 w-4 text-sky-600" />
-              <span>Sinh học 10 · Kết nối tri thức với cuộc sống · 3D + English</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-tight">
-              BIOGEN <span className="bg-gradient-to-r from-sky-500 to-teal-500 bg-clip-text text-transparent">10</span>
-              <span className="block text-2xl sm:text-3xl lg:text-3xl font-extrabold text-slate-600 mt-2">
-                Digital Biology Learning Hub
-              </span>
-            </h1>
-
-
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-              Nền tảng học Sinh học 10 cho học sinh và giáo viên THPT: kiến thức bám sát SGK, mô hình 3D xoay 360° có nhãn Việt – Anh,
-              thuật ngữ English Biology kèm phát âm, tóm tắt bài bằng tiếng Anh, bài luyện tập và đấu trường.
-            </p>
-
-            {/* Core Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href={hrefFor('knowledge_map')}
-                className="px-6 py-3.5 rounded-2xl font-bold text-sm text-white bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-600 hover:to-cyan-700 shadow-lg shadow-sky-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
-              >
-                <BookOpen className="h-4 w-4" />
-                <span>Bản đồ {LESSONS.length} bài học</span>
-                <ArrowRight className="h-4 w-4" />
-              </a>
-
-              <button
-                onClick={openJoinClassModal}
-                className="px-5 py-3.5 rounded-2xl font-bold text-sm text-sky-700 bg-white border border-sky-200 hover:bg-sky-50 hover:border-sky-300 shadow-sm flex items-center gap-2 transition-all"
-              >
-                <KeyRound className="h-4 w-4 text-sky-600" />
-                <span>Tham gia lớp</span>
-              </button>
-
-              {!user && (
-                <a
-                  href={hrefFor('login')}
-                  className="px-5 py-3.5 rounded-2xl font-bold text-sm text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition-all"
-                >
-                  Đăng nhập
-                </a>
-              )}
-            </div>
-
-            {/* Feature highlights without pills */}
-            <div className="pt-4 grid grid-cols-3 gap-2 sm:gap-3 border-t border-slate-200/80 text-xs">
-              <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-sky-100 shadow-xs min-w-0">
-                <span className="block font-mono text-sky-600 font-extrabold text-[13px] sm:text-base whitespace-nowrap">{LESSONS.length} bài · 3D</span>
-                <span className="block text-slate-500 font-medium text-[11px] sm:text-xs leading-snug">Tế bào, vi sinh vật, virus</span>
-              </div>
-              <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-emerald-100 shadow-xs min-w-0">
-                <span className="block font-mono text-emerald-600 font-extrabold text-[13px] sm:text-base whitespace-nowrap">English Bio</span>
-                <span className="block text-slate-500 font-medium text-[11px] sm:text-xs leading-snug">{TOTAL_TERMS} thuật ngữ + IPA</span>
-              </div>
-              <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-amber-100 shadow-xs min-w-0">
-                <span className="block font-mono text-amber-600 font-extrabold text-[13px] sm:text-base whitespace-nowrap">Summary EN</span>
-                <span className="block text-slate-500 font-medium text-[11px] sm:text-xs leading-snug">Tóm tắt bài tiếng Anh</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Mô hình 3D tế bào nhân thực (Bài 8) */}
-          <div className="lg:col-span-12">
-            <ModelLoader modelId="m08_eukaryote" />
-          </div>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Giới thiệu */}
+      <section className="py-10 md:py-14 border-b border-slate-300">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">
+          Sinh học 10 · Kết nối tri thức với cuộc sống
+        </p>
+        <h1 className="mt-3 text-4xl sm:text-5xl text-slate-900">
+          BIOGEN 10 <span className="text-slate-500 text-2xl sm:text-3xl">— Digital Biology Learning Hub</span>
+        </h1>
+        <p className="mt-4 max-w-3xl text-base text-slate-600 leading-relaxed">
+          Kiến thức bám sát SGK, mô hình 3D xoay 360° có nhãn Việt – Anh, thuật ngữ English Biology
+          kèm phát âm, tóm tắt bài bằng tiếng Anh, bài luyện tập và đấu trường.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={hrefFor('knowledge_map')}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
+          >
+            Bản đồ {LESSONS.length} bài học <ArrowRight className="h-4 w-4" />
+          </a>
+          <button
+            onClick={openJoinClassModal}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white border border-slate-300 hover:border-teal-700 hover:text-teal-800 text-sm font-semibold text-slate-700 transition-colors cursor-pointer"
+          >
+            <KeyRound className="h-4 w-4" /> Tham gia lớp
+          </button>
+          {!user && (
+            <a href={hrefFor('login')} className="px-2 py-2.5 text-sm font-semibold text-slate-700 hover:text-teal-800 underline underline-offset-4">
+              Đăng nhập
+            </a>
+          )}
         </div>
+
+        <dl className="mt-10 grid grid-cols-1 sm:grid-cols-3 border-t border-slate-300">
+          {STATS.map(s => (
+            <div key={s.label} className="py-4 sm:pr-6 border-b sm:border-b-0 border-slate-200">
+              <dt className="sr-only">{s.label}</dt>
+              <dd className="font-mono text-lg font-semibold text-slate-900">{s.value}</dd>
+              <dd className="text-xs text-slate-500 mt-0.5">{s.label}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Các phần của SGK Sinh học 10 */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3.5 py-1 rounded-full mb-3">
-            <span>SGK SINH HỌC 10 · KẾT NỐI TRI THỨC VỚI CUỘC SỐNG</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            {LESSONS.length} bài lý thuyết · {CHAPTERS.length - 1} chương
-          </h2>
-          <p className="text-sm text-slate-600 mt-2">
-            Mỗi bài có kiến thức chuẩn SGK (ghi trang), mô hình 3D nhãn Việt – Anh, thuật ngữ English Biology và tóm tắt bài bằng tiếng Anh
-          </p>
+      {/* Mô hình mẫu */}
+      <section className="py-10 border-b border-slate-300" aria-label="Mô hình 3D mẫu">
+        <div className="flex items-baseline justify-between gap-4 mb-4">
+          <h2 className="text-xl text-slate-900">Mô hình mẫu — Bài 8. Tế bào nhân thực</h2>
+          <a href={hrefFor('topic_detail', { topicId: 'bai08_te_bao_nhan_thuc' })} className="shrink-0 text-xs font-semibold text-teal-700 hover:underline underline-offset-4">
+            Mở bài học →
+          </a>
         </div>
+        <ModelLoader modelId="m08_eukaryote" />
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Mục lục theo phần */}
+      <section className="py-10 border-b border-slate-300">
+        <h2 className="text-xl text-slate-900">Mục lục {LESSONS.length} bài</h2>
+        <p className="text-sm text-slate-500 mt-1 mb-8">
+          Mỗi bài có kiến thức chuẩn SGK (ghi trang), mô hình 3D nhãn Việt – Anh, thuật ngữ và tóm tắt tiếng Anh.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-10">
           {PARTS.map(part => (
-            <div key={part.title} className={`rounded-3xl border bg-white p-6 shadow-lg relative overflow-hidden flex flex-col ${part.border}`}>
-              <div className="flex items-center gap-3 mb-4">
-                <div className={`p-3 rounded-2xl text-white shadow-md ${part.iconBg}`}>
-                  <part.icon className="h-6 w-6" />
-                </div>
-                <div>
-                  <span className={`text-xs font-mono font-bold uppercase ${part.accent}`}>{part.title}</span>
-                  <h3 className="text-base font-black text-slate-900 leading-snug">{part.subtitle}</h3>
-                </div>
-              </div>
-              <div className="space-y-2 flex-1">
+            <div key={part.title}>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">{part.title}</p>
+              <h3 className="mt-1 text-base font-semibold text-slate-900 pb-3 border-b-2 border-slate-900">{part.subtitle}</h3>
+              <ul>
                 {LESSONS.filter(l => part.chapters.includes(l.chapter)).map(l => (
-                  <a
-                    key={l.id}
-                    href={hrefFor('topic_detail', { topicId: l.id })}
-                    className="w-full text-left text-xs font-semibold text-slate-700 hover:text-sky-700 bg-slate-50 hover:bg-sky-50/70 px-3.5 py-2.5 rounded-xl border border-slate-200/80 hover:border-sky-200 flex items-center justify-between gap-2 group transition-all"
-                  >
-                    <span>
-                      {l.titleVi}
-                      <span className="block text-[10px] font-medium text-slate-400 italic">{l.titleEn}</span>
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-sky-600 transition-colors" />
-                  </a>
+                  <li key={l.id} className="border-b border-slate-200">
+                    <a
+                      href={hrefFor('topic_detail', { topicId: l.id })}
+                      className="group flex items-baseline justify-between gap-3 py-2.5 text-sm text-slate-700 hover:text-teal-800"
+                    >
+                      <span>
+                        {l.titleVi}
+                        <span className="block text-xs italic text-slate-400">{l.titleEn}</span>
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 self-center text-slate-300 group-hover:text-teal-700" />
+                    </a>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Role Feature Comparison Section */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-sky-100 bg-white p-6 sm:p-10 shadow-lg shadow-sky-100/40">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900">Trải nghiệm chuyên biệt cho học Sinh &amp; giáo viên</h3>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">Phân quyền phù hợp với hoạt động dạy và học môn Sinh học 10</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Student perspective */}
-            <div className="space-y-5 p-6 rounded-2xl bg-gradient-to-br from-sky-50/50 via-white to-sky-50/30 border border-sky-100 shadow-xs flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-2xl bg-sky-500 text-white shadow-md shadow-sky-500/25">
-                    <GraduationCap className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-extrabold text-slate-900">Học sinh THPT</h4>
-                    <p className="text-[11px] text-slate-500">Tự do khám phá không gian 3D, làm bài luyện tập và thi đấu</p>
-                  </div>
-                </div>
-                <ul className="space-y-2.5 text-xs text-slate-700">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
-                    <span>Tham gia lớp học nhanh chóng bằng mã lớp giáo viên cung cấp</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
-                    <span>Xoay mô hình 3D 360°, bấm từng bộ phận, đổi nhãn Việt / Anh</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
-                    <span>Học thuật ngữ English Biology có IPA, nghe phát âm, đọc tóm tắt bài bằng tiếng Anh</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
-                    <span>Hỏi đáp cùng Bio-Bot: tra cứu nội dung SGK có ghi trang</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
-                    <span>Tham gia thử thách đơn 15 câu &amp; phòng thi đấu trực tiếp 1v1</span>
-                  </li>
-                </ul>
-              </div>
-              <a
-                href={hrefFor('student_dashboard')}
-                className="w-full py-3 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 shadow-md shadow-sky-600/25 transition-all"
-              >
-                Vào bảng học tập học sinh
-              </a>
-            </div>
-
-            {/* Teacher perspective */}
-            <div className="space-y-5 p-6 rounded-2xl bg-gradient-to-br from-purple-50/50 via-white to-purple-50/30 border border-purple-100 shadow-xs flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-2xl bg-purple-600 text-white shadow-md shadow-purple-600/25">
-                    <School className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-extrabold text-slate-900">Giáo viên bộ môn</h4>
-                    <p className="text-[11px] text-slate-500">Quản lý lớp học, cấp mã phòng thi đấu và theo dõi tiến độ</p>
-                  </div>
-                </div>
-                <ul className="space-y-2.5 text-xs text-slate-700">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
-                    <span><strong>Tải danh sách học sinh lên</strong> và hệ thống <strong>tự động sinh TK &amp; MK</strong> cho toàn bộ lớp</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
-                    <span>Tạo lớp học Sinh học 10, tự động cấp mã tham gia cho học sinh</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
-                    <span>Xuất bảng điểm Excel UTF-8 và in phiếu cấp tài khoản cho học sinh</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
-                    <span>Duyệt ngân hàng câu hỏi theo SGK và mở phòng thi đấu trực tiếp (đấu trực tiếp)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
-                    <span>Theo dõi bảng xếp hạng thi đua và tiến độ học tập chi tiết</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-2 pt-2">
-                <a
-                  href={hrefFor('register')}
-                  className="flex-1 py-3 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-md shadow-purple-600/25 transition-all text-center"
-              >
-                Đăng ký tài khoản giáo viên
-              </a>
-                <a
-                  href={hrefFor('teacher_dashboard')}
-                  className="py-3 px-4 rounded-xl text-xs font-bold text-purple-700 bg-purple-100/70 hover:bg-purple-200/70 transition-all text-center"
-              >
-                Vào bảng điều khiển
-              </a>
-              </div>
-            </div>
+      {/* Hai cổng người dùng */}
+      <section className="py-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+        <div>
+          <h2 className="text-xl text-slate-900 pb-3 border-b-2 border-slate-900">Học sinh</h2>
+          <ul className="mt-4 space-y-2 text-sm text-slate-600 list-disc pl-5">
+            <li>Tham gia lớp bằng mã giáo viên cung cấp</li>
+            <li>Xoay mô hình 3D, bấm từng bộ phận, đổi nhãn Việt / Anh</li>
+            <li>Học thuật ngữ có IPA, nghe phát âm, đọc tóm tắt tiếng Anh</li>
+            <li>Hỏi Bio-Bot tra cứu SGK có ghi trang; luyện tập và đấu trường 15 câu</li>
+          </ul>
+          <a href={hrefFor('student_dashboard')} className="mt-5 inline-block px-5 py-2.5 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">
+            Vào bảng học tập
+          </a>
+        </div>
+        <div>
+          <h2 className="text-xl text-slate-900 pb-3 border-b-2 border-slate-900">Giáo viên</h2>
+          <ul className="mt-4 space-y-2 text-sm text-slate-600 list-disc pl-5">
+            <li>Tải danh sách học sinh, hệ thống tự sinh tài khoản cho cả lớp</li>
+            <li>Tạo lớp, cấp mã tham gia, giao phiếu bài tập và chấm điểm</li>
+            <li>Xuất bảng điểm Excel, in phiếu cấp tài khoản</li>
+            <li>Duyệt ngân hàng câu hỏi theo SGK, mở phòng đấu trực tiếp</li>
+          </ul>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={hrefFor('register')} className="px-5 py-2.5 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">
+              Đăng ký tài khoản giáo viên
+            </a>
+            <a href={hrefFor('teacher_dashboard')} className="px-5 py-2.5 rounded-md bg-white border border-slate-300 hover:border-teal-700 hover:text-teal-800 text-sm font-semibold text-slate-700 transition-colors">
+              Bảng điều khiển
+            </a>
           </div>
         </div>
       </section>

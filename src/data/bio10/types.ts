@@ -24,13 +24,13 @@ export interface ChapterInfo {
 }
 
 export const CHAPTERS: ChapterInfo[] = [
-  { key: 'mo_dau', part: 'Phần mở đầu', titleVi: 'Mở đầu', titleEn: 'Introduction to Biology', color: '#0ea5e9' },
-  { key: 'chuong1', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 1. Thành phần hoá học của tế bào', titleEn: 'Chemical Composition of the Cell', color: '#10b981' },
-  { key: 'chuong2', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 2. Cấu trúc tế bào', titleEn: 'Cell Structure', color: '#22c55e' },
-  { key: 'chuong3', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 3. Trao đổi chất và chuyển hoá năng lượng ở tế bào', titleEn: 'Metabolism and Energy Conversion in the Cell', color: '#14b8a6' },
-  { key: 'chuong4', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 4. Chu kì tế bào, phân bào và công nghệ tế bào', titleEn: 'The Cell Cycle, Cell Division and Cell Technology', color: '#a855f7' },
-  { key: 'chuong5', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 5. Vi sinh vật và ứng dụng', titleEn: 'Microorganisms and Their Applications', color: '#ec4899' },
-  { key: 'chuong6', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 6. Virus và ứng dụng', titleEn: 'Viruses and Their Applications', color: '#ef4444' },
+  { key: 'mo_dau', part: 'Phần mở đầu', titleVi: 'Mở đầu', titleEn: 'Introduction to Biology', color: '#57a98e' },
+  { key: 'chuong1', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 1. Thành phần hoá học của tế bào', titleEn: 'Chemical Composition of the Cell', color: '#358a70' },
+  { key: 'chuong2', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 2. Cấu trúc tế bào', titleEn: 'Cell Structure', color: '#0f766e' },
+  { key: 'chuong3', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 3. Trao đổi chất và chuyển hoá năng lượng ở tế bào', titleEn: 'Metabolism and Energy Conversion in the Cell', color: '#0b5f57' },
+  { key: 'chuong4', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 4. Chu kì tế bào, phân bào và công nghệ tế bào', titleEn: 'The Cell Cycle, Cell Division and Cell Technology', color: '#565b50' },
+  { key: 'chuong5', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 5. Vi sinh vật và ứng dụng', titleEn: 'Microorganisms and Their Applications', color: '#43473f' },
+  { key: 'chuong6', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 6. Virus và ứng dụng', titleEn: 'Viruses and Their Applications', color: '#0a4a44' },
 ];
 
 export interface KnowledgeSection {
