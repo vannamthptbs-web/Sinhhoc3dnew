@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Cyl, Tag, Bob, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Cyl, Tag, Bob, organic, kfV3, clamp01, smootherstep, stageWeight } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -288,42 +288,87 @@ const POS: V3[] = [
   [-3.55, -1.82, 0], [0, -1.9, 0], [3.55, -1.82, 0],
 ];
 
-const Scene: ModelDef['Scene'] = ({ stage }) => (
+const Scene: ModelDef['Scene'] = ({ t }) => {
+  /* Timeline 3 mốc: nhóm vi sinh co trượt ra lệch pha; vi khuẩn GIỮ DANH TÍNH
+     sang nhuộm Gram (cầu tím -> Gram dương, que teal -> tím kết tinh -> mất
+     màu khi rửa cồn -> đỏ fuchsin sang Gram âm) rồi tan vào cắt lớp thành;
+     đĩa thạch trồi lên, khuẩn lạc mọc dần từng cái lệch pha. */
+  const ss = (a: number, b: number) => smootherstep(clamp01((t - a) / (b - a)));
+  const mix = (c1: string, c2: string, u: number) =>
+    '#' + new THREE.Color(c1).lerp(new THREE.Color(c2), clamp01(u)).getHexString();
+  const exitW = (i: number) => 1 - ss(0.03 * i, 0.8 + 0.03 * i);
+  const exitTo = (i: number): V3 => {
+    const w = exitW(i), q = POS[i];
+    return [q[0] * (1 - w) + Math.sign(q[0]) * 1.15 * (1 - w), q[1] * (1 - w) + Math.sign(q[1]) * 0.75 * (1 - w), 0];
+  };
+  // Que khuẩn: hành trình bezier từ ô vi khuẩn sang vị trí Gram âm, lớn dần
+  const rodU = ss(0.06, 0.8);
+  const rodPos: V3 = [
+    (1 - rodU) * (1 - rodU) * -4.27 + 2 * (1 - rodU) * rodU * -0.4 + rodU * rodU * 2.6,
+    (1 - rodU) * (1 - rodU) * 2.3 + 2 * (1 - rodU) * rodU * 2.7 + rodU * rodU * 0.1,
+    -0.8 * rodU * (1 - rodU),
+  ];
+  const rodS = (1 + 1.55 * ss(0.25, 0.85)) * (1 - ss(0.78, 0.97));
+  const rodC = t < 0.58
+    ? mix('#2e8fa3', '#6d3fb8', ss(0.3, 0.55))
+    : mix(mix('#d9c8e8', '#c23b3b', ss(0.72, 0.92)), '#6d3fb8', 1 - ss(0.58, 0.7));
+  const rodGrainC = mix('#3aa3b8', '#d96a6a', ss(0.55, 0.92));
+  const appendS = Math.max(0.001, 1 - ss(0.45, 0.8));
+  // Chùm cầu khuẩn: trượt sang vị trí Gram dương, tím đậm dần theo thuốc thử
+  const cocU = ss(0.06, 0.75);
+  const cocPos: V3 = [-2.93 + 0.38 * cocU, 1.23 - 1.13 * cocU, 0.12 - 0.12 * cocU];
+  const cocS = (1 + 1.3 * ss(0.25, 0.8)) * (1 - ss(0.72, 0.95));
+  const cocC = mix('#7a4fb8', '#5e349e', ss(0.3, 0.8));
+  const cocGrainC = mix('#8a63c9', '#7d52c4', ss(0.3, 0.8));
+  const spiralW = 1 - ss(0.02, 0.65);
+  // Cắt lớp Gram: hiện dần khi vi khuẩn tới nơi, co trượt đi ở chuyển đoạn sau
+  const gramGrow = ss(0.45, 0.92);
+  const gramExit = ss(1.08, 1.78);
+  const gramS = gramGrow * (1 - gramExit);
+  const gramTo = (cx: number): V3 => [cx * (1 - gramS) + Math.sign(cx) * 1.2 * gramExit, 0.1 * (1 - gramS) - 1.0 * gramExit, 0];
+  // Đĩa thạch trồi lên theo stageWeight mốc 2
+  const gramLabP = (cx: number): V3 => [cx + Math.sign(cx) * 1.05 * ss(1.1, 1.7), 0.9 + 0.82 * ss(0.55, 1) - 0.85 * ss(1.1, 1.7), 0];
+  const gramLabA = (cx: number): V3 => [cx + Math.sign(cx) * 1.05 * ss(1.1, 1.7), 0.5 + 0.55 * ss(0.55, 1) - 0.95 * ss(1.1, 1.7), 0.35];
+  const plateW = stageWeight(t, 2);
+  const plateS = 0.3 + 0.7 * plateW;
+  return (
   <group>
-    <Damp s={stage === 0 ? 1 : 0}>
       {/* Vi khuẩn: que roi cực lớn + chùm cầu tụ + xoắn dày */}
-      <group position={POS[0]}>
         <Part id="bacteria">
-          <group position={[-0.72, 0.52, 0]} rotation={[0, 0, 0.1]}>
+          <Damp exact s={rodS} to={rodPos} rot={[0, 0, 0.1 - 0.2 * rodU]}>
             <mesh rotation={[0, 0, Math.PI / 2]}>
               <capsuleGeometry args={[0.3, 1.05, 16, 40]} />
-              <M c="#2e8fa3" r={0.82} />
+              <M c={rodC} r={0.82} />
             </mesh>
-            <Grain r={0.3} c="#3aa3b8" squash={[2.75, 1, 1]} seed={11} n={150} />
-            <Pili len={1.15} r={0.3} c="#7fc4d4" />
-            <PolarFlagellum from={[0.84, 0, 0]} len={1.35} />
-          </group>
+            <Grain r={0.3} c={rodGrainC} squash={[2.75, 1, 1]} seed={11} n={150} />
+            <group scale={appendS}>
+              <Pili len={1.15} r={0.3} c="#7fc4d4" />
+              <PolarFlagellum from={[0.84, 0, 0]} len={1.35} c={rodC} />
+            </group>
+          </Damp>
           {/* Chùm cầu khuẩn tụ như chùm nho */}
-          <group position={[0.62, -0.55, 0.12]}>
+          <Damp exact s={cocS} to={cocPos} rot={[0, 0, 0.12 * cocU]}>
             {([[0, 0.26, 0], [0.34, 0.08, 0.1], [-0.32, 0.04, 0.12], [0.15, -0.28, 0.14], [-0.18, -0.3, -0.06], [0.4, 0.38, -0.1], [-0.08, 0.48, 0.14], [0.05, -0.02, 0.3], [-0.42, -0.28, 0.18]] as V3[]).map((p, i) => (
               <group key={i} position={p}>
-                <OrgBall r={0.24} c="#7a4fb8" amp={0.08} />
-                <Grain r={0.24} c="#8a63c9" seed={20 + i} n={55} gr={0.026} />
+                <OrgBall r={0.24} c={cocC} amp={0.08} />
+                <Grain r={0.24} c={cocGrainC} seed={20 + i} n={55} gr={0.026} />
               </group>
             ))}
-          </group>
-          {/* Xoắn khuẩn dày */}
-          <Tube
-            pts={Array.from({ length: 80 }, (_, i) => {
-              const t = i / 79, a = t * Math.PI * 2 * 3.2;
-              return [-1.35 + t * 1.45, -0.68 + Math.cos(a) * 0.17, Math.sin(a) * 0.17] as V3;
-            })}
-            r={0.068} c="#37a3b8" seg={220}
-          />
+          </Damp>
+          {/* Xoắn khuẩn dày: co trượt ra cùng các nhóm còn lại */}
+          <Damp exact s={spiralW} to={[-1.1 * (1 - spiralW), -0.5 * (1 - spiralW), 0]}>
+            <Tube
+              pts={Array.from({ length: 80 }, (_, i) => {
+                const u = i / 79, a = u * Math.PI * 2 * 3.2;
+                return [-4.9 + u * 1.45, 1.1 + Math.cos(a) * 0.17, Math.sin(a) * 0.17] as V3;
+              })}
+              r={0.068} c="#37a3b8" seg={220}
+            />
+          </Damp>
         </Part>
-      </group>
 
       {/* Cổ khuẩn: tấm vuông Haloarcula + que Halobacterium, không gai sao */}
+      <Damp exact s={exitW(1)} to={exitTo(1)}>
       <group position={POS[1]}>
         <Part id="archaea">
           <SquareCell p={[-0.68, 0.48, 0]} rot={[0.45, 0.35, 0.25]} c="#c4662c" seed={41} />
@@ -339,7 +384,9 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           </group>
         </Part>
       </group>
+      </Damp>
       {/* Vi tảo sợi + đơn bào có lục lạp hình chén, 2 roi */}
+      <Damp exact s={exitW(2)} to={exitTo(2)}>
       <group position={POS[2]}>
         <Part id="algae">
           <AlgaeFilament y={0.58} z={-0.12} tilt={0.07} />
@@ -354,8 +401,10 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           </group>
         </Part>
       </group>
+      </Damp>
 
       {/* Nấm men nảy chồi lớn: chồi + cổ chồi + sẹo chồi + không bào */}
+      <Damp exact s={exitW(3)} to={exitTo(3)}>
       <group position={POS[3]}>
         <Part id="yeast">
           <Bob amp={0.04} speed={1.1}>
@@ -376,66 +425,88 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
           </group>
         </Part>
       </group>
+      </Damp>
 
       {/* Động vật nguyên sinh: amip + trùng giày lớn */}
+      <Damp exact s={exitW(4)} to={exitTo(4)}>
       <group position={POS[4]}>
         <Part id="protozoa">
           <group position={[-0.55, 0.52, 0]} scale={0.8}><Amoeba /></group>
           <group position={[0.42, -0.78, 0.12]} rotation={[-0.38, -0.25, 0.1]} scale={1.02}><Paramecium /></group>
         </Part>
       </group>
+      </Damp>
 
       {/* Nấm mốc */}
+      <Damp exact s={exitW(5)} to={exitTo(5)}>
       <group position={POS[5]}>
         <Part id="mold"><Mold /></Part>
       </group>
-    </Damp>
+      </Damp>
 
-    {/* Nhuộm Gram: cắt lớp thành tế bào lớn */}
-    <Damp s={stage === 1 ? 1 : 0}>
+    {/* Nhuộm Gram: cắt lớp thành tế bào lớn, lớp thành hiện dần lệch pha */}
+      <Damp exact s={gramS} to={gramTo(-2.55)}>
       <group position={[-2.55, 0.1, 0]} rotation={[0, 0, 0.12]}>
         <Part id="gram_pos">
+          <Damp exact s={ss(0.5, 0.95)}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <capsuleGeometry args={[1.02, 2.1, 18, 48]} />
             <M c="#6d3fb8" o={0.92} r={0.85} />
           </mesh>
+          <Grain r={1.02} c="#7d52c4" squash={[2.05, 1, 1]} seed={71} n={190} gr={0.04} />
+          </Damp>
+          <Damp exact s={ss(0.6, 0.98)}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <capsuleGeometry args={[0.72, 2.0, 18, 44]} />
             <M c="#a888d9" o={0.6} r={0.7} />
           </mesh>
+          </Damp>
+          <Damp exact s={ss(0.68, 1)}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <capsuleGeometry args={[0.55, 1.92, 18, 44]} />
             <M c="#d9c8f2" o={0.55} r={0.65} />
           </mesh>
-          <Grain r={1.02} c="#7d52c4" squash={[2.05, 1, 1]} seed={71} n={190} gr={0.04} />
+          </Damp>
+          <Damp exact s={ss(0.75, 1)}>
           <Tube pts={[[-0.7, 0.1, 0.45], [-0.25, -0.3, 0.52], [0.3, 0.28, 0.5], [0.72, -0.08, 0.42]]} r={0.05} c="#e8b64c" seg={64} />
+          </Damp>
         </Part>
       </group>
+      </Damp>
+      <Damp exact s={gramS} to={gramTo(2.6)}>
       <group position={[2.6, 0.1, 0]} rotation={[0, 0, -0.1]}>
         <Part id="gram_neg">
+          <Damp exact s={ss(0.5, 0.95)}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <capsuleGeometry args={[0.98, 2.1, 18, 48]} />
             <M c="#c23b3b" o={0.38} r={0.65} side={THREE.DoubleSide} />
           </mesh>
+          <Grain r={0.98} c="#d96a6a" squash={[2.05, 1, 1]} seed={72} n={160} gr={0.038} />
+          </Damp>
+          <Damp exact s={ss(0.6, 0.98)}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <capsuleGeometry args={[0.84, 2.04, 18, 44]} />
             <M c="#d96a6a" o={0.8} r={0.8} />
           </mesh>
+          </Damp>
+          <Damp exact s={ss(0.68, 1)}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <capsuleGeometry args={[0.64, 1.96, 18, 44]} />
             <M c="#f2c4c4" o={0.6} r={0.65} />
           </mesh>
-          <Grain r={0.98} c="#d96a6a" squash={[2.05, 1, 1]} seed={72} n={160} gr={0.038} />
+          </Damp>
+          <Damp exact s={ss(0.75, 1)}>
           <Tube pts={[[-0.7, -0.12, 0.42], [-0.2, 0.3, 0.48], [0.35, -0.26, 0.46], [0.72, 0.1, 0.4]]} r={0.05} c="#e8b64c" seg={64} />
+          </Damp>
         </Part>
       </group>
-      <Tag show={stage === 1} p={[-2.55, -1.85, 0]} tone="slate">Thành peptidoglycan DÀY → giữ tím</Tag>
-      <Tag show={stage === 1} p={[2.6, -1.85, 0]} tone="rose">Thành mỏng + màng ngoài → đỏ fuchsin</Tag>
-      <Tag show={stage === 1} p={[0, 2.25, 0]} tone="amber">Tím kết tinh → iodine → cồn 95% → fuchsin</Tag>
-    </Damp>
+      </Damp>
+      <Tag show={t > 0.55 && t < 1.5} p={[-2.55, -1.85, 0]} tone="slate">Thành peptidoglycan DÀY → giữ tím</Tag>
+      <Tag show={t > 0.55 && t < 1.5} p={[2.6, -1.85, 0]} tone="rose">Thành mỏng + màng ngoài → đỏ fuchsin</Tag>
+      <Tag show={t > 0.35 && t < 1.45} p={[0, 2.25, 0]} tone="amber">Tím kết tinh → iodine → cồn 95% → fuchsin</Tag>
 
-    {/* Khuẩn lạc trên đĩa thạch lớn */}
-    <Damp s={stage === 2 ? 1 : 0}>
+    {/* Khuẩn lạc trên đĩa thạch lớn: đĩa trồi lên, khuẩn lạc mọc dần */}
+    <Damp exact s={plateS} to={[0, 0.25 * (1 - plateS) - 1.7 * (1 - plateW), 0]}>
       <group position={[0, 0.25, 0]} rotation={[0.42, 0, 0]}>
         <Part id="agar">
           <Cyl p={[0, -0.55, 0]} rt={3.05} h={0.26} c="#d9b96a" o={0.95} />
@@ -456,29 +527,31 @@ const Scene: ModelDef['Scene'] = ({ stage }) => (
             const cols = ['#efe8d2', '#e3d3a8', '#d9c48f', '#f4efe0', '#e8d8b8'];
             const cr = 0.13 + rnd() * 0.13;
             return (
-              <group key={i} position={[Math.cos(a) * rr, -0.4, Math.sin(a) * rr]}>
+              <Damp key={i} exact s={ss(1.3 + i * 0.007, 1.72 + i * 0.007)} to={[Math.cos(a) * rr, -0.4, Math.sin(a) * rr]}>
                 <OrgBall r={cr} c={cols[i % 5]} s={[1, 0.45, 1]} amp={0.08} rough={0.95} />
                 <Ball p={[0, cr * 0.32, 0]} r={cr * 0.45} c={cols[(i + 2) % 5]} s={[1, 0.5, 1]} />
-              </group>
+              </Damp>
             );
           })}
         </Part>
       </group>
-      <Tag show={stage === 2} p={[0, -2.35, 0]} tone="amber">Mỗi khuẩn lạc ← một tế bào ban đầu</Tag>
+      <Tag show={t > 1.5} p={[0, -2.35, 0]} tone="amber">Mỗi khuẩn lạc ← một tế bào ban đầu</Tag>
     </Damp>
 
-    {['bacteria', 'archaea', 'algae'].map((id, i) => (
-      <Label key={id} id={id} p={[POS[i][0], POS[i][1] + 1.28, 0]} anchor={[POS[i][0], POS[i][1] + 0.62, 0.25]} />
-    ))}
-    {['yeast', 'protozoa', 'mold'].map((id, i) => (
-      <Label key={id} id={id} p={[POS[i + 3][0], POS[i + 3][1] - 1.32, 0]} anchor={[POS[i + 3][0], POS[i + 3][1] - 0.68, 0.25]} />
-    ))}
-    <Label id="gram_pos" p={[-2.55, 1.72, 0]} anchor={[-2.55, 1.05, 0.35]} />
-    <Label id="gram_neg" p={[2.6, 1.72, 0]} anchor={[2.6, 1.0, 0.35]} />
-    <Label id="colony" p={[1.6, 0.75, 0.6]} anchor={[0.95, -0.05, 0.9]} />
-    <Label id="agar" p={[-3.15, -1.7, 0.6]} anchor={[-2.75, -0.85, 0.7]} onlySelected />
+    {/* Nhãn bám cấu trúc theo t, trượt ra ngoài tránh chồng nhãn mốc sau */}
+    <Label id="bacteria" p={kfV3(t, [[-3.55, 3.06, 0], [-1.7, 3.3, 0], [-1.7, 3.3, 0]])} anchor={kfV3(t, [[-3.9, 2.45, 0.25], [-0.6, 2.5, 0.25], [-0.6, 2.5, 0.25]])} />
+    <Label id="archaea" p={kfV3(t, [[0, 3.13, 0], [0.4, 3.6, 0], [0.4, 3.6, 0]])} anchor={kfV3(t, [[0, 2.47, 0.25], [0.4, 3.0, 0.25], [0.4, 3.0, 0.25]])} />
+    <Label id="algae" p={kfV3(t, [[3.55, 3.06, 0], [4.5, 3.5, 0], [4.5, 3.5, 0]])} anchor={kfV3(t, [[3.55, 2.4, 0.25], [4.4, 2.9, 0.25], [4.4, 2.9, 0.25]])} />
+    <Label id="yeast" p={kfV3(t, [[-3.55, -3.14, 0], [-4.5, -3.6, 0], [-4.5, -3.6, 0]])} anchor={kfV3(t, [[-3.55, -2.5, 0.25], [-4.4, -3.0, 0.25], [-4.4, -3.0, 0.25]])} />
+    <Label id="protozoa" p={kfV3(t, [[0, -3.22, 0], [0, -3.8, 0], [0, -3.8, 0]])} anchor={kfV3(t, [[0, -2.58, 0.25], [0, -3.2, 0.25], [0, -3.2, 0.25]])} />
+    <Label id="mold" p={kfV3(t, [[3.55, -3.14, 0], [4.5, -3.6, 0], [4.5, -3.6, 0]])} anchor={kfV3(t, [[3.55, -2.5, 0.25], [4.4, -3.0, 0.25], [4.4, -3.0, 0.25]])} />
+    <Label id="gram_pos" p={gramLabP(-2.55)} anchor={gramLabA(-2.55)} />
+    <Label id="gram_neg" p={gramLabP(2.6)} anchor={gramLabA(2.6)} />
+    <Label id="colony" p={kfV3(t, [[1.6, -0.6, 0.6], [1.6, -0.6, 0.6], [1.6, 0.75, 0.6]])} anchor={kfV3(t, [[0.95, -1.2, 0.9], [0.95, -1.2, 0.9], [0.95, -0.05, 0.9]])} />
+    <Label id="agar" p={kfV3(t, [[-3.15, -3.0, 0.6], [-3.15, -3.0, 0.6], [-3.15, -1.7, 0.6]])} anchor={kfV3(t, [[-2.75, -2.1, 0.7], [-2.75, -2.1, 0.7], [-2.75, -0.85, 0.7]])} onlySelected />
   </group>
-);
+  );
+};
 
 const def: ModelDef = {
   id: 'm20_microbe_diversity',
@@ -492,6 +565,7 @@ const def: ModelDef = {
     { titleVi: 'Phân lập và nuôi cấy', titleEn: 'Isolation and culture', descVi: 'Pha loãng mẫu, phết lên thạch đặc → mỗi tế bào tạo một khuẩn lạc riêng; nuôi khuẩn lạc trong môi trường lỏng để nhân số lượng lớn.', descEn: 'Spread a diluted sample on agar so each cell forms a colony; grow colonies in liquid medium.' },
   ],
   Scene,
+  timeline: true,
   camera: [0, 0.85, 10.4],
   theme: 'microscope',
   autoRotate: false,

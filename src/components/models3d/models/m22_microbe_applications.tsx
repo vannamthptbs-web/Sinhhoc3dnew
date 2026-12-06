@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Cyl, Flow, Bob, Spin, Tube, Damp, Tag, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Cyl, Flow, Bob, Spin, Tube, Damp, Tag, organic, clamp01, smootherstep } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -184,7 +184,24 @@ const PetriMould: React.FC<{ p?: V3 }> = ({ p = [0, 0, 0] }) => {
   );
 };
 
-const Scene: ModelDef['Scene'] = ({ stage }) => {
+const Scene: ModelDef['Scene'] = ({ t }) => {
+  /* Timeline 2 mốc: tĩnh vật lên men co + trượt ra lệch pha (nước tương trượt
+     sang trái, nước mắm sang phải - giữ tách riêng suốt chuyển đoạn), ứng
+     dụng khác trồi lên hiện dần từng nhóm lệch pha. */
+  const ss = (a: number, b: number) => smootherstep(clamp01((t - a) / (b - a)));
+  const foodW = (i: number) => 1 - ss(0.02 * i, 0.62 + 0.02 * i);
+  const foodTo = (i: number, q: V3, dx: number, dy: number): V3 => {
+    const w = foodW(i);
+    return [q[0] * (1 - w) + dx * (1 - w), q[1] * (1 - w) + dy * (1 - w), q[2] * (1 - w)];
+  };
+  const appW = (i: number) => ss(0.28 + 0.06 * i, 0.76 + 0.06 * i);
+  const appTo = (i: number, q: V3): V3 => {
+    const w = appW(i);
+    return [q[0] * (1 - w), q[1] * (1 - w) - 1.1 * (1 - w), q[2] * (1 - w)];
+  };
+  // Nhãn lên men trượt ra sớm, nhãn ứng dụng trồi muộn -> tránh chồng nhãn giữa mốc
+  const labOut = (a: V3, b: V3): V3 => { const u = ss(0, 0.55); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
+  const labIn = (a: V3, b: V3): V3 => { const u = ss(0.35, 0.9); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
   const soybeans = useMemo(() => {
     const rnd = seeded(1212);
     return Array.from({ length: 130 }, () => {
@@ -198,8 +215,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       <OrgBall p={[0, -3.35, -0.7]} r={2.7} c="#e8e0d0" o={0.97} s={[2.15, 0.42, 0.95]} amp={0.015} rough={0.92} />
 
       {/* ===== Bước 1: thực phẩm lên men LỚN như ảnh thật ===== */}
-      <Damp s={stage === 0 ? 1 : 0}>
         {/* Hũ sữa chua + thìa */}
+        <Damp exact s={foodW(0)} to={foodTo(0, [-4.35, -1.15, 0.1], -1.3, -0.5)}>
         <group position={[-4.35, -1.15, 0.1]}>
           <Part id="lactic">
             <Jar p={[0, 0, 0]} r={0.92} h={1.85} content={
@@ -219,7 +236,9 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             </group>
           </Part>
         </group>
+        </Damp>
         {/* Hũ dưa muối phía trước */}
+        <Damp exact s={foodW(1)} to={foodTo(1, [-2.45, -1.75, 0.85], -0.9, -1.1)}>
         <group position={[-2.45, -1.75, 0.85]}>
           <Part id="lactic">
             <Jar p={[0, 0, 0]} r={0.82} h={1.65} content={
@@ -248,32 +267,46 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             } />
           </Part>
         </group>
+        </Damp>
         {/* Ổ bánh mì lớn phía sau */}
+        <Damp exact s={foodW(2)} to={foodTo(2, [-1.85, -0.5, -0.85], -0.8, 1.0)}>
         <group position={[-1.85, -0.5, -0.85]} scale={2.05}>
           <Part id="yeast"><Bread /></Part>
         </group>
+        </Damp>
         {/* Chai rượu vang + chùm nho */}
+        <Damp exact s={foodW(5)} to={foodTo(5, [4.95, -0.28, -0.55], 1.2, 0.5)}>
         <group position={[4.95, -0.28, -0.55]}>
           <Part id="yeast">
             <Bottle liquid="#3d1a24" glass="#4a5526" cap="#6e3a2a" label="#e9d9ae" h={2.75} />
           </Part>
         </group>
+        </Damp>
+        <Damp exact s={foodW(4)} to={foodTo(4, [4.25, -1.72, 0.75], 1.1, -0.8)}>
         <group position={[4.25, -1.72, 0.75]}>
           <Part id="yeast"><Grapes /></Part>
         </group>
-        {/* Chai nước tương + đậu nành + đĩa mốc tương */}
+        </Damp>
+        {/* Chai nước tương + đậu nành + đĩa mốc tương: trượt sang TRÁI */}
+        <Damp exact s={foodW(2)} to={foodTo(2, [0.15, -0.72, -0.15], -1.5, -0.9)}>
         <group position={[0.15, -0.72, -0.15]}>
           <Part id="soy">
             <Bottle liquid="#2e1808" cap="#a52a2a" label="#e9d9ae" h={2.35} />
           </Part>
         </group>
+        </Damp>
         <Part id="soy">
+          <Damp exact s={foodW(3)} to={foodTo(3, [0.15, -2.55, 0.55], -0.6, -1.2)}>
           {soybeans.map((q, i) => (
             <Ball key={i} p={q} r={0.13} c={i % 3 ? '#d9bd85' : '#c9a86a'} s={[1, 0.85, 0.92]} seg={18} />
           ))}
+          </Damp>
+          <Damp exact s={foodW(3)} to={foodTo(3, [1.55, -2.42, 0.95], -0.6, -1.2)}>
           <PetriMould p={[1.55, -2.42, 0.95]} />
+          </Damp>
         </Part>
-        {/* Nước mắm: chum ủ cá muối + chai có cá, TÁCH RIÊNG mốc tương */}
+        {/* Nước mắm: chum ủ cá muối + chai có cá, TÁCH RIÊNG mốc tương, trượt sang PHẢI */}
+        <Damp exact s={foodW(3)} to={foodTo(3, [2.5, -1.55, -0.5], 1.0, -1.0)}>
         <group position={[2.5, -1.55, -0.5]}>
           <Part id="fishsauce">
             <OrgBall r={0.88} c="#7a4a26" s={[1, 1.12, 1]} amp={0.04} rough={0.9} />
@@ -285,6 +318,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             ))}
           </Part>
         </group>
+        </Damp>
+        <Damp exact s={foodW(4)} to={foodTo(4, [3.85, -0.62, 0.15], 1.4, 0.2)}>
         <group position={[3.85, -0.62, 0.15]}>
           <Part id="fishsauce">
             <Bottle liquid="#8a4d12" cap="#c98a3d" label="#fff7e8" h={2.45} />
@@ -292,11 +327,11 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             <Fish p={[-0.18, -0.95, 0.32]} rot={[0, -0.2, 1.35]} s={1.3} />
           </Part>
         </group>
-        <Tag show={stage === 0} p={[3.35, -3.55, 0.6]} tone="rose">Nước mắm: cá + muối, KHÔNG phải nấm mốc</Tag>
-      </Damp>
+        </Damp>
+        <Tag show={t < 0.45} p={[3.35, -3.55, 0.6]} tone="rose">Nước mắm: cá + muối, KHÔNG phải nấm mốc</Tag>
 
-      {/* ===== Bước 2: ứng dụng khác, vật LỚN ===== */}
-      <Damp s={stage === 1 ? 1 : 0}>
+      {/* ===== Bước 2: ứng dụng khác, vật LỚN, hiện dần lệch pha ===== */}
+        <Damp exact s={appW(0)} to={appTo(0, [-3.55, -0.25, -0.4])}>
         <group position={[-3.55, -0.25, -0.4]} scale={1.5}>
           <Part id="fermenter">
             <Cyl p={[0, 0.1, 0]} rt={0.95} h={2.3} c="#9fb3ba" o={0.38} />
@@ -326,6 +361,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             <Flow path={[[0.4, -1.0, 0.3], [0.45, 0.1, 0.35], [0.4, 1.2, 0.3], [0.5, 2.0, 0.3]]} n={6} c="#eaf6fa" r={0.055} speed={0.35} />
           </Part>
         </group>
+        </Damp>
+        <Damp exact s={appW(1)} to={appTo(1, [0.75, 1.5, 0])}>
         <group position={[0.75, 1.5, 0]} scale={1.85}>
           <Part id="medicine">
             <group rotation={[0, 0, 0.7]} position={[-0.45, 0.1, 0]}>
@@ -352,6 +389,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             </group>
           </Part>
         </group>
+        </Damp>
+        <Damp exact s={appW(2)} to={appTo(2, [4.05, 1.35, 0])}>
         <group position={[4.05, 1.35, 0]} scale={1.85}>
           <Part id="farming">
             <group position={[-0.5, -0.12, 0]}>
@@ -383,6 +422,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             </group>
           </Part>
         </group>
+        </Damp>
+        <Damp exact s={appW(3)} to={appTo(3, [0.75, -1.95, 0])}>
         <group position={[0.75, -1.95, 0]} scale={1.85}>
           <Part id="biogas">
             <mesh position={[0, -0.35, 0]}>
@@ -410,6 +451,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             ))}
           </Part>
         </group>
+        </Damp>
+        <Damp exact s={appW(4)} to={appTo(4, [4.05, -2.0, 0])}>
         <group position={[4.05, -2.0, 0]} scale={1.7}>
           <Part id="wastewater">
             <Cyl p={[0, -0.25, 0]} rt={0.78} h={0.55} c="#5d7d8a" o={0.9} />
@@ -427,17 +470,18 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             <Flow path={[[-0.8, 0.52, 0], [-0.45, 0.38, 0], [-0.2, 0.14, 0]]} n={3} c="#9fd4e8" r={0.04} speed={0.5} />
           </Part>
         </group>
-      </Damp>
+        </Damp>
 
-      <Label id="lactic" p={[-4.35, 1.35, 0.2]} anchor={[-4.35, 0.05, 0.4]} />
-      <Label id="yeast" p={[-2.65, 2.6, 0]} anchor={[-2.0, 1.15, 0]} />
-      <Label id="soy" p={[0.95, 2.3, 0]} anchor={[0.25, 0.85, 0.3]} />
-      <Label id="fishsauce" p={[3.85, 2.5, 0]} anchor={[3.85, 0.95, 0.3]} />
-      <Label id="fermenter" p={[-3.55, 2.95, 0]} anchor={[-3.55, 1.95, 0.2]} />
-      <Label id="medicine" p={[0.75, 3.15, 0]} anchor={[0.75, 2.45, 0.2]} />
-      <Label id="farming" p={[4.05, 3.15, 0]} anchor={[4.05, 2.35, 0.2]} />
-      <Label id="biogas" p={[0.75, -0.35, 0]} anchor={[0.95, -0.95, 0.3]} />
-      <Label id="wastewater" p={[4.05, -0.35, 0]} anchor={[4.05, -1.35, 0.3]} />
+      {/* Nhãn bám vật theo t: nhãn lên men trượt ra, nhãn ứng dụng trồi lên */}
+      <Label id="lactic" p={labOut([-4.35, 1.35, 0.2], [-5.6, 1.0, 0.2])} anchor={labOut([-4.35, 0.05, 0.4], [-5.5, -0.6, 0.4])} />
+      <Label id="yeast" p={labOut([-2.65, 2.6, 0], [-3.9, 3.8, 0])} anchor={labOut([-2.0, 1.15, 0], [-2.9, 2.2, 0])} />
+      <Label id="soy" p={labOut([0.95, 2.3, 0], [-1.6, 1.2, 0])} anchor={labOut([0.25, 0.85, 0.3], [-1.2, -0.2, 0.3])} />
+      <Label id="fishsauce" p={labOut([3.85, 2.5, 0], [5.2, 2.9, 0])} anchor={labOut([3.85, 0.95, 0.3], [5.1, 0.6, 0.3])} />
+      <Label id="fermenter" p={labIn([-3.55, 1.85, 0], [-3.55, 2.95, 0])} anchor={labIn([-3.55, 0.85, 0.2], [-3.55, 1.95, 0.2])} />
+      <Label id="medicine" p={labIn([0.75, 2.05, 0], [0.75, 3.15, 0])} anchor={labIn([0.75, 1.35, 0.2], [0.75, 2.45, 0.2])} />
+      <Label id="farming" p={labIn([4.05, 2.05, 0], [4.05, 3.15, 0])} anchor={labIn([4.05, 1.25, 0.2], [4.05, 2.35, 0.2])} />
+      <Label id="biogas" p={labIn([0.75, -1.45, 0], [0.75, -0.35, 0])} anchor={labIn([0.95, -2.05, 0.3], [0.95, -0.95, 0.3])} />
+      <Label id="wastewater" p={labIn([4.05, -1.45, 0], [4.05, -0.35, 0])} anchor={labIn([4.05, -2.45, 0.3], [4.05, -1.35, 0.3])} />
     </group>
   );
 };
@@ -453,6 +497,7 @@ const def: ModelDef = {
     { titleVi: 'Ứng dụng khác của vi sinh vật', titleEn: 'Other applications', descVi: 'Bình lên men công nghiệp, y dược, nông nghiệp vi sinh, hầm biogas và xử lí nước thải, tràn dầu.', descEn: 'Industrial fermenters, medicine, farming, biogas and wastewater treatment.' },
   ],
   Scene,
+  timeline: true,
   camera: [0.2, 0.35, 11.4],
   theme: 'daylight',
   autoRotate: false,
