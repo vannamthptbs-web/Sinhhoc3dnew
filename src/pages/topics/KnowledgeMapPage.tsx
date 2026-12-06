@@ -3,15 +3,18 @@ import { useGeneticsTopics } from '../../data/topicsData';
 import { useAuth } from '../../hooks/useAuth';
 import { TopicCard } from '../../components/TopicCard';
 import { CHAPTERS, ChapterKey } from '../../data/bio10';
-import { Compass, Layers } from 'lucide-react';
+import { Compass, Layers, Search, Check } from 'lucide-react';
 import { LessonSidebar } from '../../components/LessonSidebar';
 
 export const KnowledgeMapPage: React.FC = () => {
   const { userProgress } = useAuth();
   const { topics } = useGeneticsTopics();
   const [active, setActive] = useState<'all' | ChapterKey>('all');
+  const [q, setQ] = useState('');
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const filtered = q.trim() ? topics.filter(t => norm(`${t.titleVi} ${t.titleEn}`).includes(norm(q.trim()))) : topics;
 
-  const chapters = CHAPTERS.filter(c => topics.some(t => t.module === c.key));
+  const chapters = CHAPTERS.filter(c => filtered.some(t => t.module === c.key));
   const shown = active === 'all' ? chapters : chapters.filter(c => c.key === active);
 
   return (
@@ -33,7 +36,14 @@ export const KnowledgeMapPage: React.FC = () => {
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
             {topics.length} bài lý thuyết, sắp xếp theo chương SGK. Mỗi bài có mô hình 3D song ngữ, thuật ngữ English Biology và tóm tắt tiếng Anh.
+            Số bài theo SGK nên bỏ quãng 6, 9, 11, 15, 18, 23 (bài thực hành). Dấu <Check className="inline h-3.5 w-3.5 text-teal-700" /> trong mục lục là bài đã xem.
           </p>
+          <label className="mt-3 flex max-w-md items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2">
+            <Search className="h-4 w-4 shrink-0 text-slate-600" />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm bài theo tên Việt/Anh…"
+              className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-slate-500" />
+          </label>
+          {q.trim() && <p className="mt-2 text-xs text-slate-600">{filtered.length} bài khớp “{q}”. {filtered.length === 0 && <button className="font-semibold text-teal-800 underline" onClick={() => setQ('')}>Xóa tìm kiếm</button>}</p>}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-slate-300 text-xs">
@@ -56,7 +66,7 @@ export const KnowledgeMapPage: React.FC = () => {
       </div>
 
       {shown.map((c, ci) => {
-        const list = topics.filter(t => t.module === c.key);
+        const list = filtered.filter(t => t.module === c.key);
         return (
           <section key={c.key} className={`space-y-5 ${ci > 0 ? 'pt-6 border-t border-slate-200' : ''}`}>
             <div className="flex items-center gap-3">

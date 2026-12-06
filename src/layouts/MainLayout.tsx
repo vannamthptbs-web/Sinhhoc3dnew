@@ -2,10 +2,13 @@ import React from 'react';
 import { Navbar } from '../components/Navbar';
 import { BottomNavigation } from '../components/BottomNavigation';
 import { JoinClassModal } from '../components/JoinClassModal';
+import { hrefFor } from '../hooks/useNavigation';
+import { LESSONS } from '../data/bio10';
 
 export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const year = new Date().getFullYear();
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#f7f7f4] text-slate-800 flex flex-col selection:bg-sky-500/20 selection:text-sky-900">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#f7f7f4] text-slate-800 flex flex-col selection:bg-teal-100 selection:text-teal-950">
       <Navbar />
       <main className="flex-1 min-w-0 pb-16 md:pb-8">
         {children}
@@ -13,21 +16,34 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
       <BottomNavigation />
       <JoinClassModal />
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-6 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 hidden md:block">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row items-center gap-2">
-            <span className="font-bold text-slate-800">BIOGEN 10</span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="text-slate-700 font-semibold">Nội dung Sinh học 10: thầy Nguyễn Văn Nam – THPT Bình Sơn</span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="font-mono text-slate-600">
-              SGK Sinh học 10 · KNTT
-            </span>
+      <footer className="border-t border-slate-300 bg-white px-4 py-8 sm:px-6 lg:px-8 text-sm text-slate-700">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <p className="font-bold text-slate-900">BIOGEN 10</p>
+            <p className="mt-2 leading-relaxed">Nội dung Sinh học 10: thầy Nguyễn Văn Nam – THPT Bình Sơn. Mô hình 3D song ngữ Việt – Anh, xem bài không cần đăng nhập.</p>
           </div>
-          <p className="text-slate-500">
-            Mô hình 3D tương tác &amp; Hệ thống bài giảng chuẩn SGK Sinh học 10 – Kết nối tri thức với cuộc sống.
-          </p>
+          <nav aria-label="Điều hướng chân trang">
+            <p className="font-bold text-slate-900">Điều hướng</p>
+            <ul className="mt-2 space-y-1.5">
+              <li><a className="hover:text-teal-800 hover:underline underline-offset-4" href={hrefFor('landing')}>Trang chủ</a></li>
+              <li><a className="hover:text-teal-800 hover:underline underline-offset-4" href={hrefFor('knowledge_map')}>Bản đồ {LESSONS.length} bài học</a></li>
+              <li><a className="hover:text-teal-800 hover:underline underline-offset-4" href={hrefFor('english_bio')}>English Biology</a></li>
+              <li><a className="hover:text-teal-800 hover:underline underline-offset-4" href={hrefFor('challenges')}>Đấu trường</a></li>
+              <li><a className="hover:text-teal-800 hover:underline underline-offset-4" href={hrefFor('bio_bot')}>Bio-Bot tra SGK</a></li>
+              <li><a className="hover:text-teal-800 hover:underline underline-offset-4" href={hrefFor('login')}>Đăng nhập</a></li>
+            </ul>
+          </nav>
+          <div>
+            <p className="font-bold text-slate-900">Nguồn nội dung</p>
+            <p className="mt-2 leading-relaxed">SGK Sinh học 10 – Kết nối tri thức với cuộc sống, NXB Giáo dục Việt Nam. Mỗi bài ghi trang SGK tương ứng; mô hình 3D là minh họa, không theo tỉ lệ thật.</p>
+          </div>
+          <div>
+            <p className="font-bold text-slate-900">Liên hệ</p>
+            <p className="mt-2 leading-relaxed">Thầy Nguyễn Văn Nam – THPT Bình Sơn. Học sinh liên hệ qua giáo viên chủ nhiệm/giáo viên bộ môn để được cấp tài khoản và mã lớp.</p>
+          </div>
+        </div>
+        <div className="mx-auto mt-8 max-w-7xl border-t border-slate-200 pt-4 text-xs text-slate-600">
+          © {year} BIOGEN 10 – Thầy Nguyễn Văn Nam, THPT Bình Sơn. Nội dung học tập phục vụ dạy và học Sinh học 10.
         </div>
       </footer>
     </div>

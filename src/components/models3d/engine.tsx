@@ -1610,6 +1610,22 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
           <MousePointerClick className="h-4 w-4 shrink-0 text-teal-700" />
           Kéo để xoay 360° · bấm vào khung rồi cuộn (hoặc giữ Ctrl + cuộn) để phóng to · bấm bộ phận/nhãn để xem giải thích.
         </p>
+        <div className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700">
+          <p className="font-bold text-slate-800">Chú thích màu cấu trúc</p>
+          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+            {visibleParts.map(p => (
+              <li key={p.id} className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: p.color }} />
+                {p.nameVi}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 leading-relaxed">
+            Mô hình minh họa, <strong>không theo tỉ lệ thật</strong>: cấu trúc nhỏ được phóng to, cấu trúc lớn được thu nhỏ để nhìn rõ.
+            Thang tỉ lệ chỉ mang tính ước lệ — đối chiếu kích thước thật trong SGK ({def.source}).
+            {def.id.includes('m08') && ' Lưu ý đơn giản hóa: nói “tế bào thực vật không có trung thể” là cách nói theo SGK lớp 10; tế bào thực vật vẫn tổ chức vi ống để tạo thoi phân bào.'}
+          </p>
+        </div>
         </div>
 
         {/* Side Inspector Panel */}
@@ -1659,6 +1675,11 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                     aria-label="Tua mô phỏng"
                     className="w-full accent-sky-600 cursor-pointer"
                   />
+                  <ol className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-600" aria-label="Các mốc giai đoạn">
+                    {stages.map((s, i) => (
+                      <li key={i}><button onClick={() => goToStage(i)} className={i === stage ? 'font-bold text-teal-800 underline underline-offset-2' : 'hover:text-teal-800'}>{i + 1}. {s.titleVi}</button></li>
+                    ))}
+                  </ol>
                   <div className="flex items-center justify-between">
                     <div className="flex gap-1">
                       {stages.map((s, i) => (
@@ -1693,6 +1714,12 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                   )}
                 </div>
               ) : (
+                <div className="space-y-1.5">
+                <ol className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-600" aria-label="Các mốc giai đoạn">
+                  {stages.map((s, i) => (
+                    <li key={i}><button onClick={() => goToStage(i)} className={i === stage ? 'font-bold text-teal-800 underline underline-offset-2' : 'hover:text-teal-800'}>{i + 1}. {s.titleVi}</button></li>
+                  ))}
+                </ol>
                 <div className="flex gap-1">
                   {stages.map((_, i) => (
                     <button
@@ -1703,6 +1730,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       }`}
                     />
                   ))}
+                </div>
                 </div>
               )}
               <div>
@@ -1832,7 +1860,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
               </div>
             ) : (
               <p className="text-[11px] text-amber-800 leading-relaxed">
-                Nghe phát âm thuật ngữ Sinh học tiếng Anh và định vị đúng cấu trúc tương ứng trên mô hình 3D.
+                Luật chơi: {Math.min(5, visibleParts.length)} câu. Mỗi câu nghe/đọc tên tiếng Anh rồi bấm đúng cấu trúc trên mô hình.
+                Đúng 1 câu được 1 điểm, sai không trừ điểm; hết câu hiện tổng điểm.
               </p>
             )}
             <button
