@@ -12,7 +12,6 @@ export interface UserProfile {
   studentCode?: string; // Unique student code (e.g. HS-194820)
   classIds: string[];
   currentClassId?: string;
-  initialPassword?: string;
   xp: number;
   level: number;
   streakDays: number;
@@ -26,7 +25,8 @@ export interface StudentAccount {
   studentCode?: string; // Unique student code (e.g. HS-194820)
   fullName: string;
   username: string;
-  password: string;
+  /** @deprecated Không lưu mật khẩu nữa; chỉ còn để tương thích dữ liệu cũ. */
+  password?: string;
   classId: string;
   className: string;
   classCode: string;
@@ -42,7 +42,9 @@ export interface StudentAccount {
 export interface UserAccountCredential {
   uid: string;
   username: string;
-  password: string;
+  /** @deprecated Không lưu mật khẩu nữa. */
+  password?: string;
+  status?: 'pending' | 'approved' | 'disabled';
   role: UserRole;
   fullName: string;
   email?: string;
@@ -51,7 +53,6 @@ export interface UserAccountCredential {
   studentCode?: string;
   classIds: string[];
   currentClassId?: string;
-  initialPassword?: string;
   xp: number;
   level: number;
   streakDays: number;

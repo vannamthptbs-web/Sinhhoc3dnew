@@ -25,7 +25,7 @@ import {
   subscribeToTopicVideos,
   saveVideoToCloud,
   deleteVideoFromCloud
-} from '../../firebase/videoService';
+} from '../../cloud/videoService';
 import { syncVideoToGoogleSheet } from '../../services/googleSheetService';
 
 export interface TopicVideoItem {
@@ -183,7 +183,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
   const [cloudSynced, setCloudSynced] = useState<boolean>(true);
   const [isSavingCloud, setIsSavingCloud] = useState<boolean>(false);
 
-  // Real-time synchronization with Firebase Firestore Cloud Database
+  // Đồng bộ qua máy chủ (Turso)
   // When teacher adds a video, all students on any device / Vercel link receive it immediately
   useEffect(() => {
     const defaultList = DEFAULT_TOPIC_VIDEOS[topicId] || [];
@@ -745,7 +745,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   <li>Bấm <strong>Sao chép đường liên kết</strong> và dán vào ô dưới đây.</li>
                 </ol>
                 <div className="text-[10px] text-sky-700 bg-white/80 p-2 rounded-xl border border-sky-200/60 leading-relaxed">
-                  💡 <strong>Lưu trữ đám mây tự động:</strong> Khi thầy/cô bấm lưu, link được đẩy lên Firebase Cloud Database. Toàn bộ học sinh mở trên link Vercel hay bất kỳ thiết bị nào đều thấy ngay lập tức mà không cần thầy/cô gửi link thủ công!
+                  💡 <strong>Lưu trữ đám mây tự động:</strong> Khi thầy/cô bấm lưu, link được đẩy lên máy chủ. Toàn bộ học sinh mở trên link Vercel hay bất kỳ thiết bị nào đều thấy ngay lập tức mà không cần thầy/cô gửi link thủ công!
                 </div>
               </div>
 

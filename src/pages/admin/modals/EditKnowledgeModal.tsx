@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CloudTopicKnowledge } from '../../../firebase/knowledgeService';
+import { CloudTopicKnowledge } from '../../../cloud/knowledgeService';
 import { BookOpen, X, Check, Plus, Trash2 } from 'lucide-react';
 
 interface EditKnowledgeModalProps {

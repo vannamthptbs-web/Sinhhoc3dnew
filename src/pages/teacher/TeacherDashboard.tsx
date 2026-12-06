@@ -13,7 +13,7 @@ import {
   saveQuestionToCloud,
   deleteQuestionFromCloud,
   getCachedQuestions,
-} from '../../firebase/questionBankService';
+} from '../../cloud/questionBankService';
 import {
   GOOGLE_SHEET_WEBAPP_URL,
   DEFAULT_GOOGLE_SHEET_WEBAPP_URL,
@@ -264,10 +264,10 @@ export const TeacherDashboard: React.FC = () => {
     setNewPasswordInput(generateStudentPassword('secure_random'));
   };
 
-  const handleSaveResetPassword = (e: React.FormEvent) => {
+  const handleSaveResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingStudent || !newPasswordInput.trim()) return;
-    const ok = updateStudentPassword(editingStudent.uid, newPasswordInput.trim());
+    const ok = await updateStudentPassword(editingStudent.uid, newPasswordInput.trim());
     if (ok) {
       triggerToast(`Đã cập nhật mật khẩu mới cho ${editingStudent.fullName}!`);
       setEditingStudent(null);
@@ -308,7 +308,7 @@ export const TeacherDashboard: React.FC = () => {
         studentCode: a.studentCode || `HS-${String(i + 1).padStart(4, '0')}`,
         fullName: a.fullName,
         username: a.username,
-        password: a.password,
+        
         className: a.className || cls?.name || 'Chưa xếp lớp',
         classCode: cls?.code || a.classCode || '',
         teacherName: cls?.teacherName || user?.fullName || 'Giáo viên',
@@ -334,7 +334,7 @@ export const TeacherDashboard: React.FC = () => {
       stt: i + 1,
       fullName: a.fullName,
       username: a.username,
-      password: a.password,
+      
       className: targetC.name,
       classCode: targetC.code,
       email: a.email,
@@ -373,7 +373,7 @@ export const TeacherDashboard: React.FC = () => {
             </div>
             <div class="cred-row">
               <span class="cred-label">Mật khẩu:</span>
-              <span class="cred-val">${acc.password}</span>
+              <span class="cred-val">Đặt qua link giáo viên phát</span>
             </div>
             <div class="cred-row">
               <span class="cred-label">Mã lớp:</span>
@@ -447,7 +447,7 @@ export const TeacherDashboard: React.FC = () => {
     text += `Mã vào lớp: ${targetC.code}\n`;
     text += `----------------------------------------\n`;
     list.forEach((acc, i) => {
-      text += `${i + 1}. ${acc.fullName}\n   - Tên đăng nhập: ${acc.username}\n   - Mật khẩu: ${acc.password}\n`;
+      text += `${i + 1}. ${acc.fullName}\n   - Tên đăng nhập: ${acc.username}\n   - Mật khẩu: đặt qua link giáo viên phát\n`;
     });
     navigator.clipboard.writeText(text);
     triggerToast(`Đã sao chép danh sách lớp ${targetC.name} để gửi Zalo!`);
@@ -1402,7 +1402,7 @@ export const TeacherDashboard: React.FC = () => {
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-1.5">
                             <span className="font-mono font-bold text-purple-300 bg-purple-950/60 px-2 py-0.5 rounded border border-purple-800/50">
-                              {showPasswordMap[st.uid] ? st.password : '••••••••'}
+                              '••••••••'
                             </span>
                             <button
                               onClick={() => togglePasswordVisibility(st.uid)}
@@ -1412,7 +1412,7 @@ export const TeacherDashboard: React.FC = () => {
                               {showPasswordMap[st.uid] ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                             </button>
                             <button
-                              onClick={() => handleCopyText(st.password, 'Mật khẩu')}
+                              onClick={() => handleCopyText(st.username, 'Tên đăng nhập')}
                               className="p-1 rounded text-slate-400 hover:text-white"
                               title="Sao chép mật khẩu"
                             >

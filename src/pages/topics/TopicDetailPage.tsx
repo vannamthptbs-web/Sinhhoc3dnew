@@ -13,7 +13,7 @@ import {
 import {
   getPracticeQuestionsFromBank,
   subscribeToQuestionBank,
-} from '../../firebase/questionBankService';
+} from '../../cloud/questionBankService';
 import { TopicModelRenderer } from '../../components/models/TopicModelRenderer';
 import { TopicVideoLibrary } from '../../components/materials/TopicVideoLibrary';
 import { TopicKnowledgeViewer } from '../../components/knowledge/TopicKnowledgeViewer';

@@ -18,13 +18,13 @@ import {
 } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
-  const { login, loginAsDemo } = useAuth();
+  const { login } = useAuth();
   const { navigate } = useNavigation();
 
   const [role, setRole] = useState<UserRole>('student');
   const [method, setMethod] = useState<'username' | 'email'>('username');
-  const [identifier, setIdentifier] = useState('minhanh9a1');
-  const [password, setPassword] = useState('123456');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -36,8 +36,8 @@ export const LoginPage: React.FC = () => {
       setIdentifier('');
       setPassword('');
     } else {
-      setIdentifier(method === 'username' ? 'minhanh9a1' : 'nguyen.minhanh@student.edu.vn');
-      setPassword('123456');
+      setIdentifier('');
+      setPassword('');
     }
     setErrorMsg(null);
   };
@@ -47,7 +47,7 @@ export const LoginPage: React.FC = () => {
     if (role === 'teacher') {
       setIdentifier('');
     } else {
-      setIdentifier(selectedMethod === 'username' ? 'minhanh9a1' : 'nguyen.minhanh@student.edu.vn');
+      setIdentifier('');
     }
   };
 
@@ -86,13 +86,9 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleDemoLogin = (targetRole: UserRole) => {
-    loginAsDemo(targetRole);
-    if (targetRole === 'teacher') {
-      navigate('teacher_dashboard');
-    } else {
-      navigate('student_dashboard');
-    }
+  const handleDemoLogin = (_targetRole: UserRole) => {
+    // Khách xem bài/mô hình 3D không cần tài khoản demo.
+    navigate('knowledge_map');
   };
 
   return (

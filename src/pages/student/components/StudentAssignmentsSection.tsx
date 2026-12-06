@@ -8,7 +8,7 @@ import {
   subscribeToAssignments,
   subscribeToSubmissions,
   getStudentSubmission,
-} from '../../../firebase/assignmentService';
+} from '../../../cloud/assignmentService';
 import { StudentWorksheetEditor } from './StudentWorksheetEditor';
 import {
   FileText,

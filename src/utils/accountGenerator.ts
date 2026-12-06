@@ -170,19 +170,18 @@ export function exportAccountsToCsv(
     stt: number;
     fullName: string;
     username: string;
-    password: string;
     className: string;
     classCode: string;
     email?: string;
   }>,
   fileName = 'Danh_sach_tai_khoan_hoc_sinh.csv'
 ): void {
-  const headers = ['STT', 'Họ và tên', 'Tên đăng nhập (Username)', 'Mật khẩu khởi tạo', 'Lớp', 'Mã tham gia lớp', 'Email'];
+  const headers = ['STT', 'Họ và tên', 'Tên đăng nhập (Username)', 'Trạng thái tài khoản', 'Lớp', 'Mã tham gia lớp', 'Email'];
   const rows = accounts.map(a => [
     a.stt,
     `"${a.fullName.replace(/"/g, '""')}"`,
     `"${a.username}"`,
-    `"${a.password}"`,
+    `"Đã cấp"`,
     `"${a.className.replace(/"/g, '""')}"`,
     `"${a.classCode}"`,
     `"${a.email || ''}"`,
@@ -207,8 +206,6 @@ export interface StudentExportItem {
   studentCode?: string;
   fullName: string;
   username: string;
-  password?: string;
-  initialPassword?: string;
   className: string;
   classCode?: string;
   teacherName?: string;
@@ -232,7 +229,7 @@ export async function exportStudentsToExcel(
     'Mã học sinh': s.studentCode || '',
     'Họ và tên': s.fullName,
     'Tên đăng nhập (Username)': s.username,
-    'Mật khẩu khởi tạo': s.password || s.initialPassword || '123456',
+    'Trạng thái tài khoản': 'Đã cấp',
     'Lớp học': s.className,
     'Mã tham gia lớp': s.classCode || '',
     'Giáo viên phụ trách': s.teacherName || '',
@@ -247,7 +244,7 @@ export async function exportStudentsToExcel(
     { wch: 14 }, // Mã học sinh
     { wch: 25 }, // Họ và tên
     { wch: 20 }, // Tên đăng nhập
-    { wch: 18 }, // Mật khẩu
+    { wch: 18 }, // Trạng thái
     { wch: 12 }, // Lớp học
     { wch: 15 }, // Mã lớp
     { wch: 22 }, // Giáo viên

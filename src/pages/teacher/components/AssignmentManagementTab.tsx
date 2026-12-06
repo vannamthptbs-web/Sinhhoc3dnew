@@ -11,7 +11,7 @@ import {
   saveAssignmentToCloud,
   deleteAssignmentFromCloud,
   gradeSubmissionInCloud,
-} from '../../../firebase/assignmentService';
+} from '../../../cloud/assignmentService';
 import { CreateAssignmentModal } from '../modals/CreateAssignmentModal';
 import { GradeSubmissionModal } from '../modals/GradeSubmissionModal';
 import {

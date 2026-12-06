@@ -11,7 +11,7 @@ export const JoinClassModal: React.FC = () => {
 
   if (!isJoinClassOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!classCode.trim()) {
       setStatusMsg({ type: 'error', text: 'Vui lòng nhập mã lớp học (ví dụ: BIO10A1).' });
@@ -27,7 +27,7 @@ export const JoinClassModal: React.FC = () => {
       return;
     }
 
-    const res = joinClass(classCode.trim());
+    const res = await joinClass(classCode.trim());
     if (res.success) {
       setStatusMsg({ type: 'success', text: res.message });
       setTimeout(() => {

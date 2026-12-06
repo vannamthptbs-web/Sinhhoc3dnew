@@ -18,7 +18,11 @@ import {
   saveAccountsToCloud,
   saveSingleAccountToCloud,
   deleteAccountFromCloud,
-} from '../firebase/classService';
+  joinClassByCode,
+  resetPasswordInCloud,
+  batchCreateStudentsInCloud,
+} from '../cloud/classService';
+import { SECURE_AUTH, secureLogin, secureRegister, secureLogout, watchSecureAuth } from '../cloud/auth';
 import {
   syncTeacherToGoogleSheet,
   syncClassToGoogleSheet,
@@ -47,7 +51,7 @@ interface AuthContextType {
   }) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
   switchRole: (newRole: UserRole) => void;
-  joinClass: (code: string) => { success: boolean; message: string };
+  joinClass: (code: string) => Promise<{ success: boolean; message: string }>;
   updateProgress: (topicId: string, partial: Partial<StudentTopicProgress>, xpEarned?: number) => void;
   addClass: (newClass: Omit<ClassRoom, 'id' | 'createdAt' | 'studentCount' | 'studentIds'>) => ClassRoom;
   resetProgressToZero: () => void;
@@ -59,13 +63,13 @@ interface AuthContextType {
       passwordPattern?: PasswordPattern;
       fixedPassword?: string;
     }
-  ) => { success: boolean; count: number; createdAccounts: StudentAccount[]; message: string };
+  ) => Promise<{ success: boolean; count: number; createdAccounts: StudentAccount[]; message: string }>;
   getStudentsByClass: (classId: string) => StudentAccount[];
-  updateStudentPassword: (studentUid: string, newPassword: string) => boolean;
+  updateStudentPassword: (studentUid: string, newPassword: string) => Promise<boolean>;
   deleteStudent: (studentUid: string, classId?: string) => boolean;
   getAllTeachers: () => UserAccountCredential[];
   deleteTeacher: (teacherUid: string) => boolean;
-  resetTeacherPassword: (teacherUid: string, newPassword: string) => boolean;
+  resetTeacherPassword: (teacherUid: string, newPassword: string) => Promise<boolean>;
   deleteClass: (classId: string) => boolean;
   getAllStudents: () => StudentAccount[];
   updateTeacher: (teacherUid: string, data: Partial<UserAccountCredential>) => boolean;
@@ -107,6 +111,7 @@ const LOCAL_STORAGE_KEY_ACCOUNTS = 'biogen10_accounts';
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // KHÔNG ĐỂ ĐĂNG NHẬP MẶC ĐỊNH KHI MỚI MỞ LINK: Chỉ giữ lại nếu người dùng đã đăng ký/đăng nhập thật
   const [user, setUser] = useState<UserProfile | null>(() => {
+    if (SECURE_AUTH) return null; // phiên do máy chủ giữ (cookie httpOnly), không đọc localStorage
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY_USER);
       if (saved) {
@@ -139,9 +144,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return parsed.filter(c => c.teacherId !== 'teacher_demo_1' && c.teacherId !== 'teacher_huong');
         }
       }
-      return DEMO_CLASSES;
+      return SECURE_AUTH ? [] : DEMO_CLASSES;
     } catch {
-      return DEMO_CLASSES;
+      return SECURE_AUTH ? [] : DEMO_CLASSES;
     }
   });
 
@@ -160,17 +165,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               teacherCode: a.teacherCode || (a.role === 'teacher' ? `GV-${800001 + idx}` : undefined),
             }));
 
-          // Always ensure the admin account is present
-          if (!cleaned.some(a => a.username === 'admin')) {
-            const adminAcc = INITIAL_ACCOUNTS.find(a => a.username === 'admin');
-            if (adminAcc) cleaned.unshift(adminAcc);
-          }
-          return cleaned;
+          return SECURE_AUTH ? [] : cleaned;
         }
       }
-      return INITIAL_ACCOUNTS;
+      return [];
     } catch {
-      return INITIAL_ACCOUNTS;
+      return [];
     }
   });
 
@@ -184,6 +184,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   useEffect(() => {
+    if (SECURE_AUTH) {
+      localStorage.removeItem(LOCAL_STORAGE_KEY_USER);
+      localStorage.removeItem(LOCAL_STORAGE_KEY_ACCOUNTS);
+      return;
+    }
     if (user) {
       localStorage.setItem(LOCAL_STORAGE_KEY_USER, JSON.stringify(user));
     } else {
@@ -196,7 +201,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [classes]);
 
   useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+    if (!SECURE_AUTH) localStorage.setItem(LOCAL_STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
   }, [accounts]);
 
   useEffect(() => {
@@ -205,6 +210,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Real-time synchronization with Firestore Cloud Database for cross-device access
   useEffect(() => {
+    if (SECURE_AUTH) {
+      const unsubAuth = watchSecureAuth((profile) => {
+        setUser(profile && profile.status === 'approved' ? profile : null);
+      });
+      const unsubClasses = subscribeToClasses((cloudClasses) => setClasses(cloudClasses));
+      return () => { unsubAuth(); unsubClasses(); };
+    }
     const unsubClasses = subscribeToClasses((cloudClasses) => {
       if (cloudClasses && cloudClasses.length > 0) {
         // Filter out fake classes if any
@@ -228,33 +240,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (identifier: string, pass: string, targetRole?: UserRole) => {
+    if (SECURE_AUTH) {
+      const res = await secureLogin(identifier, pass);
+      if (res.success && res.profile) {
+        if (targetRole && res.profile.role !== targetRole && res.profile.role !== 'admin') {
+          await secureLogout();
+          return { success: false, message: 'Tài khoản không thuộc cổng đăng nhập này.' };
+        }
+        setUser(res.profile);
+      }
+      return { success: res.success, message: res.message };
+    }
     const trimmed = identifier.trim().toLowerCase();
     const cleanPass = pass.trim();
 
-    // 1. Direct System Administrator Check
-    if (trimmed === 'admin') {
-      if (cleanPass === 'admin') {
-        const adminAcc = accounts.find(a => a.username === 'admin') || INITIAL_ACCOUNTS.find(a => a.username === 'admin');
-        const adminProfile: UserProfile = {
-          uid: adminAcc?.uid || 'admin_root',
-          email: adminAcc?.email || 'admin@biogen10.edu.vn',
-          username: 'admin',
-          fullName: adminAcc?.fullName || 'Quản trị viên hệ thống',
-          role: 'admin',
-          classIds: [],
-          xp: 9999,
-          level: 99,
-          streakDays: 30,
-          badges: ['badge_dna_explorer', 'badge_gene_explorer', 'badge_rna_master'],
-          createdAt: adminAcc?.createdAt || '2026-09-01T00:00:00.000Z',
-        };
-        setUser(adminProfile);
-        return { success: true };
-      } else {
-        return { success: false, message: 'Mật khẩu quản trị viên không chính xác (mật khẩu: admin).' };
-      }
-    }
-
+    // Tra cứu tài khoản (đường cũ, chỉ khi chưa bật SECURE_AUTH)
     // 2. Look up user account in accounts registry (Real registered accounts only)
     const foundAcc = accounts.find(
       acc =>
@@ -264,11 +264,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (foundAcc) {
       // Validate password
-      if (foundAcc.role === 'admin') {
-        if (foundAcc.password && foundAcc.password !== cleanPass && cleanPass !== 'admin') {
-          return { success: false, message: 'Mật khẩu quản trị viên không chính xác.' };
-        }
-      } else if (foundAcc.password && foundAcc.password !== cleanPass && cleanPass !== '123456') {
+      if (!foundAcc.password || foundAcc.password !== cleanPass) {
         return { success: false, message: 'Mật khẩu không chính xác. Vui lòng kiểm tra lại.' };
       }
 
@@ -283,7 +279,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         schoolName: foundAcc.schoolName,
         classIds: foundAcc.classIds,
         currentClassId: foundAcc.currentClassId || foundAcc.classIds[0] || '',
-        initialPassword: foundAcc.password,
         xp: foundAcc.xp,
         level: foundAcc.level,
         streakDays: foundAcc.streakDays,
@@ -313,23 +308,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const loginAsDemo = (targetRole: UserRole) => {
-    if (targetRole === 'student') {
-      setUser({
-        uid: 'guest_student_' + Date.now(),
-        studentCode: 'HS-GUEST',
-        username: 'guest_student',
-        fullName: 'Học sinh trải nghiệm',
-        role: 'student',
-        classIds: [],
-        xp: 0,
-        level: 1,
-        streakDays: 0,
-        badges: [],
-        createdAt: new Date().toISOString(),
-      });
-    }
-  };
+  const loginAsDemo = (_targetRole: UserRole) => { /* bỏ đăng nhập demo: khách xem bài không cần tài khoản */ };
 
   const register = async (data: {
     fullName: string;
@@ -341,6 +320,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     classCode?: string;
     initialClassName?: string;
   }) => {
+    if (SECURE_AUTH) return secureRegister(data);
     const cleanUsername = data.username.trim().toLowerCase();
     const cleanEmail = data.email?.trim().toLowerCase();
 
@@ -401,7 +381,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         role: 'teacher',
         classIds: assignedClasses,
         currentClassId: newClass.id,
-        initialPassword: data.password,
         xp: 2000,
         level: 5,
         streakDays: 1,
@@ -465,7 +444,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       role: 'student',
       classIds: assignedClasses,
       currentClassId: assignedClasses[0] || '',
-      initialPassword: data.password,
       xp: 0,
       level: 1,
       streakDays: 0,
@@ -503,83 +481,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    if (SECURE_AUTH) void secureLogout();
     setUser(null);
   };
 
-  const switchRole = (newRole: UserRole) => {
-    if (newRole === 'teacher') {
-      const registeredTeacher = accounts.find(a => a.role === 'teacher');
-      if (registeredTeacher) {
-        setUser({ ...registeredTeacher });
-      } else {
-        // Do not auto-set fake teacher
-        setUser(null);
-      }
-    } else {
-      setUser(DEMO_STUDENT);
-    }
+  const switchRole = (_newRole: UserRole) => {
+    // Đã bỏ chuyển vai trò tự do: vai trò lấy từ tài khoản đăng nhập thật.
   };
 
-  const joinClass = (code: string) => {
-    const cleanCode = code.trim().toUpperCase();
-    const foundClass = classes.find(c => c.code.toUpperCase() === cleanCode);
-    if (!foundClass) {
-      return { success: false, message: `Không tìm thấy lớp học với mã "${cleanCode}". Vui lòng kiểm tra lại.` };
-    }
-    if (user) {
-      if (user.classIds.includes(foundClass.id)) {
-        return { success: false, message: `Bạn đã tham gia lớp "${foundClass.name}" rồi.` };
-      }
-      const updatedUser: UserProfile = {
-        ...user,
-        classIds: [...user.classIds, foundClass.id],
-        currentClassId: foundClass.id,
-      };
-      setUser(updatedUser);
-
-      const matchedAcc = accounts.find(a => a.uid === user.uid);
-      if (matchedAcc) {
-        const updatedAcc: UserAccountCredential = {
-          ...matchedAcc,
-          classIds: [...user.classIds, foundClass.id],
-          currentClassId: foundClass.id,
-        };
-        saveSingleAccountToCloud(updatedAcc).catch(err => console.warn('Could not update user account in cloud:', err));
-        setAccounts(prev => prev.map(a => a.uid === user.uid ? updatedAcc : a));
-      }
-
-      // Tự động đồng bộ tài khoản học sinh đã tham gia lớp lên Google Sheet (Sheet: HocSinh)
-      syncStudentsToGoogleSheet([{
-        studentCode: user.studentCode || (user.uid.startsWith('student_') ? `HS-${user.uid.slice(-6)}` : 'HS-GUEST'),
-        fullName: user.fullName || 'Học sinh',
-        username: user.username || 'hocsinh',
-        password: matchedAcc?.password || user.initialPassword || '123456',
-        classCode: foundClass.code,
-        className: foundClass.name,
-        teacherCode: foundClass.teacherCode || '',
-        email: user.email || '',
-        notes: `Tham gia lớp ${foundClass.name} (${foundClass.code})`,
-        createdAt: new Date().toISOString(),
-      }]).catch(err => console.warn('Could not auto-sync joined student to Google Sheet:', err));
-
-      // update class student count and ids
-      const updatedClass = {
-        ...foundClass,
-        studentCount: foundClass.studentCount + 1,
-        studentIds: [...foundClass.studentIds, user.uid],
-      };
-      saveClassToCloud(updatedClass).catch(err => console.warn('Could not update class in cloud:', err));
-
-      setClasses(prev =>
-        prev.map(c =>
-          c.id === foundClass.id
-            ? updatedClass
-            : c
-        )
-      );
-      return { success: true, message: `Tham gia thành công lớp ${foundClass.name} (${foundClass.code})!` };
-    }
-    return { success: false, message: 'Vui lòng đăng nhập trước khi tham gia lớp.' };
+  const joinClass = async (code: string) => {
+    if (!user) return { success: false, message: 'Bạn cần đăng nhập trước khi tham gia lớp.' };
+    const classId = await joinClassByCode(code);
+    if (!classId) return { success: false, message: `Không tìm thấy lớp với mã "${code.trim().toUpperCase()}" hoặc tài khoản chưa được duyệt.` };
+    setUser({ ...user, classIds: Array.from(new Set([...user.classIds, classId])), currentClassId: classId });
+    return { success: true, message: 'Đã tham gia lớp học thành công.' };
   };
 
   const updateProgress = (topicId: string, partial: Partial<StudentTopicProgress>, xpEarned = 0) => {
@@ -687,7 +602,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    * Batch imports students uploaded by a teacher, automatically generates
    * unique usernames and passwords, and stores them in accounts & class roster.
    */
-  const batchImportStudents = (
+  const batchImportStudents = async (
     classId: string,
     studentList: Array<{ fullName: string; email?: string; notes?: string }>,
     options?: {
@@ -695,7 +610,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       passwordPattern?: PasswordPattern;
       fixedPassword?: string;
     }
-  ): { success: boolean; count: number; createdAccounts: StudentAccount[]; message: string } => {
+  ): Promise<{ success: boolean; count: number; createdAccounts: StudentAccount[]; message: string }> => {
     const targetClass = classes.find(c => c.id === classId);
     if (!targetClass) {
       return { success: false, count: 0, createdAccounts: [], message: 'Không tìm thấy lớp học được chọn.' };
@@ -754,7 +669,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         fullName: student.fullName.trim(),
         username: candidateUsername,
         password,
-        initialPassword: password,
         email: student.email?.trim() || `${candidateUsername}@student.edu.vn`,
         schoolName: student.notes || targetClass.name,
         role: 'student',
@@ -788,43 +702,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     }
 
-    // 5. Update accounts state and sync to Firestore Cloud Database
-    setAccounts(prev => [...newAccounts, ...prev]);
-    saveAccountsToCloud(newAccounts).catch(err => console.warn('Could not save accounts to cloud:', err));
-
-    // 6. Ghi nhận toàn bộ học sinh được cấp tài khoản vào Google Sheet (Sheet: HocSinh)
-    syncStudentsToGoogleSheet(
-      createdStudentRecords.map(s => ({
-        studentCode: s.studentCode || '',
-        fullName: s.fullName,
-        username: s.username,
-        password: s.password,
-        classCode: s.classCode,
-        className: s.className,
-        teacherCode: s.teacherCode || '',
-        email: s.email || '',
-        notes: s.notes || '',
-        createdAt: s.createdAt,
-      }))
-    ).catch(err => console.warn('Could not sync students to Google Sheet:', err));
-
-    // 7. Update class student list & count and sync to Firestore Cloud Database
-    const updatedTargetClass = {
-      ...targetClass,
-      studentCount: targetClass.studentCount + createdStudentRecords.length,
-      studentIds: [...targetClass.studentIds, ...newStudentUids],
-    };
-    setClasses(prev =>
-      prev.map(c => c.id === classId ? updatedTargetClass : c)
-    );
-    saveClassToCloud(updatedTargetClass).catch(err => console.warn('Could not save updated class to cloud:', err));
-
-    return {
-      success: true,
-      count: createdStudentRecords.length,
-      createdAccounts: createdStudentRecords,
-      message: `Đã tự động tạo thành công ${createdStudentRecords.length} tài khoản & mật khẩu cho học sinh lớp ${targetClass.name}!`,
-    };
+    // 5. Tạo phía máy chủ (mật khẩu băm scrypt); mật khẩu chỉ hiện 1 lần để GV phát/in.
+    let serverResult;
+    try {
+      serverResult = await batchCreateStudentsInCloud(classId, newAccounts.map(a => ({
+        fullName: a.fullName, username: a.username, password: a.password || '',
+        email: a.email, notes: a.schoolName, studentCode: a.studentCode,
+      })));
+    } catch (e: any) {
+      return { success: false, count: 0, createdAccounts: [], message: e.message || 'Máy chủ chưa tạo được tài khoản.' };
+    }
+    const createdUids = new Map(serverResult.created.map(c => [c.username, c.uid]));
+    const created = createdStudentRecords.filter(r => createdUids.has(r.username))
+      .map(r => ({ ...r, uid: createdUids.get(r.username)! }));
+    if (!created.length) return { success: false, count: 0, createdAccounts: [],
+      message: 'Không tạo được tài khoản nào (tên đăng nhập trùng?).' };
+    setClasses(prev => prev.map(c => c.id === classId
+      ? { ...c, studentCount: c.studentCount + created.length,
+          studentIds: [...c.studentIds, ...created.map(r => r.uid)] } : c));
+    return { success: true, count: created.length, createdAccounts: created,
+      message: `Đã tạo ${created.length} tài khoản học sinh lớp ${targetClass.name}!` +
+        (serverResult.skipped.length ? ` Bỏ qua ${serverResult.skipped.length} dòng trùng/không hợp lệ.` : '') };
   };
 
   /**
@@ -844,7 +742,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         studentCode: a.studentCode || `HS-${a.uid.slice(-6)}`,
         fullName: a.fullName,
         username: a.username,
-        password: a.password || a.initialPassword || '123456',
+        password: '',
         classId,
         className,
         classCode,
@@ -861,11 +759,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   /**
    * Allows teacher to reset or update a student's password
    */
-  const updateStudentPassword = (studentUid: string, newPassword: string): boolean => {
-    if (!newPassword || newPassword.trim().length < 4) return false;
+  const updateStudentPassword = async (studentUid: string, newPassword: string): Promise<boolean> => {
+    if (!newPassword || newPassword.trim().length < 6) return false;
+    if (SECURE_AUTH) return resetPasswordInCloud(studentUid, newPassword.trim());
     const targetAcc = accounts.find(acc => acc.uid === studentUid);
     if (targetAcc) {
-      const updatedAcc = { ...targetAcc, password: newPassword.trim(), initialPassword: newPassword.trim() };
+      const updatedAcc = { ...targetAcc, password: newPassword.trim() };
       saveSingleAccountToCloud(updatedAcc).catch(err => console.warn('Could not update password in cloud:', err));
 
       // Tự động đồng bộ mật khẩu học sinh mới cập nhật lên Google Sheet (Sheet: HocSinh)
@@ -874,7 +773,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         studentCode: targetAcc.studentCode || `HS-${targetAcc.uid.slice(-6)}`,
         fullName: targetAcc.fullName,
         username: targetAcc.username,
-        password: newPassword.trim(),
+        password: '',
         classCode: targetClass?.code || 'BIO9',
         className: targetClass?.name || 'Lớp Sinh học',
         teacherCode: targetClass?.teacherCode || '',
@@ -886,7 +785,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAccounts(prev =>
       prev.map(acc =>
         acc.uid === studentUid
-          ? { ...acc, password: newPassword.trim(), initialPassword: newPassword.trim() }
+          ? { ...acc, password: newPassword.trim() }
           : acc
       )
     );
@@ -960,15 +859,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   /**
    * Admin: Reset a teacher's password
    */
-  const resetTeacherPassword = (teacherUid: string, newPassword: string): boolean => {
-    if (!newPassword || newPassword.trim().length < 4) return false;
+  const resetTeacherPassword = async (teacherUid: string, newPassword: string): Promise<boolean> => {
+    if (!newPassword || newPassword.trim().length < 6) return false;
+    if (SECURE_AUTH) return resetPasswordInCloud(teacherUid, newPassword.trim());
     const cleanPass = newPassword.trim();
     setAccounts(prev =>
-      prev.map(acc => (acc.uid === teacherUid ? { ...acc, password: cleanPass, initialPassword: cleanPass } : acc))
+      prev.map(acc => (acc.uid === teacherUid ? { ...acc, password: cleanPass } : acc))
     );
     const target = accounts.find(a => a.uid === teacherUid);
     if (target) {
-      saveSingleAccountToCloud({ ...target, password: cleanPass, initialPassword: cleanPass }).catch(err =>
+      saveSingleAccountToCloud({ ...target, password: cleanPass }).catch(err =>
         console.warn('Could not update teacher password in cloud:', err)
       );
     }
@@ -1005,7 +905,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           studentCode: a.studentCode || `HS-${a.uid.slice(-6)}`,
           fullName: a.fullName,
           username: a.username,
-          password: a.password || a.initialPassword || '123456',
+          password: '',
           classId: assignedClass?.id || '',
           className: assignedClass?.name || 'Chưa gán',
           classCode: assignedClass?.code || '',
@@ -1030,7 +930,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ...target,
       ...data,
       password: data.password ? data.password.trim() : target.password,
-      initialPassword: data.password ? data.password.trim() : target.initialPassword,
     };
     setAccounts(prev => prev.map(a => a.uid === teacherUid ? updated : a));
     saveSingleAccountToCloud(updated).catch(err => console.warn('Could not update teacher in cloud:', err));
@@ -1115,7 +1014,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: data.email !== undefined ? data.email.trim() : target.email,
       schoolName: data.notes !== undefined ? data.notes.trim() : target.schoolName,
       password: data.password ? data.password.trim() : target.password,
-      initialPassword: data.password ? data.password.trim() : target.initialPassword,
       classIds: newClassIds,
       currentClassId: targetClassId || target.currentClassId,
       xp: data.xp !== undefined ? data.xp : target.xp,
@@ -1156,7 +1054,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       studentCode: updated.studentCode || `HS-${updated.uid.slice(-6)}`,
       fullName: updated.fullName,
       username: updated.username,
-      password: updated.password,
+      password: '',
       classCode: targetClass?.code || 'BIO9',
       className: targetClass?.name || 'Lớp Sinh học',
       teacherCode: targetClass?.teacherCode || '',

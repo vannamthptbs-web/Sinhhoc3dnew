@@ -8,7 +8,7 @@ import { useAuth } from '../../../hooks/useAuth';
 import {
   saveSubmissionToCloud,
   getStudentSubmission,
-} from '../../../firebase/assignmentService';
+} from '../../../cloud/assignmentService';
 import {
   FileText,
   Clock,

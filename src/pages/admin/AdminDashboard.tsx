@@ -10,14 +10,14 @@ import {
   subscribeToQuestionBank,
   saveQuestionToCloud,
   deleteQuestionFromCloud,
-} from '../../firebase/questionBankService';
+} from '../../cloud/questionBankService';
 import {
   subscribeToTopicKnowledge,
   resetTopicKnowledgeToDefault,
   saveTopicKnowledgeToCloud,
   CloudTopicKnowledge,
   getLocalKnowledge,
-} from '../../firebase/knowledgeService';
+} from '../../cloud/knowledgeService';
 import {
   syncTeacherToGoogleSheet,
   syncClassToGoogleSheet,
@@ -148,7 +148,7 @@ export const AdminDashboard: React.FC = () => {
   const [isAddTeacherOpen, setIsAddTeacherOpen] = useState(false);
   const [newTeacherName, setNewTeacherName] = useState('');
   const [newTeacherUsername, setNewTeacherUsername] = useState('');
-  const [newTeacherPassword, setNewTeacherPassword] = useState('123456');
+  const [newTeacherPassword, setNewTeacherPassword] = useState('');
   const [newTeacherEmail, setNewTeacherEmail] = useState('');
   const [newTeacherSchool, setNewTeacherSchool] = useState('');
 
@@ -400,7 +400,7 @@ export const AdminDashboard: React.FC = () => {
             studentCode: s.studentCode || '',
             fullName: s.fullName,
             username: s.username,
-            password: s.password,
+            
             classCode: s.classCode,
             className: s.className,
             teacherCode: s.teacherCode || '',
@@ -480,13 +480,12 @@ export const AdminDashboard: React.FC = () => {
       uid: newUid,
       teacherCode: tCode,
       username: cleanUser,
-      password: newTeacherPassword || '123456',
+      password: newTeacherPassword || undefined,
       fullName: newTeacherName.trim(),
       email: newTeacherEmail.trim() || `${cleanUser}@thcs.edu.vn`,
       schoolName: newTeacherSchool.trim() || 'Trường THPT',
       role: 'teacher',
       classIds: [],
-      initialPassword: newTeacherPassword || '123456',
       xp: 2000,
       level: 5,
       streakDays: 1,
@@ -589,7 +588,7 @@ export const AdminDashboard: React.FC = () => {
         studentCode: s.studentCode || '',
         fullName: s.fullName,
         username: s.username,
-        password: s.password,
+        
         className: s.className || cls?.name || 'Chưa xếp lớp',
         classCode: cls?.code || '',
         teacherName: cls?.teacherName || '',
@@ -959,7 +958,7 @@ export const AdminDashboard: React.FC = () => {
                         <td className="py-3 px-4 font-mono text-slate-600">@{t.username}</td>
                         <td className="py-3 px-4 font-mono">
                           <div className="flex items-center gap-1.5">
-                            <span>{isPassVisible ? t.password || '123456' : '••••••'}</span>
+                            <span>'••••••'</span>
                             <button
                               type="button"
                               onClick={() => togglePasswordVisibility(t.uid)}
@@ -1221,7 +1220,7 @@ export const AdminDashboard: React.FC = () => {
                         <td className="py-3 px-4 font-mono text-slate-600">@{s.username}</td>
                         <td className="py-3 px-4 font-mono">
                           <div className="flex items-center gap-1.5">
-                            <span>{isPassVisible ? s.password : '••••••'}</span>
+                            <span>'••••••'</span>
                             <button
                               type="button"
                               onClick={() => togglePasswordVisibility(s.uid)}
@@ -1808,7 +1807,7 @@ export const AdminDashboard: React.FC = () => {
                   type="text"
                   value={newTeacherPassword}
                   onChange={(e) => setNewTeacherPassword(e.target.value)}
-                  placeholder="123456"
+                  placeholder="Mật khẩu mới (ít nhất 6 ký tự)"
                   required
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 font-mono text-slate-800 focus:bg-white focus:outline-none"
                 />
@@ -1878,12 +1877,12 @@ export const AdminDashboard: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (resetTeacherPassword(editingTeacher.uid, newTeacherPassInput)) {
+                onClick={async () => {
+                  if (await resetTeacherPassword(editingTeacher.uid, newTeacherPassInput)) {
                     triggerToast(`Đã cập nhật mật khẩu mới cho ${editingTeacher.fullName}!`);
                     setEditingTeacher(null);
                   } else {
-                    alert('Mật khẩu cần ít nhất 4 ký tự!');
+                    alert('Mật khẩu cần ít nhất 6 ký tự!');
                   }
                 }}
                 className="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md cursor-pointer"
@@ -2002,12 +2001,12 @@ export const AdminDashboard: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (updateStudentPassword(editingStudent.uid, newStudentPassInput)) {
+                onClick={async () => {
+                  if (await updateStudentPassword(editingStudent.uid, newStudentPassInput)) {
                     triggerToast(`Đã đổi mật khẩu cho học sinh ${editingStudent.fullName}!`);
                     setEditingStudent(null);
                   } else {
-                    alert('Mật khẩu cần ít nhất 4 ký tự!');
+                    alert('Mật khẩu cần ít nhất 6 ký tự!');
                   }
                 }}
                 className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md cursor-pointer"

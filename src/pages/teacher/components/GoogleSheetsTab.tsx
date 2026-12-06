@@ -35,7 +35,7 @@ import {
   SyncLogItem,
 } from '../../../services/googleSheetService';
 import { useAuth } from '../../../hooks/useAuth';
-import { subscribeToAssignments, subscribeToSubmissions } from '../../../firebase/assignmentService';
+import { subscribeToAssignments, subscribeToSubmissions } from '../../../cloud/assignmentService';
 import { Assignment, AssignmentSubmission } from '../../../types/assignment';
 
 interface SheetMeta {
@@ -322,7 +322,7 @@ export const GoogleSheetsTab: React.FC = () => {
           t.teacherCode || `GV-${t.uid?.slice(-6) || 'ONLINE'}`,
           t.fullName,
           t.username,
-          t.password || '******',
+          '',
           t.email || '',
           (t as any).phone || '',
           t.schoolName || 'THPT',
@@ -350,7 +350,7 @@ export const GoogleSheetsTab: React.FC = () => {
             s.studentCode || `HS-${s.uid?.slice(-6) || '0000'}`,
             s.fullName,
             s.username,
-            s.password || '123456',
+            '',
             c?.code || 'BIO9',
             c?.name || 'Lớp Sinh học 10',
             c?.teacherCode || user?.teacherCode || '',

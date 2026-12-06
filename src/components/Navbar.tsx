@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
-  const { user, role, logout, switchRole, resetProgressToZero } = useAuth();
+  const { user, role, logout, resetProgressToZero } = useAuth();
   const { currentView, navigate, openJoinClassModal, selectedTab } = useNavigation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -129,7 +129,7 @@ export const Navbar: React.FC = () => {
           ) : (
             <div className="hidden xl:flex items-center bg-slate-100 border border-slate-200/80 rounded-xl p-0.5 text-xs">
               <button
-                onClick={() => switchRole('student')}
+                onClick={() => navigate(user ? 'student_dashboard' : 'login')}
                 className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] transition-all flex items-center gap-1 ${
                   role === 'student' ? 'bg-sky-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
@@ -138,7 +138,7 @@ export const Navbar: React.FC = () => {
                 <span>Học sinh</span>
               </button>
               <button
-                onClick={() => switchRole('teacher')}
+                onClick={() => navigate(user && role !== 'student' ? 'teacher_dashboard' : 'login')}
                 className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] transition-all flex items-center gap-1 ${
                   role === 'teacher' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
@@ -303,13 +303,13 @@ export const Navbar: React.FC = () => {
             ) : (
               <div className="flex items-center gap-1">
                 <button
-                  onClick={() => switchRole('student')}
+                  onClick={() => navigate(user ? 'student_dashboard' : 'login')}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${role === 'student' ? 'bg-sky-500 text-white' : 'text-slate-600 bg-slate-100'}`}
                 >
                   Học sinh
                 </button>
                 <button
-                  onClick={() => switchRole('teacher')}
+                  onClick={() => navigate(user && role !== 'student' ? 'teacher_dashboard' : 'login')}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${role === 'teacher' ? 'bg-purple-600 text-white' : 'text-slate-600 bg-slate-100'}`}
                 >
                   Giáo viên

@@ -6,7 +6,7 @@ import {
   saveTopicKnowledgeToCloud,
   resetTopicKnowledgeToDefault,
   CloudTopicKnowledge,
-} from '../../firebase/knowledgeService';
+} from '../../cloud/knowledgeService';
 import { syncKnowledgeToGoogleSheet } from '../../services/googleSheetService';
 import { formatBioFormula } from '../../utils/formulaFormatter';
 import {

@@ -20,7 +20,7 @@ const StudentAssignmentsSection = React.lazy(() =>
 
 const AppRouter: React.FC = () => {
   const { currentView } = useNavigation();
-  const { role } = useAuth();
+  const { user, role } = useAuth();
 
   const renderView = () => {
     switch (currentView) {
@@ -31,11 +31,11 @@ const AppRouter: React.FC = () => {
       case 'register':
         return <RegisterPage />;
       case 'student_dashboard':
-        return <StudentDashboard />;
+        return user ? <StudentDashboard /> : <LoginPage />;
       case 'teacher_dashboard':
-        return <TeacherDashboard />;
+        return user && (role === 'teacher' || role === 'admin') ? <TeacherDashboard /> : <LoginPage />;
       case 'admin_dashboard':
-        return <AdminDashboard />;
+        return user && role === 'admin' ? <AdminDashboard /> : <LoginPage />;
       case 'knowledge_map':
         return <KnowledgeMapPage />;
       case 'topic_detail':
@@ -48,6 +48,7 @@ const AppRouter: React.FC = () => {
       case 'live_battle':
         return <ChallengesPage />;
       case 'student_assignments':
+        if (!user) return <LoginPage />;
         return (
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
             <StudentAssignmentsSection />

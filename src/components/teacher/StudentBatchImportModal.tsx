@@ -154,7 +154,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
     exportAccountsToCsv(sampleAccounts, 'Mau_nhap_danh_sach_hoc_sinh.csv');
   };
 
-  const handleExecuteImport = () => {
+  const handleExecuteImport = async () => {
     if (!selectedClassId) {
       setErrorMsg('Vui lòng chọn lớp học để thêm học sinh.');
       return;
@@ -168,7 +168,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
     setErrorMsg(null);
 
     try {
-      const res = batchImportStudents(selectedClassId, parsedStudents, {
+      const res = await batchImportStudents(selectedClassId, parsedStudents, {
         usernamePattern,
         passwordPattern,
         fixedPassword,
@@ -194,7 +194,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
       studentCode: a.studentCode || `HS-${String(i + 1).padStart(4, '0')}`,
       fullName: a.fullName,
       username: a.username,
-      password: a.password,
+      
       className: targetClass.name,
       classCode: targetClass.code,
       teacherName: targetClass.teacherName || user?.fullName || 'Giáo viên',
@@ -209,7 +209,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
       stt: i + 1,
       fullName: a.fullName,
       username: a.username,
-      password: a.password,
+      
       className: targetClass.name,
       classCode: targetClass.code,
       email: a.email,
@@ -224,7 +224,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
     text += `Website đăng nhập: https://ais-pre-3cvsr5f546e7qbjzfjivfz-565225755807.asia-southeast1.run.app\n`;
     text += `----------------------------------------\n`;
     createdAccounts.forEach((acc, i) => {
-      text += `${i + 1}. ${acc.fullName}\n   - Tên đăng nhập: ${acc.username}\n   - Mật khẩu: ${acc.password}\n`;
+      text += `${i + 1}. ${acc.fullName}\n   - Tên đăng nhập: ${acc.username}\n   - Mật khẩu: đặt qua link giáo viên phát\n`;
     });
     navigator.clipboard.writeText(text);
     setCopiedText(true);
@@ -255,7 +255,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
             </div>
             <div class="cred-row">
               <span class="cred-label">Mật khẩu:</span>
-              <span class="cred-val">${acc.password}</span>
+              <span class="cred-val">Đặt qua link giáo viên phát</span>
             </div>
             <div class="cred-row">
               <span class="cred-label">Mã lớp học:</span>
@@ -460,7 +460,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg font-mono text-xs text-purple-700 font-bold">
-                          MK: {acc.password}
+                          MK: đặt qua link
                         </div>
                       </div>
                     </div>
@@ -800,7 +800,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                             {item.username}
                           </span>
                           <span className="col-span-3 text-right font-mono text-slate-700 font-semibold text-[11px]">
-                            {item.password}
+                            Đặt qua link
                           </span>
                         </div>
                       ))}
