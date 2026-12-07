@@ -34,6 +34,7 @@ import {
 interface AuthContextType {
   user: UserProfile | null;
   role: UserRole | null;
+  authLoading: boolean;
   classes: ClassRoom[];
   userProgress: Record<string, StudentTopicProgress>;
   accounts: UserAccountCredential[];
@@ -174,6 +175,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
+  const [authLoading, setAuthLoading] = useState<boolean>(SECURE_AUTH);
   const [userProgress, setUserProgress] = useState<Record<string, StudentTopicProgress>>(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY_PROGRESS);
@@ -213,9 +215,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (SECURE_AUTH) {
       const unsubAuth = watchSecureAuth((profile) => {
         setUser(profile && profile.status === 'approved' ? profile : null);
+        setAuthLoading(false);
       });
       const unsubClasses = subscribeToClasses((cloudClasses) => setClasses(cloudClasses));
-      return () => { unsubAuth(); unsubClasses(); };
+      // Admin/GV cần danh sách tài khoản (máy chủ tự lọc theo quyền; khách/HS bị 403 -> rỗng)
+      const unsubAccounts = subscribeToAccounts((cloudAccounts) => setAccounts(cloudAccounts || []));
+      return () => { unsubAuth(); unsubClasses(); unsubAccounts(); };
     }
     const unsubClasses = subscribeToClasses((cloudClasses) => {
       if (cloudClasses && cloudClasses.length > 0) {
@@ -1071,6 +1076,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         role: user?.role || null,
+        authLoading,
         classes,
         userProgress,
         // Bảo mật thông tin quản trị: Giáo viên và Học sinh hoàn toàn không thấy tài khoản Admin

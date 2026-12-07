@@ -171,9 +171,9 @@ export const AdminDashboard: React.FC = () => {
   const [newStudentPassInput, setNewStudentPassInput] = useState('');
 
   // Knowledge Management State
-  const [selectedTopicKnowledgeId, setSelectedTopicKnowledgeId] = useState('nucleic_acid_gene');
+  const [selectedTopicKnowledgeId, setSelectedTopicKnowledgeId] = useState(() => topics[0]?.id || 'bai01_gioi_thieu_sinh_hoc');
   const [currentKnowledge, setCurrentKnowledge] = useState<CloudTopicKnowledge>(() =>
-    getLocalKnowledge('nucleic_acid_gene')
+    getLocalKnowledge(topics[0]?.id || 'bai01_gioi_thieu_sinh_hoc')
   );
 
   useEffect(() => {
@@ -543,8 +543,7 @@ export const AdminDashboard: React.FC = () => {
     if (window.confirm(`Xác nhận khôi phục chuyên đề ${topicId.toUpperCase()} về nguyên bản Sách Giáo Khoa chuẩn?`)) {
       try {
         await resetTopicKnowledgeToDefault(topicId);
-        const fb = TOPICS_KNOWLEDGE_BASE[topicId] || TOPICS_KNOWLEDGE_BASE['dna'];
-        setCurrentKnowledge({ ...fb, topicId });
+        setCurrentKnowledge(getLocalKnowledge(topicId));
         triggerToast(`Đã khôi phục chuyên đề ${topicId.toUpperCase()} về nội dung SGK ban đầu!`);
       } catch (err) {
         console.warn(err);
@@ -649,7 +648,7 @@ export const AdminDashboard: React.FC = () => {
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Firestore Cloud &amp; Google Sheets Online</span>
+                <span>Turso Database &amp; API máy chủ Online</span>
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
@@ -786,14 +785,14 @@ export const AdminDashboard: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">Google Cloud Firestore</span>
+                    <span className="text-xs font-bold text-slate-700">Cơ sở dữ liệu Turso</span>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">ONLINE</span>
                   </div>
                   <p className="text-xs text-slate-600">
-                    Dự án: <span className="font-mono text-purple-700 font-semibold">ai-studio-chinhbiogen10digi</span>
+                    Database: <span className="font-mono text-purple-700 font-semibold">biogen10 (Singapore)</span>
                   </p>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Lưu trữ thời gian thực tài khoản giáo viên, học sinh, lớp học, ngân hàng câu hỏi và tiến độ học tập.
+                    Lưu trữ tài khoản giáo viên, học sinh, lớp học, ngân hàng câu hỏi và tiến độ học tập.
                   </p>
                 </div>
 
@@ -1321,15 +1320,15 @@ export const AdminDashboard: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div>
                 <span className="text-[10px] font-mono uppercase bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md font-bold">
-                  {currentKnowledge.topicId}
+                  {currentKnowledge?.topicId}
                 </span>
                 <h3 className="text-base font-extrabold text-slate-900 mt-1">
-                  {topics.find(t => t.id === currentKnowledge.topicId)?.titleVi || currentKnowledge.topicId}
+                  {topics.find(t => t.id === currentKnowledge?.topicId)?.titleVi || currentKnowledge?.topicId}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Cập nhật bởi: <span className="font-semibold text-slate-800">{currentKnowledge.lastUpdatedByName || 'Tổ chuyên môn'}</span>
-                  {currentKnowledge.updatedAt && (
-                    <span className="ml-2 font-mono">({new Date(currentKnowledge.updatedAt).toLocaleString('vi-VN')})</span>
+                  Cập nhật bởi: <span className="font-semibold text-slate-800">{currentKnowledge?.lastUpdatedByName || 'Tổ chuyên môn'}</span>
+                  {currentKnowledge?.updatedAt && (
+                    <span className="ml-2 font-mono">({new Date(currentKnowledge?.updatedAt).toLocaleString('vi-VN')})</span>
                   )}
                 </p>
               </div>
@@ -1344,7 +1343,7 @@ export const AdminDashboard: React.FC = () => {
                 </button>
 
                 <button
-                  onClick={() => handleResetKnowledge(currentKnowledge.topicId)}
+                  onClick={() => handleResetKnowledge(currentKnowledge?.topicId || selectedTopicKnowledgeId)}
                   className="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
@@ -1360,7 +1359,7 @@ export const AdminDashboard: React.FC = () => {
 
             {/* Sections preview */}
             <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
-              {currentKnowledge.sections?.map((sec, idx) => (
+              {currentKnowledge?.sections?.map((sec, idx) => (
                 <div key={idx} className="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
                   <h4 className="text-xs font-bold text-slate-900 flex items-center gap-2">
                     <span className="w-1.5 h-3.5 bg-indigo-500 rounded-full" />
@@ -2095,7 +2094,7 @@ export const AdminDashboard: React.FC = () => {
       {/* 9. Modal Chỉnh Sửa Toàn Diện Kiến Thức SGK */}
       <EditKnowledgeModal
         isOpen={isEditKnowledgeModalOpen}
-        topicTitleVi={topics.find(t => t.id === currentKnowledge.topicId)?.titleVi || currentKnowledge.topicId}
+        topicTitleVi={topics.find(t => t.id === currentKnowledge?.topicId)?.titleVi || currentKnowledge?.topicId}
         knowledge={currentKnowledge}
         onClose={() => setIsEditKnowledgeModalOpen(false)}
         onSave={handleSaveKnowledgeEdit}

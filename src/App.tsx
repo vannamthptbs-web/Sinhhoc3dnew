@@ -2,6 +2,7 @@ import React from 'react';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { NavigationProvider, useNavigation } from './hooks/useNavigation';
 import { MainLayout } from './layouts/MainLayout';
+import { ErrorBoundary } from './components/ErrorBoundary';
 // Tách chunk theo trang: học sinh chỉ tải trang đang mở, không tải cả cổng giáo viên/quản trị
 const LandingPage = React.lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
 const LoginPage = React.lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
@@ -20,8 +21,13 @@ const StudentAssignmentsSection = React.lazy(() =>
 
 const AppRouter: React.FC = () => {
   const { currentView } = useNavigation();
-  const { user, role } = useAuth();
+  const { user, role, authLoading } = useAuth();
 
+  const loadingGate = (
+    <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm font-semibold text-slate-500">
+      Đang kiểm tra phiên đăng nhập…
+    </div>
+  );
   const renderView = () => {
     switch (currentView) {
       case 'landing':
@@ -31,11 +37,11 @@ const AppRouter: React.FC = () => {
       case 'register':
         return <RegisterPage />;
       case 'student_dashboard':
-        return user ? <StudentDashboard /> : <LoginPage />;
+        return user ? <StudentDashboard /> : authLoading ? loadingGate : <LoginPage />;
       case 'teacher_dashboard':
-        return user && (role === 'teacher' || role === 'admin') ? <TeacherDashboard /> : <LoginPage />;
+        return user && (role === 'teacher' || role === 'admin') ? <TeacherDashboard /> : authLoading ? loadingGate : <LoginPage />;
       case 'admin_dashboard':
-        return user && role === 'admin' ? <AdminDashboard /> : <LoginPage />;
+        return user && role === 'admin' ? <AdminDashboard /> : authLoading ? loadingGate : <LoginPage />;
       case 'knowledge_map':
         return <KnowledgeMapPage />;
       case 'topic_detail':
@@ -48,7 +54,7 @@ const AppRouter: React.FC = () => {
       case 'live_battle':
         return <ChallengesPage />;
       case 'student_assignments':
-        if (!user) return <LoginPage />;
+        if (!user) return authLoading ? loadingGate : <LoginPage />;
         return (
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
             <StudentAssignmentsSection />
@@ -62,6 +68,7 @@ const AppRouter: React.FC = () => {
   const view = renderView();
   return (
     <MainLayout>
+      <ErrorBoundary label="Trang này">
       <React.Suspense
         fallback={
           <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm font-semibold text-slate-500">
@@ -71,6 +78,7 @@ const AppRouter: React.FC = () => {
       >
         {view}
       </React.Suspense>
+      </ErrorBoundary>
     </MainLayout>
   );
 };

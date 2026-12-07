@@ -6,7 +6,11 @@ export interface CloudTopicKnowledge extends TopicKnowledgeContent {
 export function getLocalKnowledge(topicId: string): CloudTopicKnowledge {
   try { const saved = localStorage.getItem(`biogen10_knowledge_${topicId}`);
     if (saved) { const p = JSON.parse(saved); if (p?.sections?.length) return p; } } catch { /* bỏ qua */ }
-  return TOPICS_KNOWLEDGE_BASE[topicId] as CloudTopicKnowledge;
+  // Không bao giờ trả undefined: id lạ/cũ (vd 'nucleic_acid_gene' thời Gen di truyền)
+  // từng làm AdminDashboard crash trắng trang khi chạm .topicId.
+  return (TOPICS_KNOWLEDGE_BASE[topicId]
+    ?? Object.values(TOPICS_KNOWLEDGE_BASE)[0]
+    ?? { topicId, sections: [] }) as CloudTopicKnowledge;
 }
 export function subscribeToTopicKnowledge(topicId: string, onUpdate: (k: CloudTopicKnowledge) => void, _onError?: (e: Error) => void): () => void {
   const load = () => rpc<{ knowledge: CloudTopicKnowledge | null }>('knowledge.get', { topicId })
