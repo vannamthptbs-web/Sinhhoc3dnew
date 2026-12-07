@@ -448,6 +448,7 @@ const def: ModelDef = {
   autoRotate: false,
   theme: 'daylight',
   timeline: true,
+  sceneCuts: [0, 1], // chuyển cảnh sạch, không morph: ti thể ↔ lục lạp ↔ sơ đồ quan hệ là các cảnh khác nhau
   transitionSec: 4,
 };
 export default def;

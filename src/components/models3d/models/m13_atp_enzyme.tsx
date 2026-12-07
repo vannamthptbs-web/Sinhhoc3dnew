@@ -260,6 +260,7 @@ const def: ModelDef = {
   camera: [0.2, 0.5, 7.8],
   autoRotate: false,
   timeline: true,
+  sceneCuts: [1], // chuyển cảnh sạch, không morph: ATP → enzyme là cảnh khác; ATP→ADP và enzyme xúc tác là quá trình thật
   transitionSec: 4,
   theme: 'daylight',
 };

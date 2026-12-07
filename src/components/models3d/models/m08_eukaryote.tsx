@@ -164,9 +164,10 @@ const Cyclosis: React.FC = () => {
 };
 
 const Scene: ModelDef['Scene'] = ({ t }) => {
-  /* Timeline động vật -> thực vật giữ danh tính: nhân/ti thể/Golgi trượt
-     theo t (nhân bị không bào lớn dần ép sát thành), thành + không bào +
-     lục lạp hiện dần, trung thể + lysosome mất dần, ribosome bị đẩy ra rìa. */
+  /* Động vật và thực vật là hai đối tượng khác nhau: sceneCuts [0] khiến
+     engine chỉ đưa t = 0 hoặc t = 1 vào Scene (crossfade sạch), không bao
+     giờ nội suy trộn cấu trúc hai tế bào. Các kf theo t dưới đây chỉ còn
+     tác dụng chọn đúng bố cục của từng cảnh. */
   const ss = (a: number, b: number) => smootherstep(clamp01((t - a) / (b - a)));
   const plant = t > 0.85;
   const membraneRef = useRef<THREE.Group>(null);
@@ -435,6 +436,7 @@ const def: ModelDef = {
   Scene,
   camera: [0, 1.3, 9.4],
   timeline: true,
+  sceneCuts: [0], // chuyển cảnh sạch, không morph: tế bào động vật ↔ tế bào thực vật là hai đối tượng khác nhau, không morph trộn
   theme: 'daylight',
   stageInterval: 6000,
 };

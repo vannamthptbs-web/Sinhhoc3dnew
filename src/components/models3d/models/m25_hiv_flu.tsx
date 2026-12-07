@@ -408,6 +408,7 @@ const def: ModelDef = {
   Scene,
   camera: [0, 0.3, 7.6],
   timeline: true,
+  sceneCuts: [0, 1], // chuyển cảnh sạch, không morph: HIV ↔ virus cúm ↔ HIV tấn công T4 là các cảnh khác nhau
   autoRotate: false,
   theme: 'daylight',
 };

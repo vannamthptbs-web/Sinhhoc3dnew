@@ -593,6 +593,7 @@ const def: ModelDef = {
   Scene,
   camera: [0, 0.35, 9.6],
   timeline: true,
+  sceneCuts: [0, 1, 2], // chuyển cảnh sạch, không morph: carbohydrate/lipid/protein/nucleic acid là các nhóm phân tử khác nhau
   autoRotate: false,
   theme: 'daylight',
   stageInterval: 5000,

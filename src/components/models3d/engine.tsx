@@ -63,6 +63,12 @@ export interface ModelDef {
   timeline?: boolean;
   /** Giây cho mỗi chuyển đoạn timeline ở tốc độ 1× (mặc định 4) */
   transitionSec?: number;
+  /** Chuyển đoạn là CẢNH KHÁC NHAU HOÀN TOÀN (động vật↔thực vật, các nhóm
+   *  phân tử, thiết bị, ứng dụng…): chỉ số i nghĩa là đoạn i→i+1 chuyển cảnh
+   *  sạch crossfade, KHÔNG nội suy/morph trộn cấu trúc của hai cảnh.
+   *  Chỉ nội suy liên tục khi cùng một đối tượng biến đổi theo quá trình
+   *  thật (nguyên phân, giảm phân, phage xâm nhập, bơm màng, phân đôi…). */
+  sceneCuts?: number[];
   /** Môi trường mặc định: microscope = nền tối kiểu hiển vi (hình thái), daylight = nền sáng (cơ chế) */
   theme?: VisualTheme;
 }
@@ -127,6 +133,21 @@ export const stageWeight = (t: number, i: number) => smootherstep(1 - Math.abs(t
 export function visibleAtT(stages: number[] | undefined, t: number): boolean {
   if (!stages) return true;
   return stages.includes(Math.floor(t)) || stages.includes(Math.ceil(t));
+}
+/** t đưa vào Scene: đoạn chuyển cảnh (sceneCuts) giữ nguyên cảnh cũ tới giữa
+ *  đoạn rồi nhảy thẳng sang cảnh mới dưới lớp mờ — không morph trộn cấu trúc */
+export function sceneT(cuts: number[] | undefined, t: number): number {
+  const i = Math.floor(t);
+  if (!cuts?.includes(i)) return t;
+  return t - i < 0.5 ? i : i + 1;
+}
+/** Độ mờ của lớp phủ crossfade ở đoạn chuyển cảnh: 0 ngoài đoạn,
+ *  mờ dần tới 1 ở giữa đoạn (lúc đổi cảnh) rồi hiện dần cảnh mới */
+export function cutFade(cuts: number[] | undefined, t: number): number {
+  const i = Math.floor(t);
+  const f = t - i;
+  if (!cuts?.includes(i) || f <= 0) return 0;
+  return f < 0.5 ? smootherstep((f - 0.2) / 0.3) : 1 - smootherstep((f - 0.5) / 0.3);
 }
 
 /** Lớp phủ DOM tự quản lý cho nhãn <Html>, tránh lỗi removeChild khi gỡ mô hình (React 19 + drei) */
@@ -1087,8 +1108,13 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const isTl = !!def.timeline && stages.length > 1;
   const maxT = Math.max(0, stages.length - 1);
   const stage = isTl ? Math.min(maxT, Math.max(0, Math.round(t))) : stageState;
+  /* Đoạn chuyển cảnh sạch: Scene/nhãn/danh sách bộ phận chỉ thấy t đã chốt
+     về mốc cũ hoặc mốc mới, lớp phủ mờ che khoảnh khắc đổi cảnh */
+  const tScene = isTl ? sceneT(def.sceneCuts, t) : stage;
+  const fadeOpacity = isTl ? cutFade(def.sceneCuts, t) : 0;
+  const inCut = isTl && !!def.sceneCuts?.includes(Math.floor(t)) && Math.abs(t - stage) > 0.04;
   const partsById = useMemo(() => Object.fromEntries(def.parts.map(p => [p.id, p])), [def]);
-  const visibleParts = def.parts.filter(p => visibleAtT(p.stages, isTl ? t : stage));
+  const visibleParts = def.parts.filter(p => visibleAtT(p.stages, tScene));
   const selInfo = selected ? partsById[selected] : null;
 
   useEffect(() => {
@@ -1107,7 +1133,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   }, [def.id]);
 
   useEffect(() => {
-    if (selected && !visibleAtT(partsById[selected]?.stages, isTl ? t : stage)) {
+    if (selected && !visibleAtT(partsById[selected]?.stages, tScene)) {
       setSelected(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1123,11 +1149,17 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const rate = speedRef.current / transSec; // mốc/giây
+      /* Đoạn chuyển cảnh sạch chạy nhanh hơn (~1,4s): chỉ mờ dần/hiện dần,
+         không cần 4s như đoạn quá trình thật nội suy liên tục */
+      const segRate = (cur: number, dir: number) => {
+        const seg = dir >= 0 ? Math.floor(cur) : Math.ceil(cur) - 1;
+        const boost = def.sceneCuts?.includes(seg) ? transSec / 1.4 : 1;
+        return (speedRef.current / transSec) * boost; // mốc/giây
+      };
       if (targetRef.current !== null) {
         const target = targetRef.current;
         const cur = tRef.current;
-        const step = rate * dt;
+        const step = segRate(cur, Math.sign(target - cur)) * dt;
         if (Math.abs(target - cur) <= step) {
           setTBoth(target);
           targetRef.current = null;
@@ -1142,7 +1174,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
         return;
       }
       const cur = tRef.current;
-      const next = cur + rate * dt;
+      const next = cur + segRate(cur, 1) * dt;
       const nextInt = Math.floor(cur) + 1;
       if (next >= maxT) {
         setTBoth(maxT);
@@ -1259,7 +1291,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     quizActive: !!quiz?.active,
     partsById,
     stage,
-    t: isTl ? t : stage,
+    t: tScene,
     onPick,
     setHovered,
   };
@@ -1463,7 +1495,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                     <ContactShadows position={[0, -3.05, 0]} scale={15} far={4.6} blur={2.6} opacity={visualTheme === 'daylight' ? 0.34 : 0.62} resolution={512} color="#0a1620" />
                     <Suspense fallback={null}>
                       <group ref={sceneGroupRef}>
-                        <def.Scene stage={stage} t={isTl ? t : stage} />
+                        <def.Scene stage={stage} t={tScene} />
                       </group>
                     </Suspense>
                     <Shadowify groupRef={sceneGroupRef} stage={isTl ? 0 : stage} />
@@ -1495,6 +1527,18 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
           {/* Vignette hậu kỳ bằng CSS (nhẹ, không thêm dependency postprocessing) */}
           <div className="pointer-events-none absolute inset-0 z-[4]" style={{ background: 'radial-gradient(ellipse 78% 68% at 50% 46%, transparent 62%, rgba(2,6,12,0.34) 100%)' }} />
+          {/* Lớp phủ crossfade khi chuyển cảnh khác nhau hoàn toàn: mờ dần cảnh
+              cũ, đổi cảnh ở giữa, hiện dần cảnh mới — không morph trộn cấu trúc */}
+          {fadeOpacity > 0.001 && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-[6]"
+              style={{
+                opacity: fadeOpacity,
+                background: visualTheme === 'daylight' ? '#e9eff3' : visualTheme === 'microscope' ? '#04121a' : '#0b1220',
+              }}
+            />
+          )}
           {/* Thanh chọn nhanh góc nhìn Camera (Bottom-Right) */}
           <div className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl bg-teal-900/95 border border-teal-700 p-1 text-xs font-bold text-slate-300 shadow-lg">
             <Compass className="h-3.5 w-3.5 text-cyan-400 mx-1" />
@@ -1709,7 +1753,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                   </div>
                   {Math.abs(t - stage) > 0.04 && (
                     <div className="text-[10.5px] font-semibold text-sky-600">
-                      Đang chuyển: {stages[Math.floor(t)].titleVi} → {stages[Math.min(maxT, Math.ceil(t))].titleVi}
+                      {inCut ? 'Chuyển cảnh' : 'Đang chuyển'}: {stages[Math.floor(t)].titleVi} → {stages[Math.min(maxT, Math.ceil(t))].titleVi}
                     </div>
                   )}
                 </div>

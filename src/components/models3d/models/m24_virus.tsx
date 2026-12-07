@@ -583,6 +583,7 @@ const def: ModelDef = {
   Scene,
   camera: [0.1, 0.7, 9.6],
   timeline: true,
+  sceneCuts: [0, 5], // chuyển cảnh sạch, không morph: hình dạng virus → hấp phụ và sinh tan → tiềm tan là cảnh khác; hấp phụ→…→giải phóng là quá trình thật
   theme: 'daylight',
   autoRotate: false,
 };

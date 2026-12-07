@@ -389,6 +389,7 @@ const def: ModelDef = {
   Scene,
   camera: [0, 0.5, 8.8],
   timeline: true,
+  sceneCuts: [2], // chuyển cảnh sạch, không morph: nước → bộ khung carbon là cảnh khác nhau; cấu trúc nước→liên kết H→nước đá/nước lỏng là cùng phân tử nước biến đổi
   autoRotate: false,
   theme: 'daylight',
 };

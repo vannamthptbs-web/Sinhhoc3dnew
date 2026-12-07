@@ -498,6 +498,7 @@ const def: ModelDef = {
   ],
   Scene,
   timeline: true,
+  sceneCuts: [0], // chuyển cảnh sạch, không morph: thực phẩm lên men → ứng dụng khác là cảnh khác nhau
   camera: [0.2, 0.35, 11.4],
   theme: 'daylight',
   autoRotate: false,

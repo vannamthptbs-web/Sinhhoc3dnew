@@ -464,6 +464,7 @@ const def: ModelDef = {
   Scene,
   camera: [0, 0.55, 9.4],
   timeline: true,
+  sceneCuts: [0], // chuyển cảnh sạch, không morph: thiết bị → quy trình nghiên cứu là hai cảnh khác nhau
   autoRotate: false,
   theme: 'daylight',
 };

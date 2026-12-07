@@ -566,6 +566,7 @@ const def: ModelDef = {
   ],
   Scene,
   timeline: true,
+  sceneCuts: [0, 1], // chuyển cảnh sạch, không morph: các nhóm vi sinh vật / nhuộm Gram / phân lập nuôi cấy là các cảnh khác nhau
   camera: [0, 0.85, 10.4],
   theme: 'microscope',
   autoRotate: false,

@@ -413,6 +413,7 @@ const def: ModelDef = {
   theme: 'daylight',
   autoRotate: false,
   timeline: true,
+  sceneCuts: [0], // chuyển cảnh sạch, không morph: tổng quan 4 cách truyền tin → tiếp nhận là cảnh khác; tiếp nhận→truyền→đáp ứng là quá trình thật
   transitionSec: 4,
 };
 export default def;

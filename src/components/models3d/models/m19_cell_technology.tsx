@@ -393,6 +393,7 @@ const def: ModelDef = {
   Scene,
   camera: [0, 0.55, 10.6],
   timeline: true,
+  sceneCuts: [0, 1], // chuyển cảnh sạch, không morph: nhân bản vật nuôi / tế bào gốc / nuôi cấy mô thực vật là các ứng dụng khác nhau
   theme: 'daylight',
   autoRotate: false,
   stageInterval: 5000,

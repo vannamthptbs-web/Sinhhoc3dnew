@@ -421,6 +421,7 @@ const def: ModelDef = {
   Scene,
   camera: [0, 0.1, 10.8],
   timeline: true,
+  sceneCuts: [0, 1], // chuyển cảnh sạch, không morph: phân đôi → đường cong sinh trưởng → nảy chồi/bào tử là các cảnh khác nhau
   theme: 'daylight',
   autoRotate: false,
 };
