@@ -29,7 +29,10 @@ const parts: ModelDef['parts'] = [
 ];
 
 /**
- * Bài 2 – pilot v4 cụm C: bàn lab thật lấp khung, theme daylight.
+ * Bài 2 – nâng cấp studio (học cách làm Mozaweb): kính hiển vi là chủ thể
+ * lớn lấp khung trái, thiết bị thật màu trầm kim loại/sơn tĩnh điện, không
+ * pastel đồ chơi, không đĩa đế; tiêu bản thấy tế bào, rotor li tâm qua nắp
+ * trong. Giữ nguyên parts/id/timeline/sceneCuts/nhãn song ngữ.
  * Kính hiển vi lớn đúng cấu tạo (thị kính vành mắt cao su, đầu kính, mâm vật
  * kính 3 vật kính có vạch màu, bàn kính + tiêu bản kẹp, tụ quang, đèn chiếu
  * sáng, ốc chỉnh thô/tinh có gờ), kính lúp lớn trên lá gân, máy li tâm nắp
@@ -100,8 +103,8 @@ const Leaf: React.FC<{ p?: V3; rot?: V3; len?: number; wid?: number; c?: string 
     );
   };
 
-const BODY = '#7d9db0';
-const BODY_D = '#5d7f92';
+const BODY = '#33555f';
+const BODY_D = '#243f47';
 const METAL = '#8a97a3';
 const DARK = '#2b2f33';
 
@@ -119,7 +122,7 @@ const Knob: React.FC<{ p: V3; r?: number; c?: string }> = ({ p, r = 0.19, c = BO
 );
 
 const Microscope: React.FC = () => (
-  <group position={[-2.55, -1.55, -0.1]} scale={1.12}>
+  <group position={[-2.62, -1.58, -0.1]} scale={1.24}>
     <Part id="microscope">
       {/* đế bầu + công tắc + dây điện */}
       <OrgBall p={[0, 0.14, 0]} r={0.72} c={BODY} s={[1.38, 0.34, 0.98]} amp={0.015} rough={0.42} />
@@ -188,7 +191,13 @@ const Microscope: React.FC = () => (
     <Part id="slide">
       <group position={[0.3, 1.42, 0]} rotation={[0, 0.1, 0]}>
         <BoxM s={[1.0, 0.035, 0.44]} c="#dfe9ec" o={0.55} />
-        <OrgBall p={[0, 0.035, 0]} r={0.16} c="#548c4a" s={[1.5, 0.16, 0.8]} amp={0.05} />
+        <OrgBall p={[0, 0.035, 0]} r={0.16} c="#477a42" s={[1.5, 0.16, 0.8]} amp={0.05} />
+        {[[-0.14, 0.07, 0.05], [0.02, 0.075, -0.06], [0.16, 0.07, 0.04], [-0.04, 0.08, 0.1]].map((q, i) => (
+          <group key={i} position={q as V3}>
+            <OrgBall r={0.052} c="#7fb069" o={0.85} s={[1.25, 0.35, 0.9]} amp={0.06} />
+            <Ball r={0.02} c="#356b3c" s={[1, 0.5, 1]} />
+          </group>
+        ))}
         <BoxM p={[0, 0.055, 0]} s={[0.42, 0.018, 0.36]} c="#eef4f6" o={0.45} />
         {/* kẹp tiêu bản hai đầu */}
         {[-0.42, 0.42].map((x, i) => (
@@ -203,7 +212,7 @@ const Microscope: React.FC = () => (
 );
 
 const Magnifier: React.FC = () => (
-  <group position={[0.25, 1.3, 0.5]} rotation={[0.05, -0.12, -0.06]}>
+  <group position={[0.35, 1.25, 0.5]} rotation={[0.05, -0.12, -0.06]} scale={0.92}>
     <Part id="magnifier">
       <Leaf p={[-0.05, -0.08, -0.22]} rot={[0, 0, 0.72]} len={1.6} wid={0.54} c="#477f42" />
       <Ring R={0.94} r={0.09} c="#6d7882" />
@@ -212,8 +221,8 @@ const Magnifier: React.FC = () => (
       <Ball p={[-0.34, 0.42, 0.09]} r={0.09} c="#ffffff" o={0.7} s={[2.1, 0.55, 0.25]} />
       <group position={[0.72, -0.78, 0]} rotation={[0, 0, 0.68]}>
         <Cyl p={[0, 0.18, 0]} rt={0.11} h={0.3} c={METAL} />
-        <Caps p={[0, -0.42, 0]} len={0.8} r={0.145} c="#b98d5f" />
-        <Ball p={[0, -0.86, 0]} r={0.15} c="#a37c4e" />
+        <Caps p={[0, -0.42, 0]} len={0.8} r={0.145} c="#7d512c" />
+        <Ball p={[0, -0.86, 0]} r={0.15} c="#68431f" />
       </group>
     </Part>
   </group>
@@ -222,7 +231,7 @@ const Magnifier: React.FC = () => (
 const Centrifuge: React.FC = () => (
   <group position={[0.6, -1.55, 0.9]}>
     <Part id="centrifuge">
-      <OrgBall p={[0, 0.34, 0]} r={0.64} c="#d3dade" s={[1.06, 0.72, 1.06]} amp={0.015} rough={0.45} />
+      <OrgBall p={[0, 0.34, 0]} r={0.64} c="#b9c0c4" s={[1.06, 0.72, 1.06]} amp={0.015} rough={0.45} />
       <Cyl p={[0, 0.06, 0]} rt={0.6} rb={0.64} h={0.12} c="#39424a" />
       <Ring p={[0, 0.72, 0]} R={0.56} r={0.045} c={BODY_D} rot={[Math.PI / 2, 0, 0]} />
       {/* rotor quay thấy qua nắp trong suốt */}
@@ -256,13 +265,13 @@ const Centrifuge: React.FC = () => (
 const TestTubeRack: React.FC = () => (
   <group position={[2.7, -1.55, -0.4]}>
     {[-0.62, 0.62].map(x => (
-      <OrgBall key={x} p={[x, 0.44, 0]} r={0.42} c="#c9a0a8" s={[0.2, 1.05, 0.78]} amp={0.015} />
+      <OrgBall key={x} p={[x, 0.44, 0]} r={0.42} c="#6d7882" s={[0.2, 1.05, 0.78]} amp={0.015} />
     ))}
-    <group scale={[1, 1, 0.46]} position={[0, 0.84, 0]}><Cyl rt={0.72} h={0.1} c="#d4adb4" /></group>
-    <group scale={[1, 1, 0.46]} position={[0, 0.08, 0]}><Cyl rt={0.72} h={0.1} c="#c9a0a8" /></group>
+    <group scale={[1, 1, 0.46]} position={[0, 0.84, 0]}><Cyl rt={0.72} h={0.1} c="#8a97a3" /></group>
+    <group scale={[1, 1, 0.46]} position={[0, 0.08, 0]}><Cyl rt={0.72} h={0.1} c="#6d7882" /></group>
     {[-0.45, -0.15, 0.15, 0.45].map((x, i) => (
       <group key={i} position={[x, 0, 0]}>
-        <Ring p={[0, 0.9, 0]} R={0.125} r={0.02} c="#a87f88" rot={[Math.PI / 2, 0, 0]} />
+        <Ring p={[0, 0.9, 0]} R={0.125} r={0.02} c="#525d66" rot={[Math.PI / 2, 0, 0]} />
         <Cyl p={[0, 1.02, 0]} rt={0.115} rb={0.105} h={1.1} c="#dfe9ec" o={0.38} open />
         <Ball p={[0, 0.47, 0]} r={0.105} c="#dfe9ec" o={0.45} s={[1, 0.7, 1]} />
         <Ring p={[0, 1.57, 0]} R={0.115} r={0.018} c="#b9c8ce" rot={[Math.PI / 2, 0, 0]} />
@@ -305,13 +314,13 @@ const Petri: React.FC = () => {
 const Pipette: React.FC = () => (
   <group position={[1.62, 0.72, 0.8]} rotation={[0, 0, 0.52]}>
     <Part id="pipette">
-      <Cyl p={[0, 0.62, 0]} rt={0.085} rb={0.075} h={0.42} c="#c98a9b" />
+      <Cyl p={[0, 0.62, 0]} rt={0.085} rb={0.075} h={0.42} c="#e8ecec" />
       <Cyl p={[0, 0.92, 0]} rt={0.045} h={0.2} c={METAL} />
-      <Ball p={[0, 1.06, 0]} r={0.085} c="#a87f88" s={[1, 0.75, 1]} />
+      <Ball p={[0, 1.06, 0]} r={0.085} c="#33555f" s={[1, 0.75, 1]} />
       <BoxM p={[0, 0.62, 0.085]} s={[0.09, 0.2, 0.02]} c="#39424a" o={0.95} />
-      <Cyl p={[0, 0.08, 0]} rt={0.07} rb={0.028} h={0.72} c="#e8d7dc" o={0.75} />
+      <Cyl p={[0, 0.08, 0]} rt={0.07} rb={0.028} h={0.72} c="#cfdadd" o={0.75} />
       <Cyl p={[0, -0.08, 0]} rt={0.045} rb={0.02} h={0.4} c="#4a7fa5" o={0.9} />
-      <mesh position={[0, -0.36, 0]}><coneGeometry args={[0.028, 0.18, 20]} /><M c="#e8d7dc" o={0.8} r={0.3} /></mesh>
+      <mesh position={[0, -0.36, 0]}><coneGeometry args={[0.028, 0.18, 20]} /><M c="#cfdadd" o={0.8} r={0.3} /></mesh>
       <Bob amp={0.05} speed={2.6}>
         <OrgBall p={[0, -0.56, 0]} r={0.055} c="#4a7fa5" o={0.9} s={[0.8, 1.25, 0.8]} amp={0.01} rough={0.15} />
       </Bob>
@@ -386,10 +395,10 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
   <group>
     {/* mặt bàn lab */}
     <group scale={[4.35, 1, 1.3]} position={[0, -1.64, 0.15]}>
-      <Cyl rt={1} h={0.17} c="#93a5ae" />
+      <Cyl rt={1} h={0.17} c="#4a5a63" />
     </group>
     <group scale={[4.35, 1, 1.3]} position={[0, -1.74, 0.15]}>
-      <Cyl rt={0.99} h={0.06} c="#7d919c" />
+      <Cyl rt={0.99} h={0.06} c="#37454d" />
     </group>
 
     <Damp exact s={equipW(0)} to={equipTo(0, -2.4, -0.7)}><Microscope /></Damp>
@@ -408,11 +417,11 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
         <group key={s.id}>
           <Damp exact s={w} to={[0, -1.1 * (1 - w), 0]}>
             <Part id={s.id}>
-              <Cyl p={[x, -1.55 + h / 2, 0]} rt={0.35} rb={0.41} h={h} c={['#5d84a8', '#4d9aa8', '#7d6ba8', '#c47a3a', '#b85a74', '#5d8a4a'][i]} />
-              <OrgBall p={[x, -1.55 + h, 0]} r={0.36} c={['#5d84a8', '#4d9aa8', '#7d6ba8', '#c47a3a', '#b85a74', '#5d8a4a'][i]} s={[1, 0.42, 1]} amp={0.015} />
-              <Ring p={[x, -1.5, 0]} R={0.42} r={0.03} c="#7d919c" rot={[Math.PI / 2, 0, 0]} />
-              <OrgBall p={[x, -1.55 + h + 0.44, 0]} r={0.31} c="#f4f1e8" amp={0.015} rough={0.4} />
-              <group position={[x, -1.55 + h + 0.44, 0.35]} scale={0.92}><StepIcon i={i} c={s.c} /></group>
+              <Cyl p={[x, -1.55 + h / 2, 0]} rt={0.38} rb={0.45} h={h} c={['#3f6d8c', '#2e6b7a', '#5d548c', '#a35a28', '#96566b', '#416e33'][i]} />
+              <OrgBall p={[x, -1.55 + h, 0]} r={0.39} c={['#3f6d8c', '#2e6b7a', '#5d548c', '#a35a28', '#96566b', '#416e33'][i]} s={[1, 0.42, 1]} amp={0.015} rough={0.62} />
+              <Ring p={[x, -1.5, 0]} R={0.46} r={0.03} c="#37454d" rot={[Math.PI / 2, 0, 0]} />
+              {/* vật biểu tượng 3D đứng trực tiếp trên cột, không bóng icon trắng */}
+              <group position={[x, -1.55 + h + 0.42, 0.12]} scale={1.35}><StepIcon i={i} c={['#3f6d8c', '#2e6b7a', '#c99a34', '#a35a28', '#96566b', '#416e33'][i]} /></group>
             </Part>
           </Damp>
           {i < STEPS.length - 1 && (
@@ -462,7 +471,7 @@ const def: ModelDef = {
     { titleVi: 'Quy trình nghiên cứu khoa học', titleEn: 'The scientific method', descVi: 'Quan sát → đặt câu hỏi → hình thành giả thuyết → thí nghiệm kiểm chứng → phân tích kết quả → rút ra kết luận.', descEn: 'Observe → Ask questions → Form a hypothesis → Test with experiments → Analyse results → Draw conclusions.' },
   ],
   Scene,
-  camera: [0, 0.55, 9.4],
+  camera: [0, 0.5, 9.0],
   timeline: true,
   sceneCuts: [0], // chuyển cảnh sạch, không morph: thiết bị → quy trình nghiên cứu là hai cảnh khác nhau
   autoRotate: false,
