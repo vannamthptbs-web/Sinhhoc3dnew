@@ -44,10 +44,10 @@ const parts: ModelDef['parts'] = [
  */
 const OrgBall: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; rot?: V3; amp?: number; rough?: number }> =
   ({ p = [0, 0, 0], r = 0.3, c, o, s, rot, amp = 0.03, rough }) => {
-    const geo = useMemo(() => organic(new THREE.SphereGeometry(r, 40, 30), amp * r, 2.6), [r, amp]);
+    const geo = useMemo(() => organic(new THREE.SphereGeometry(r, 30, 22), amp * r, 2.6), [r, amp]);
     return (
       <mesh position={p} scale={s} rotation={rot} geometry={geo}>
-        <M c={c} o={o} r={rough ?? 0.5} side={o !== undefined && o < 0.9 ? THREE.DoubleSide : undefined} />
+        <M c={c} o={o} r={rough ?? 0.84} side={o !== undefined && o < 0.9 ? THREE.DoubleSide : undefined} />
       </mesh>
     );
   };
@@ -57,7 +57,7 @@ const Chain: React.FC<{ pts: V3[]; r?: number; tubeR?: number; c: string; tubeC?
   ({ pts, r = 0.14, tubeR = 0.07, c, tubeC, seg }) => (
     <group>
       <Tube pts={pts} r={tubeR} c={tubeC ?? c} seg={seg ?? Math.max(48, pts.length * 10)} />
-      {pts.map((p, i) => <Ball key={i} p={p} r={r} c={c} />)}
+      {pts.map((p, i) => <OrgBall key={i} p={p} r={r * (0.94 + ((i * 37) % 5) * 0.03)} c={c} amp={0.07} />)}
     </group>
   );
 
@@ -66,13 +66,13 @@ const ringPts = (r: number, n: number, a0 = 0): V3[] =>
 
 /** Vòng glucose 6 cạnh: 5C + 1O trong vòng, nhóm –OH chĩa ra, nhánh –CH2OH */
 const SugarRing: React.FC<{ p?: V3; r?: number; c?: string; rot?: V3; oh?: boolean }> =
-  ({ p = [0, 0, 0], r = 0.55, c = '#d9a83c', rot, oh = true }) => {
+  ({ p = [0, 0, 0], r = 0.55, c = '#c9973f', rot, oh = true }) => {
     const pts = ringPts(r, 6, Math.PI / 2);
     return (
       <group position={p} rotation={rot}>
         <Tube pts={pts} r={r * 0.2} c={c} closed seg={96} />
         {pts.map((q, i) => (
-          <Ball key={i} p={q} r={r * 0.4} c={i === 0 ? '#b23a2e' : c} />
+          <OrgBall key={i} p={q} r={r * 0.4} c={i === 0 ? '#a83a2e' : c} amp={0.05} />
         ))}
         {oh && pts.slice(1).map((q, i) => {
           const d = Math.hypot(q[0], q[1]) || 1;
@@ -94,8 +94,8 @@ const SugarRing: React.FC<{ p?: V3; r?: number; c?: string; rot?: V3; oh?: boole
   };
 
 /** Đuôi acid béo: chuỗi hạt gợn sóng, tùy chọn gấp khúc (không no) + nối đôi */
-const Tail: React.FC<{ from: V3; len?: number; c: string; kink?: boolean; dir?: V3 }> =
-  ({ from, len = 1.9, c, kink, dir = [1, 0, 0] }) => {
+const Tail: React.FC<{ from: V3; len?: number; c: string; kink?: boolean; dir?: V3; phase?: number }> =
+  ({ from, len = 1.9, c, kink, dir = [1, 0, 0], phase = 0 }) => {
     const n = 9;
     const pts: V3[] = Array.from({ length: n }, (_, i) => {
       const u = i / (n - 1);
@@ -103,7 +103,7 @@ const Tail: React.FC<{ from: V3; len?: number; c: string; kink?: boolean; dir?: 
       return [
         from[0] + dir[0] * u * len - dir[1] * bend * len * 0.55,
         from[1] + dir[1] * u * len + dir[0] * bend * len * 0.55 + Math.sin(i * 1.15) * 0.045 * dir[0],
-        from[2] + Math.cos(i * 0.9) * 0.04,
+        from[2] + Math.sin(i * 0.85 + phase) * 0.085 + dir[2] * u * len * 0.35,
       ] as V3;
     });
     return (
@@ -120,7 +120,7 @@ const Tail: React.FC<{ from: V3; len?: number; c: string; kink?: boolean; dir?: 
 const BetaArrow: React.FC<{ p: V3; len?: number; flip?: boolean; c?: string }> =
   ({ p, len = 2.9, flip, c = '#c47a6a' }) => {
     const geo = useMemo(() => {
-      const w = 0.17, hl = 0.42, hw = 0.3;
+      const w = 0.18, hl = 0.44, hw = 0.31;
       const sh = new THREE.Shape();
       sh.moveTo(-w, -len / 2);
       sh.lineTo(w, -len / 2);
@@ -130,28 +130,27 @@ const BetaArrow: React.FC<{ p: V3; len?: number; flip?: boolean; c?: string }> =
       sh.lineTo(-hw, len / 2 - hl);
       sh.lineTo(-w, len / 2 - hl);
       sh.closePath();
-      return new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 3 });
+      return new THREE.ExtrudeGeometry(sh, { depth: 0.15, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.045, bevelSegments: 3 });
     }, [len]);
     return (
       <mesh position={p} rotation={[0, 0, flip ? Math.PI : 0]} geometry={geo}>
-        <M c={c} r={0.5} />
+        <M c={c} r={0.82} />
       </mesh>
     );
   };
 
-/** Tấm base nitơ lục giác dẹt */
+/** Base nitơ vòng đôi dính nhau (purine): 2 vòng ống + hạt nguyên tử, không tấm phẳng */
 const BasePlate: React.FC<{ p?: V3; r?: number; c: string; rot?: V3 }> =
   ({ p = [0, 0, 0], r = 0.34, c, rot }) => {
-    const geo = useMemo(() => {
-      const sh = new THREE.Shape();
-      ringPts(r, 6, Math.PI / 6).forEach((q, i) => (i === 0 ? sh.moveTo(q[0], q[1]) : sh.lineTo(q[0], q[1])));
-      sh.closePath();
-      return new THREE.ExtrudeGeometry(sh, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 });
-    }, [r]);
+    const ring6 = ringPts(r, 6, Math.PI / 6).map(q => [q[0] - r * 0.35, q[1], 0] as V3);
+    const ring5 = ringPts(r * 0.72, 5, Math.PI / 2).map(q => [q[0] + r * 0.85, q[1] - r * 0.1, 0.02] as V3);
     return (
-      <mesh position={p} rotation={rot} geometry={geo}>
-        <M c={c} r={0.5} />
-      </mesh>
+      <group position={p} rotation={rot}>
+        <Tube pts={ring6} r={r * 0.2} c={c} closed seg={72} />
+        <Tube pts={ring5} r={r * 0.19} c={c} closed seg={60} />
+        {ring6.map((q, i) => <OrgBall key={`a${i}`} p={q} r={r * 0.3} c={i % 3 === 0 ? '#7d94a8' : c} amp={0.05} />)}
+        {ring5.map((q, i) => <OrgBall key={`b${i}`} p={q} r={r * 0.27} c={i % 2 ? '#7d94a8' : c} amp={0.05} />)}
+      </group>
     );
   };
 
@@ -183,7 +182,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       let p = from;
       const steps = 3;
       for (let i = 1; i <= steps; i++) {
-        p = [p[0] + dir[0] * (len / steps), p[1] + dir[1] * (len / steps), p[2] + dir[2] * (len / steps) * 0.5];
+        p = [p[0] + dir[0] * (len / steps), p[1] + dir[1] * (len / steps), p[2] + dir[2] * (len / steps)];
         pts.push(p);
       }
       segs.push(pts);
@@ -192,12 +191,12 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       [-0.62, 0.1, 0.66].forEach((da, k) => {
         if (depth < 3 && k === 1 && seed % 2 === 0) return;
         const a = base + da + Math.sin(seed * 3.1 + k) * 0.14;
-        grow(p, [Math.cos(a), Math.sin(a), Math.sin(seed + k * 2.2) * 0.4], len * 0.72, depth - 1, seed + k + 1);
+        grow(p, [Math.cos(a), Math.sin(a), Math.sin(seed + k * 2.2) * 0.75], len * 0.72, depth - 1, seed + k + 1);
       });
     };
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 + 0.5;
-      grow([0, 0, 0], [Math.cos(a), Math.sin(a), Math.sin(i * 2.4) * 0.35], 0.62, 2, i + 1);
+      grow([0, 0, 0], [Math.cos(a), Math.sin(a), Math.sin(i * 2.4) * 0.7], 0.62, 2, i + 1);
     }
     return { segs, ends };
   }, []);
@@ -268,19 +267,21 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
         <Damp exact {...gw(0, 0.06, -1.1, 0, 2.6, 0.9)}>
           <Part id="starch">
             <Spin speed={0.35}>
-              <Chain pts={starch} r={0.165} tubeR={0.085} c="#d9b45c" tubeC="#c9a24a" seg={220} />
-              <Chain pts={starchBranch} r={0.14} tubeR={0.07} c="#d9b45c" tubeC="#c9a24a" />
+              <Chain pts={starch} r={0.18} tubeR={0.09} c="#cda855" tubeC="#b8933e" seg={220} />
+              <Chain pts={starchBranch} r={0.15} tubeR={0.075} c="#cda855" tubeC="#b8933e" />
             </Spin>
           </Part>
         </Damp>
         <Damp exact {...gw(0, 0.12, 1.1, 0.05, 2.6, 0.9)}>
           <Part id="glycogen">
             <Spin speed={0.22}>
-              <OrgBall r={0.24} c="#a85a2e" amp={0.05} />
-              {glyco.segs.map((pts, i) => (
-                <Chain key={i} pts={pts} r={0.115} tubeR={0.055} c="#d98a4a" tubeC="#c47a3a" seg={36} />
-              ))}
-              {glyco.ends.map((p, i) => <Ball key={`e${i}`} p={p} r={0.14} c="#e8a85c" />)}
+              <group rotation={[0.42, 0, 0.12]}>
+                <OrgBall r={0.2} c="#9c5028" amp={0.06} />
+                {glyco.segs.map((pts, i) => (
+                  <Chain key={i} pts={pts} r={0.105} tubeR={0.052} c={i % 3 ? '#c97e3e' : '#d98a4a'} tubeC="#b56a30" seg={36} />
+                ))}
+                {glyco.ends.map((p, i) => <OrgBall key={`e${i}`} p={p} r={0.125} c="#e0a052" amp={0.06} />)}
+              </group>
             </Spin>
           </Part>
         </Damp>
@@ -290,23 +291,23 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
               const pts: V3[] = Array.from({ length: 11 }, (_, i) => [x, -1.8 + i * 0.36, z]);
               return (
                 <group key={`${x}${z}`}>
-                  <Tube pts={pts} r={0.045} c="#5d7d3e" seg={48} />
+                  <Tube pts={pts} r={0.055} c="#4d6b34" seg={48} />
                   {pts.map((p, i) => (
-                    <OrgBall key={i} p={p} r={0.15} c={i % 2 ? '#7d9b52' : '#6d8f4a'}
-                      s={[1.3, 0.72, 0.62]} rot={[0, 0, i % 2 ? 0.38 : -0.38]} amp={0.02} />
+                    <OrgBall key={i} p={p} r={0.15} c={i % 2 ? '#6d8f4a' : '#5d7d3e'}
+                      s={[0.78, 1.28, 0.66]} rot={[0, 0, i % 2 ? 0.22 : -0.22]} amp={0.05} />
                   ))}
                 </group>
               );
             }))}
             {/* liên kết hydrogen giữa các sợi song song */}
             {[-1.25, -0.15, 0.95].map(y => [-0.18, 0.18].map(x => (
-              <Rod key={`${x}${y}`} a={[x - 0.12, y, 0.36]} b={[x + 0.12, y, 0.36]} r={0.016} c="#dfe9ec" />
+              <Rod key={`${x}${y}`} a={[x - 0.12, y, 0.36]} b={[x + 0.12, y, 0.36]} r={0.022} c="#eef2e4" />
             )))}
           </Part>
         </Damp>
-        <Tag show={t < 0.45} p={[-1.1, -2.3, 0]} tone="amber">Chuỗi xoắn · helix</Tag>
-        <Tag show={t < 0.45} p={[1.1, -2.3, 0]} tone="amber">Phân nhánh nhiều · branched</Tag>
-        <Tag show={t < 0.45} p={[3.3, -2.3, 0]} tone="emerald">Bó sợi thẳng · straight fibres</Tag>
+        <Tag show={t < 0.45} p={[-1.1, -2.3, 0]} tone="amber">Chuỗi xoắn</Tag>
+        <Tag show={t < 0.45} p={[1.1, -2.3, 0]} tone="amber">Phân nhánh</Tag>
+        <Tag show={t < 0.45} p={[3.3, -2.3, 0]} tone="emerald">Bó sợi thẳng</Tag>
       </>
 
       {/* ================= Lipid ================= */}
@@ -317,9 +318,9 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
             <Chain pts={[[0, 0.95, 0], [0, 0, 0], [0, -0.95, 0]]} r={0.21} tubeR={0.09} c="#c46a7d" tubeC="#a85568" />
           </Part>
           <Part id="fatty_acid">
-            <Tail from={[0.32, 0.95, 0]} len={1.85} c="#7d9b6a" />
-            <Tail from={[0.32, 0, 0]} len={1.85} c="#6d8f5a" />
-            <Tail from={[0.32, -0.95, 0]} len={1.8} c="#8fae7d" kink />
+            <Tail from={[0.32, 0.95, 0]} len={1.9} c="#6d8f5a" dir={[1, 0.1, 0.22]} phase={0.4} />
+            <Tail from={[0.32, 0, 0]} len={1.95} c="#5d7d4a" dir={[1, -0.04, -0.3]} phase={2.1} />
+            <Tail from={[0.32, -0.95, 0]} len={1.85} c="#7d9b6a" kink dir={[1, -0.08, 0.18]} phase={4.0} />
             {[0.95, 0, -0.95].map((y, i) => (
               <group key={i}>
                 <Rod a={[0.12, y, 0]} b={[0.32, y, 0]} r={0.05} c="#c9b896" />
@@ -329,28 +330,30 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           </Part>
         </Damp>
         {/* Phospholipid: 1 phân tử lớn + lớp kép màng */}
-        <Damp exact {...gw(1, 0.08, 0.25, 0, 2.6, 0.9)}>
+        <Damp exact {...gw(1, 0.08, 0.05, 0, 2.6, 0.9)}>
           <Part id="phospholipid">
             <group position={[-0.95, 0, 0]}>
-              <OrgBall p={[0, 1.15, 0]} r={0.36} c="#7d6ba8" amp={0.03} />
-              <Ball p={[-0.2, 1.42, 0.18]} r={0.13} c="#b23a2e" />
-              <Ball p={[0.24, 1.4, 0.1]} r={0.13} c="#b23a2e" />
+              <OrgBall p={[0, 1.15, 0]} r={0.37} c="#6d5a9e" amp={0.05} />
+              <OrgBall p={[0, 1.2, 0.3]} r={0.16} c="#c47a3a" amp={0.05} />
+              <Ball p={[-0.22, 1.44, 0.14]} r={0.11} c="#a83a2e" />
+              <Ball p={[0.25, 1.42, 0.08]} r={0.11} c="#a83a2e" />
+              <Ball p={[0.02, 1.52, -0.1]} r={0.1} c="#c25e4a" />
               <Ball p={[0, 0.78, 0]} r={0.17} c="#c46a7d" />
               <Tail from={[-0.14, 0.62, 0]} len={1.85} c="#5d84a8" dir={[-0.16, -1, 0]} />
               <Tail from={[0.16, 0.62, 0]} len={1.85} c="#6d94b8" dir={[0.16, -1, 0]} />
             </group>
             {/* lớp kép: đầu ưa nước quay ra, đuôi kị nước quay vào */}
-            {[0.05, 0.52, 0.99, 1.46].map(x => (
+            {[0.02, 0.46, 0.9, 1.34].map(x => (
               <group key={x}>
-                <Ball p={[x, 0.62, 0]} r={0.19} c="#7d6ba8" />
+                <OrgBall p={[x, 0.62, 0]} r={0.2} c="#6d5a9e" amp={0.05} />
                 <Chain pts={[[x - 0.08, 0.45, 0], [x - 0.1, 0.12, 0.03], [x - 0.06, -0.14, 0]]} r={0.075} tubeR={0.04} c="#5d84a8" seg={32} />
                 <Chain pts={[[x + 0.08, 0.45, 0], [x + 0.1, 0.12, -0.03], [x + 0.06, -0.14, 0]]} r={0.075} tubeR={0.04} c="#6d94b8" seg={32} />
-                <Ball p={[x, -0.78, 0]} r={0.19} c="#7d6ba8" />
+                <OrgBall p={[x, -0.78, 0]} r={0.2} c="#6d5a9e" amp={0.05} />
                 <Chain pts={[[x - 0.08, -0.61, 0], [x - 0.1, -0.3, -0.03], [x - 0.06, -0.04, 0]]} r={0.075} tubeR={0.04} c="#5d84a8" seg={32} />
                 <Chain pts={[[x + 0.08, -0.61, 0], [x + 0.1, -0.3, 0.03], [x + 0.06, -0.04, 0]]} r={0.075} tubeR={0.04} c="#6d94b8" seg={32} />
               </group>
             ))}
-            {[0.28, 0.75, 1.22].map(x => (
+            {[0.24, 0.68, 1.12].map(x => (
               <group key={`w${x}`}>
                 <Ball p={[x, 1.05, 0.15]} r={0.07} c="#7fa8c4" o={0.8} />
                 <Ball p={[x, -1.2, 0.15]} r={0.07} c="#7fa8c4" o={0.8} />
@@ -359,25 +362,28 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           </Part>
         </Damp>
         {/* Steroid 4 vòng dính */}
-        <Damp exact {...gw(1, 0.16, 3.02, 0.15, 2.6, 0.9)}>
+        <Damp exact {...gw(1, 0.16, 2.78, 0.15, 2.6, 0.9)}>
           <Part id="steroid">
-            <group scale={0.62} rotation={[0.1, -0.28, 0.06]}>
+            <group scale={0.52} rotation={[0.3, -0.42, 0.1]}>
               {steroidRings.map((pts, ri) => (
                 <group key={ri}>
-                  <Tube pts={pts} r={0.075} c={ri === 3 ? '#8a6bb8' : '#a88fc4'} closed seg={96} />
-                  {pts.map((p, i) => <Ball key={i} p={p} r={0.105} c="#6d549e" />)}
+                  <Tube pts={pts} r={0.115} c={ri === 3 ? '#7d5aa8' : '#9678b8'} closed seg={96} />
+                  {pts.map((p, i) => <OrgBall key={i} p={p} r={0.14} c="#5d4490" amp={0.05} />)}
                 </group>
               ))}
               <Rod a={[-1.62, 0.28, 0]} b={[-1.92, 0.52, 0]} r={0.05} c="#c9b896" />
               <Ball p={[-2.0, 0.58, 0]} r={0.13} c="#b23a2e" />
               <Ball p={[-2.18, 0.72, 0]} r={0.085} c="#f4f1e8" />
               <Chain pts={[[1.82, 0.42, 0], [2.08, 0.64, 0], [2.34, 0.46, 0]]}
-                r={0.1} tubeR={0.055} c="#8a6bb8" seg={48} />
+                r={0.12} tubeR={0.07} c="#7d5aa8" seg={48} />
+              {/* nhóm methyl chĩa lên mặt vòng cholesterol */}
+              <OrgBall p={[-0.62, 0.52, 0.22]} r={0.13} c="#5d4490" amp={0.05} />
+              <OrgBall p={[0.82, 0.5, 0.22]} r={0.13} c="#5d4490" amp={0.05} />
             </group>
           </Part>
         </Damp>
-        <Tag show={t > 0.5 && t < 1.45} p={[1.15, -1.85, 0]} tone="sky">Lớp kép màng · bilayer</Tag>
-        <Tag show={t > 0.5 && t < 1.45} p={[-2.5, -2.15, 0]} tone="emerald">Đuôi gấp khúc = không no · unsaturated</Tag>
+        <Tag show={t > 0.5 && t < 1.45} p={[1.15, -1.85, 0]} tone="sky">Lớp kép · bilayer</Tag>
+        <Tag show={t > 0.5 && t < 1.45} p={[-2.5, -2.15, 0]} tone="emerald">Gấp khúc = không no</Tag>
       </>
 
       {/* ================= Protein ================= */}
@@ -397,7 +403,9 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
               <Rod a={[0, 0, 0]} b={[0, 0.48, 0]} r={0.04} c="#8a97a3" />
               <Ball p={[0, 0.6, 0]} r={0.11} c="#f4f1e8" />
               <Rod a={[0, 0, 0]} b={[0, -0.5, 0.08]} r={0.05} c="#8a97a3" />
-              <OrgBall p={[0, -0.72, 0.12]} r={0.24} c="#3d8a94" s={[1.15, 0.85, 0.9]} amp={0.06} />
+              <OrgBall p={[-0.14, -0.68, 0.12]} r={0.17} c="#357d88" amp={0.06} />
+              <OrgBall p={[0.14, -0.86, 0.2]} r={0.2} c="#3d8a94" s={[1.1, 0.9, 0.9]} amp={0.07} />
+              <Ball p={[0.34, -0.72, 0.3]} r={0.09} c="#d9a83c" />
             </group>
           </Part>
           <group position={[0, -1.15, 0]}>
@@ -418,10 +426,13 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
         <Damp exact {...gw(2, 0.05, -1.55, 0, 2.6, 0.9)}>
           <Part id="secondary">
             <Spin speed={0.4}>
-              <Tube pts={helix} r={0.155} c="#c46a7d" seg={220} />
+              <Tube pts={helix} r={0.14} c="#b85a6e" seg={220} />
+              {helix.filter((_, i) => i % 4 === 0).map((p, i) => (
+                <OrgBall key={`res${i}`} p={p} r={0.165} c={i % 2 ? '#c97a8a' : '#a84e62'} amp={0.06} />
+              ))}
               {Array.from({ length: 7 }).map((_, i) => {
                 const a = helix[i * 8], b = helix[i * 8 + 7];
-                return <Rod key={i} a={[a[0] * 0.55, a[1], a[2] * 0.55]} b={[b[0] * 0.55, b[1], b[2] * 0.55]} r={0.018} c="#dfe9ec" />;
+                return <Rod key={i} a={[a[0] * 0.5, a[1], a[2] * 0.5]} b={[b[0] * 0.5, b[1], b[2] * 0.5]} r={0.026} c="#f0e6da" />;
               })}
             </Spin>
           </Part>
@@ -429,18 +440,23 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
         <Damp exact {...gw(2, 0.1, -0.05, 0, 2.6, 0.9)}>
           <Part id="secondary">
             {[-0.54, -0.18, 0.18, 0.54].map((x, k) => (
-              <BetaArrow key={k} p={[x, 0, k % 2 ? 0.1 : -0.04]} len={3.1} flip={k % 2 === 1}
-                c={k % 2 ? '#b85f4e' : '#c47a6a'} />
+              <group key={k} rotation={[k % 2 ? 0.1 : -0.1, k % 2 ? -0.16 : 0.16, 0]}>
+                <BetaArrow p={[x, 0, k % 2 ? 0.12 : -0.06]} len={3.1} flip={k % 2 === 1}
+                  c={k % 2 ? '#a85444' : '#b86a58'} />
+              </group>
             ))}
             {[-0.36, 0, 0.36].map(x => [-1.05, -0.35, 0.35, 1.05].map(y => (
-              <Rod key={`${x}${y}`} a={[x - 0.09, y, 0.12]} b={[x + 0.09, y, 0.12]} r={0.016} c="#dfe9ec" />
+              <Rod key={`${x}${y}`} a={[x - 0.1, y, 0.2]} b={[x + 0.1, y, 0.2]} r={0.024} c="#f0e6da" />
             )))}
           </Part>
         </Damp>
-        <Damp exact {...gw(2, 0.15, 1.65, 0, 2.6, 0.9)}>
+        <Damp exact {...gw(2, 0.15, 1.45, 0, 2.6, 0.9)}>
           <Part id="tertiary">
             <Spin speed={0.3}>
-              <Tube pts={fold} r={0.16} c="#b85a74" seg={160} />
+              <Tube pts={fold} r={0.145} c="#a84e66" seg={160} />
+              {fold.map((p, i) => (
+                <OrgBall key={`fold${i}`} p={p} r={0.17} c={i % 2 ? '#c46a7d' : '#9c4660'} amp={0.06} />
+              ))}
               <Tube pts={Array.from({ length: 26 }, (_, i) => {
                 const t = i * 0.55;
                 return [0.52 + Math.cos(t) * 0.16, -0.75 + i * 0.045, 0.35 + Math.sin(t) * 0.16] as V3;
@@ -451,23 +467,28 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
             </Spin>
           </Part>
         </Damp>
-        <Damp exact {...gw(2, 0.2, 3.4, 0, 2.6, 0.9)}>
+        <Damp exact {...gw(2, 0.2, 3.02, 0, 2.6, 0.9)}>
           <Part id="quaternary">
             <Spin speed={0.28}>
-              {([[-0.42, 0.48, 0.1], [0.44, 0.5, -0.12], [-0.44, -0.5, -0.1], [0.42, -0.48, 0.14]] as V3[]).map((p, i) => (
+             <group scale={0.86}>
+              {([[-0.5, 0.55, 0.1], [0.52, 0.57, -0.12], [-0.52, -0.57, -0.1], [0.5, -0.55, 0.14]] as V3[]).map((p, i) => (
                 <group key={i} position={p}>
-                  <group scale={0.54} rotation={[0, i * 1.7, i * 0.6]}>
-                    <Tube pts={fold} r={0.3} c={i % 2 ? '#7d84a8' : '#b85a5a'} seg={110} />
+                  <group scale={0.8} rotation={[0.2, i * 1.7, i * 0.6]}>
+                    <Tube pts={fold} r={0.21} c={i % 2 ? '#6d7496' : '#a84e4e'} seg={130} />
+                    {fold.filter((_, k) => k % 2 === 0).map((q, k) => (
+                      <OrgBall key={k} p={q} r={0.24} c={i % 2 ? '#7d84a8' : '#b85a5a'} amp={0.06} />
+                    ))}
                   </group>
-                  <Cyl p={[0.1, 0.0, 0.4]} rt={0.13} h={0.05} c="#8c2b23" rot={[Math.PI / 2, 0, 0]} />
-                  <Ball p={[0.1, 0.0, 0.44]} r={0.05} c="#d98a4a" s={[1, 1, 0.5]} />
+                  <Cyl p={[0.08, 0.0, 0.42]} rt={0.11} h={0.045} c="#7d241c" rot={[Math.PI / 2, 0, 0]} />
+                  <Ball p={[0.08, 0.0, 0.46]} r={0.045} c="#c97a3a" s={[1, 1, 0.5]} />
                 </group>
               ))}
+             </group>
             </Spin>
           </Part>
         </Damp>
-        <Tag show={t > 1.5 && t < 2.45} p={[-1.55, -2.15, 0]} tone="rose">Xoắn α · α-helix</Tag>
-        <Tag show={t > 1.5 && t < 2.45} p={[-0.05, -2.15, 0]} tone="rose">Phiến β · β-sheet</Tag>
+        <Tag show={t > 1.5 && t < 2.45} p={[-1.55, -2.15, 0]} tone="rose">Xoắn α</Tag>
+        <Tag show={t > 1.5 && t < 2.45} p={[-0.05, -2.15, 0]} tone="rose">Phiến β</Tag>
       </>
 
       {/* ================= Nucleic acid ================= */}
@@ -486,7 +507,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
               ))}
             </group>
             <Rod a={[0.3, -0.25, 0]} b={[0.62, -0.62, 0]} r={0.06} c="#8a97a3" />
-            <BasePlate p={[0.78, -1.05, -0.05]} r={0.42} c="#b23a2e" rot={[0.15, -0.2, 0.3]} />
+            <BasePlate p={[0.72, -1.02, -0.05]} r={0.4} c="#a83a2e" rot={[0.15, -0.2, 0.3]} />
           </Part>
         </Damp>
         <Damp exact {...gw(3, 0.08, -0.45, 0, 2.6, 0.9)}>
@@ -496,8 +517,8 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
               <Tube pts={dna.map(d => d.c)} r={0.085} c="#7fa8c4" seg={180} />
               {dna.map((d, i) => (
                 <group key={i}>
-                  <Ball p={d.a} r={0.13} c={i % 2 ? '#c47a3a' : '#e8e2d2'} />
-                  <Ball p={d.c} r={0.13} c={i % 2 ? '#e8e2d2' : '#c47a3a'} />
+                  <OrgBall p={d.a} r={i % 2 ? 0.15 : 0.125} c={i % 2 ? '#b56a30' : '#ddd2ba'} amp={0.05} />
+                  <OrgBall p={d.c} r={i % 2 ? 0.125 : 0.15} c={i % 2 ? '#ddd2ba' : '#b56a30'} amp={0.05} />
                 </group>
               ))}
             </Part>
@@ -510,15 +531,15 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
               const mid: V3 = [0, d.y, 0];
               return (
                 <Part key={i} id={pair}>
-                  <Rod a={d.a} b={[mid[0] - dir[0] / dl * 0.09, d.y, mid[2] - dir[2] / dl * 0.09]} r={0.075} c={BASE_COL[d.b]} />
-                  <Rod a={[mid[0] + dir[0] / dl * 0.09, d.y, mid[2] + dir[2] / dl * 0.09]} b={d.c} r={0.075} c={BASE_COL[comp[d.b]]} />
+                  <Rod a={d.a} b={[mid[0] - dir[0] / dl * 0.13, d.y, mid[2] - dir[2] / dl * 0.13]} r={0.075} c={BASE_COL[d.b]} />
+                  <Rod a={[mid[0] + dir[0] / dl * 0.13, d.y, mid[2] + dir[2] / dl * 0.13]} b={d.c} r={0.075} c={BASE_COL[comp[d.b]]} />
                   {Array.from({ length: nH }).map((_, k) => {
-                    const off = (k - (nH - 1) / 2) * 0.11;
+                    const off = (k - (nH - 1) / 2) * 0.14;
                     return (
                       <Rod key={k}
-                        a={[mid[0] - dir[0] / dl * 0.09 + perp[0] * off, d.y + off * 0.4, mid[2] - dir[2] / dl * 0.09 + perp[2] * off]}
-                        b={[mid[0] + dir[0] / dl * 0.09 + perp[0] * off, d.y + off * 0.4, mid[2] + dir[2] / dl * 0.09 + perp[2] * off]}
-                        r={0.02} c="#f4f1e8" />
+                        a={[mid[0] - dir[0] / dl * 0.13 + perp[0] * off, d.y + off * 0.4, mid[2] - dir[2] / dl * 0.13 + perp[2] * off]}
+                        b={[mid[0] + dir[0] / dl * 0.13 + perp[0] * off, d.y + off * 0.4, mid[2] + dir[2] / dl * 0.13 + perp[2] * off]}
+                        r={0.03} c="#f7f2e2" />
                     );
                   })}
                 </Part>
@@ -532,13 +553,14 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
               <Tube pts={rna} r={0.08} c="#8a6bb8" seg={200} />
               {rna.map((p, i) => (
                 <group key={i}>
-                  <Ball p={p} r={0.125} c={i % 2 ? '#a88fc4' : '#c47a3a'} />
+                  <OrgBall p={p} r={i % 2 ? 0.13 : 0.145} c={i % 2 ? '#9678b8' : '#b56a30'} amp={0.05} />
                   {i < 11 && (
                     <group>
-                      <Rod a={p} b={[p[0] + 0.36, p[1], p[2] + 0.05]} r={0.05}
-                        c={['#b23a2e', '#7d6ba8', '#5d8a4a', '#d9a83c'][i % 4]} />
-                      <Ball p={[p[0] + 0.44, p[1], p[2] + 0.06]} r={0.1}
-                        c={['#b23a2e', '#7d6ba8', '#5d8a4a', '#d9a83c'][i % 4]} s={[1.25, 0.8, 0.55]} />
+                      <Rod a={p} b={[p[0] + 0.34, p[1] + (i % 2 ? 0.07 : -0.07), p[2] + 0.08]} r={0.045}
+                        c={['#a83a2e', '#6d5a9e', '#4d7d3e', '#c9973f'][i % 4]} />
+                      <OrgBall p={[p[0] + 0.46, p[1] + (i % 2 ? 0.1 : -0.1), p[2] + 0.1]} r={0.13}
+                        c={['#a83a2e', '#6d5a9e', '#4d7d3e', '#c9973f'][i % 4]}
+                        s={[1.35, 0.82, 0.5]} rot={[0.2, 0.3, i % 2 ? 0.35 : -0.35]} amp={0.04} />
                     </group>
                   )}
                 </group>
@@ -559,15 +581,15 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
 
       <Label id="glycerol" p={kfV3(t, [[-5.45, 0.69, 0], [-3.9, 1.95, 0], [-5.45, 3.21, 0], [-5.97, 3.62, 0]])} anchor={kfV3(t, [[-4.38, 0.48, 0], [-3.5, 1.2, 0], [-4.38, 1.92, 0], [-4.67, 2.14, 0]])} />
       <Label id="fatty_acid" p={kfV3(t, [[-3.7, -2.96, 0.3], [-2.15, -1.7, 0.3], [-3.7, -0.44, 0.3], [-4.22, -0.03, 0.3]])} anchor={kfV3(t, [[-2.98, -1.56, 0.1], [-2.1, -0.85, 0.1], [-2.98, -0.13, 0.1], [-3.27, 0.09, 0.1]])} />
-      <Label id="phospholipid" p={kfV3(t, [[-1.65, 1.19, 0], [-0.1, 2.45, 0], [-1.65, 3.71, 0], [-2.17, 4.12, 0]])} anchor={kfV3(t, [[-1.58, 0.89, 0], [-0.7, 1.6, 0], [-1.58, 2.32, 0], [-1.87, 2.54, 0]])} />
-      <Label id="steroid" p={kfV3(t, [[4.57, 0.34, 0], [3.02, 1.6, 0], [4.57, 2.87, 0], [5.09, 3.27, 0]])} anchor={kfV3(t, [[3.9, 0.03, 0], [3.02, 0.75, 0], [3.9, 1.47, 0], [4.19, 1.69, 0]])} />
+      <Label id="phospholipid" p={kfV3(t, [[-1.85, 1.19, 0], [-0.3, 2.45, 0], [-1.85, 3.71, 0], [-2.37, 4.12, 0]])} anchor={kfV3(t, [[-1.78, 0.89, 0], [-0.9, 1.6, 0], [-1.78, 2.32, 0], [-2.07, 2.54, 0]])} />
+      <Label id="steroid" p={kfV3(t, [[4.33, 0.34, 0], [2.78, 1.6, 0], [4.33, 2.87, 0], [4.85, 3.27, 0]])} anchor={kfV3(t, [[3.66, 0.03, 0], [2.78, 0.68, 0], [3.66, 1.4, 0], [3.95, 1.62, 0]])} />
 
       <Label id="amino_acid" p={kfV3(t, [[-5.42, 0.98, 0], [-4.9, 1.39, 0], [-3.35, 2.65, 0], [-4.9, 3.92, 0]])} anchor={kfV3(t, [[-4.52, 0.91, 0], [-4.23, 1.14, 0], [-3.35, 1.85, 0], [-4.23, 2.57, 0]])} />
       <Label id="primary" p={kfV3(t, [[-5.42, -3.72, 0], [-4.9, -3.31, 0], [-3.35, -2.05, 0], [-4.9, -0.78, 0]])} anchor={kfV3(t, [[-4.52, -2.29, 0], [-4.23, -2.07, 0], [-3.35, -1.35, 0], [-4.23, -0.64, 0]])} />
       <Label id="peptide" p={kfV3(t, [[-4.32, -2.52, 0.4], [-3.8, -2.11, 0.4], [-2.25, -0.85, 0.4], [-3.8, 0.41, 0.4]])} anchor={kfV3(t, [[-3.92, -2.04, 0.1], [-3.63, -1.82, 0.1], [-2.75, -1.1, 0.1], [-3.63, -0.39, 0.1]])} onlySelected />
       <Label id="secondary" p={kfV3(t, [[-2.87, 0.93, 0], [-2.35, 1.34, 0], [-0.8, 2.6, 0], [-2.35, 3.87, 0]])} anchor={kfV3(t, [[-2.07, 0.86, 0], [-1.78, 1.08, 0], [-0.9, 1.8, 0], [-1.78, 2.52, 0]])} />
-      <Label id="tertiary" p={kfV3(t, [[3.72, 0.68, 0], [3.2, 1.09, 0], [1.65, 2.35, 0], [3.2, 3.62, 0]])} anchor={kfV3(t, [[2.82, 0.21, 0], [2.53, 0.43, 0], [1.65, 1.15, 0], [2.53, 1.86, 0]])} />
-      <Label id="quaternary" p={kfV3(t, [[5.47, 0.48, 0], [4.95, 0.89, 0], [3.4, 2.15, 0], [4.95, 3.42, 0]])} anchor={kfV3(t, [[4.57, 0.16, 0], [4.28, 0.39, 0], [3.4, 1.1, 0], [4.28, 1.82, 0]])} />
+      <Label id="tertiary" p={kfV3(t, [[3.52, 0.68, 0], [3.0, 1.09, 0], [1.45, 2.35, 0], [3.0, 3.62, 0]])} anchor={kfV3(t, [[2.62, 0.21, 0], [2.33, 0.43, 0], [1.45, 1.15, 0], [2.33, 1.86, 0]])} />
+      <Label id="quaternary" p={kfV3(t, [[5.09, 0.48, 0], [4.57, 0.89, 0], [3.02, 2.15, 0], [4.57, 3.42, 0]])} anchor={kfV3(t, [[4.19, 0.16, 0], [3.9, 0.39, 0], [3.02, 1.05, 0], [3.9, 1.77, 0]])} />
 
       <Label id="nucleotide" p={kfV3(t, [[-5.84, 0.53, 0], [-5.32, 0.93, 0], [-4.8, 1.34, 0], [-3.25, 2.6, 0]])} anchor={kfV3(t, [[-4.71, 0.68, 0], [-4.42, 0.91, 0], [-4.13, 1.14, 0], [-3.25, 1.85, 0]])} />
       <Label id="backbone" p={kfV3(t, [[-3.04, 0.68, 0], [-2.52, 1.08, 0], [-2, 1.49, 0], [-0.45, 2.75, 0]])} anchor={kfV3(t, [[-1.91, 0.88, 0], [-1.62, 1.11, 0], [-1.33, 1.33, 0], [-0.45, 2.05, 0]])} />

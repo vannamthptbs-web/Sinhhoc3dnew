@@ -104,37 +104,44 @@ const RoundedCellShell: React.FC<{ s: V3; c: string; o: number; cut?: number }> 
   );
 };
 
-/** Ti thể hạt đậu: màng ngoài bán trong, mào là phiến gấp xếp lớp bên trong */
+/** Ti thể hạt đậu cắt mở: màng ngoài bán trong, mào là phiến gấp chữ U nối màng trong */
 const Mito: React.FC<{ rot?: number }> = ({ rot = 0 }) => (
-  <group rotation={[0.2, rot, 0.35]}>
-    <Ball r={0.34} c="#b84a18" o={0.8} s={[1.6, 0.78, 0.78]} seg={48} />
-    <Ball r={0.34} c="#f5a65b" o={0.22} s={[1.7, 0.86, 0.86]} seg={40} />
-    {[-0.36, -0.18, 0, 0.18, 0.36].map((x, i) => (
-      <mesh key={i} position={[x, (i % 2 ? 1 : -1) * 0.045, 0]} scale={[0.16, 0.62, 0.52]} rotation={[0, 0, (i % 2 ? 1 : -1) * 0.22]}>
-        <sphereGeometry args={[0.34, 36, 24]} />
-        <M c={i % 2 ? '#e87a3c' : '#f09a52'} o={0.96} r={0.55} />
-      </mesh>
+  <group rotation={[0.15, rot, 0.3]} scale={1.28}>
+    <Ball r={0.34} c="#a8431a" o={0.5} s={[1.62, 0.8, 0.8]} seg={48} />
+    <Ball r={0.32} c="#e8a06a" o={0.85} s={[1.5, 0.68, 0.66]} seg={44} />
+    {[-0.34, -0.12, 0.1, 0.32].map((x, i) => (
+      <Tube
+        key={i}
+        pts={[[x - 0.07, 0.2, 0.12], [x - 0.07, -0.08, 0.18], [x, -0.2, 0.14], [x + 0.07, -0.08, 0.18], [x + 0.07, 0.2, 0.12]]}
+        r={0.045}
+        c={i % 2 ? '#c95a24' : '#d97a3a'}
+        seg={60}
+      />
     ))}
-    <Tube pts={[[-0.45, 0.12, 0.14], [-0.1, -0.16, 0.2], [0.3, 0.1, 0.12], [0.48, -0.08, 0.05]]} r={0.022} c="#f9d489" seg={60} />
+    <Tube pts={[[-0.45, 0.1, 0.16], [-0.1, -0.14, 0.22], [0.3, 0.08, 0.14], [0.48, -0.06, 0.06]]} r={0.022} c="#f9d489" seg={60} />
+    {([[-0.28, 0.12, 0.2], [0.02, -0.16, 0.2], [0.3, 0.14, 0.18]] as V3[]).map((q, i) => (
+      <Ball key={i} p={q} r={0.04} c="#f3e2c8" seg={14} />
+    ))}
   </group>
 );
 
-/** Lục lạp thấu kính xanh, grana xếp chồng thấy rõ ở mặt trước */
+/** Lục lạp thấu kính xanh cắt mở: grana là chồng túi thylakoid dẹp bo tròn, nối bằng lamella */
 const ChloroplastBody: React.FC = () => (
-  <group>
-    <Ball r={0.42} c="#3d7a2e" o={0.92} s={[1.35, 0.62, 0.72]} seg={48} />
-    <Ball r={0.42} c="#7cc45e" o={0.35} s={[1.42, 0.68, 0.78]} seg={40} />
+  <group scale={1.12}>
+    <Ball r={0.42} c="#356e28" o={0.55} s={[1.38, 0.64, 0.74]} seg={48} />
+    <Ball r={0.4} c="#8fce6e" o={0.5} s={[1.3, 0.56, 0.66]} seg={44} />
     {[-0.38, -0.14, 0.1, 0.34].map((x, gi) => (
-      <group key={gi} position={[x, (gi - 1) * 0.05, 0.24]}>
+      <group key={gi} position={[x, (gi - 1.5) * 0.04, 0.22]}>
         {[0, 1, 2, 3, 4, 5].map(k => (
-          <mesh key={k} position={[0, k * 0.034 - 0.085, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.1, 0.1, 0.024, 28]} />
-            <M c={k % 2 ? '#2f7a24' : '#3c8f2e'} r={0.55} />
+          <mesh key={k} position={[0, k * 0.036 - 0.09, 0]} scale={[1, 0.24, 0.82]}>
+            <sphereGeometry args={[0.105, 28, 20]} />
+            <M c={k % 2 ? '#2f7a24' : '#459636'} r={0.55} />
           </mesh>
         ))}
       </group>
     ))}
-    <Tube pts={[[-0.45, 0.1, 0.18], [-0.1, -0.12, 0.26], [0.3, 0.08, 0.2], [0.48, -0.05, 0.12]]} r={0.02} c="#a8d88a" seg={60} />
+    <Tube pts={[[-0.38, 0.02, 0.24], [-0.14, -0.04, 0.26], [0.1, 0.0, 0.24], [0.34, 0.04, 0.22]]} r={0.018} c="#6db84e" seg={60} />
+    <Tube pts={[[-0.45, 0.1, 0.16], [-0.1, -0.12, 0.24], [0.3, 0.08, 0.18], [0.48, -0.05, 0.1]]} r={0.02} c="#c8e8a8" seg={60} />
   </group>
 );
 
@@ -189,10 +196,10 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
   }, []);
   const fibres = useMemo(() => {
     const rnd = seeded(112233);
-    return Array.from({ length: 22 }, () => {
+    return Array.from({ length: 14 }, () => {
       const a = new THREE.Vector3().randomDirection().multiplyScalar(2.55);
       const b = new THREE.Vector3().randomDirection().multiplyScalar(2.55);
-      const mid = a.clone().add(b).multiplyScalar(0.32);
+      const mid = a.clone().add(b).multiplyScalar(0.32); mid.x += (rnd() - 0.5) * 0.9; mid.y += (rnd() - 0.5) * 0.9; mid.z = Math.abs(mid.z) * 0.6 + 0.25;
       return [[a.x, a.y * 0.85, a.z * 0.7], [mid.x, mid.y, mid.z], [b.x, b.y * 0.85, b.z * 0.7]] as V3[];
     });
   }, []);
@@ -215,18 +222,42 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       <Part id="membrane">
         <Damp exact s={kf(t, [1, 0.94]) * (1 - ss(0.55, 0.97))} to={[-1.1 * ss(0.55, 0.97), 0, 0]}>
           <group ref={membraneRef}>
-            <SoftShell r={3.0} c="#c97b8e" o={0.5} s={[1.02, 0.9, 0.98]} />
-            <SoftShell r={2.92} c="#e8bfa8" o={0.26} s={[1.02, 0.9, 0.98]} cut={1.45} />
+            <SoftShell r={3.05} c="#d99aab" o={0.26} s={[1.04, 0.92, 0.72]} cut={1.5} />
+            <SoftShell r={2.96} c="#f0d4bc" o={0.12} s={[1.04, 0.92, 0.72]} cut={1.7} />
+            {/* Vành cắt mở phía trước: mép màng kép + protein màng nhô ra */}
+            <Tube
+              pts={Array.from({ length: 40 }, (_, i) => {
+                const a = (i / 40) * Math.PI * 2;
+                return [Math.cos(a) * 2.62, Math.sin(a) * 2.3, 1.28 + Math.sin(a * 3) * 0.07] as V3;
+              })}
+              r={0.075} c="#c97b8e" o={0.9} closed seg={160}
+            />
+            {Array.from({ length: 18 }).map((_, i) => {
+              const a = (i / 18) * Math.PI * 2 + 0.17;
+              return <Ball key={i} p={[Math.cos(a) * 2.62, Math.sin(a) * 2.3, 1.34]} r={0.09} c={i % 3 ? '#a86a9e' : '#7a9ec4'} seg={18} />;
+            })}
           </group>
         </Damp>
         <Damp exact s={kf(t, [0.55, 1])}>
-          <RoundedCellShell s={[3.38, 2.18, 1.85]} c="#a8d88a" o={0.2} />
+          <RoundedCellShell s={[3.38, 2.18, 1.55]} c="#a8d88a" o={0.16} />
         </Damp>
       </Part>
       <Part id="wall">
         <Damp exact s={kf(t, [0.55, 1])}>
-          <RoundedCellShell s={[3.58, 2.38, 2.02]} c="#6d9a4e" o={0.42} />
-          <RoundedCellShell s={[3.66, 2.46, 2.1]} c="#9ccb6e" o={0.16} cut={1.35} />
+          <RoundedCellShell s={[3.58, 2.38, 1.7]} c="#6d9a4e" o={0.36} />
+          <RoundedCellShell s={[3.66, 2.46, 1.78]} c="#9ccb6e" o={0.14} cut={1.35} />
+          {/* Sợi cellulose chạy dọc thành, vành cắt mở phía trước */}
+          {[-2.9, -1.9, -0.9, 0.1, 1.1, 2.1, 3.0].map((x, i) => (
+            <Tube key={i} pts={[[x, -2.25, 1.15], [x + 0.14, -0.7, 1.42], [x - 0.1, 0.8, 1.42], [x + 0.08, 2.25, 1.12]]} r={0.028} c="#557f3a" o={0.55} seg={70} />
+          ))}
+          <Tube
+            pts={Array.from({ length: 44 }, (_, i) => {
+              const a = (i / 44) * Math.PI * 2;
+              const cx = Math.cos(a), cy = Math.sin(a);
+              return [Math.sign(cx) * Math.pow(Math.abs(cx), 0.62) * 3.42, Math.sign(cy) * Math.pow(Math.abs(cy), 0.62) * 2.28, 1.32] as V3;
+            })}
+            r={0.08} c="#5d8a42" o={0.85} closed seg={180}
+          />
         </Damp>
       </Part>
 
@@ -235,21 +266,27 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
         <Drift amp={0.03} phase={1}>
           <Part id="nucleus">
             <group scale={[kf(t, [1, 0.82]), kf(t, [1, 0.95]), kf(t, [1, 0.9])]}>
-              <SoftShell r={0.95} c="#9a7a8e" o={0.66} cut={1.5} gon={0.006} />
-              <Ball r={0.88} c="#c4a3a8" o={0.32} seg={48} />
+              <SoftShell r={0.98} c="#b08aa0" o={0.34} cut={1.65} gon={0.006} />
+              <Ball r={0.9} c="#d8bcc0" o={0.3} seg={48} />
               {pores.map(({ p, q }, i) => (
                 <mesh key={i} position={p} quaternion={q}>
-                  <torusGeometry args={[0.062, 0.024, 12, 24]} />
+                  <torusGeometry args={[0.078, 0.032, 12, 24]} />
                   <M c="#e6d9f7" r={0.45} />
                 </mesh>
               ))}
-              <Tube pts={[[-0.45, 0.25, 0.1], [-0.1, -0.35, 0.3], [0.35, 0.12, 0], [0.12, 0.5, 0.25], [-0.35, 0.45, -0.1], [0.4, -0.4, 0.15]]} r={0.032} c="#8a6fc9" seg={120} />
+              <Tube pts={[[-0.45, 0.25, 0.1], [-0.1, -0.35, 0.3], [0.35, 0.12, 0], [0.12, 0.5, 0.25], [-0.35, 0.45, -0.1], [0.4, -0.4, 0.15]]} r={0.045} c="#7a5fb8" seg={120} />
+              <Tube pts={[[0.5, 0.4, 0.05], [0.05, 0.05, 0.38], [-0.5, -0.3, 0.15], [-0.05, -0.55, 0.3], [0.45, -0.35, 0.1]]} r={0.036} c="#9a7fd4" seg={110} />
+              {/* Vành màng kép ở mặt cắt */}
+              <mesh position={[0, 0, 0.62]} rotation={[0.12, 0.2, 0]}>
+                <torusGeometry args={[0.74, 0.055, 16, 56]} />
+                <M c="#9a6a86" r={0.5} />
+              </mesh>
             </group>
           </Part>
           <Part id="nucleolus">
-            <Ball p={[0.18, -0.02, 0.28]} r={0.33} c="#a34a52" o={0.97} seg={44} />
-            {([[0.05, 0.18, 0.5], [0.34, 0.12, 0.48], [0.2, -0.22, 0.5]] as V3[]).map((p, i) => (
-              <Ball key={i} p={p} r={0.1} c="#d47e9a" seg={20} />
+            <Ball p={[0.18, -0.02, 0.3]} r={0.37} c="#9e4048" o={0.97} seg={48} />
+            {([[0.0, 0.22, 0.55], [0.38, 0.16, 0.52], [0.22, -0.26, 0.55], [-0.08, -0.14, 0.58], [0.42, -0.1, 0.5], [0.14, 0.34, 0.48]] as V3[]).map((p, i) => (
+              <Ball key={i} p={p} r={0.1} c={i % 2 ? '#c46a7e' : '#d47e9a'} seg={20} />
             ))}
           </Part>
           <Part id="rer">
@@ -258,18 +295,18 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
               const R = 1.18 + k * 0.19;
               const sacs = Array.from({ length: 7 }, (_, i) => {
                 const a = Math.PI * 0.62 + (i / 6) * Math.PI * 1.3;
-                return { a, p: [Math.cos(a) * R, Math.sin(a) * R * 0.92, 0.22 + Math.sin(i * 1.3 + k * 2) * 0.14] as V3 };
+                return { a, p: [Math.cos(a) * R, Math.sin(a) * R * 0.92, 0.48 + Math.sin(i * 1.3 + k * 2) * 0.12] as V3 };
               });
               return (
                 <group key={k}>
                   {sacs.map(({ a, p }, i) => (
                     <group key={i} position={p} rotation={[0.15, 0, a + Math.PI / 2]}>
-                      <mesh scale={[1, 0.16, 0.42]}>
-                        <sphereGeometry args={[0.34, 36, 24]} />
-                        <M c={k % 2 ? '#d98a9e' : '#c97b8e'} o={0.96} r={0.55} />
+                      <mesh scale={[1.3, 0.22, 0.52]}>
+                        <sphereGeometry args={[0.36, 36, 24]} />
+                        <M c={k % 2 ? '#e0a0b2' : '#d48aa0'} o={0.96} r={0.55} />
                       </mesh>
-                      {[-0.2, -0.05, 0.1, 0.24].map((dx, j) => (
-                        <Ball key={j} p={[dx, 0.075, 0.1 - (j % 2) * 0.16]} r={0.034} c="#f7e8f2" seg={10} />
+                      {[-0.34, -0.22, -0.1, 0.02, 0.14, 0.26, 0.36].map((dx, j) => (
+                        <Ball key={j} p={[dx, 0.09, 0.13 - (j % 3) * 0.12]} r={0.042} c="#f7e8f2" seg={12} />
                       ))}
                     </group>
                   ))}
@@ -281,18 +318,23 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
         </Drift>
       </Damp>
 
-      {/* Lưới nội chất trơn */}
+      {/* Lưới nội chất trơn: mạng ống cuộn vòng, không ribosome */}
       <Part id="ser">
         <Damp exact to={kfV3(t, [[0, 0, 0], [0.35, -0.2, -0.15]])}>
         <Drift amp={0.04} phase={3}>
           {[0, 1, 2].map(k => (
             <Tube
               key={k}
-              pts={Array.from({ length: 16 }, (_, i) => [0.95 + i * 0.085, -1.05 + Math.sin(i * 1.25 + k * 2) * 0.2 - k * 0.24, 0.65 + Math.cos(i * 0.8 + k) * 0.22] as V3)}
-              r={0.062}
-              c="#5fc4d4"
-              o={0.92}
-              seg={120}
+              pts={Array.from({ length: 22 }, (_, i) => {
+                const a = (i / 22) * Math.PI * 2;
+                const rr = 0.42 + Math.sin(a * 3 + k * 2) * 0.13;
+                return [1.55 + k * 0.34 + Math.cos(a) * rr, -1.25 - k * 0.16 + Math.sin(a) * rr * 0.62, 0.62 + Math.cos(a * 2 + k) * 0.14] as V3;
+              })}
+              r={0.052}
+              c="#5d9a94"
+              o={0.9}
+              closed
+              seg={130}
             />
           ))}
         </Drift>
@@ -303,10 +345,10 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       <Damp exact to={kfV3(t, [[1.85, 0.7, 0.6], [-2.5, 1.62, -0.25]])} rot={[0.25, 0.35, 0.15]}>
         <Drift amp={0.035} phase={5}>
           <Part id="golgi">
-            {[0, 1, 2, 3, 4].map(i => (
-              <mesh key={i} position={[(i - 2) * 0.06, i * 0.14 - 0.28, 0]} scale={[1 - i * 0.06, 0.15, 0.62 - i * 0.035]} rotation={[0, 0, (i - 2) * 0.05]}>
-                <sphereGeometry args={[0.6, 44, 30]} />
-                <M c={i % 2 ? '#e8a13c' : '#d98a1f'} o={0.97} r={0.5} />
+            {[0, 1, 2, 3, 4, 5].map(i => (
+              <mesh key={i} position={[Math.sin((i - 2.5) * 0.35) * 0.16, i * 0.16 - 0.4, 0]} scale={[1.05 - i * 0.05, 0.26, 0.62 - i * 0.03]} rotation={[0, 0, (i - 2.5) * 0.13]}>
+                <sphereGeometry args={[0.62, 48, 32]} />
+                <M c={['#c97a1e', '#d98a1f', '#e09a34', '#e8a84a', '#eebd6a', '#f2d08a'][i]} o={0.97} r={0.5} />
               </mesh>
             ))}
             {([[0.72, 0.38, 0.22, 0.09], [0.82, 0.05, 0.3, 0.07], [0.78, -0.22, -0.12, 0.075], [0.6, -0.45, 0.18, 0.06], [-0.7, 0.28, 0.15, 0.07], [-0.78, -0.05, 0.28, 0.06], [-0.62, -0.38, -0.1, 0.055]] as number[][]).map(([x, y, z, r], i) => (
@@ -358,7 +400,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           const rim: V3 = inside
             ? [0.45 + (p[0] - 0.45) * 1.6, p[1] * 1.55, p[2]]
             : p;
-          return <Ball key={i} p={kfV3(t, [p, rim])} r={0.042} c="#d8c8e8" seg={12} />;
+          return <Ball key={i} p={kfV3(t, [p, rim])} r={0.052} c="#cbb8e0" seg={14} />;
         })}
       </Part>
 
@@ -387,15 +429,25 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
 
       <Part id="cytoskeleton">
         {fibres.map((pts, i) => (
-          <Tube key={i} pts={pts} r={0.011} c="#7fa8bc" o={0.6} seg={60} />
+          <Tube key={i} pts={pts} r={0.014} c="#7fa8bc" o={0.45} seg={60} />
         ))}
       </Part>
 
       {/* Thực vật: không bào trung tâm + lục lạp chạy vòng */}
       <Part id="vacuole">
         <Damp exact to={[0.45, 0, -0.15]} s={kf(t, [0.12, 1])}>
-          <Ball r={1} c="#7fb3c4" o={0.55} s={[2.25, 1.78, 1.5]} seg={56} />
-          <Ball r={1} c="#c4e4f0" o={0.22} s={[2.4, 1.92, 1.64]} seg={48} />
+          <Ball r={1} c="#8fc0d0" o={0.5} s={[2.25, 1.78, 1.35]} seg={56} />
+          <Ball r={1} c="#d4ecf4" o={0.2} s={[2.4, 1.92, 1.48]} seg={48} />
+          <Tube
+            pts={Array.from({ length: 40 }, (_, i) => {
+              const a = (i / 40) * Math.PI * 2;
+              return [Math.cos(a) * 2.28, Math.sin(a) * 1.8, 1.05 + Math.sin(a * 2) * 0.06] as V3;
+            })}
+            r={0.055} c="#5d94a8" o={0.9} closed seg={150}
+          />
+          {([[-1.1, 0.7, 0.9], [0.7, -0.9, 1.0], [1.3, 0.55, 0.85], [-0.5, -1.15, 0.95], [0.15, 0.25, 1.15]] as V3[]).map((q, i) => (
+            <Ball key={i} p={q} r={0.09} c="#a8c8b8" o={0.7} seg={18} />
+          ))}
         </Damp>
       </Part>
       <Part id="chloroplast">
@@ -417,7 +469,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       <Label id="ribosome" p={kfV3(t, [[-2.7, 0.85, 1.1], [-4.0, 0.55, 1.0]])} anchor={kfV3(t, [[-2.25, 0.45, 0.95], [-3.15, 0.75, 0.9]])} onlySelected />
       <Label id="centrosome" p={kfV3(t, [[1.5, 0.9, 1.4], [2.7, 2.2, 1.4]])} anchor={kfV3(t, [[1.05, 0.38, 1.3], [1.8, 1.4, 1.3]])} onlySelected />
       <Label id="cytoskeleton" p={kfV3(t, [[-3.55, -1.7, 0.4], [-3.85, -1.85, 0.4]])} anchor={[-2.05, -1.4, 0.45]} onlySelected />
-      <Label id="vacuole" p={kfV3(t, [[0.45, -2.7, 2.15], [0.45, -0.15, 2.15]])} anchor={kfV3(t, [[0.45, -1.9, 1.5], [0.45, -0.15, 1.5]])} />
+      <Label id="vacuole" p={kfV3(t, [[0.45, -2.9, 2.15], [0.45, -2.85, 2.15]])} anchor={kfV3(t, [[0.45, -1.9, 1.5], [0.45, -1.85, 1.5]])} />
       <Label id="chloroplast" p={kfV3(t, [[4.1, -1.7, 0.9], [3.35, -0.85, 0.9]])} anchor={kfV3(t, [[3.5, -1.2, 0.85], [2.95, -0.45, 0.85]])} />
     </group>
   );
@@ -434,7 +486,7 @@ const def: ModelDef = {
     { titleVi: 'Tế bào thực vật', titleEn: 'Plant cell', descVi: 'Có thêm thành tế bào cellulose, lục lạp và không bào trung tâm lớn ép nhân sát thành; dòng chảy tế bào chất chở lục lạp chạy quanh rìa; không có trung thể.', descEn: 'It also has a cellulose cell wall, chloroplasts and a large central vacuole pushing the nucleus to the wall; cytoplasmic streaming carries chloroplasts around the edge; no centrosome.' },
   ],
   Scene,
-  camera: [0, 1.3, 9.4],
+  camera: [0, 0.8, 7.6],
   timeline: true,
   sceneCuts: [0], // chuyển cảnh sạch, không morph: tế bào động vật ↔ tế bào thực vật là hai đối tượng khác nhau, không morph trộn
   theme: 'daylight',

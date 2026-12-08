@@ -56,7 +56,7 @@ const RodBacterium: React.FC<{ len?: number; r?: number; dna?: boolean; pili?: b
         const pos = new THREE.Vector3(x, Math.cos(a) * rSurf * 0.98, Math.sin(a) * rSurf * 0.98);
         const dir = new THREE.Vector3((rnd() - 0.5) * 0.5, Math.cos(a), Math.sin(a)).normalize();
         const quat = new THREE.Quaternion().setFromUnitVectors(up, dir);
-        return { pos, quat, len: 0.1 + rnd() * 0.15 };
+        return { pos, quat, len: 0.07 + rnd() * 0.1 };
       });
     }, [len, r, pili]);
     const piliRef = useRef<THREE.InstancedMesh>(null);
@@ -73,10 +73,10 @@ const RodBacterium: React.FC<{ len?: number; r?: number; dna?: boolean; pili?: b
     }, [piliItems]);
     const ribo = useMemo(() => {
       const rnd = seeded(555);
-      return Array.from({ length: 90 }, () => {
+      return Array.from({ length: 52 }, () => {
         const x = (rnd() - 0.5) * len * 0.95;
         const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * r * 0.72;
-        return [x, Math.cos(a) * rr, Math.sin(a) * rr] as V3;
+        return [x, Math.cos(a) * rr, r * 0.84 + Math.abs(Math.sin(a)) * r * 0.05] as V3;
       });
     }, [len, r]);
     const dnaPts = useMemo(() => [0, 2.2, 4.1].map(ph =>
@@ -85,27 +85,40 @@ const RodBacterium: React.FC<{ len?: number; r?: number; dna?: boolean; pili?: b
         return [
           Math.sin(t * 3 + ph) * len * 0.3 + Math.sin(t * 6 + ph) * 0.12,
           Math.sin(t * 4 + ph) * r * 0.42,
-          Math.cos(t * 3 + ph) * r * 0.4,
+          r * 0.82 + Math.cos(t * 3 + ph) * r * 0.06,
         ] as V3;
       })), [len, r]);
     return (
       <group>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <capsuleGeometry args={[r, len, 18, 48]} />
-          <M c="#2e6b75" o={0.4} r={0.5} side={THREE.DoubleSide} />
+          <M c="#3d93a8" o={0.16} r={0.5} side={THREE.DoubleSide} />
         </mesh>
         <mesh rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[r * 0.92, len * 0.98, 18, 44]} />
-          <M c="#b08a35" o={0.5} r={0.65} side={THREE.DoubleSide} />
+          <capsuleGeometry args={[r * 0.93, len * 0.98, 18, 44]} />
+          <M c="#c9a44c" o={0.22} r={0.7} side={THREE.DoubleSide} />
         </mesh>
         <mesh rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[r * 0.84, len * 0.96, 18, 44]} />
-          <M c="#7fae9e" o={0.42} r={0.55} side={THREE.DoubleSide} />
+          <capsuleGeometry args={[r * 0.85, len * 0.96, 18, 44]} />
+          <M c="#93bfa8" o={0.18} r={0.55} side={THREE.DoubleSide} />
+        </mesh>
+        {/* Mặt cắt mở phía trước: tế bào chất + viền thành/màng */}
+        <mesh position={[0, 0, r * 0.28]} scale={[len / 2 + r * 0.62, r * 0.8, r * 0.22]}>
+          <sphereGeometry args={[1, 44, 32]} />
+          <M c="#e6ebc9" o={0.98} r={0.9} />
+        </mesh>
+        <mesh position={[0, 0, r * 0.58]} scale={[len / 2 + r * 0.66, r * 0.84, 1]}>
+          <torusGeometry args={[1, 0.026, 12, 64]} />
+          <M c="#7d5f22" r={0.75} />
+        </mesh>
+        <mesh position={[0, 0, r * 0.6]} scale={[len / 2 + r * 0.58, r * 0.76, 1]}>
+          <torusGeometry args={[1, 0.018, 10, 64]} />
+          <M c="#3f7d6b" r={0.65} />
         </mesh>
         {dna && dnaPts.map((pts, k) => (
-          <Tube key={k} pts={pts} r={r * 0.055} c={k % 2 ? '#a678c9' : '#8a5fb5'} closed seg={220} />
+          <Tube key={k} pts={pts} r={r * 0.07} c={k % 2 ? '#9678d6' : '#7c5cbf'} closed seg={220} />
         ))}
-        {ribo.map((q, i) => <Ball key={i} p={q} r={r * 0.04} c="#d9a441" seg={10} />)}
+        {ribo.map((q, i) => <Ball key={i} p={q} r={r * 0.048} c="#b5762f" seg={10} />)}
         {pili && (
           <instancedMesh ref={piliRef} args={[undefined, undefined, piliItems.length]} frustumCulled={false}>
             <capsuleGeometry args={[0.011, 1, 4, 6]} />
@@ -132,26 +145,26 @@ const FissionCell: React.FC<{ t: number }> = ({ t }) => {
     const pts = Array.from({ length: 60 }, (_, i) => {
       const u = (i / 60) * Math.PI * 2;
       return [
-        Math.sin(u * 3 + ph) * 0.72 + Math.sin(u * 6 + ph) * 0.14,
-        Math.sin(u * 4 + ph) * 0.4,
-        Math.cos(u * 3 + ph) * 0.38,
+        Math.sin(u * 3 + ph) * 0.98 + Math.sin(u * 6 + ph) * 0.16,
+        Math.sin(u * 4 + ph) * 0.5,
+        0.95 + Math.cos(u * 3 + ph) * 0.06,
       ] as V3;
     });
-    return <Tube key={ph} pts={pts} r={0.068} c={c} closed seg={220} />;
+    return <Tube key={ph} pts={pts} r={0.088} c={c} closed seg={220} />;
   });
   return (
     <>
       <Tag show={t < 0.9} p={[0, 3.05, 0]} tone="sky">
         {['1 · Tế bào kéo dài', '2 · DNA nhân đôi, tách về hai nửa', '3 · Vách ngăn thắt ở giữa', '4 · Hai tế bào con tách ra'][phase]}
       </Tag>
-      <group position={[0, 1.15, 0]} rotation={[0.08, -0.18, 0]}>
+      <group position={[0, 1.45, 0]} rotation={[0.08, -0.18, 0]} scale={1.24}>
         {split < 0.98 && (
           <group scale={[stretch * (1 - split), 1, 1]}><RodBacterium len={2.9} r={1.0} dna={false} /></group>
         )}
         {split < 0.5 && (
           <>
-            <group position={[-1.25 * dnaSep, 0, 0]} scale={0.72 + dnaSep * 0.28}>{dnaTangle('#7c5cbf')}</group>
-            <group position={[1.25 * dnaSep, 0, 0]} scale={0.72 + dnaSep * 0.28}>{dnaTangle('#9678d6')}</group>
+            <group position={[-1.25 * dnaSep, 0, 0]} scale={0.72 + dnaSep * 0.28}>{dnaTangle('#b794e0')}</group>
+            <group position={[1.25 * dnaSep, 0, 0]} scale={0.72 + dnaSep * 0.28}>{dnaTangle('#b794e0')}</group>
           </>
         )}
         {sep > 0.02 && split < 0.5 && (
@@ -182,12 +195,13 @@ const MiniRod: React.FC<{ p: V3; rot?: number; dead?: boolean; s?: number }> = (
   <group position={p} rotation={[0.3, rot * 0.4, Math.PI / 2 + rot]} scale={s * (dead ? 0.82 : 1)}>
     <mesh>
       <capsuleGeometry args={[0.11, 0.3, 10, 22]} />
-      <M c={dead ? '#8a8d90' : '#3d7f8c'} o={dead ? 0.6 : 0.95} r={0.6} />
+      <M c={dead ? '#8a8d90' : '#2b7d8f'} o={dead ? 0.6 : 0.97} r={0.62} />
     </mesh>
     <mesh scale={[0.82, 0.96, 0.82]}>
       <capsuleGeometry args={[0.11, 0.3, 10, 20]} />
-      <M c={dead ? '#a8abae' : '#7fae9e'} o={0.55} r={0.6} />
+      <M c={dead ? '#a8abae' : '#a8c4b2'} o={0.75} r={0.65} />
     </mesh>
+    {!dead && <Ball p={[0, 0, 0.09]} r={0.045} c="#7c5cbf" s={[1, 1.8, 0.6]} seg={12} />}
   </group>
 );
 
@@ -210,7 +224,7 @@ const seg = (a: number, b: number) => CURVE.slice(Math.round(a * 60), Math.round
 const CurveTube: React.FC<{ pts: V3[]; c: string; frac: number; segN: number }> = ({ pts, c, frac, segN }) => {
   const geo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q)));
-    return new THREE.TubeGeometry(curve, segN, 0.13, 16, false);
+    return new THREE.TubeGeometry(curve, segN, 0.16, 18, false);
   }, [pts, segN]);
   React.useEffect(() => {
     const idx = geo.index;
@@ -228,7 +242,7 @@ const CurveBacteria: React.FC<{ draw: number }> = ({ draw }) => {
   const items = useMemo(() => {
     const rnd = seeded(31415);
     const out: { p: V3; dead: boolean; rot: number; s: number; tp: number }[] = [];
-    const counts = [3, 34, 26, 15];
+    const counts = [4, 44, 32, 18];
     const ranges: [number, number][] = [[0.02, 0.14], [0.17, 0.49], [0.52, 0.74], [0.77, 0.99]];
     ranges.forEach(([a, b], phase) => {
       for (let i = 0; i < counts[phase]; i++) {
@@ -238,7 +252,7 @@ const CurveBacteria: React.FC<{ draw: number }> = ({ draw }) => {
           p: [base[0] + (rnd() - 0.5) * 0.55, base[1] + 0.28 + rnd() * 0.42, 0.25 + (rnd() - 0.5) * 0.5],
           dead: phase === 3 && i % 2 === 0,
           rot: rnd() * Math.PI,
-          s: 0.9 + rnd() * 0.5,
+          s: 1.05 + rnd() * 0.55,
           tp: t,
         });
       }
@@ -275,7 +289,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
     const cols = n >= 4 ? 2 : 1;
     const rows = n / cols;
     return Array.from({ length: n }, (_, i) => ({
-      p: [-4.05 + g * 2.7 + ((i % cols) - (cols - 1) / 2) * 0.72, -1.78 + (Math.floor(i / cols) - (rows - 1) / 2) * 0.44, 0] as V3,
+      p: [-4.05 + g * 2.7 + ((i % cols) - (cols - 1) / 2) * 0.72, -1.3 + (Math.floor(i / cols) - (rows - 1) / 2) * 0.44, 0] as V3,
       rot: ((i * 37) % 10 - 5) * 0.09,
     }));
   }), []);
@@ -284,23 +298,26 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       <Damp exact s={wFission} to={[0, 1.6 * (1 - wFission), 0]}>
         <Part id="fission">
           <FissionCell t={t} />
-          {gens.map((g, gi) => g.map((it, i) => <MiniRod key={`${gi}-${i}`} p={it.p} rot={it.rot} s={1.25} />))}
+          {gens.map((g, gi) => g.map((it, i) => <MiniRod key={`${gi}-${i}`} p={it.p} rot={it.rot} s={1.5} />))}
           {[0, 1, 2].map(g => (
-            <Arrow key={g} a={[-3.35 + g * 2.7, -1.85, 0]} b={[-2.05 + g * 2.7, -1.85, 0]} c="#5d9aa6" r={0.04} />
+            <Arrow key={g} a={[-3.35 + g * 2.7, -1.37, 0]} b={[-2.05 + g * 2.7, -1.37, 0]} c="#5d9aa6" r={0.04} />
           ))}
         </Part>
         <Part id="gen_time">
-          <Arrow a={[-4.4, -3.1, 0]} b={[4.4, -3.1, 0]} c="#c9973f" r={0.035} />
-          {[0, 1, 2, 3].map(g => <Ball key={g} p={[-4.05 + g * 2.7, -3.1, 0]} r={0.1} c="#c9973f" />)}
+          <Arrow a={[-4.4, -2.6, 0]} b={[4.4, -2.6, 0]} c="#c9973f" r={0.035} />
+          {[0, 1, 2, 3].map(g => <Ball key={g} p={[-4.05 + g * 2.7, -2.6, 0]} r={0.1} c="#c9973f" />)}
         </Part>
         {[0, 1, 2, 3].map(g => (
-          <Tag key={g} show={t < 0.55} p={[-4.05 + g * 2.7, -3.58, 0]} tone="amber">{`${g * 20} phút · ${2 ** g} tế bào`}</Tag>
+          <Tag key={g} show={t < 0.55} p={[-4.05 + g * 2.7, -3.08, 0]} tone="amber">{`${g * 20} phút · ${2 ** g} tế bào`}</Tag>
         ))}
       </Damp>
 
       <Damp exact s={wCurve} to={[-1.8 * (1 - wCurve) * (t > 1 ? 1 : -0.4), -0.6 * (1 - wCurve), 0]}>
         {/* Tấm nền mềm như hình tham chiếu, đường cong ống dày nổi trên nền */}
-        <OrgBall p={[-1.05, 0, -0.85]} r={2.6} c="#efe3d0" o={0.96} s={[1.62, 1.22, 0.32]} amp={0.02} rough={0.9} />
+        {/* Lưới mờ phía sau thay tấm nền đặc */}
+        {[-2.35, -1.15, 0.05, 1.25].map(y => (
+          <Rod key={y} a={[-4.55, y, -0.55]} b={[2.6, y, -0.55]} r={0.016} c="#b8ab90" o={0.55} />
+        ))}
         <Rod a={[-4.65, -2.5, 0.1]} b={[2.75, -2.5, 0.1]} r={0.028} c="#8a7a5f" />
         <Rod a={[-4.55, -2.55, 0.1]} b={[-4.55, 2.55, 0.1]} r={0.028} c="#8a7a5f" />
         <Arrow a={[2.45, -2.5, 0.1]} b={[2.85, -2.5, 0.1]} c="#8a7a5f" r={0.028} />
@@ -334,8 +351,13 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
             {Array.from({ length: 16 }).map((_, i) => (
               <MiniRod key={i} p={[Math.cos(i * 2.1) * 0.48, -1.0 + (i % 6) * 0.36, Math.sin(i * 2.1) * 0.48]} rot={i * 1.1} s={0.95} />
             ))}
-            <Flow path={[[-1.55, 1.05, 0.2], [-0.95, 1.05, 0.2], [-0.45, 0.6, 0.2]]} n={3} c="#5d9a7d" r={0.1} speed={0.45} />
-            <Flow path={[[0.45, -0.7, 0.2], [1.0, -1.05, 0.2], [1.55, -1.05, 0.2]]} n={3} c="#b5654a" r={0.1} speed={0.45} />
+            <Tube pts={[[-1.7, 1.35, 0.2], [-1.0, 1.35, 0.2], [-0.5, 0.85, 0.2]]} r={0.09} c="#8fa5ad" o={0.85} seg={40} />
+            <Tube pts={[[0.5, -0.85, 0.2], [1.05, -1.3, 0.2], [1.7, -1.3, 0.2]]} r={0.09} c="#8fa5ad" o={0.85} seg={40} />
+            {Array.from({ length: 22 }).map((_, i) => (
+              <Ball key={`b${i}`} p={[Math.cos(i * 2.7) * 0.55, -1.05 + (i % 7) * 0.32, Math.sin(i * 2.7) * 0.55]} r={0.05 + (i % 3) * 0.02} c="#e8f0ee" o={0.65} seg={12} />
+            ))}
+            <Flow path={[[-1.55, 1.35, 0.2], [-0.95, 1.35, 0.2], [-0.5, 0.85, 0.2]]} n={3} c="#5d9a7d" r={0.1} speed={0.45} />
+            <Flow path={[[0.5, -0.85, 0.2], [1.05, -1.3, 0.2], [1.55, -1.3, 0.2]]} n={3} c="#b5654a" r={0.1} speed={0.45} />
           </Damp>
           <Tag show={t > 0.8 && t < 1.35} p={[4.35, -2.15, 0]} tone="sky">Dinh dưỡng vào · sản phẩm ra</Tag>
         </Part>
@@ -346,7 +368,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       <>
         <Damp exact to={[-3.7, -0.25, 0]} s={wBud}>
           <Part id="budding">
-            <OrgBall r={1.02} c="#e0cd96" s={[1, 1.15, 1]} amp={0.045} rough={0.8} />
+            <OrgBall r={1.08} c="#d3b878" s={[1, 1.15, 1]} amp={0.045} rough={0.8} />
             <OrgBall r={0.92} c="#f0e2ba" o={0.45} s={[1, 1.15, 1]} amp={0.05} />
             <OrgBall p={[-0.18, -0.05, 0.72]} r={0.3} c="#b5762f" amp={0.06} />
             <Bud t={t} />
@@ -364,7 +386,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
             {([-0.78, 0, 0.78]).map((x, i) => (
               <group key={i} position={[x, 0, i * 0.12 - 0.12]}>
                 <Tube pts={[[0, -1.1, 0], [0.05, -0.2, 0], [0, 0.72, 0]]} r={0.065} c="#c4cfb2" seg={40} />
-                <OrgBall p={[0, 1.08, 0]} r={0.42} c="#5f7350" amp={0.1} rough={0.95} />
+                <OrgBall p={[0, 1.08, 0]} r={0.47} c="#4c5f3c" amp={0.1} rough={0.95} />
                 {Array.from({ length: 26 }).map((_, k) => {
                   const a = k * 2.4, b = Math.sin(k * 1.7);
                   return <Ball key={k} p={[Math.cos(a) * 0.44, 1.08 + b * 0.32, Math.sin(a) * 0.44]} r={0.075} c="#43543a" seg={12} />;
@@ -394,7 +416,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       </>
 
       <Label id="fission" p={kfV3(t, [[-3.9, 2.85, 0], [-3.4, 3.2, 0]])} anchor={kfV3(t, [[-2.6, 1.9, 0.4], [-2.2, 2.3, 0.4]])} />
-      <Label id="gen_time" p={[3.9, 2.85, 0]} anchor={[4.05, -3.05, 0]} onlySelected />
+      <Label id="gen_time" p={[3.9, 2.85, 0]} anchor={[4.05, -2.55, 0]} onlySelected />
       <Label id="lag" p={kfV3(t, [[-3.2, -1.6, 0.2], [-3.95, -1.35, 0.2], [-4.4, -1.5, 0.2]])} anchor={kfV3(t, [[-3.3, -2.0, 0.2], [-4.05, -2.0, 0.2], [-4.5, -2.1, 0.2]])} />
       <Label id="log" p={kfV3(t, [[-2.3, 0.6, 0.2], [-2.85, 0.85, 0.2], [-3.6, 0.6, 0.2]])} anchor={kfV3(t, [[-1.9, -0.1, 0.25], [-2.35, -0.15, 0.25], [-3.1, -0.3, 0.25]])} />
       <Label id="stationary" p={kfV3(t, [[0.3, 2.6, 0.2], [-0.15, 3.05, 0.2], [-1.2, 2.7, 0.2]])} anchor={kfV3(t, [[0.2, 1.8, 0.25], [-0.15, 2.05, 0.25], [-1.0, 1.9, 0.25]])} />
@@ -419,7 +441,7 @@ const def: ModelDef = {
     { titleVi: 'Nảy chồi, bào tử và nội bào tử', titleEn: 'Budding, spores and endospores', descVi: 'Ba hình thức sinh sản chính: phân đôi, bào tử, nảy chồi. Nội bào tử chỉ giúp vi khuẩn chống chịu, không phải sinh sản.', descEn: 'Three main ways: fission, spores and budding. Endospores help survival but are not reproduction.' },
   ],
   Scene,
-  camera: [0, 0.1, 10.8],
+  camera: [0, 0.05, 9.7],
   timeline: true,
   sceneCuts: [0, 1], // chuyển cảnh sạch, không morph: phân đôi → đường cong sinh trưởng → nảy chồi/bào tử là các cảnh khác nhau
   theme: 'daylight',
