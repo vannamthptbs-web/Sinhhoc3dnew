@@ -9,18 +9,23 @@ const LazyModel: React.FC = () => {
   React.useEffect(() => {
     const el = ref.current;
     if (!el || show) return;
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setShow(true); io.disconnect(); } }, { rootMargin: '600px' });
+    // Đã ở gần màn hình ngay khi mount thì tải luôn, không chờ observer
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 1200) { setShow(true); return; }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setShow(true); io.disconnect(); } }, { rootMargin: '1200px' });
     io.observe(el);
-    return () => io.disconnect();
+    // Fallback: observer lỗi/không bắn thì sau 1 giây vẫn tải, không kẹt placeholder
+    const timer = window.setTimeout(() => setShow(true), 1000);
+    return () => { io.disconnect(); window.clearTimeout(timer); };
   }, [show]);
   return (
     <div ref={ref}>
       {show ? (
         <React.Suspense fallback={<div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-500" role="status">Đang tải mô hình 3D…</div>}>
-          <LazyModel />
+          <ModelLoader modelId="m08_eukaryote" />
         </React.Suspense>
       ) : (
-        <div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-500" role="status">Mô hình 3D sẽ tải khi cuộn tới đây.</div>
+        <div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-500" role="status">Đang tải mô hình 3D…</div>
       )}
     </div>
   );
