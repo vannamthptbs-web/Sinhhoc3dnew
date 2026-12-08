@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Tube, Caps, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Tube, Ring, organic } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -62,80 +62,12 @@ const RodShell: React.FC<{ len: number; r: number; c: string; o: number; wedge?:
   );
 };
 
-/** Một lớp bao cắt mở: vành cắt (rim) dọc 2 mép wedge để đọc rõ phân tầng vỏ nhầy > thành > màng > chất */
-const ShellLayer: React.FC<{ len: number; r: number; c: string; o: number; wedge: number; rimC: string; rimR: number }> = ({ len, r, c, o, wedge, rimC, rimR }) => {
-  const edges = useMemo(() => {
-    const half = len / 2;
-    const prof = (x: number) => {
-      const ax = Math.abs(x);
-      return ax <= half ? r : Math.sqrt(Math.max(0.002, r * r - (ax - half) * (ax - half)));
-    };
-    return [1, -1].map(sign =>
-      Array.from({ length: 41 }, (_, i) => {
-        const x = -(half + r) + 0.03 + (i / 40) * (len + 2 * r - 0.06);
-        const rho = prof(x);
-        return [x, sign * Math.sin(wedge / 2) * rho, Math.cos(wedge / 2) * rho] as V3;
-      }));
-  }, [len, r, wedge]);
-  return (
-    <group>
-      <RodShell len={len} r={r} c={c} o={o} wedge={wedge} />
-      {edges.map((pts, i) => <Tube key={i} pts={pts} r={rimR} c={rimC} seg={120} />)}
-    </group>
-  );
-};
-
-/** Protein màng cắm trên lớp màng (hạt nhỏ, tránh vùng cắt mở phía trước) */
-const MembraneProteins: React.FC = () => {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const pts = useMemo(() => {
-    const rnd = seeded(246810);
-    const arr: V3[] = [];
-    while (arr.length < 240) {
-      const x = -2.45 + rnd() * 4.9;
-      const a = rnd() * Math.PI * 2;
-      if (Math.sin(a) > 0.68) continue; // chừa cửa cắt mở hướng camera
-      const ax = Math.abs(x);
-      const rho = ax <= 1.69 ? 0.97 : Math.sqrt(Math.max(0.04, 0.97 * 0.97 - (ax - 1.69) * (ax - 1.69)));
-      arr.push([x, Math.cos(a) * rho, Math.sin(a) * rho]);
-    }
-    return arr;
-  }, []);
-  React.useEffect(() => {
-    const mesh = ref.current; if (!mesh) return;
-    const m = new THREE.Matrix4();
-    pts.forEach((q, i) => { m.makeTranslation(q[0], q[1], q[2]); mesh.setMatrixAt(i, m); });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [pts]);
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, pts.length]} frustumCulled={false}>
-      <sphereGeometry args={[0.045, 10, 8]} />
-      <M c="#c98a4a" r={0.6} />
-    </instancedMesh>
-  );
-};
-
-/** Plasmid: vòng DNA xoắn sóng (supercoil) thay vòng torus trơn */
-const Plasmid: React.FC<{ p: V3; R: number; rot: V3; phase: number }> = ({ p, R, rot, phase }) => {
-  const pts = useMemo(() => Array.from({ length: 72 }, (_, i) => {
-    const t = (i / 72) * Math.PI * 2;
-    const wob = Math.sin(t * 3 + phase) * R * 0.22;
-    return [Math.cos(t) * (R + wob * 0.4), Math.sin(t) * (R - wob * 0.3), Math.sin(t * 2 + phase) * R * 0.3] as V3;
-  }), [R, phase]);
-  return (
-    <group position={p} rotation={rot}>
-      <Tube pts={pts} r={0.036} c="#d14f92" closed seg={180} />
-      {pts.filter((_, i) => i % 9 === 0).map((q, i) => <Ball key={i} p={q} r={0.042} c="#e07bab" seg={10} />)}
-    </group>
-  );
-};
-
 /** Roi xoắn lò xo quay quanh trục của chính nó + động cơ gốc roi (basal body) */
 const Flagellum: React.FC = () => {
   const spin = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     // Quay quanh trục roi (trục X) như chân vịt – không quật qua lại
-    if (spin.current) spin.current.rotation.x -= dt * 5.0;
+    if (spin.current) spin.current.rotation.x -= dt * 6.5;
   });
   const helix = useMemo(() => {
     const pts: V3[] = [];
@@ -164,27 +96,9 @@ const Flagellum: React.FC = () => {
         <capsuleGeometry args={[0.055, 0.34, 10, 20]} />
         <M c="#6d828e" r={0.4} m={0.35} />
       </mesh>
-      {/* Vòng C trong tế bào chất + stator (kênh proton) quanh vòng trong màng */}
-      <mesh position={[0.34, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <torusGeometry args={[0.21, 0.055, 14, 40]} />
-        <M c="#54666f" r={0.45} m={0.4} />
-      </mesh>
-      {Array.from({ length: 8 }).map((_, i) => {
-        const a = (i / 8) * Math.PI * 2;
-        return (
-          <group key={i} position={[0.16, Math.cos(a) * 0.24, Math.sin(a) * 0.24]} rotation={[a, 0, 0]}>
-            <Caps len={0.16} r={0.05} c="#8fa5ae" />
-          </group>
-        );
-      })}
-      {/* Móc nối (hook) cong từ trục động cơ ra sợi roi */}
-      <Tube pts={[[-0.12, 0, 0], [-0.3, 0.02, 0], [-0.46, 0.1, 0.02], [-0.58, 0.2, 0.03]]} r={0.07} c="#356b78" seg={40} />
-      {/* Sợi roi helix quay quanh trục X, hạt flagellin dọc sợi */}
-      <group ref={spin} position={[-0.55, 0.2, 0.03]}>
-        <Tube pts={helix} r={0.072} c="#3d7f8c" seg={320} />
-        {helix.filter((_, i) => i % 8 === 0).map((q, i) => (
-          <Ball key={i} p={q} r={0.082} c={i % 2 ? '#35707d' : '#478f9c'} seg={12} />
-        ))}
+      {/* Sợi roi helix quay quanh trục X */}
+      <group ref={spin} position={[-0.18, 0, 0]}>
+        <Tube pts={helix} r={0.078} c="#3d7f8c" seg={320} />
         <Ball p={helix[helix.length - 1]} r={0.078} c="#3d7f8c" seg={16} />
       </group>
     </group>
@@ -227,16 +141,12 @@ const Pili: React.FC = () => {
     const m = new THREE.Matrix4(); const sc = new THREE.Vector3();
     groups.forEach((items, v) => {
       const mesh = refs.current[v]; if (!mesh) return;
-      const col = new THREE.Color();
       items.forEach((it, i) => {
         sc.set(1, it.len, 1);
         m.compose(it.pos, it.quat, sc);
         mesh.setMatrixAt(i, m);
-        col.setHSL(0.52, 0.32, 0.34 + ((i * 37) % 10) * 0.016);
-        mesh.setColorAt(i, col);
       });
       mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     });
   }, [groups]);
   return (
@@ -286,7 +196,6 @@ const SurfaceGranules: React.FC = () => {
 /** Ribosome hạt tròn nhỏ rải trong tế bào chất (instancing) */
 const Ribosomes: React.FC = () => {
   const ref = useRef<THREE.InstancedMesh>(null);
-  const ref2 = useRef<THREE.InstancedMesh>(null);
   const pts = useMemo(() => {
     const rnd = seeded(998877);
     const arr: V3[] = [];
@@ -303,27 +212,20 @@ const Ribosomes: React.FC = () => {
     return arr;
   }, []);
   React.useEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
     const m = new THREE.Matrix4();
-    if (ref.current) {
-      pts.forEach((p, i) => { m.makeTranslation(p[0], p[1], p[2]); ref.current!.setMatrixAt(i, m); });
-      ref.current.instanceMatrix.needsUpdate = true;
-    }
-    if (ref2.current) {
-      pts.forEach((p, i) => { m.makeTranslation(p[0] + 0.032, p[1] + 0.026, p[2] + 0.012); ref2.current!.setMatrixAt(i, m); });
-      ref2.current.instanceMatrix.needsUpdate = true;
-    }
+    pts.forEach((p, i) => {
+      m.makeTranslation(p[0], p[1], p[2]);
+      mesh.setMatrixAt(i, m);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
   }, [pts]);
   return (
-    <group>
-      <instancedMesh ref={ref} args={[undefined, undefined, pts.length]} frustumCulled={false}>
-        <sphereGeometry args={[0.034, 10, 8]} />
-        <M c="#d9a441" r={0.55} />
-      </instancedMesh>
-      <instancedMesh ref={ref2} args={[undefined, undefined, pts.length]} frustumCulled={false}>
-        <sphereGeometry args={[0.023, 10, 8]} />
-        <M c="#c28f33" r={0.55} />
-      </instancedMesh>
-    </group>
+    <instancedMesh ref={ref} args={[undefined, undefined, pts.length]} frustumCulled={false}>
+      <sphereGeometry args={[0.03, 10, 8]} />
+      <M c="#d9a441" r={0.55} />
+    </instancedMesh>
   );
 };
 
@@ -336,7 +238,7 @@ const Scene: ModelDef['Scene'] = () => {
     // Roi ở phía sau (-X) quay đẩy tế bào trôi chậm về phía trước (+X),
     // biên độ lớn để nhìn rõ chuyển động bơi, dao động sin mượt lặp vô hạn
     // không giật reset; thân hơi nghiêng theo hướng bơi (nghiêng theo vận tốc)
-    g.position.x = Math.sin(t * 0.45) * 0.62;
+    g.position.x = Math.sin(t * 0.45) * 0.85;
     g.position.y = Math.sin(t * 0.7 + 1) * 0.09;
     g.rotation.x = Math.sin(t * 0.35) * 0.05;
     g.rotation.z = Math.cos(t * 0.45) * 0.07 + Math.sin(t * 0.3) * 0.02;
@@ -364,18 +266,17 @@ const Scene: ModelDef['Scene'] = () => {
       <group ref={drift}>
         {/* Các lớp bao bọc tách riêng: vỏ nhầy > thành > màng > tế bào chất */}
         <Part id="capsule">
-          <ShellLayer len={3.3} r={1.2} c="#357a86" o={0.38} wedge={0.95} rimC="#3d828e" rimR={0.045} />
+          <RodShell len={3.3} r={1.2} c="#2e6b75" o={0.34} />
           <SurfaceGranules />
         </Part>
         <Part id="wall">
-          <ShellLayer len={3.35} r={1.07} c="#b08a35" o={0.55} wedge={1.25} rimC="#c9a24a" rimR={0.052} />
+          <RodShell len={3.35} r={1.07} c="#b08a35" o={0.72} />
         </Part>
         <Part id="membrane">
-          <ShellLayer len={3.38} r={0.97} c="#1d4a54" o={0.8} wedge={1.55} rimC="#d97b5a" rimR={0.04} />
-          <MembraneProteins />
+          <RodShell len={3.38} r={0.97} c="#173f47" o={0.68} />
         </Part>
         <Part id="cytoplasm">
-          <ShellLayer len={3.4} r={0.9} c="#38665e" o={0.5} wedge={1.85} rimC="#4a7a72" rimR={0.034} />
+          <RodShell len={3.4} r={0.9} c="#2f5d58" o={0.46} wedge={1.5} />
           {/* Hạt dự trữ */}
           {([[1.85, -0.4, 0.25], [-1.95, 0.35, -0.2], [0.6, -0.62, -0.3]] as V3[]).map((p, i) => (
             <Ball key={i} p={p} r={0.11} c="#c9973f" o={0.95} seg={20} />
@@ -384,17 +285,14 @@ const Scene: ModelDef['Scene'] = () => {
 
         <Part id="nucleoid">
           {dna.map((pts, k) => (
-            <Tube key={k} pts={pts} r={k === 0 ? 0.048 : 0.036} c={k % 2 ? '#9a6dc0' : '#7f55ab'} closed seg={420} />
-          ))}
-          {dna[0].filter((_, i) => i % 11 === 0).map((q, i) => (
-            <Ball key={i} p={q} r={0.058} c="#b48fd4" seg={12} />
+            <Tube key={k} pts={pts} r={k === 0 ? 0.052 : 0.042} c={k % 2 ? '#a678c9' : '#8a5fb5'} closed seg={420} />
           ))}
         </Part>
         <Part id="plasmid">
-          <Plasmid p={[1.75, 0.42, 0.35]} R={0.19} rot={[0.6, 0.4, 0]} phase={0.7} />
-          <Plasmid p={[-1.85, -0.42, 0.3]} R={0.16} rot={[1.1, 0.3, 0.5]} phase={2.4} />
-          <Plasmid p={[1.25, -0.55, -0.35]} R={0.14} rot={[0.3, 1.0, 0.2]} phase={4.1} />
-          <Plasmid p={[-1.35, 0.6, -0.3]} R={0.13} rot={[0.9, 0.8, 0]} phase={5.6} />
+          <Ring p={[1.75, 0.42, 0.35]} R={0.19} r={0.04} c="#e0559a" rot={[0.6, 0.4, 0]} />
+          <Ring p={[-1.85, -0.42, 0.3]} R={0.16} r={0.037} c="#e0559a" rot={[1.1, 0.3, 0.5]} />
+          <Ring p={[1.25, -0.55, -0.35]} R={0.14} r={0.034} c="#e0559a" rot={[0.3, 1.0, 0.2]} />
+          <Ring p={[-1.35, 0.6, -0.3]} R={0.13} r={0.034} c="#e0559a" rot={[0.9, 0.8, 0]} />
         </Part>
         <Part id="ribosome">
           <Ribosomes />
@@ -408,10 +306,10 @@ const Scene: ModelDef['Scene'] = () => {
 
         <Label id="flagellum" p={[-4.35, 1.05, 0]} anchor={[-4.15, 0.25, 0]} />
         <Label id="pili" p={[0.7, 2.05, 0]} anchor={[0.45, 1.32, 0.25]} />
-        <Label id="capsule" p={[2.95, 1.5, 0.4]} anchor={[1.5, 0.55, 1.07]} />
-        <Label id="wall" p={[2.5, -1.85, 0.5]} anchor={[0.9, -0.63, 0.87]} />
-        <Label id="membrane" p={[0.1, -2.0, 0.5]} anchor={[0.35, -0.68, 0.69]} onlySelected />
-        <Label id="cytoplasm" p={[-2.3, -1.7, 0.4]} anchor={[-1.6, -0.5, 0.62]} onlySelected />
+        <Label id="capsule" p={[3.05, 1.35, 0]} anchor={[2.55, 0.8, 0.35]} />
+        <Label id="wall" p={[3.25, -1.2, 0]} anchor={[2.6, -0.75, 0.4]} />
+        <Label id="membrane" p={[1.15, -1.75, 0.3]} anchor={[1.0, -0.98, 0.45]} onlySelected />
+        <Label id="cytoplasm" p={[-2.15, -1.55, 0.3]} anchor={[-1.8, -0.7, 0.5]} onlySelected />
         <Label id="nucleoid" p={[-0.45, 1.55, 0.7]} anchor={[-0.2, 0.45, 0.45]} />
         <Label id="plasmid" p={[2.05, 0.72, 0.4]} anchor={[1.78, 0.5, 0.38]} onlySelected />
         <Label id="ribosome" p={[-2.0, 1.2, 0.5]} anchor={[-1.55, 0.55, 0.45]} onlySelected />
@@ -427,7 +325,7 @@ const def: ModelDef = {
   source: 'SGK Sinh học 10 KNTT – Bài 7, tr. 44–47',
   parts,
   Scene,
-  camera: [0.1, 1.3, 9.6],
+  camera: [0.2, 1.6, 11.4],
   theme: 'microscope',
 };
 export default def;

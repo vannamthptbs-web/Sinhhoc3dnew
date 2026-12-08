@@ -60,21 +60,17 @@ const ClubSpike: React.FC<{ dir: THREE.Vector3; r: number; c: string; len?: numb
     );
     return (
       <group position={[dir.x * r, dir.y * r, dir.z * r]} quaternion={quat}>
-        <mesh position={[0, 0.01, 0]} scale={[1, 0.55, 1]}>
-          <sphereGeometry args={[0.075, 20, 14]} />
-          <M c={c} r={0.82} />
-        </mesh>
         <mesh position={[0, len * 0.38, 0]}>
           <cylinderGeometry args={[0.034, 0.05, len * 0.76, 14]} />
-          <M c={c} r={0.82} />
+          <M c={c} r={0.55} />
         </mesh>
         <mesh position={[0, len * 0.86, 0]} scale={[1, 1.3, 1]}>
           <sphereGeometry args={[head, 26, 20]} />
-          <M c={c} r={0.8} />
+          <M c={c} r={0.5} />
         </mesh>
         <mesh position={[0, len * 1.12, 0]}>
           <sphereGeometry args={[head * 0.62, 20, 14]} />
-          <M c={c} r={0.8} />
+          <M c={c} r={0.5} />
         </mesh>
       </group>
     );
@@ -89,7 +85,7 @@ const Spikes: React.FC<{ n: number; r: number; c: string; skipFront?: number; le
 /** Gai cúm: H đầu tròn (nhiều) / N đầu chùy (ít), tránh mặt cắt trên */
 const FluSpikes: React.FC<{ kind: 'H' | 'N' }> = ({ kind }) => {
   const dirs = useMemo(
-    () => sphereDirs(84).filter((v, i) => v.y < 0.5 && (kind === 'N' ? i % 4 === 0 : i % 4 !== 0)),
+    () => sphereDirs(56).filter((v, i) => v.y < 0.62 && (kind === 'N' ? i % 4 === 0 : i % 4 !== 0)),
     [kind],
   );
   const r = 1.5;
@@ -98,12 +94,11 @@ const FluSpikes: React.FC<{ kind: 'H' | 'N' }> = ({ kind }) => {
     <>
       {dirs.map((v, i) =>
         kind === 'N' ? (
-          <ClubSpike key={i} dir={v} r={r} c={c} len={0.44} head={0.115} />
+          <ClubSpike key={i} dir={v} r={r} c={c} len={0.4} head={0.1} />
         ) : (
           <group key={i}>
-            <Ball p={[v.x * r, v.y * r, v.z * r]} r={0.065} c={c} />
-            <Rod a={[v.x * r, v.y * r, v.z * r]} b={[v.x * (r + 0.3), v.y * (r + 0.3), v.z * (r + 0.3)]} r={0.04} c={c} />
-            <Ball p={[v.x * (r + 0.4), v.y * (r + 0.4), v.z * (r + 0.4)]} r={0.095} c={c} />
+            <Rod a={[v.x * r, v.y * r, v.z * r]} b={[v.x * (r + 0.3), v.y * (r + 0.3), v.z * (r + 0.3)]} r={0.038} c={c} />
+            <Ball p={[v.x * (r + 0.38), v.y * (r + 0.38), v.z * (r + 0.38)]} r={0.085} c={c} />
           </group>
         ),
       )}
@@ -112,15 +107,15 @@ const FluSpikes: React.FC<{ kind: 'H' | 'N' }> = ({ kind }) => {
 };
 
 /** Một đoạn RNA cúm: sợi xoắn nucleocapsid riêng, có hạt protein dọc sợi */
-const FluRnaSegment: React.FC<{ p: V3; len: number; tilt: number; rotY?: number; rot?: V3 }> = ({ p, len, tilt, rotY = 0, rot }) => {
+const FluRnaSegment: React.FC<{ p: V3; len: number; tilt: number; rotY?: number }> = ({ p, len, tilt, rotY = 0 }) => {
   const pts = useMemo(() => Array.from({ length: 36 }, (_, i) => {
     const t = i / 35, a = t * Math.PI * 6.5;
     return [Math.cos(a) * 0.075, -len / 2 + t * len, Math.sin(a) * 0.075] as V3;
   }), [len]);
   return (
-    <group position={p} rotation={rot ?? [tilt, rotY, tilt * 0.7]}>
-      <Tube pts={pts} r={0.07} c="#d9a51f" seg={120} />
-      {pts.filter((_, i) => i % 3 === 0).map((q, i) => <Ball key={i} p={q} r={0.082} c={i % 2 ? '#c9930a' : '#e0aa12'} seg={16} />)}
+    <group position={p} rotation={[tilt, rotY, tilt * 0.7]}>
+      <Tube pts={pts} r={0.062} c="#c9930a" seg={120} />
+      {pts.filter((_, i) => i % 4 === 0).map((q, i) => <Ball key={i} p={q} r={0.074} c="#a8760a" seg={16} />)}
     </group>
   );
 };
@@ -130,7 +125,7 @@ const FluRnaSegment: React.FC<{ p: V3; len: number; tilt: number; rotY?: number;
  * vành cắt dày, hạt capsomere phủ mặt nón phía sau, đáy rộng có nắp bán trong.
  * Bên trong: 2 RNA xoắn vàng + RT tím / integrase xanh / protease hồng.
  */
-const CAP_R = 0.82, CAP_H = 2.12, CUT = 0.98; // nửa góc mở phía trước (rad)
+const CAP_R = 0.74, CAP_H = 1.98, CUT = 0.98; // nửa góc mở phía trước (rad)
 const HivCore: React.FC<{ s?: number }> = ({ s = 1 }) => {
   const bumps = useMemo(() => {
     const out: V3[] = [];
@@ -151,14 +146,14 @@ const HivCore: React.FC<{ s?: number }> = ({ s = 1 }) => {
       {/* Mặt nón khối (đỉnh xuống dưới), cắt mở phía trước */}
       <mesh scale={[1, -1, 1]}>
         <coneGeometry args={[CAP_R, CAP_H, 64, 1, true, CUT, Math.PI * 2 - CUT * 2]} />
-        <M c="#b06a38" o={0.97} r={0.84} side={THREE.DoubleSide} />
+        <M c="#b06a38" o={0.96} r={0.58} side={THREE.DoubleSide} />
       </mesh>
       <mesh scale={[0.93, -0.97, 0.93]}>
         <coneGeometry args={[CAP_R, CAP_H, 56, 1, true, CUT, Math.PI * 2 - CUT * 2]} />
-        <M c="#7d4822" o={0.38} r={0.88} side={THREE.DoubleSide} />
+        <M c="#7d4822" o={0.55} r={0.65} side={THREE.DoubleSide} />
       </mesh>
       {/* Hạt capsomere trên mặt nón */}
-      {bumps.map((p, i) => <Ball key={i} p={p} r={0.062} c={i % 3 ? '#a05e30' : '#c47a45'} seg={14} />)}
+      {bumps.map((p, i) => <Ball key={i} p={p} r={0.06} c={i % 3 ? '#b06a38' : '#d18a52'} seg={14} />)}
       {/* Vành cắt dày hai bên + vành đáy rộng + chóp nón */}
       <Rod a={[0, -CAP_H / 2, 0]} b={edge(1)} r={0.042} c="#9c5a2e" />
       <Rod a={[0, -CAP_H / 2, 0]} b={edge(-1)} r={0.042} c="#9c5a2e" />
@@ -179,31 +174,31 @@ const HivCore: React.FC<{ s?: number }> = ({ s = 1 }) => {
               pts={Array.from({ length: 32 }, (_, i) => {
                 const t = i / 31, a = t * Math.PI * 5.5 + k * 2.4;
                 const rr = 0.045 + t * 0.085;
-                return [x + Math.cos(a) * rr, -0.62 + t * 1.36, 0.27 + Math.sin(a) * rr] as V3;
+                return [x + Math.cos(a) * rr, -0.58 + t * 1.28, 0.3 + Math.sin(a) * rr] as V3;
               })}
-              r={0.072} c={k ? '#b8840e' : '#d9a51f'} seg={110}
+              r={0.058} c={k ? '#c9930a' : '#e0aa12'} seg={110}
             />
             {Array.from({ length: 8 }, (_, i) => {
               const t = i / 7, a = t * Math.PI * 5.5 + k * 2.4;
               const rr = 0.045 + t * 0.085;
-              return <Ball key={i} p={[x + Math.cos(a) * rr, -0.62 + t * 1.36, 0.27 + Math.sin(a) * rr]} r={0.08} c={k ? '#b8840e' : '#d9a51f'} seg={16} />;
+              return <Ball key={i} p={[x + Math.cos(a) * rr, -0.58 + t * 1.28, 0.3 + Math.sin(a) * rr]} r={0.075} c={k ? '#b8840e' : '#d9a51f'} seg={16} />;
             })}
           </group>
         ))}
       </Part>
       {/* Enzyme phân biệt hình: RT cụm 3 thuỳ tím, integrase cặp xanh, protease cặp hồng */}
       <Part id="rt">
-        <Ball p={[0.3, 0.52, 0.24]} r={0.165} c="#7a6fc4" />
-        <Ball p={[0.44, 0.36, 0.14]} r={0.135} c="#8d81d4" />
-        <Ball p={[0.18, 0.34, 0.32]} r={0.125} c="#6558b8" />
+        <Ball p={[0.3, 0.52, 0.38]} r={0.145} c="#7a6fc4" />
+        <Ball p={[0.44, 0.36, 0.24]} r={0.12} c="#8d81d4" />
+        <Ball p={[0.18, 0.34, 0.48]} r={0.11} c="#6558b8" />
       </Part>
       <Part id="integrase">
-        <Ball p={[-0.34, 0.55, 0.22]} r={0.135} c="#5da05d" />
-        <Ball p={[-0.46, 0.38, 0.12]} r={0.1} c="#4c8a4c" />
+        <Ball p={[-0.34, 0.55, 0.34]} r={0.12} c="#5da05d" />
+        <Ball p={[-0.46, 0.38, 0.2]} r={0.1} c="#4c8a4c" />
       </Part>
       <Part id="protease">
-        <Ball p={[0.16, -0.38, 0.24]} r={0.125} c="#c46a96" />
-        <Ball p={[0.3, -0.26, 0.14]} r={0.09} c="#b05884" />
+        <Ball p={[0.16, -0.38, 0.36]} r={0.11} c="#c46a96" />
+        <Ball p={[0.3, -0.26, 0.24]} r={0.09} c="#b05884" />
       </Part>
     </group>
   );
@@ -224,22 +219,16 @@ const InfectingHiv: React.FC<{ t: number }> = ({ t }) => {
   return (
     <>
       <Tag show={t > 1.12} p={[1.9, -2.25, 0.3]} tone="rose">
-        {['1 · Bám thụ thể', '2 · Dung hợp màng', '3 · Lõi nón vào tế bào'][phase]}
+        {['1 · HIV bám thụ thể đặc hiệu', '2 · Vỏ ngoài dung hợp với màng tế bào', '3 · Lõi capsid nón vào trong, hướng về nhân'][phase]}
       </Tag>
       <Damp exact to={pos} s={kf(t, [0, 0, 1])}>
-        <group scale={[1 + fuse * 0.15, 1 - fuse * 0.22, 1 + fuse * 0.15]}>
+        <group scale={[1 + fuse * 0.38, 1 - fuse * 0.62, 1 + fuse * 0.38]}>
           <mesh>
             <sphereGeometry args={[0.46, 48, 34]} />
-            <M c="#3d7d94" o={0.72} r={0.8} />
+            <M c="#4f8fa3" o={0.5} r={0.45} />
           </mesh>
         </group>
-        {fuse > 0.05 && (
-          <mesh position={[-0.28, -0.3, 0]} scale={[1.25, 0.5, 1.25]} raycast={() => null}>
-            <sphereGeometry args={[0.42, 36, 24]} />
-            <M c="#6fa8ba" o={0.35 * fuse + 0.1} r={0.85} />
-          </mesh>
-        )}
-        <group scale={1 - fuse * 0.45}>
+        <group scale={1 - fuse * 0.75}>
           <Part id="hiv_gp"><Spikes n={18} r={0.46} c="#2f7f96" len={0.26} head={0.075} /></Part>
         </group>
         <group position={[-1.3 * enter, -0.2 * fuse - 0.8 * enter, 0]} rotation={[0, 0, 0.85 * enter]}>
@@ -257,26 +246,16 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
   return (
   <group>
     {/* HIV cấu tạo: vỏ bán trong cắt mở, capsid nón khối lộ rõ */}
-    <Damp exact s={wHiv * 1.1} to={[-2.6 * (1 - wHiv), 0.7 * (1 - wHiv), 0]}>
+    <Damp exact s={wHiv} to={[-2.6 * (1 - wHiv), 0.7 * (1 - wHiv), 0]}>
       <Part id="hiv_env">
         <mesh rotation={[0, -0.5, 0]}>
           <sphereGeometry args={[1.55, 64, 44, 0.8, Math.PI * 2 - 1.6]} />
-          <M c="#3d7d94" o={0.36} r={0.82} side={THREE.DoubleSide} />
+          <M c="#4f8fa3" o={0.17} r={0.42} side={THREE.DoubleSide} />
         </mesh>
         <mesh rotation={[0, -0.5, 0]}>
-          <sphereGeometry args={[1.4, 56, 40, 0.8, Math.PI * 2 - 1.6]} />
-          <M c="#a05e30" o={0.22} r={0.86} side={THREE.DoubleSide} />
+          <sphereGeometry args={[1.38, 56, 40, 0.8, Math.PI * 2 - 1.6]} />
+          <M c="#c47a45" o={0.13} r={0.55} side={THREE.DoubleSide} />
         </mesh>
-        {/* vành cắt dày hai mép: thấy lớp vỏ + matrix */}
-        {[0.8, 0.8 + Math.PI * 2 - 1.6].map((phi, k) => (
-          <Tube key={`rim${k}`}
-            pts={Array.from({ length: 25 }, (_, i) => {
-              const th = 0.12 + (i / 24) * (Math.PI - 0.24);
-              return [Math.sin(th) * Math.sin(phi - 0.5) * 1.55, Math.cos(th) * 1.55,
-                      Math.sin(th) * Math.cos(phi - 0.5) * 1.55] as V3;
-            })}
-            r={0.045} c="#2f6b80" seg={72} />
-        ))}
         {/* Hạt phospholipid dọc vành cắt */}
         {[0.8, 0.8 + Math.PI * 2 - 1.6].map((phi, k) =>
           Array.from({ length: 13 }, (_, i) => {
@@ -291,10 +270,10 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
         )}
       </Part>
       <Part id="hiv_gp">
-        <Spikes n={32} r={1.55} c="#276b80" skipFront={0.22} len={0.38} head={0.105} />
+        <Spikes n={30} r={1.55} c="#2f7f96" skipFront={0.22} len={0.36} />
       </Part>
-      {sphereDirs(70, 0.3).map((v, i) => (
-        <Ball key={`hb${i}`} p={[v.x * 1.55, v.y * 1.55, v.z * 1.55]} r={0.04} c="#5d94a8" o={0.85} seg={12} />
+      {sphereDirs(90, 0.3).map((v, i) => (
+        <Ball key={`hb${i}`} p={[v.x * 1.54, v.y * 1.54, v.z * 1.54]} r={0.045} c="#6fa8ba" o={0.75} seg={12} />
       ))}
       <Part id="hiv_capsid">
         <HivCore />
@@ -302,16 +281,11 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
     </Damp>
 
     {/* Virus cúm: vỏ bán trong cắt mở phía trên, 8 đoạn RNA xoắn riêng */}
-    <Damp exact s={wFlu * 1.1} to={[2.6 * (1 - wFlu), 0.7 * (1 - wFlu), 0]}>
-     <group rotation={[0.38, 0, 0]}>
+    <Damp exact s={wFlu} to={[2.6 * (1 - wFlu), 0.7 * (1 - wFlu), 0]}>
       <Part id="flu_env">
         <mesh>
           <sphereGeometry args={[1.5, 64, 44, 0, Math.PI * 2, 0.92, Math.PI - 0.92]} />
-          <M c="#b06a7e" o={0.26} r={0.84} side={THREE.DoubleSide} />
-        </mesh>
-        <mesh>
-          <sphereGeometry args={[1.36, 56, 40, 0, Math.PI * 2, 0.92, Math.PI - 0.92]} />
-          <M c="#9c5a6e" o={0.18} r={0.86} side={THREE.DoubleSide} />
+          <M c="#c47a8c" o={0.15} r={0.48} side={THREE.DoubleSide} />
         </mesh>
         <mesh position={[0, 1.5 * Math.cos(0.92), 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[1.5 * Math.sin(0.92), 0.05, 16, 72]} />
@@ -324,8 +298,8 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           );
         })}
       </Part>
-      {sphereDirs(70).filter(v => v.y < 0.5).map((v, i) => (
-        <Ball key={`fb${i}`} p={[v.x * 1.5, v.y * 1.5, v.z * 1.5]} r={0.04} c="#c48a9c" o={0.85} seg={12} />
+      {sphereDirs(90).filter(v => v.y < 0.55).map((v, i) => (
+        <Ball key={`fb${i}`} p={[v.x * 1.49, v.y * 1.49, v.z * 1.49]} r={0.045} c="#d194a6" o={0.8} seg={12} />
       ))}
       <Part id="flu_h"><FluSpikes kind="H" /></Part>
       <Part id="flu_n"><FluSpikes kind="N" /></Part>
@@ -336,16 +310,15 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           return (
             <FluRnaSegment
               key={i}
-              p={[Math.cos(a) * 0.78, 0.18 + (i % 3) * 0.1, Math.sin(a) * 0.78]}
-              len={1.34 - (i % 4) * 0.16}
-              tilt={0}
-              rot={[Math.sin(a) * 0.42, a, -Math.cos(a) * 0.42]}
+              p={[Math.cos(a) * 0.8, -0.02 + (i % 3) * 0.14, Math.sin(a) * 0.8]}
+              len={1.42 - (i % 4) * 0.18}
+              tilt={0.28 + (i % 3) * 0.14}
+              rotY={a}
             />
           );
         })}
-        <FluRnaSegment p={[0, 0.36, 0.1]} len={1.42} tilt={0.12} />
+        <FluRnaSegment p={[0, 0.18, 0.45]} len={1.5} tilt={0.1} />
       </Part>
-     </group>
     </Damp>
 
     {/* HIV tấn công T4 */}
@@ -354,15 +327,11 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
         <Part id="t4">
           <mesh>
             <sphereGeometry args={[1.7, 64, 46]} />
-            <M c="#3d84a8" o={0.3} r={0.84} />
+            <M c="#4a9ec4" o={0.15} r={0.42} />
           </mesh>
           <mesh position={[-0.2, -0.15, 0]}>
             <sphereGeometry args={[0.74, 48, 36]} />
-            <M c="#453a8c" o={0.97} r={0.86} />
-          </mesh>
-          <mesh position={[-0.2, -0.15, 0]} raycast={() => null}>
-            <sphereGeometry args={[0.8, 48, 36]} />
-            <M c="#6d5aa8" o={0.18} r={0.88} />
+            <M c="#4a3f9e" o={0.96} r={0.55} />
           </mesh>
           <Tube
             pts={Array.from({ length: 64 }, (_, i) => {
@@ -372,10 +341,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
             r={0.045} c="#8d81d4" closed seg={240}
           />
           {sphereDirs(38, 0.55).map((v, i) => (
-            <Rod key={i} a={[v.x * 1.68, v.y * 1.68, v.z * 1.68]} b={[v.x * 1.86, v.y * 1.86, v.z * 1.86]} r={0.03} c="#5d94a8" />
-          ))}
-          {sphereDirs(80, 0.55).map((v, i) => (
-            <Ball key={`t4g${i}`} p={[v.x * 1.7, v.y * 1.7, v.z * 1.7]} r={0.035} c="#5d94a8" o={0.7} seg={10} />
+            <Rod key={i} a={[v.x * 1.7, v.y * 1.7, v.z * 1.7]} b={[v.x * 1.88, v.y * 1.88, v.z * 1.88]} r={0.02} c="#8fc6dd" />
           ))}
         </Part>
         <Part id="receptor">
@@ -385,11 +351,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
             const perp: V3 = [-Math.sin(a), Math.cos(a), 0];
             return (
               <group key={i}>
-                <Rod a={base} b={tip} r={0.05} c="#b03a4e" />
-                {[0.3, 0.55, 0.8].map((u, k) => (
-                  <Ball key={k} p={[base[0] + (tip[0] - base[0]) * u, base[1] + (tip[1] - base[1]) * u, 0.3]}
-                    r={0.075} c="#c44a5e" />
-                ))}
+                <Rod a={base} b={tip} r={0.05} c="#c44a5e" />
                 <Rod a={tip} b={[tip[0] + perp[0] * 0.14 + Math.cos(a) * 0.12, tip[1] + perp[1] * 0.14 + Math.sin(a) * 0.12, 0.3]} r={0.042} c="#c44a5e" />
                 <Rod a={tip} b={[tip[0] - perp[0] * 0.14 + Math.cos(a) * 0.12, tip[1] - perp[1] * 0.14 + Math.sin(a) * 0.12, 0.3]} r={0.042} c="#c44a5e" />
                 <Ball p={[tip[0] + perp[0] * 0.16 + Math.cos(a) * 0.14, tip[1] + perp[1] * 0.16 + Math.sin(a) * 0.14, 0.3]} r={0.07} c="#d4657a" />
@@ -404,28 +366,28 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           <Bob amp={0.09} phase={i * 1.7}>
             <mesh>
               <sphereGeometry args={[0.37, 44, 32]} />
-              <M c="#3d7d94" o={0.88} r={0.84} />
+              <M c="#4f8fa3" o={0.55} r={0.45} />
             </mesh>
-            <Spikes n={16} r={0.37} c="#276b80" len={0.24} head={0.075} />
+            <Spikes n={14} r={0.37} c="#2f7f96" len={0.22} head={0.07} />
           </Bob>
         </group>
       ))}
       <InfectingHiv t={t} />
-      <Tag show={t > 1.82} p={[-0.95, -2.5, 0]} tone="rose">Lây qua máu · tình dục · mẹ sang con</Tag>
+      <Tag show={t > 1.82} p={[-0.95, -2.5, 0]} tone="rose">HIV lây qua: máu · tình dục không an toàn · mẹ sang con</Tag>
     </Damp>
 
     {/* Nhãn chính thoáng; enzyme phụ onlySelected */}
     <Label id="hiv_env" p={kfV3(t, [[-2.25, 1.6, 0], [-2.9, 1.7, 0]])} anchor={kfV3(t, [[-1.3, 1.1, 0.35], [-2.2, 1.3, 0.35]])} />
-    <Label id="hiv_gp" p={kfV3(t, [[2.05, 1.9, 0], [2.3, 1.7, 0], [2.7, 2.45, 0]])} anchor={kfV3(t, [[1.55, 1.35, 0.3], [2.6, 1.9, 0.3], [0.95, 1.5, 0.3]])} />
-    <Label id="hiv_capsid" p={kfV3(t, [[2.1, 0.35, 0.3], [0.9, 0.9, 0.3]])} anchor={kfV3(t, [[0.55, 0.72, 0.35], [-0.4, 0.8, 0.35]])} />
-    <Label id="hiv_rna" p={kfV3(t, [[-2.2, -0.6, 0.4], [-2.7, 0.2, 0.4]])} anchor={kfV3(t, [[-0.05, -0.05, 0.45], [-1.4, 0.4, 0.45]])} />
-    <Label id="rt" p={kfV3(t, [[1.95, -1.05, 0.4], [0.6, 0.1, 0.4]])} anchor={kfV3(t, [[0.35, 0.3, 0.4], [-0.7, 0.5, 0.4]])} />
+    <Label id="hiv_gp" p={kfV3(t, [[2.3, 1.7, 0], [2.3, 1.7, 0], [3.0, 2.5, 0]])} anchor={kfV3(t, [[1.6, 1.3, 0.3], [2.6, 1.9, 0.3], [2.8, 2.05, 0.3]])} />
+    <Label id="hiv_capsid" p={kfV3(t, [[2.15, 0.55, 0.3], [0.9, 0.9, 0.3]])} anchor={kfV3(t, [[0.5, 0.6, 0.35], [-0.4, 0.8, 0.35]])} />
+    <Label id="hiv_rna" p={kfV3(t, [[-2.2, -0.6, 0.4], [-2.7, 0.2, 0.4]])} anchor={kfV3(t, [[-0.2, -0.2, 0.45], [-1.4, 0.4, 0.45]])} />
+    <Label id="rt" p={kfV3(t, [[2.05, -0.8, 0.4], [0.6, 0.1, 0.4]])} anchor={kfV3(t, [[0.35, 0.15, 0.4], [-0.7, 0.5, 0.4]])} />
     <Label id="integrase" p={[-2.05, 0.8, 0.4]} anchor={[-0.4, 0.5, 0.35]} onlySelected />
     <Label id="protease" p={[1.9, -1.65, 0.4]} anchor={[0.25, -0.55, 0.35]} onlySelected />
     <Label id="flu_env" p={kfV3(t, [[-1.2, 1.3, 0], [-2.2, 1.4, 0], [-0.6, 1.5, 0]])} anchor={kfV3(t, [[-0.4, 0.7, 0.4], [-1.35, 0.8, 0.4], [0.6, 1.0, 0.4]])} />
     <Label id="flu_h" p={kfV3(t, [[1.6, 1.4, 0], [2.25, 1.5, 0], [2.9, 1.7, 0]])} anchor={kfV3(t, [[0.9, 0.9, 0.35], [1.5, 1.0, 0.35], [2.2, 1.2, 0.35]])} />
     <Label id="flu_n" p={kfV3(t, [[1.7, -0.7, 0], [2.35, -1.3, 0], [3.0, -0.6, 0]])} anchor={kfV3(t, [[1.0, -0.4, 0.35], [1.55, -0.8, 0.35], [2.3, -0.3, 0.35]])} />
-    <Label id="flu_rna" p={kfV3(t, [[0.8, -1.2, 0.5], [0, -2.2, 0.5], [1.6, -1.0, 0.5]])} anchor={kfV3(t, [[0.7, -0.3, 0.5], [0.1, -0.35, 0.65], [1.5, -0.2, 0.5]])} />
+    <Label id="flu_rna" p={kfV3(t, [[0.8, -1.2, 0.5], [0, -2.15, 0.5], [1.6, -1.0, 0.5]])} anchor={kfV3(t, [[0.7, -0.3, 0.5], [0.05, -0.6, 0.5], [1.5, -0.2, 0.5]])} />
     <Label id="t4" p={kfV3(t, [[-2.95, 1.4, 0], [-2.95, 1.4, 0], [-2.95, 1.4, 0]])} anchor={kfV3(t, [[-2.15, 0.8, 0.4], [-2.15, 0.8, 0.4], [-2.15, 0.8, 0.4]])} />
     <Label id="receptor" p={kfV3(t, [[-0.4, 1.9, 0.3], [-0.4, 1.9, 0.3], [0.55, 2.45, 0.3]])} anchor={kfV3(t, [[-0.5, 1.2, 0.3], [-0.5, 1.2, 0.3], [0.45, 1.6, 0.3]])} />
   </group>
