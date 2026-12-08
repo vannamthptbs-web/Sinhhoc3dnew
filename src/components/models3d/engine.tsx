@@ -179,7 +179,7 @@ const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
 
   useEffect(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = theme === 'daylight' ? 1.12 : theme === 'microscope' ? 1.32 : 1.08;
+    gl.toneMappingExposure = theme === 'daylight' ? 1.0 : theme === 'microscope' ? 1.18 : 0.98;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -190,24 +190,24 @@ const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
       {/* IBL từ Lightformers (không tải HDR ngoài): vệt sáng dài tạo highlight ướt trên màng */}
       <Environment resolution={256}>
         <group rotation={[-Math.PI / 3, 0, 0]}>
-          <Lightformer form="rect" intensity={theme === 'microscope' ? 3.2 : 2.4} position={[0, 5, -9]} scale={[10, 2.2, 1]} color="#ffffff" />
-          <Lightformer form="rect" intensity={1.5} position={[-6, 2, -2]} rotation-y={Math.PI / 2} scale={[7, 1.4, 1]} color="#bfe3ff" />
-          <Lightformer form="rect" intensity={1.1} position={[6, -1, -2]} rotation-y={-Math.PI / 2} scale={[7, 1.2, 1]} color="#ffe3c2" />
-          <Lightformer form="circle" intensity={theme === 'microscope' ? 2.4 : 1.4} position={[3, 4, 6]} scale={[2.4, 2.4, 1]} color="#ffffff" />
+          <Lightformer form="rect" intensity={theme === 'microscope' ? 2.2 : 1.5} position={[0, 5, -9]} scale={[10, 2.2, 1]} color="#f4f6f2" />
+          <Lightformer form="rect" intensity={0.8} position={[-6, 2, -2]} rotation-y={Math.PI / 2} scale={[7, 1.4, 1]} color="#d8e2e2" />
+          <Lightformer form="rect" intensity={0.6} position={[6, -1, -2]} rotation-y={-Math.PI / 2} scale={[7, 1.2, 1]} color="#e8ddcb" />
+          <Lightformer form="circle" intensity={theme === 'microscope' ? 1.6 : 0.9} position={[3, 4, 6]} scale={[2.4, 2.4, 1]} color="#ffffff" />
         </group>
       </Environment>
       <hemisphereLight
         args={[
           theme === 'daylight' ? '#ffffff' : theme === 'microscope' ? '#bae6fd' : '#e0f2fe',
           theme === 'daylight' ? '#cbd5e1' : theme === 'microscope' ? '#082f49' : '#0f172a',
-          theme === 'daylight' ? 1.25 : 1.05,
+          theme === 'daylight' ? 0.72 : 0.62,
         ]}
       />
       {/* Key Light (Warm Sunlight) */}
       <directionalLight
         position={[6, 10, 7]}
-        intensity={theme === 'daylight' ? 2.4 : 2.1}
-        color={theme === 'microscope' ? '#e0f2fe' : '#fff4e0'}
+        intensity={theme === 'daylight' ? 2.9 : 2.5}
+        color={theme === 'microscope' ? '#e6eef0' : '#fdf3e3'}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-7}
@@ -220,17 +220,17 @@ const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
       {/* Cool Rim / Backlight */}
       <directionalLight
         position={[-7, 4, -6]}
-        intensity={theme === 'microscope' ? 1.6 : 1.1}
-        color={theme === 'microscope' ? '#22d3ee' : '#38bdf8'}
+        intensity={theme === 'microscope' ? 1.0 : 0.65}
+        color={theme === 'microscope' ? '#9fc4cc' : '#b9cdd2'}
       />
       {/* Sub-surface Bottom Fill */}
       <directionalLight
         position={[0, -8, 4]}
-        intensity={0.55}
-        color={theme === 'daylight' ? '#93c5fd' : '#a78bfa'}
+        intensity={0.28}
+        color={theme === 'daylight' ? '#c9d4d2' : '#8d9aa4'}
       />
       {/* Accent Specular Point Lights */}
-      <pointLight position={[4, 3, 5]} intensity={theme === 'microscope' ? 14 : 8} distance={22} decay={2} color="#cfe8ff" />
+      <pointLight position={[4, 3, 5]} intensity={theme === 'microscope' ? 7 : 4} distance={22} decay={2} color="#eef0e8" />
     </>
   );
 };
@@ -353,14 +353,14 @@ function makeNoiseCanvas(size: number, base: number, amp: number, blobs: number)
   // value-noise nhiều lớp: đốm mềm chồng nhau -> vân sần sinh học, không nhiễu hạt số
   let seed = 1234567;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  for (let layer = 0; layer < 6; layer++) {
+  for (let layer = 0; layer < 8; layer++) {
     const n = blobs * (layer + 1);
-    const rad = size / (5 + layer * 7);
+    const rad = size / (4 + layer * 6);
     for (let i = 0; i < n; i++) {
       const x = rnd() * size, y = rnd() * size;
       const v = Math.round(base + (rnd() - 0.5) * 2 * amp);
       const g = ctx.createRadialGradient(x, y, 0, x, y, rad * (0.5 + rnd()));
-      g.addColorStop(0, `rgba(${v},${v},${v},${0.34 - layer * 0.05})`);
+      g.addColorStop(0, `rgba(${v},${v},${v},${0.42 - layer * 0.04})`);
       g.addColorStop(1, 'rgba(128,128,128,0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(x, y, rad * 1.6, 0, Math.PI * 2); ctx.fill();
@@ -373,19 +373,46 @@ function makeNoiseCanvas(size: number, base: number, amp: number, blobs: number)
 }
 export function grainTexture(): THREE.Texture {
   if (!_grainTex) {
-    _grainTex = new THREE.CanvasTexture(makeNoiseCanvas(256, 128, 92, 90));
+    _grainTex = new THREE.CanvasTexture(makeNoiseCanvas(512, 128, 118, 110));
     _grainTex.wrapS = _grainTex.wrapT = THREE.RepeatWrapping;
-    _grainTex.repeat.set(7, 7);
+    _grainTex.repeat.set(11, 11);
+    _grainTex.anisotropy = 4;
   }
   return _grainTex;
 }
 export function roughTexture(): THREE.Texture {
   if (!_roughTex) {
-    _roughTex = new THREE.CanvasTexture(makeNoiseCanvas(256, 165, 70, 70));
+    _roughTex = new THREE.CanvasTexture(makeNoiseCanvas(512, 175, 85, 90));
     _roughTex.wrapS = _roughTex.wrapT = THREE.RepeatWrapping;
-    _roughTex.repeat.set(7, 7);
+    _roughTex.repeat.set(11, 11);
+    _roughTex.anisotropy = 4;
   }
   return _roughTex;
+}
+let _albedoTex: THREE.Texture | null = null;
+/** Biến thiên màu nền gần trắng (nhân với color): bề mặt loang nhẹ như mô thật, hết phẳng một màu */
+export function albedoTexture(): THREE.Texture {
+  if (!_albedoTex) {
+    _albedoTex = new THREE.CanvasTexture(makeNoiseCanvas(512, 232, 26, 100));
+    _albedoTex.wrapS = _albedoTex.wrapT = THREE.RepeatWrapping;
+    _albedoTex.repeat.set(5, 5);
+    _albedoTex.colorSpace = THREE.SRGBColorSpace;
+    _albedoTex.anisotropy = 4;
+  }
+  return _albedoTex;
+}
+/** Giảm bão hòa + hơi tối màu gốc: hết màu kẹo/đất sét, về tông mô sinh học trầm */
+const _mutedCache = new Map<string, string>();
+export function mutedColor(c: string): string {
+  const hit = _mutedCache.get(c);
+  if (hit) return hit;
+  const col = new THREE.Color(c);
+  const hsl = { h: 0, s: 0, l: 0 };
+  col.getHSL(hsl);
+  col.setHSL(hsl.h, hsl.s * 0.68, Math.min(0.92, hsl.l * 0.94 + 0.012));
+  const out = `#${col.getHexString()}`;
+  _mutedCache.set(c, out);
+  return out;
 }
 /** Phá độ tròn hoàn hảo: dời đỉnh theo nhiễu sin nhiều tần số, tính lại pháp tuyến */
 export function organic(geo: THREE.BufferGeometry, amp = 0.014, freq = 2.6): THREE.BufferGeometry {
@@ -421,7 +448,8 @@ export const M: React.FC<{
   e?: number;
   side?: THREE.Side;
   wire?: boolean;
-}> = ({ c, o = 1, r = 0.52, m = 0.02, e = 0, side, wire }) => {
+}> = ({ c: cRaw, o = 1, r = 0.68, m = 0.0, e = 0, side, wire }) => {
+  const c = mutedColor(cRaw);
   const { selected, hovered } = useContext(SceneCtx);
   const pid = useContext(PartIdCtx);
   const isSelected = Boolean(pid && selected === pid);
@@ -436,23 +464,23 @@ export const M: React.FC<{
   return (
     <meshPhysicalMaterial
       color={c}
-      roughness={active ? Math.max(0.1, r * 0.65) : r}
+      map={albedoTexture()}
+      roughness={active ? Math.max(0.22, r * 0.72) : r}
       metalness={m}
-      clearcoat={isTranslucent ? 0.55 : 0.28}
-      clearcoatRoughness={0.32}
-      sheen={0.5}
-      sheenRoughness={0.6}
+      clearcoat={isTranslucent ? 0.22 : 0.06}
+      clearcoatRoughness={0.62}
+      sheen={0.35}
+      sheenRoughness={0.85}
       sheenColor={c}
-      iridescence={isTranslucent ? 0.22 : 0.04}
-      iridescenceIOR={1.3}
+      iridescence={0}
       ior={1.38}
       thickness={isTranslucent ? 0.65 : 0}
       attenuationColor={c}
       attenuationDistance={2.6}
       bumpMap={grainTexture()}
-      bumpScale={isTranslucent ? 0.8 : 1.35}
+      bumpScale={isTranslucent ? 1.1 : 2.1}
       roughnessMap={roughTexture()}
-      envMapIntensity={active ? 1.25 : 0.85}
+      envMapIntensity={active ? 0.8 : 0.5}
       transparent={isTranslucent}
       opacity={isSelected && isTranslucent ? Math.min(0.92, o + 0.18) : o}
       depthWrite={o >= 0.92}
@@ -563,12 +591,12 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
               onClick={() => onPick(id)}
               onMouseEnter={() => setHovered(id)}
               onMouseLeave={() => setHovered(null)}
-              className={`group relative max-w-[min(44vw,190px)] whitespace-normal break-words rounded-md px-1.5 py-0.5 sm:px-2 text-left transition-all duration-150 ${
+              className={`group relative max-w-[min(44vw,190px)] whitespace-normal break-words rounded px-1.5 py-0.5 sm:px-2 text-left transition-all duration-150 ${
                 isSel
-                  ? 'bg-slate-950 text-white ring-2 ring-amber-400 shadow-lg shadow-amber-500/25 scale-110'
+                  ? 'bg-teal-950 text-white ring-2 ring-amber-400 shadow-lg scale-110'
                   : isHov
-                  ? 'bg-slate-900/95 text-white ring-1 ring-sky-400 shadow-md scale-105'
-                  : 'bg-slate-950/72 text-slate-100 border border-white/12 hover:border-sky-400/60 shadow-sm backdrop-blur-[2px]'
+                  ? 'bg-white text-slate-900 ring-1 ring-teal-700 shadow-md scale-105'
+                  : 'bg-white/88 text-slate-800 border border-slate-900/15 hover:border-teal-700/60 shadow-sm backdrop-blur-[2px]'
               }`}
             >
               <div className="flex items-center gap-1.5">
@@ -581,7 +609,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                 />
                 <div>
                   {labelMode !== 'en' && (
-                    <span className="block text-[9px] sm:text-[10px] font-bold leading-tight tracking-tight text-white">
+                    <span className={`block text-[9px] sm:text-[10px] font-bold leading-tight tracking-tight ${isSel ? 'text-white' : 'text-slate-900'}`}>
                       {info.nameVi}
                     </span>
                   )}
@@ -589,8 +617,8 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                     <span
                       className={`block leading-tight ${
                         labelMode === 'en'
-                          ? 'text-[10px] font-bold text-sky-300'
-                          : 'text-[8.5px] font-semibold text-sky-300/90'
+                          ? `text-[10px] font-bold ${isSel ? 'text-teal-200' : 'text-teal-800'}`
+                          : `text-[8.5px] font-semibold ${isSel ? 'text-teal-200/90' : 'text-teal-800/85'}`
                       }`}
                     >
                       {info.nameEn}
@@ -618,7 +646,7 @@ export const Ball: React.FC<{ p?: V3; r?: number; c: string; o?: number; seg?: n
   r = 0.2,
   c,
   o,
-  seg = 36,
+  seg = 28,
   s,
 }) => (
   <mesh position={p} scale={s}>
@@ -663,7 +691,7 @@ export const Tube: React.FC<{ pts: V3[]; r?: number; c: string; o?: number; clos
 }) => {
   const geo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q)), !!closed);
-    return new THREE.TubeGeometry(curve, seg || Math.max(36, pts.length * 16), r, 16, !!closed);
+    return new THREE.TubeGeometry(curve, seg || Math.max(28, pts.length * 11), r, 12, !!closed);
   }, [JSON.stringify(pts), r, closed, seg]);
   return (
     <mesh geometry={geo}>
@@ -681,7 +709,7 @@ export const Caps: React.FC<{ p?: V3; len?: number; r?: number; c: string; o?: n
   rot,
 }) => (
   <mesh position={p} rotation={rot}>
-    <capsuleGeometry args={[r, len, 14, 28]} />
+    <capsuleGeometry args={[r, len, 10, 20]} />
     <M c={c} o={o} />
   </mesh>
 );
@@ -742,7 +770,7 @@ export const Shell: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3
 }) => (
   <group position={p} scale={s} rotation={[0, 0.6, 0]}>
     <mesh raycast={() => null}>
-      <sphereGeometry args={[r, 64, 48, cut, Math.PI * 2 - cut]} />
+      <sphereGeometry args={[r, 48, 36, cut, Math.PI * 2 - cut]} />
       <M c={c} o={o} side={THREE.DoubleSide} r={0.18} />
     </mesh>
     {/* Lớp màng trong tạo chiều sâu mặt cắt */}
@@ -1482,7 +1510,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
               <Canvas
                 key={resetKey}
                 shadows="soft"
-                dpr={[1, 1.75]}
+                dpr={[1, 1.5]}
                 gl={{ antialias: true, powerPreference: 'high-performance' }}
                 camera={{ position: def.camera || [0, 1.5, 7], fov: def.fov || 44 }}
                 onPointerMissed={() => !quiz?.active && setSelected(null)}

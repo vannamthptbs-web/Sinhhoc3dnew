@@ -1,7 +1,30 @@
 import React from 'react';
 import { useNavigation, hrefFor } from '../hooks/useNavigation';
 import { useAuth } from '../hooks/useAuth';
-import { ModelLoader } from '../components/models3d/ModelLoader';
+// Chunk 3D (~1 MB) chỉ tải khi khung mô hình mẫu sắp vào màn hình: trang chủ hiện chữ trước
+const ModelLoader = React.lazy(() => import('../components/models3d/ModelLoader').then(m => ({ default: m.ModelLoader })));
+const LazyModel: React.FC = () => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [show, setShow] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || show) return;
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setShow(true); io.disconnect(); } }, { rootMargin: '600px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [show]);
+  return (
+    <div ref={ref}>
+      {show ? (
+        <React.Suspense fallback={<div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-500" role="status">Đang tải mô hình 3D…</div>}>
+          <LazyModel />
+        </React.Suspense>
+      ) : (
+        <div className="h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-500" role="status">Mô hình 3D sẽ tải khi cuộn tới đây.</div>
+      )}
+    </div>
+  );
+};
 import { LESSONS, CHAPTERS, TOTAL_TERMS } from '../data/bio10';
 import { ArrowRight, KeyRound } from 'lucide-react';
 
@@ -69,7 +92,7 @@ export const LandingPage: React.FC = () => {
             Mở bài học →
           </a>
         </div>
-        <ModelLoader modelId="m08_eukaryote" />
+        <LazyModel />
       </section>
 
       {/* Mục lục theo phần */}

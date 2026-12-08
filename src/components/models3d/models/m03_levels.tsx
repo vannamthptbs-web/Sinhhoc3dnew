@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Rod, Ring, Spin, Caps, Tube, Bob, Tag, Shell, Flow, organic } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Rod, Ring, Spin, Caps, Tube, Bob, Tag, Shell, organic } from '../engine';
 
 type V3 = [number, number, number];
 
@@ -87,13 +87,14 @@ const Points: React.FC<{ pts: V3[]; c: string; size?: number; o?: number }> = ({
   );
 };
 
-/** Bậc đất mềm dưới mỗi cấp (thay đĩa đế): gò hữu cơ màu trầm chuyển dần lạnh→ấm→xanh */
-const Step: React.FC<{ c: string; basic: boolean; w?: number }> = ({ c, basic, w = 0.98 }) => (
-  <group position={[0, -0.7, -0.08]}>
-    <Blob r={1} c={c} s={[w, 0.3, w * 0.74]} amp={0.06} seed={11} />
-    <Blob p={[-w * 0.45, 0.05, 0.14]} r={1} c={c} s={[w * 0.55, 0.22, w * 0.5]} amp={0.08} seed={23} />
-    <Blob p={[w * 0.48, 0.03, -0.1]} r={1} c={c} s={[w * 0.5, 0.2, w * 0.46]} amp={0.08} seed={29} />
-    {basic && <Ball p={[0, 0.1, w * 0.66]} r={0.055} c="#d9a441" seg={20} />}
+/** Bóng tiếp đất mỏng dưới mỗi cấp (không đế/gò pancake): chỉ vệt tối + chấm vàng cấp cơ bản */
+const Step: React.FC<{ c: string; basic: boolean; w?: number }> = ({ basic, w = 0.95 }) => (
+  <group position={[0, -0.74, -0.05]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[w, w * 0.62, 1]} raycast={() => null}>
+      <circleGeometry args={[1, 40]} />
+      <meshBasicMaterial color="#3d4a42" transparent opacity={0.16} depthWrite={false} />
+    </mesh>
+    {basic && <Ball p={[0, 0.02, w * 0.6]} r={0.05} c="#c79a3d" seg={18} />}
   </group>
 );
 
@@ -563,27 +564,20 @@ const Model: React.FC<{ id: string }> = ({ id }) => {
 const posOf = (i: number): V3 => {
   const col = i % 4;
   const row = Math.floor(i / 4);
-  return [-3.57 + col * 2.38, -2.28 + row * 2.3, (col % 2 ? -0.28 : 0.18) - row * 0.12];
+  return [-3.66 + col * 2.44, -2.62 + row * 2.62, -row * 0.1];
 };
-const scaleOf = (i: number) => 0.95 + i * 0.045;
+const scaleOf = (i: number) => 0.84 + i * 0.032;
 const stepColors = ['#7e97a8', '#7590a6', '#a8846c', '#6f9aa0', '#ad8894', '#a2747e', '#9c6e7a', '#7d9a68', '#86a26c', '#a2986a', '#6f9a7a', '#6f92ac'];
 
 const Scene: ModelDef['Scene'] = () => {
-  const pathPts = useMemo<V3[]>(() => L.map((_, i) => {
-    const p = posOf(i);
-    return [p[0], p[1] - 0.55 * scaleOf(i), -0.95];
-  }), []);
   return (
     <group>
-      {/* đường năng lượng/vật chất chảy qua các cấp (sau mô hình) */}
-      <Tube pts={pathPts} r={0.032} c="#c9a86a" o={0.5} />
-      <Flow path={pathPts} n={7} r={0.05} c="#d9a441" speed={0.045} />
-
       {L.map((l, i) => {
         const p = posOf(i);
         const s = scaleOf(i);
-        const lp: V3 = [p[0], p[1] + 1.08 * s, p[2] + 0.35];
-        const anchor: V3 = [p[0], p[1] + 0.72 * s, p[2] + 0.35];
+        // nhãn ngay trên đỉnh vật của chính cấp đó, leader ngắn thẳng đứng
+        const lp: V3 = [p[0], p[1] + 1.02 * s, p[2] + 0.3];
+        const anchor: V3 = [p[0], p[1] + 0.78 * s, p[2] + 0.3];
         return (
           <group key={l.id}>
             <group position={p} scale={s}>
@@ -598,7 +592,7 @@ const Scene: ModelDef['Scene'] = () => {
       })}
 
       {/* Mặt trời góc trên-trái: nguồn năng lượng (nhãn phụ, chỉ hiện khi chọn) */}
-      <group position={[-4.62, 3.42, -0.9]} scale={0.62}>
+      <group position={[-5.35, 4.15, -0.9]} scale={0.5}>
         <Part id="sun">
           <Blob r={0.42} c="#d9a441" amp={0.03} seed={383} />
           <Ball r={0.56} c="#e8c97a" o={0.2} seg={40} />
@@ -621,9 +615,9 @@ const Scene: ModelDef['Scene'] = () => {
           <Tube pts={[[0.5, -0.4, 0], [1.3, -1.1, 0.1], [2.2, -1.7, 0.2]]} r={0.022} c="#e8c97a" o={0.45} />
         </Part>
       </group>
-      <Label id="sun" p={[-4.62, 4.28, -0.9]} anchor={[-4.62, 3.82, -0.9]} onlySelected />
+      <Label id="sun" p={[-5.35, 4.82, -0.9]} anchor={[-5.35, 4.48, -0.9]} onlySelected />
 
-      <Tag show p={[3.35, -3.58, 0]} tone="amber">Chấm vàng = cấp cơ bản · Basic levels</Tag>
+      <Tag show p={[3.5, -3.95, 0]} tone="amber">Chấm vàng = cấp cơ bản · Basic levels</Tag>
     </group>
   );
 };
@@ -635,7 +629,7 @@ const def: ModelDef = {
   source: 'SGK Sinh học 10 KNTT – Bài 3, tr. 18–22',
   parts,
   Scene,
-  camera: [0.35, 0.3, 12.4],
+  camera: [0.2, 0.15, 13.6],
   fov: 42,
   theme: 'daylight',
   autoRotate: false,
