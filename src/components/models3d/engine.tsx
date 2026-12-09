@@ -179,7 +179,7 @@ const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
 
   useEffect(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = theme === 'daylight' ? 1.0 : theme === 'microscope' ? 1.18 : 0.98;
+    gl.toneMappingExposure = theme === 'daylight' ? 1.22 : theme === 'microscope' ? 1.3 : 1.18;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -200,13 +200,13 @@ const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
         args={[
           theme === 'daylight' ? '#ffffff' : theme === 'microscope' ? '#bae6fd' : '#e0f2fe',
           theme === 'daylight' ? '#cbd5e1' : theme === 'microscope' ? '#082f49' : '#0f172a',
-          theme === 'daylight' ? 0.72 : 0.62,
+          theme === 'daylight' ? 1.05 : 0.9,
         ]}
       />
       {/* Key Light (Warm Sunlight) */}
       <directionalLight
         position={[6, 10, 7]}
-        intensity={theme === 'daylight' ? 2.9 : 2.5}
+        intensity={theme === 'daylight' ? 3.4 : 3.0}
         color={theme === 'microscope' ? '#e6eef0' : '#fdf3e3'}
         castShadow
         shadow-mapSize={[1024, 1024]}
@@ -401,7 +401,7 @@ export function albedoTexture(): THREE.Texture {
   }
   return _albedoTex;
 }
-/** Giảm bão hòa + hơi tối màu gốc: hết màu kẹo/đất sét, về tông mô sinh học trầm */
+/** Màu tươi sáng rõ nét (Nam duyệt hướng 09/12): giữ bão hòa gốc, sáng hơn nhẹ */
 const _mutedCache = new Map<string, string>();
 export function mutedColor(c: string): string {
   const hit = _mutedCache.get(c);
@@ -409,7 +409,7 @@ export function mutedColor(c: string): string {
   const col = new THREE.Color(c);
   const hsl = { h: 0, s: 0, l: 0 };
   col.getHSL(hsl);
-  col.setHSL(hsl.h, hsl.s * 0.68, Math.min(0.92, hsl.l * 0.94 + 0.012));
+  col.setHSL(hsl.h, Math.min(1, hsl.s * 1.08), Math.min(0.94, hsl.l * 1.04 + 0.02));
   const out = `#${col.getHexString()}`;
   _mutedCache.set(c, out);
   return out;
@@ -457,7 +457,7 @@ export const M: React.FC<{
   const active = isSelected || isHovered;
 
   // Không tự phát sáng nền (emissive cao là nguyên nhân màu pastel rửa trôi, mất chiều sâu)
-  const baseEmissive = e > 0 ? e : 0.015;
+  const baseEmissive = e > 0 ? e : 0.05;
   const intensity = isSelected ? 0.55 : isHovered ? 0.3 : baseEmissive;
   const isTranslucent = o < 1;
 
@@ -474,19 +474,19 @@ export const M: React.FC<{
       sheenColor={c}
       iridescence={0}
       ior={1.38}
-      thickness={isTranslucent ? 0.65 : 0}
+      thickness={0}
       attenuationColor={c}
-      attenuationDistance={2.6}
+      attenuationDistance={100}
       bumpMap={grainTexture()}
-      bumpScale={isTranslucent ? 1.1 : 2.1}
+      bumpScale={isTranslucent ? 0.35 : 1.2}
       roughnessMap={roughTexture()}
-      envMapIntensity={active ? 0.8 : 0.5}
+      envMapIntensity={active ? 1.0 : 0.75}
       transparent={isTranslucent}
-      opacity={isSelected && isTranslucent ? Math.min(0.92, o + 0.18) : o}
+      opacity={isSelected && isTranslucent ? Math.min(0.92, o + 0.18) : isTranslucent ? o * 0.72 : o}
       depthWrite={o >= 0.92}
       emissive={c}
       emissiveIntensity={intensity}
-      side={side ?? (isTranslucent ? THREE.DoubleSide : THREE.FrontSide)}
+      side={side ?? THREE.FrontSide}
       wireframe={wire}
     />
   );
