@@ -4,6 +4,12 @@
  * LessonPack + mô hình 3D; các bài còn lại ghi "Sắp có", chưa mở được.
  */
 import { ChapterInfo, LessonPack } from '../bio10/types';
+import { bai01_11 } from './lessons/bai01';
+import { bai02_11 } from './lessons/bai02';
+import { bai03_11 } from './lessons/bai03';
+import { bai05_11 } from './lessons/bai05';
+import { bai06_11 } from './lessons/bai06';
+import { bai07_11 } from './lessons/bai07';
 import { bai04_11 } from './lessons/bai04';
 import { bai10_11 } from './lessons/bai10';
 import { bai17_11 } from './lessons/bai17';
@@ -30,13 +36,13 @@ const C1 = 'b11_chuong1' as const, C2 = 'b11_chuong2' as const, C3 = 'b11_chuong
 
 /** Mục lục 29 bài SGK Sinh học 11 KNTT (đối chiếu mục lục SGK) */
 export const TOC_11: Toc11Entry[] = [
-  { lesson: 1, chapter: C1, titleVi: 'Bài 1. Khái quát về trao đổi chất và chuyển hoá năng lượng', titleEn: 'Overview of Metabolism and Energy Conversion' },
-  { lesson: 2, chapter: C1, titleVi: 'Bài 2. Trao đổi nước và khoáng ở thực vật', titleEn: 'Water and Mineral Exchange in Plants' },
-  { lesson: 3, chapter: C1, titleVi: 'Bài 3. Thực hành: Trao đổi nước và khoáng ở thực vật', titleEn: 'Practical: Water and Mineral Exchange in Plants', isPractice: true },
+  { lesson: 1, chapter: C1, titleVi: 'Bài 1. Khái quát về trao đổi chất và chuyển hoá năng lượng', titleEn: 'Overview of Metabolism and Energy Conversion' , pilotId: 'b11_bai01_khai_quat_trao_doi_chat' },
+  { lesson: 2, chapter: C1, titleVi: 'Bài 2. Trao đổi nước và khoáng ở thực vật', titleEn: 'Water and Mineral Exchange in Plants' , pilotId: 'b11_bai02_trao_doi_nuoc_khoang' },
+  { lesson: 3, chapter: C1, titleVi: 'Bài 3. Thực hành: Trao đổi nước và khoáng ở thực vật', titleEn: 'Practical: Water and Mineral Exchange in Plants', isPractice: true , pilotId: 'b11_bai03_thuc_hanh_nuoc_khoang' },
   { lesson: 4, chapter: C1, titleVi: 'Bài 4. Quang hợp ở thực vật', titleEn: 'Photosynthesis in Plants', pilotId: 'b11_bai04_quang_hop' },
-  { lesson: 5, chapter: C1, titleVi: 'Bài 5. Thực hành: Quang hợp ở thực vật', titleEn: 'Practical: Photosynthesis in Plants', isPractice: true },
-  { lesson: 6, chapter: C1, titleVi: 'Bài 6. Hô hấp ở thực vật', titleEn: 'Respiration in Plants' },
-  { lesson: 7, chapter: C1, titleVi: 'Bài 7. Thực hành: Hô hấp ở thực vật', titleEn: 'Practical: Respiration in Plants', isPractice: true },
+  { lesson: 5, chapter: C1, titleVi: 'Bài 5. Thực hành: Quang hợp ở thực vật', titleEn: 'Practical: Photosynthesis in Plants', isPractice: true , pilotId: 'b11_bai05_thuc_hanh_quang_hop' },
+  { lesson: 6, chapter: C1, titleVi: 'Bài 6. Hô hấp ở thực vật', titleEn: 'Respiration in Plants' , pilotId: 'b11_bai06_ho_hap_thuc_vat' },
+  { lesson: 7, chapter: C1, titleVi: 'Bài 7. Thực hành: Hô hấp ở thực vật', titleEn: 'Practical: Respiration in Plants', isPractice: true , pilotId: 'b11_bai07_thuc_hanh_ho_hap' },
   { lesson: 8, chapter: C1, titleVi: 'Bài 8. Dinh dưỡng và tiêu hoá ở động vật', titleEn: 'Nutrition and Digestion in Animals' },
   { lesson: 9, chapter: C1, titleVi: 'Bài 9. Hô hấp ở động vật', titleEn: 'Respiration in Animals' },
   { lesson: 10, chapter: C1, titleVi: 'Bài 10. Tuần hoàn ở động vật', titleEn: 'Circulation in Animals', pilotId: 'b11_bai10_tuan_hoan' },
@@ -62,6 +68,6 @@ export const TOC_11: Toc11Entry[] = [
 ];
 
 /** 3 bài pilot đã có nội dung + mô hình 3D */
-export const LESSONS_11: LessonPack[] = [bai04_11, bai10_11, bai17_11];
+export const LESSONS_11: LessonPack[] = [bai01_11, bai02_11, bai03_11, bai04_11, bai05_11, bai06_11, bai07_11, bai10_11, bai17_11];
 export const LESSON_11_BY_ID: Record<string, LessonPack> = Object.fromEntries(LESSONS_11.map(l => [l.id, l]));
 export const TOTAL_TERMS_11 = LESSONS_11.reduce((n, l) => n + l.terms.length, 0);

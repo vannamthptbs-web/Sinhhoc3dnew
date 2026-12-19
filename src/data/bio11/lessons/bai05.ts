@@ -1,0 +1,116 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 5 (thực hành). Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai05_11: LessonPack = {
+  id: 'b11_bai05_thuc_hanh_quang_hop',
+  grade: 11,
+  lesson: 5,
+  chapter: 'b11_chuong1',
+  titleVi: 'Bài 5. Thực hành: Quang hợp ở thực vật',
+  titleEn: 'Practical: Photosynthesis in Plants',
+  pages: 'SGK Sinh học 11 – Bài 5',
+  isPractice: true,
+  modelId: 'b11_m05_photosynthesis_lab',
+  descriptionVi: 'Thực hành quan sát lục lạp trong tế bào thực vật, tách chiết và nhận biết các sắc tố quang hợp bằng sắc kí giấy, thiết kế và thực hiện thí nghiệm chứng minh sự hình thành tinh bột và thải khí oxygen trong quang hợp.',
+  minutes: 90,
+  objectives: [
+    'Quan sát và vẽ được lục lạp trong tế bào thực vật dưới kính hiển vi.',
+    'Tách chiết, nhận biết được các sắc tố (diệp lục a, b; carotene, xanthophyll) bằng sắc kí giấy và giải thích thứ tự các vệt màu.',
+    'Thiết kế, thực hiện và giải thích được thí nghiệm chứng minh quang hợp tạo tinh bột (thử iodine).',
+    'Thiết kế, thực hiện và giải thích được thí nghiệm chứng minh quang hợp thải khí oxygen; tuân thủ an toàn khi dùng hoá chất dễ cháy.',
+  ],
+  keyConcepts: ['Lục lạp trong tế bào', 'Sắc kí giấy', 'Diệp lục a – b, carotenoid', 'Iodine thử tinh bột', 'Lá bịt giấy đen', 'Bọt khí oxygen'],
+  sections: [
+    {
+      heading: 'I. Mục đích và chuẩn bị',
+      bulletPoints: [
+        'Mục đích: quan sát lục lạp; nhận biết, tách chiết sắc tố quang hợp; chứng minh quang hợp hình thành tinh bột và thải khí oxygen.',
+        'Dụng cụ: kim mũi mác, lam kính, lamen, kính hiển vi 10× và 40×, bình tam giác, cốc thuỷ tinh, giấy sắc kí, ống eppendorf, bình sắc kí có nắp, ống mao dẫn, thước, bút chì, panh, băng giấy đen, đĩa petri, đèn cồn, ống nghiệm, phễu, que đóm, bật lửa/diêm.',
+        'Hoá chất, mẫu vật: nước cất, acetone 80%, dung môi sắc kí (petroleum ether và ethanol), cồn 90°, dung dịch iodine; lá rong mái chèo hoặc thài lài tía, lá cây tươi, chậu cây khoai tây, cành rong đuôi chó.',
+        'An toàn: acetone, cồn, petroleum ether dễ cháy, dễ bay hơi – tránh xa lửa, không đun trực tiếp cồn trên đèn cồn mà đun cách thuỷ, đậy kín bình sắc kí, làm nơi thoáng khí; cẩn thận với kim mũi mác, thuỷ tinh nóng; rửa tay sau thực hành.',
+      ],
+    },
+    {
+      heading: 'II. Quan sát lục lạp trong tế bào thực vật',
+      bulletPoints: [
+        'Nguyên lí: lục lạp là bào quan có màu xanh, di chuyển trong dịch tế bào, quan sát được dưới kính hiển vi.',
+        'Cách tiến hành: lấy lá rong mái chèo tươi, cuốn phiến lá vòng qua ngón tay trỏ, dùng kim mũi mác bóc lớp biểu bì; đặt mẫu lên lam kính, nhỏ một giọt nước cất, đậy lamen; quan sát bằng vật kính 10× rồi 40×; vẽ hình quan sát được.',
+        'Kết quả và giải thích: thấy nhiều lục lạp màu xanh lục hình bầu dục trong tế bào, có thể chuyển động theo dòng tế bào chất – đó là bào quan quang hợp chứa diệp lục.',
+      ],
+    },
+    {
+      heading: 'III. Tách chiết và nhận biết sắc tố quang hợp',
+      bulletPoints: [
+        'Nguyên lí: dung môi hữu cơ phá vỡ liên kết giữa sắc tố với lipid, protein trong lá, tách chiết sắc tố ở trạng thái dung dịch; các sắc tố có độ phân cực khác nhau nên di chuyển trên giấy sắc kí với tốc độ khác nhau.',
+        'Cách tiến hành: cắt nhỏ khoảng 2 g lá tươi bỏ cuống, gân chính, cho vào bình tam giác với khoảng 20 mL acetone 80%, ngâm khoảng 1 giờ thu dung dịch sắc tố; kẻ đường mờ bằng bút chì trên giấy sắc kí, dùng ống mao dẫn chấm dung dịch sắc tố lên đường kẻ nhiều lần, để khô; đặt giấy thẳng đứng vào bình sắc kí chứa dung môi sao cho vệt sắc tố không chạm dung dịch; đậy nắp, để khoảng 10 phút.',
+        'Kết quả: các vệt sắc tố tách riêng, từ dưới lên trên gồm diệp lục b (xanh vàng), diệp lục a (xanh lá), xanthophyll (vàng), carotene (vàng cam).',
+        'Giải thích: giấy sắc kí cellulose phân cực; chất càng phân cực càng liên kết mạnh với giấy, di chuyển càng chậm. Độ phân cực giảm dần: diệp lục b > diệp lục a > xanthophyll > carotene nên thứ tự vệt màu như trên; lá chứa nhiều sắc tố, không chỉ một chất màu xanh.',
+      ],
+    },
+    {
+      heading: 'IV. Thí nghiệm sự hình thành tinh bột trong quang hợp',
+      bulletPoints: [
+        'Nguyên lí: iodine là thuốc thử tinh bột, gặp tinh bột chuyển màu xanh tím.',
+        'Cách tiến hành: đặt chậu cây khoai tây trong bóng tối khoảng 2 ngày để lá dùng hết tinh bột cũ; dùng băng giấy đen bịt kín một phần lá ở cả hai mặt, đem cây ra nắng khoảng 4–6 giờ; ngắt lá, đun cách thuỷ trong cồn 90° để tẩy diệp lục, rửa lá trong nước ấm, nhúng vào dung dịch iodine.',
+        'Kết quả: phần lá không bị bịt chuyển màu xanh tím, phần bị bịt giấy đen không xuất hiện màu xanh tím.',
+        'Giải thích: phần lá nhận ánh sáng quang hợp tạo tinh bột nên iodine cho màu xanh tím; phần bị che không có ánh sáng, không quang hợp, không tạo tinh bột. Để cây trong tối trước thí nghiệm nhằm loại bỏ tinh bột cũ, nếu không cả hai phần đều xanh tím và không kết luận được.',
+      ],
+    },
+    {
+      heading: 'V. Thí nghiệm sự thải khí oxygen và thu hoạch',
+      bulletPoints: [
+        'Cách tiến hành: cho cành rong đuôi chó vào cốc nước, úp phễu lên cành, úp ống nghiệm đầy nước lên cuống phễu; đặt một bộ ngoài sáng, một bộ đối chứng trong tối; sau khoảng 30 phút quan sát bọt khí; có thể đưa que đóm còn tàn đỏ vào miệng ống nghiệm để thử khí.',
+        'Kết quả: ống nghiệm ngoài sáng xuất hiện nhiều bọt khí, mực nước trong ống hạ xuống, que đóm tàn đỏ bùng cháy; ống trong tối hầu như không có bọt khí.',
+        'Giải thích: ngoài sáng rong quang hợp, quang phân li nước thải O₂ tạo bọt khí dồn vào ống nghiệm; trong tối không quang hợp nên không thải O₂. Que đóm bùng cháy chứng tỏ khí thu được là oxygen.',
+        'Thu hoạch: viết báo cáo gồm mục đích, cách tiến hành, kết quả, giải thích từng thí nghiệm, hình vẽ lục lạp và thứ tự vệt sắc tố; nêu vai trò đối chứng (phần lá bị che, cốc trong tối) và bước để cây trong tối trước thí nghiệm tinh bột.',
+      ],
+      highlightBox: 'Hai thí nghiệm tinh bột và oxygen cùng chứng minh: có ánh sáng mới có quang hợp – tạo chất hữu cơ (tinh bột) và thải O₂.',
+    },
+  ],
+  core: [
+    'Lục lạp màu xanh, hình bầu dục, quan sát được trong tế bào biểu bì lá rong dưới kính hiển vi.',
+    'Sắc kí giấy tách sắc tố theo độ phân cực: từ dưới lên diệp lục b, diệp lục a, xanthophyll, carotene.',
+    'Phần lá được sáng tạo tinh bột nên thử iodine cho màu xanh tím; phần bịt giấy đen không quang hợp nên không đổi màu.',
+    'Rong ngoài sáng thải O₂ tạo bọt khí trong ống nghiệm, que đóm tàn đỏ bùng cháy; trong tối không có bọt khí.',
+    'Acetone, cồn, dung môi sắc kí dễ cháy: đun cồn cách thuỷ, tránh lửa trực tiếp, đậy kín bình sắc kí.',
+  ],
+  mcq: [
+    ['Lục lạp quan sát được trong tế bào biểu bì lá rong có màu', ['đỏ', 'xanh lục', 'vàng cam', 'không màu'], 1, 'Lục lạp chứa diệp lục nên có màu xanh lục.'],
+    ['Dung môi acetone dùng trong tách chiết sắc tố có tác dụng', ['nhuộm màu lá', 'phá vỡ liên kết của sắc tố với lipid, protein để hoà tan sắc tố', 'làm lá quang hợp nhanh hơn', 'thử tinh bột'], 1, 'Acetone tách chiết sắc tố khỏi lá thành dung dịch.'],
+    ['Trên giấy sắc kí, vệt sắc tố ở dưới cùng (di chuyển chậm nhất) là', ['carotene', 'xanthophyll', 'diệp lục a', 'diệp lục b'], 3, 'Diệp lục b phân cực nhất nên liên kết mạnh với giấy, đi chậm nhất.'],
+    ['Thứ tự vệt sắc tố từ dưới lên trên là', ['carotene, xanthophyll, diệp lục a, diệp lục b', 'diệp lục b, diệp lục a, xanthophyll, carotene', 'diệp lục a, diệp lục b, carotene, xanthophyll', 'xanthophyll, carotene, diệp lục b, diệp lục a'], 1, 'Độ phân cực giảm dần từ diệp lục b tới carotene.'],
+    ['Trước thí nghiệm tinh bột, cây được để trong bóng tối khoảng 2 ngày để', ['cây nghỉ ngơi', 'lá dùng hết tinh bột cũ', 'lá tạo thêm diệp lục', 'khí khổng đóng hoàn toàn'], 1, 'Loại bỏ tinh bột có sẵn để kết quả chỉ do quang hợp trong thí nghiệm.'],
+    ['Phần lá bịt giấy đen sau khi thử iodine', ['chuyển xanh tím đậm', 'không xuất hiện màu xanh tím', 'chuyển màu đỏ', 'bị tẩy trắng hoàn toàn'], 1, 'Phần bị che không quang hợp, không tạo tinh bột.'],
+    ['Lá được đun cách thuỷ trong cồn trước khi thử iodine để', ['làm lá mềm', 'tẩy diệp lục, dễ quan sát màu iodine', 'giết tế bào lá', 'hoà tan tinh bột'], 1, 'Tẩy màu xanh của diệp lục để thấy rõ màu xanh tím của tinh bột với iodine.'],
+    ['Bọt khí trong ống nghiệm úp trên cành rong ngoài sáng là khí', ['CO₂', 'O₂', 'N₂', 'hơi nước'], 1, 'Quang hợp thải oxygen từ quang phân li nước.'],
+    ['Que đóm còn tàn đỏ đưa vào miệng ống nghiệm bùng cháy chứng tỏ khí thu được', ['duy trì sự cháy, là oxygen', 'là CO₂', 'là nitrogen', 'không có khí nào'], 0, 'Oxygen duy trì sự cháy làm que đóm bùng lên.'],
+    ['Khi đun lá trong cồn phải đun cách thuỷ vì', ['cồn sôi nhanh hơn', 'cồn dễ cháy, tránh lửa trực tiếp gây cháy', 'cồn cần nhiệt độ cao', 'tiết kiệm cồn'], 1, 'Cồn dễ cháy nên không đun trực tiếp trên đèn cồn.'],
+  ],
+  tf: [
+    ['Lá chứa chỉ một sắc tố duy nhất là diệp lục a.', false, 'Sắc kí tách được diệp lục a, b, xanthophyll và carotene.'],
+    ['Phần lá được chiếu sáng tạo tinh bột, phần bị che thì không.', true, 'Chỉ phần nhận ánh sáng mới quang hợp tạo tinh bột.'],
+    ['Cốc rong để trong tối cũng thải nhiều bọt khí oxygen như ngoài sáng.', false, 'Trong tối rong không quang hợp nên hầu như không thải O₂.'],
+    ['Vệt sắc tố trên giấy sắc kí không được chạm vào dung môi trong bình.', true, 'Nếu chạm, sắc tố hoà tan hết vào dung môi, không tách vệt được.'],
+  ],
+  terms: [
+    ['chloroplast', 'lục lạp', '/ˈklɒrəplɑːst/', 'The green organelle where photosynthesis takes place.', 'Bào quan màu xanh, nơi diễn ra quang hợp.', 'Chloroplasts move with the cytoplasmic streaming.'],
+    ['pigment', 'sắc tố', '/ˈpɪɡmənt/', 'A coloured substance that absorbs light, such as chlorophyll.', 'Chất có màu hấp thụ ánh sáng, ví dụ diệp lục.', 'Leaves contain several pigments.'],
+    ['chlorophyll a', 'diệp lục a', '/ˈklɒrəfɪl eɪ/', 'The main green pigment in the reaction centre of photosynthesis.', 'Sắc tố xanh chính ở trung tâm phản ứng quang hợp.', 'Chlorophyll a forms a green band on the paper.'],
+    ['chlorophyll b', 'diệp lục b', '/ˈklɒrəfɪl biː/', 'An accessory green-yellow pigment that passes light energy to chlorophyll a.', 'Sắc tố phụ màu xanh vàng, truyền năng lượng ánh sáng cho diệp lục a.', 'Chlorophyll b is the most polar pigment here.'],
+    ['carotene', 'carotene', '/ˈkærətiːn/', 'An orange pigment that absorbs light and protects chlorophyll.', 'Sắc tố màu vàng cam hấp thụ ánh sáng, bảo vệ diệp lục.', 'Carotene moves fastest on chromatography paper.'],
+    ['xanthophyll', 'xanthophyll', '/ˈzænθəfɪl/', 'A yellow pigment in leaves, a type of carotenoid.', 'Sắc tố màu vàng trong lá, thuộc nhóm carotenoid.', 'Xanthophyll forms a yellow band.'],
+    ['paper chromatography', 'sắc kí giấy', '/ˈpeɪpə ˌkrəʊməˈtɒɡrəfi/', 'A method separating substances by how fast they move through paper.', 'Phương pháp tách chất theo tốc độ di chuyển trên giấy.', 'Paper chromatography separates leaf pigments.'],
+    ['starch', 'tinh bột', '/stɑːtʃ/', 'A storage carbohydrate made in photosynthesis.', 'Carbohydrate dự trữ được tạo ra trong quang hợp.', 'The lit part of the leaf contains starch.'],
+    ['iodine solution', 'dung dịch iodine', '/ˈaɪədiːn səˈluːʃn/', 'A reagent that turns blue-black with starch.', 'Thuốc thử chuyển màu xanh tím khi gặp tinh bột.', 'Iodine solution tests for starch.'],
+    ['oxygen', 'khí oxygen', '/ˈɒksɪdʒən/', 'The gas released in photosynthesis from the splitting of water.', 'Khí thải ra trong quang hợp từ quang phân li nước.', 'Bubbles of oxygen collect in the test tube.'],
+    ['water bath', 'đun cách thuỷ', '/ˈwɔːtə bɑːθ/', 'Heating a container indirectly in hot water for safety.', 'Đun gián tiếp qua nước nóng để an toàn.', 'Heat the leaf in alcohol in a water bath.'],
+    ['flammable', 'dễ cháy', '/ˈflæməbl/', 'Easily catching fire, like alcohol and acetone.', 'Dễ bắt lửa, như cồn và acetone.', 'Keep flammable solvents away from flames.'],
+  ],
+  summaryEn: [
+    'Green, oval chloroplasts can be observed in leaf epidermal cells under the microscope.',
+    'Paper chromatography separates pigments by polarity: from bottom to top, chlorophyll b, chlorophyll a, xanthophyll and carotene.',
+    'The lit part of the leaf makes starch and turns blue-black with iodine; the part covered with black paper does not photosynthesise and stays unchanged.',
+    'Pondweed in light releases oxygen bubbles into the test tube and relights a glowing splint; in the dark there are almost no bubbles.',
+    'Acetone, alcohol and chromatography solvents are flammable: heat alcohol in a water bath and keep solvents away from flames.',
+  ],
+};

@@ -22,6 +22,12 @@ export const MODEL_REGISTRY: Record<string, () => Promise<{ default: ModelDef }>
   m24_virus: () => import('./models/m24_virus'),
   m25_hiv_flu: () => import('./models/m25_hiv_flu'),
   // Pilot Sinh học 11 (local, chưa push live)
+  b11_m01_metabolism_overview: () => import('./models/b11_m01_metabolism_overview'),
+  b11_m02_water_minerals: () => import('./models/b11_m02_water_minerals'),
+  b11_m03_water_minerals_lab: () => import('./models/b11_m03_water_minerals_lab'),
+  b11_m05_photosynthesis_lab: () => import('./models/b11_m05_photosynthesis_lab'),
+  b11_m06_plant_respiration: () => import('./models/b11_m06_plant_respiration'),
+  b11_m07_plant_respiration_lab: () => import('./models/b11_m07_plant_respiration_lab'),
   b11_m04_photosynthesis: () => import('./models/b11_m04_photosynthesis'),
   b11_m10_circulation: () => import('./models/b11_m10_circulation'),
   b11_m17_neuron: () => import('./models/b11_m17_neuron'),

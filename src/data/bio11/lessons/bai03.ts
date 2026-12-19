@@ -1,0 +1,117 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 3 (thực hành). Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai03_11: LessonPack = {
+  id: 'b11_bai03_thuc_hanh_nuoc_khoang',
+  grade: 11,
+  lesson: 3,
+  chapter: 'b11_chuong1',
+  titleVi: 'Bài 3. Thực hành: Trao đổi nước và khoáng ở thực vật',
+  titleEn: 'Practical: Water and Mineral Exchange in Plants',
+  pages: 'SGK Sinh học 11 – Bài 3',
+  isPractice: true,
+  modelId: 'b11_m03_water_minerals_lab',
+  descriptionVi: 'Thực hành chứng minh sự hút nước ở rễ, vận chuyển nước ở thân, thoát hơi nước ở lá; quan sát cấu tạo khí khổng; thực hành tưới nước chăm sóc cây và các bước trồng cây thuỷ canh, khí canh.',
+  minutes: 90,
+  objectives: [
+    'Thực hiện và giải thích được thí nghiệm chứng minh sự hút nước ở rễ bằng sự thay đổi mực nước.',
+    'Thực hiện và giải thích được thí nghiệm chứng minh sự vận chuyển nước ở thân bằng dung dịch màu.',
+    'Thực hiện và giải thích được thí nghiệm chứng minh thoát hơi nước ở lá bằng giấy cobalt chloride; quan sát được khí khổng dưới kính hiển vi.',
+    'Thực hành được tưới nước chăm sóc cây và nêu được các bước trồng cây thuỷ canh, khí canh; tuân thủ an toàn phòng thực hành.',
+  ],
+  keyConcepts: ['Mực nước giảm – rễ hút nước', 'Dung dịch màu – mạch gỗ', 'Giấy cobalt chloride xanh → hồng', 'Khí khổng mặt dưới lá', 'Đối chứng', 'Thuỷ canh – khí canh'],
+  sections: [
+    {
+      heading: 'I. Mục đích và chuẩn bị',
+      bulletPoints: [
+        'Mục đích: chứng minh ba giai đoạn trao đổi nước (hút nước ở rễ, vận chuyển nước ở thân, thoát hơi nước ở lá), quan sát khí khổng, thực hành tưới nước và trồng cây thuỷ canh, khí canh.',
+        'Dụng cụ, thiết bị: ống nghiệm, cốc thuỷ tinh, lam kính, lamen, kẹp, kim mũi mác, kính hiển vi (vật kính 10×, 40×), dao cắt, bút đánh dấu, hệ thống thuỷ canh/khí canh (nếu có).',
+        'Hoá chất, mẫu vật: nước, dầu ăn, dung dịch màu (đỏ, xanh), giấy tẩm cobalt chloride đã sấy khô, cây con nguyên rễ, cành hoa trắng, lá thài lài tía, dung dịch dinh dưỡng thuỷ canh.',
+        'An toàn: cẩn thận khi dùng dao, kim mũi mác và kính hiển vi; giấy cobalt chloride là hoá chất, không nếm, không để dính da lâu, rửa tay sau thực hành; lau ngay nước đổ để tránh trơn trượt và chập điện thiết bị.',
+      ],
+    },
+    {
+      heading: 'II. Thí nghiệm 1 – Chứng minh sự hút nước ở rễ',
+      bulletPoints: [
+        'Nguyên lí: dựa vào sự thay đổi lượng nước cung cấp cho cây trước và sau thí nghiệm để chứng minh rễ hấp thụ nước.',
+        'Cách tiến hành: đặt cố định hai cây con vào hai ống nghiệm chứa nước sao cho mực nước chạm gốc cây, một ống đối chứng không có cây; ngắt toàn bộ lá của một cây; nhỏ vào mỗi ống 1 giọt dầu để tránh bay hơi nước; đánh dấu mực nước ban đầu, đặt nơi thoáng gió; sau khoảng 1 giờ quan sát mực nước.',
+        'Kết quả: mực nước ở ống cây nguyên lá giảm nhiều nhất, ống cây bị ngắt lá giảm ít hơn, ống đối chứng không đổi.',
+        'Giải thích: cây nguyên lá thoát hơi nước qua lá nên nhu cầu nước cao, đồng thời thoát hơi nước tạo động lực kéo nước từ rễ lên, rễ hút nhiều nước; cây ngắt lá không thoát hơi nước qua lá nên hút ít hơn; ống đối chứng không có cây và có lớp dầu ngăn bay hơi nên mực nước giữ nguyên.',
+      ],
+    },
+    {
+      heading: 'III. Thí nghiệm 2 – Chứng minh sự vận chuyển nước ở thân',
+      bulletPoints: [
+        'Nguyên lí: dùng dung dịch màu đánh dấu đường đi của nước trong hệ mạch của cây.',
+        'Cách tiến hành: cắm hai cành hoa trắng vào hai cốc dung dịch màu (đỏ và xanh), một cành vào cốc nước thường làm đối chứng; sau khoảng 45 phút cắt ngang cành cách gốc 3–5 cm (hoặc cắt lát mỏng) quan sát mặt cắt bằng mắt thường hoặc kính hiển vi vật kính 40×; cắm lại cành vào cốc màu, để qua đêm quan sát cánh hoa.',
+        'Kết quả: mặt cắt cành trong dung dịch màu có các chấm tròn nhuộm màu đậm tương ứng màu dung dịch (là các bó mạch gỗ); cành đối chứng không đổi màu; qua đêm cánh hoa chuyển màu giống dung dịch trong cốc.',
+        'Giải thích: nước và chất hoà tan được vận chuyển từ gốc lên hoa qua mạch gỗ nhờ lực hút thoát hơi nước và lực liên kết của cột nước; dung dịch màu theo dòng mạch gỗ lên nhuộm bó mạch và cánh hoa.',
+      ],
+    },
+    {
+      heading: 'IV. Thí nghiệm 3 – Thoát hơi nước ở lá và quan sát khí khổng',
+      bulletPoints: [
+        'Nguyên lí: giấy cobalt chloride khô có màu xanh, gặp hơi nước chuyển màu hồng; tốc độ đổi màu cho biết mức thoát hơi nước.',
+        'Cách tiến hành: đặt hai mảnh giấy tẩm cobalt chloride đã sấy khô lên mặt trên và mặt dưới lá ở vị trí đối xứng, phủ lam kính hai phía, dùng kẹp giữ chặt; sau khoảng 30 phút quan sát sự chuyển màu của giấy ở hai mặt lá.',
+        'Kết quả và giải thích: giấy ở mặt dưới lá chuyển hồng nhanh và đậm hơn mặt trên vì khí khổng tập trung nhiều ở mặt dưới lá, thoát hơi nước mạnh hơn; mặt trên ít khí khổng, chủ yếu thoát qua cutin nên chậm hơn.',
+        'Quan sát khí khổng: dùng kim mũi mác bóc lớp biểu bì mỏng ở mặt dưới lá thài lài tía, đặt lên lam kính, nhỏ giọt nước, đậy lamen, soi kính hiển vi 10× rồi 40×; thấy mỗi khí khổng gồm hai tế bào bảo vệ hình hạt đậu chứa lục lạp, ở giữa là khe khí khổng. Vẽ hình quan sát được vào báo cáo.',
+      ],
+    },
+    {
+      heading: 'V. Tưới nước chăm sóc cây, trồng thuỷ canh – khí canh và thu hoạch',
+      bulletPoints: [
+        'Tưới nước hợp lí: tưới đủ lượng, đúng lúc (sáng sớm hoặc chiều mát), tránh tưới quá nhiều gây ngập úng làm rễ thiếu O₂, cũng tránh để cây thiếu nước héo; giữ cân bằng nước cho cây.',
+        'Thuỷ canh: trồng cây trong dung dịch dinh dưỡng chứa đủ nguyên tố khoáng thiết yếu, rễ ngập trong dung dịch, cần sục khí cung cấp O₂ cho rễ hô hấp tạo ATP hấp thụ khoáng chủ động; thay, bổ sung dung dịch định kì.',
+        'Khí canh: rễ cây treo trong không khí, dung dịch dinh dưỡng được phun thành sương mịn trực tiếp vào rễ; rễ vừa hấp thụ dinh dưỡng vừa không thiếu O₂, tiết kiệm nước.',
+        'Thu hoạch: viết báo cáo gồm mục đích, cách tiến hành, kết quả, giải thích từng thí nghiệm và trả lời câu hỏi của bài; ghi rõ vai trò của ống/cốc đối chứng và lớp dầu trong thí nghiệm 1.',
+      ],
+      highlightBox: 'Mọi thí nghiệm đều cần đối chứng: chỉ thay đổi một yếu tố (có cây/không cây, có lá/không lá, nước màu/nước thường) để kết luận đáng tin cậy.',
+    },
+  ],
+  core: [
+    'Mực nước trong ống giảm chứng minh rễ hút nước; cây nguyên lá hút nhiều nhất vì thoát hơi nước tạo lực kéo và nhu cầu nước.',
+    'Dung dịch màu nhuộm bó mạch gỗ và cánh hoa chứng minh nước được vận chuyển trong thân qua mạch gỗ.',
+    'Giấy cobalt chloride khô màu xanh, gặp hơi nước chuyển hồng; mặt dưới lá đổi màu nhanh hơn vì nhiều khí khổng hơn.',
+    'Khí khổng gồm hai tế bào bảo vệ hình hạt đậu chứa lục lạp, giữa là khe khí khổng, quan sát được ở biểu bì mặt dưới lá.',
+    'Thuỷ canh cần sục khí cho rễ; khí canh phun sương dinh dưỡng vào rễ trong không khí; tưới, bón hợp lí giữ cân bằng nước và khoáng.',
+  ],
+  mcq: [
+    ['Trong thí nghiệm hút nước ở rễ, giọt dầu nhỏ vào ống nghiệm có tác dụng', ['cung cấp dinh dưỡng cho cây', 'ngăn nước bay hơi tự nhiên', 'làm nước đổi màu', 'tăng thoát hơi nước'], 1, 'Lớp dầu phủ bề mặt nước ngăn bay hơi, mực nước giảm chỉ do rễ hút.'],
+    ['Mực nước giảm nhiều nhất ở ống chứa', ['cây nguyên lá', 'cây bị ngắt hết lá', 'không có cây (đối chứng)', 'cả ba ống như nhau'], 0, 'Cây nguyên lá thoát hơi nước mạnh nên rễ hút nước nhiều nhất.'],
+    ['Ống đối chứng không có cây dùng để', ['làm thí nghiệm đẹp hơn', 'chứng minh mực nước giảm là do cây hút, không phải do bay hơi', 'cung cấp nước cho cây', 'đo nhiệt độ'], 1, 'Đối chứng loại trừ yếu tố bay hơi tự nhiên.'],
+    ['Các chấm màu trên mặt cắt cành hoa cắm trong dung dịch màu là', ['mạch rây', 'bó mạch gỗ', 'khí khổng', 'lông hút'], 1, 'Dung dịch màu theo dòng mạch gỗ lên thân và hoa.'],
+    ['Cánh hoa trắng đổi màu sau khi cắm vào dung dịch màu vì', ['cánh hoa tự tổng hợp sắc tố mới', 'dung dịch màu được vận chuyển qua mạch gỗ lên cánh hoa', 'hoa hấp thụ màu qua cánh', 'nước màu bốc hơi nhuộm cánh'], 1, 'Dòng mạch gỗ đưa dung dịch màu tới cánh hoa.'],
+    ['Giấy cobalt chloride khô có màu gì, gặp hơi nước chuyển thành màu gì?', ['Hồng → xanh', 'Xanh → hồng', 'Vàng → xanh tím', 'Không đổi màu'], 1, 'CoCl₂ khan màu xanh, ngậm nước chuyển hồng.'],
+    ['Giấy cobalt chloride ở mặt dưới lá đổi màu nhanh hơn vì', ['mặt dưới lá nhiều khí khổng hơn', 'mặt dưới lá không có cutin', 'mặt trên lá thoát hơi nước mạnh hơn', 'lá hấp thụ nước ở mặt dưới'], 0, 'Khí khổng tập trung chủ yếu ở mặt dưới lá.'],
+    ['Để quan sát khí khổng, mẫu biểu bì được lấy ở', ['mặt trên lá', 'mặt dưới lá thài lài tía', 'cuống lá', 'rễ cây'], 1, 'Biểu bì mặt dưới lá có nhiều khí khổng, dễ bóc và quan sát.'],
+    ['Trong trồng thuỷ canh, phải sục khí vào dung dịch để', ['làm mát dung dịch', 'cung cấp O₂ cho rễ hô hấp tạo ATP', 'tạo bọt đẹp', 'pha loãng dinh dưỡng'], 1, 'Rễ cần O₂ hô hấp để hấp thụ khoáng chủ động.'],
+    ['Khí canh khác thuỷ canh ở điểm', ['không cần dinh dưỡng', 'rễ treo trong không khí, dinh dưỡng phun sương vào rễ', 'cây trồng trong đất khô', 'không cần ánh sáng'], 1, 'Khí canh phun sương dinh dưỡng trực tiếp lên rễ trong không khí.'],
+  ],
+  tf: [
+    ['Cây bị ngắt hết lá vẫn hút nước nhưng ít hơn cây nguyên lá.', true, 'Không thoát hơi nước qua lá nên nhu cầu và lực kéo nước giảm.'],
+    ['Cành hoa trong cốc nước thường (đối chứng) cũng đổi màu cánh hoa.', false, 'Đối chứng không có dung dịch màu nên cánh hoa giữ màu trắng.'],
+    ['Giấy cobalt chloride đổi màu hồng chứng tỏ lá thoát hơi nước.', true, 'Hơi nước từ lá làm giấy CoCl₂ chuyển từ xanh sang hồng.'],
+    ['Tưới càng nhiều nước cây càng tốt, không cần quan tâm ngập úng.', false, 'Ngập úng làm rễ thiếu O₂, hô hấp và hấp thụ khoáng kém, cây có thể chết.'],
+  ],
+  terms: [
+    ['control (experiment)', 'mẫu đối chứng', '/kənˈtrəʊl/', 'A sample kept unchanged to compare with the experimental samples.', 'Mẫu giữ nguyên điều kiện để so sánh với mẫu thí nghiệm.', 'The tube without a plant is the control.'],
+    ['cobalt chloride paper', 'giấy cobalt chloride', '/ˈkəʊbɒlt ˈklɔːraɪd ˈpeɪpə/', 'Paper that is blue when dry and turns pink when it absorbs water vapour.', 'Giấy màu xanh khi khô, chuyển hồng khi hấp thụ hơi nước.', 'Cobalt chloride paper tests for transpiration.'],
+    ['water level', 'mực nước', '/ˈwɔːtə ˈlevl/', 'The height of the surface of water in a container.', 'Chiều cao bề mặt nước trong ống nghiệm, cốc.', 'Mark the water level at the start.'],
+    ['dye solution', 'dung dịch màu', '/daɪ səˈluːʃn/', 'A coloured liquid used to trace the path of water in a plant.', 'Dung dịch có màu dùng để đánh dấu đường đi của nước trong cây.', 'The dye solution stains the xylem bundles.'],
+    ['vascular bundle', 'bó mạch', '/ˈvæskjələ ˈbʌndl/', 'A strand of xylem and phloem tissue in a stem or leaf.', 'Cụm mạch gỗ và mạch rây trong thân hoặc lá.', 'Coloured dots show the vascular bundles.'],
+    ['epidermis', 'biểu bì', '/ˌepɪˈdɜːmɪs/', 'The outer layer of cells covering a leaf.', 'Lớp tế bào ngoài cùng bao phủ lá.', 'Peel the lower epidermis of the leaf.'],
+    ['microscope', 'kính hiển vi', '/ˈmaɪkrəskəʊp/', 'An instrument used to see very small structures such as stomata.', 'Thiết bị quan sát cấu trúc rất nhỏ như khí khổng.', 'Observe stomata under the microscope.'],
+    ['hydroponics', 'thuỷ canh', '/ˌhaɪdrəˈpɒnɪks/', 'Growing plants in a nutrient solution without soil.', 'Trồng cây trong dung dịch dinh dưỡng, không dùng đất.', 'Hydroponics needs aeration of the solution.'],
+    ['aeroponics', 'khí canh', '/ˌeərəˈpɒnɪks/', 'Growing plants with roots in air, sprayed with nutrient mist.', 'Trồng cây rễ trong không khí, phun sương dinh dưỡng vào rễ.', 'In aeroponics, roots hang in the air.'],
+    ['nutrient solution', 'dung dịch dinh dưỡng', '/ˈnjuːtriənt səˈluːʃn/', 'Water containing the essential mineral elements for plant growth.', 'Nước chứa các nguyên tố khoáng thiết yếu cho cây sinh trưởng.', 'Replace the nutrient solution regularly.'],
+    ['watering', 'tưới nước', '/ˈwɔːtərɪŋ/', 'Supplying water to plants in a suitable amount and at a suitable time.', 'Cung cấp nước cho cây đúng lượng, đúng lúc.', 'Watering early in the morning reduces evaporation.'],
+    ['lab safety', 'an toàn phòng thực hành', '/læb ˈseɪfti/', 'Rules to avoid injury and damage during practical work.', 'Quy tắc tránh thương tích, hư hỏng khi thực hành.', 'Wash your hands after handling chemicals for lab safety.'],
+  ],
+  summaryEn: [
+    'A falling water level proves roots absorb water; a plant with leaves absorbs most because transpiration creates pull and demand.',
+    'Dye staining the xylem bundles and petals proves water is transported in the stem through the xylem.',
+    'Dry cobalt chloride paper is blue and turns pink with water vapour; it changes faster under the leaf because there are more stomata there.',
+    'A stoma consists of two bean-shaped guard cells containing chloroplasts, with a pore between them, seen in the lower leaf epidermis.',
+    'Hydroponics needs aeration for root respiration; aeroponics sprays nutrient mist onto roots in air; sensible watering keeps water balance.',
+  ],
+};
