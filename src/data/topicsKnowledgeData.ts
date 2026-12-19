@@ -12,7 +12,8 @@ export interface TopicKnowledgeContent {
   }[];
 }
 
-import { LESSONS, buildKnowledgeSections } from './bio10';
+import { buildKnowledgeSections } from './bio10';
+import { ALL_LESSONS as LESSONS } from './curriculum';
 
 /** Kiến thức chuẩn SGK Sinh học 10 (KNTT) cho 19 bài lý thuyết */
 export const TOPICS_KNOWLEDGE_BASE: Record<string, TopicKnowledgeContent> = Object.fromEntries(

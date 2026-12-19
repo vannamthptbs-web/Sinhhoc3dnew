@@ -13,7 +13,13 @@ export type ChapterKey =
   | 'chuong3'
   | 'chuong4'
   | 'chuong5'
-  | 'chuong6';
+  | 'chuong6'
+  // Sinh học 11 (pilot): khoá riêng để không lẫn chương khối 10
+  | 'b11_chuong1'
+  | 'b11_chuong2'
+  | 'b11_chuong3'
+  | 'b11_chuong4'
+  | 'b11_chuong5';
 
 export interface ChapterInfo {
   key: ChapterKey;
@@ -50,6 +56,8 @@ export type TermTuple = [string, string, string, string, string, string];
 
 export interface LessonPack {
   id: string;
+  /** Khối lớp; bỏ trống = 10 (toàn bộ bài cũ) */
+  grade?: 10 | 11 | 12;
   lesson: number;
   chapter: ChapterKey;
   titleVi: string;

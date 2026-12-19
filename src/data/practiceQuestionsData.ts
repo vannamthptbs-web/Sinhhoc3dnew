@@ -23,7 +23,7 @@ export interface TopicQuestionBank {
   trueFalse: TrueFalseQuestion[];
 }
 
-import { LESSONS } from './bio10';
+import { ALL_LESSONS as LESSONS } from './curriculum';
 
 /** Ngân hàng câu hỏi mặc định – soạn bám sát SGK Sinh học 10 (KNTT), mỗi bài một ngân hàng */
 export const TOPIC_QUESTION_BANKS: Record<string, TopicQuestionBank> = Object.fromEntries(

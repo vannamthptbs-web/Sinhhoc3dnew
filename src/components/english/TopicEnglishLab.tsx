@@ -3,7 +3,7 @@ import { ENGLISH_BIO_TERMS } from '../../data/englishBioData';
 import { speakEnglish, useVoiceGender, useVoiceInfo, shuffle } from '../../utils/speech';
 import { EnglishVocabQuiz } from './EnglishVocabQuiz';
 import { Volume2, Layers, ListChecks, BookA, RotateCw, ChevronLeft, ChevronRight, Info, FileText } from 'lucide-react';
-import { getLesson } from '../../data/bio10';
+import { getAnyLesson as getLesson } from '../../data/curriculum';
 
 interface Props {
   topicId: string;
@@ -91,7 +91,7 @@ export const TopicEnglishLab: React.FC<Props> = ({ topicId, topicTitleVi, titleE
 
       <p className="text-[11px] text-slate-500 flex items-start gap-1.5">
         <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-        Phần tiếng Anh là bản dịch tương ứng với nội dung SGK Sinh học 10 (KNTT). IPA theo chuẩn Anh-Anh (BrE). Đang đọc bằng: {voiceInfo.label}.{voiceInfo.warning ? ` ${voiceInfo.warning}` : ''}
+        Phần tiếng Anh là bản dịch tương ứng với nội dung SGK Sinh học {lesson?.grade || 10} (KNTT). IPA theo chuẩn Anh-Anh (BrE). Đang đọc bằng: {voiceInfo.label}.{voiceInfo.warning ? ` ${voiceInfo.warning}` : ''}
       </p>
 
       {mode === 'summary' && lesson && (

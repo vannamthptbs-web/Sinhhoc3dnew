@@ -18,7 +18,7 @@ import { TopicModelRenderer } from '../../components/models/TopicModelRenderer';
 import { TopicVideoLibrary } from '../../components/materials/TopicVideoLibrary';
 import { TopicKnowledgeViewer } from '../../components/knowledge/TopicKnowledgeViewer';
 import { TopicEnglishLab } from '../../components/english/TopicEnglishLab';
-import { getChapter } from '../../data/bio10';
+import { getAnyChapter as getChapter } from '../../data/curriculum';
 import { LessonSidebar, markLessonViewed } from '../../components/LessonSidebar';
 import { syncProgressToGoogleSheet } from '../../services/googleSheetService';
 import { formatBioFormula } from '../../utils/formulaFormatter';
@@ -331,7 +331,7 @@ export const TopicDetailPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
       <details className="lg:hidden rounded-md border border-slate-300 bg-white">
-        <summary className="cursor-pointer px-3 py-2.5 text-sm font-bold text-slate-800">Mục lục 19 bài — đang ở: {topic.titleVi}</summary>
+        <summary className="cursor-pointer px-3 py-2.5 text-sm font-bold text-slate-800">Mục lục {topic.grade === 11 ? '29 bài Sinh học 11' : '19 bài Sinh học 10'} — đang ở: {topic.titleVi}</summary>
         <div className="p-2 pt-0"><LessonSidebar currentId={topic.id} /></div>
       </details>
       <aside className="hidden lg:block sticky top-[88px]"><LessonSidebar currentId={topic.id} /></aside>
@@ -347,7 +347,9 @@ export const TopicDetailPage: React.FC = () => {
         </button>
 
         <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
-          <span className="text-cyan-400 font-bold">Chủ đề {topic.order}/{topics.length}:</span>
+          {topic.grade === 11
+            ? <span className="text-cyan-400 font-bold">Sinh học 11 · Bài {topic.lesson}/29:</span>
+            : <span className="text-cyan-400 font-bold">Sinh học 10 · Chủ đề {topic.order}/{topics.filter(t => (t.grade || 10) === 10).length}:</span>}
           <span>{topic.titleVi}</span>
         </div>
       </div>

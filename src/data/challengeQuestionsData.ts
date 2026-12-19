@@ -21,11 +21,13 @@ export interface SoloQuestionTF {
 
 export type SoloChallengeQuestion = SoloQuestionMCQ | SoloQuestionTF;
 
-import { LESSONS, shortTitle } from './bio10';
+import { shortTitle } from './bio10';
+import { lessonsOfGrade, Grade } from './curriculum';
 
 /**
- * Câu hỏi đấu trường lấy từ ngân hàng câu hỏi của 19 bài lý thuyết SGK Sinh học 10 (KNTT).
- * Mỗi lần tải trang, Thử thách đơn chọn ngẫu nhiên 15 câu (10 câu 4 đáp án + 5 câu Đúng/Sai) từ các bài khác nhau.
+ * Câu hỏi đấu trường lấy từ ngân hàng câu hỏi SGK KNTT theo khối (10: 19 bài;
+ * 11: 3 bài pilot). Thử thách đơn chọn ngẫu nhiên 15 câu (10 câu 4 đáp án +
+ * 5 câu Đúng/Sai); khối 11 ít bài hơn nên câu lặp bài là bình thường.
  */
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
 
@@ -38,10 +40,8 @@ function shuffled<T>(arr: T[]): T[] {
   return a;
 }
 
-const ALL_MCQ = LESSONS.flatMap(l =>
-  l.mcq.map((q, i) => ({ lesson: l, q, i }))
-);
-const ALL_TF = LESSONS.flatMap(l => l.tf.map((q, i) => ({ lesson: l, q, i })));
+const mcqOf = (grade: Grade) => lessonsOfGrade(grade).flatMap(l => l.mcq.map((q, i) => ({ lesson: l, q, i })));
+const tfOf = (grade: Grade) => lessonsOfGrade(grade).flatMap(l => l.tf.map((q, i) => ({ lesson: l, q, i })));
 
 /** Chọn n câu, ưu tiên mỗi bài một câu trước khi lặp lại bài */
 function spreadPick<T extends { lesson: { id: string } }>(items: T[], n: number): T[] {
@@ -63,22 +63,22 @@ function spreadPick<T extends { lesson: { id: string } }>(items: T[], n: number)
   return out;
 }
 
-export function buildSoloChallenge(): SoloChallengeQuestion[] {
-  const mcqs: SoloChallengeQuestion[] = spreadPick(ALL_MCQ, 10).map(({ lesson, q, i }, k) => ({
+export function buildSoloChallenge(grade: Grade = 10): SoloChallengeQuestion[] {
+  const mcqs: SoloChallengeQuestion[] = spreadPick(mcqOf(grade), 10).map(({ lesson, q, i }, k) => ({
     id: `solo_${lesson.id}_mc_${i + 1}`,
     type: 'multiple_choice',
     questionNumber: k + 1,
-    topicTitle: `Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
+    topicTitle: `${lesson.grade === 11 ? 'Sinh 11 · ' : ''}Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
     question: q[0],
     options: q[1].map((text, o) => ({ id: LETTERS[o], text })),
     correctAnswer: LETTERS[q[2]],
     explanation: `${q[3]} (${lesson.pages})`,
   }));
-  const tfs: SoloChallengeQuestion[] = spreadPick(ALL_TF, 5).map(({ lesson, q, i }, k) => ({
+  const tfs: SoloChallengeQuestion[] = spreadPick(tfOf(grade), 5).map(({ lesson, q, i }, k) => ({
     id: `solo_${lesson.id}_tf_${i + 1}`,
     type: 'true_false',
     questionNumber: 11 + k,
-    topicTitle: `Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
+    topicTitle: `${lesson.grade === 11 ? 'Sinh 11 · ' : ''}Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
     question: q[0],
     correctAnswer: q[1],
     explanation: `${q[2]} (${lesson.pages})`,
@@ -99,11 +99,14 @@ export interface BattlePoolQuestion {
   explanation: string;
 }
 
-export const BATTLE_QUESTIONS_POOL: BattlePoolQuestion[] = ALL_MCQ.map(({ lesson, q, i }) => ({
+export function battlePoolOf(grade: Grade = 10): BattlePoolQuestion[] {
+  return mcqOf(grade).map(({ lesson, q, i }) => ({
   id: `bp_${lesson.id}_${i + 1}`,
-  topic: `Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
+  topic: `${lesson.grade === 11 ? 'Sinh 11 · ' : ''}Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
   question: q[0],
   options: q[1].map((text, o) => ({ id: LETTERS[o], text })),
   correct: LETTERS[q[2]],
-  explanation: `${q[3]} (${lesson.pages})`,
-}));
+    explanation: `${q[3]} (${lesson.pages})`,
+  }));
+}
+export const BATTLE_QUESTIONS_POOL: BattlePoolQuestion[] = battlePoolOf(10);

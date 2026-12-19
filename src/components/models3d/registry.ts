@@ -21,6 +21,10 @@ export const MODEL_REGISTRY: Record<string, () => Promise<{ default: ModelDef }>
   m22_microbe_applications: () => import('./models/m22_microbe_applications'),
   m24_virus: () => import('./models/m24_virus'),
   m25_hiv_flu: () => import('./models/m25_hiv_flu'),
+  // Pilot Sinh học 11 (local, chưa push live)
+  b11_m04_photosynthesis: () => import('./models/b11_m04_photosynthesis'),
+  b11_m10_circulation: () => import('./models/b11_m10_circulation'),
+  b11_m17_neuron: () => import('./models/b11_m17_neuron'),
 };
 
 export const MODEL_IDS = Object.keys(MODEL_REGISTRY);

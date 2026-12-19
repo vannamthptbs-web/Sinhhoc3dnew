@@ -3,12 +3,13 @@ import { GeneticsTopic } from '../types/genetics';
 export type { GeneticsTopic };
 
 import { LESSONS, shortTitle } from './bio10';
+import { LESSONS_11 } from './bio11';
 
 /**
- * 19 chủ đề = 19 bài lý thuyết của SGK Sinh học 10 – Kết nối tri thức với cuộc sống.
+ * Chủ đề = bài lý thuyết SGK KNTT: 19 bài Sinh học 10 + 3 bài pilot Sinh học 11.
  * Dữ liệu sinh tự động từ src/data/bio10/lessons/*.ts
  */
-export const DEFAULT_GENETICS_TOPICS: GeneticsTopic[] = LESSONS.map((l, idx) => ({
+const toTopic = (l: (typeof LESSONS)[number], idx: number, grade: 10 | 11): GeneticsTopic => ({
   id: l.id,
   order: idx + 1,
   module: l.chapter,
@@ -23,8 +24,15 @@ export const DEFAULT_GENETICS_TOPICS: GeneticsTopic[] = LESSONS.map((l, idx) => 
   lesson: l.lesson,
   pages: l.pages,
   isPractice: !!l.isPractice,
-  prerequisiteId: idx > 0 ? LESSONS[idx - 1].id : undefined,
-}));
+  prerequisiteId: grade === 10 && idx > 0 ? LESSONS[idx - 1].id : undefined,
+  grade,
+});
+
+/** 19 bài khối 10 (nguyên vẹn) + 3 bài pilot khối 11 (Bài 4, 10, 17) */
+export const DEFAULT_GENETICS_TOPICS: GeneticsTopic[] = [
+  ...LESSONS.map((l, idx) => toTopic(l, idx, 10)),
+  ...LESSONS_11.map((l, idx) => toTopic(l, LESSONS.length + idx, 11)),
+];
 
 /** Tên ngắn của chủ đề (bỏ tiền tố "Bài n.") */
 export function topicShortTitle(t: { titleVi: string }): string {
@@ -52,7 +60,13 @@ function loadStoredTopics(): GeneticsTopic[] {
       if (Array.isArray(parsed) && parsed.length > 0 && parsed.every((t: GeneticsTopic) => typeof t?.id === 'string')) {
         // Đồng bộ chương theo SGK hiện hành cho các bài chuẩn (bản lưu cũ chia 7 chương)
         const moduleById = new Map(DEFAULT_GENETICS_TOPICS.map(t => [t.id, t.module]));
-        return parsed.map((t: GeneticsTopic) => moduleById.has(t.id) ? { ...t, module: moduleById.get(t.id)! } : t);
+        const gradeById = new Map(DEFAULT_GENETICS_TOPICS.map(t => [t.id, t.grade]));
+        const merged = parsed.map((t: GeneticsTopic) => moduleById.has(t.id)
+          ? { ...t, module: moduleById.get(t.id)!, grade: gradeById.get(t.id) ?? t.grade ?? 10 }
+          : t);
+        // Bản lưu cũ (19 bài khối 10) chưa có pilot khối 11: bổ sung, không ghi đè bài cũ
+        const have = new Set(merged.map(t => t.id));
+        return [...merged, ...DEFAULT_GENETICS_TOPICS.filter(t => !have.has(t.id))];
       }
     }
   } catch (e) {

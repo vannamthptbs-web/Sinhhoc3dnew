@@ -26,6 +26,8 @@ export interface GeneticsTopic {
   keyConcepts: string[];
   /** Khoá mô hình 3D trong MODEL_REGISTRY */
   interactiveType: string;
+  /** Khối lớp; bỏ trống = 10 */
+  grade?: 10 | 11 | 12;
   lesson?: number;
   pages?: string;
   isPractice?: boolean;

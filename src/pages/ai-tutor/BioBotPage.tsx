@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { searchSgk, relatedTerms, pickGuideQuestion, relevantLines, lessonLabel } from '../../utils/sgkSearch';
 import type { McqTuple } from '../../data/bio10';
+import type { Grade } from '../../data/curriculum';
 import { Bot, Send, Sparkles, MessageSquare, Lightbulb, CheckCircle2, User } from 'lucide-react';
 
 const nowTime = () =>
@@ -18,6 +19,9 @@ interface ChatMessage {
 export const BioBotPage: React.FC = () => {
   const { user } = useAuth();
   const [mode, setMode] = useState<'ask' | 'guided'>('guided');
+  const [grade, setGrade] = useState<Grade | 0>(() => {
+    try { const v = Number(localStorage.getItem('biogen_grade')); return v === 10 || v === 11 ? (v as Grade) : 0; } catch { return 0; }
+  });
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
 
@@ -25,7 +29,7 @@ export const BioBotPage: React.FC = () => {
     {
       id: 'msg_welcome',
       sender: 'bot',
-      text: `Xin chào ${user?.fullName || 'bạn'}! Mình là Bio-Bot – trợ lý học tập Sinh học lớp 10 của bạn.\n\nHiện tại mình đang ở chế độ [HƯỚNG DẪN TƯ DUY] (Guided Learning). Mình trả lời dựa trên nội dung 19 bài lý thuyết SGK Sinh học 10 (KNTT), có ghi số trang và thuật ngữ tiếng Anh. Ở chế độ này, mình sẽ hỏi lại bạn một câu gợi mở trước khi đưa lời giải. Bạn muốn ôn nội dung nào hôm nay?`,
+      text: `Xin chào ${user?.fullName || 'bạn'}! Mình là Bio-Bot – trợ lý học tập Sinh học của bạn.\n\nHiện tại mình đang ở chế độ [HƯỚNG DẪN TƯ DUY] (Guided Learning). Mình trả lời dựa trên nội dung 19 bài SGK Sinh học 10 và 3 bài pilot Sinh học 11 (Bài 4, 10, 17) (KNTT), có ghi nguồn và thuật ngữ tiếng Anh. Chọn khối ở trên để lọc câu trả lời. Ở chế độ này, mình sẽ hỏi lại bạn một câu gợi mở trước khi đưa lời giải. Bạn muốn ôn nội dung nào hôm nay?`,
       mode: 'guided',
       timestamp: nowTime(),
     },
@@ -59,7 +63,7 @@ export const BioBotPage: React.FC = () => {
       return full;
     }
 
-    const hit = searchSgk(text);
+    const hit = searchSgk(text, grade === 0 ? undefined : grade);
     if (!hit) {
       return 'Mình chưa tìm thấy nội dung này trong 19 bài lý thuyết SGK Sinh học 10 (KNTT) của ứng dụng. Bạn thử hỏi bằng từ khoá có trong bài, ví dụ: "thẩm thấu", "ti thể", "pha luỹ thừa", "chu kì sinh tan", hoặc gõ một thuật ngữ tiếng Anh như "osmosis".';
     }
@@ -74,7 +78,7 @@ export const BioBotPage: React.FC = () => {
       // gợi ý trang SGK và câu hỏi dẫn dắt; nội dung đầy đủ chờ học sinh
       // tự thử rồi gõ "đáp án"/"giải thích" (hoặc trả lời câu gợi mở).
       setPendingReveal(
-        `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học 10 (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`,
+        `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học ${chunk.lesson.grade || 10} (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`,
       );
       const q = pickGuideQuestion(chunk.lesson, text);
       const hint = `💡 Gợi ý: nội dung này nằm ở ${label}, mục "${chunk.heading}" (${chunk.lesson.pages}). Hãy mở SGK đọc mục đó và thử tự trả lời trước nhé.`;
@@ -91,7 +95,7 @@ export const BioBotPage: React.FC = () => {
       return `${hint}\n\nThử sức với câu hỏi gợi mở:\n\n❓ ${q[0]}\n${q[1].map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\n\nGõ A/B/C/D để kiểm tra, hoặc gõ "đáp án" để xem lời giải kèm nội dung đầy đủ.`;
     }
 
-    return `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học 10 (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`;
+    return `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học ${chunk.lesson.grade || 10} (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`;
   };
 
   const handleSendMessage = (e: React.FormEvent) => {
@@ -133,16 +137,24 @@ export const BioBotPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-1">
             <Bot className="h-4 w-4" />
-            <span>TRỢ LÝ HỌC TẬP SINH HỌC 10</span>
+            <span>TRỢ LÝ HỌC TẬP SINH HỌC 10 · 11</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
-            Bio-Bot – Trợ lý học tập Sinh học 10
+            Bio-Bot – Trợ lý học tập Sinh học
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Hỗ trợ giải đáp thắc mắc, phân tích bản chất cơ chế sinh học theo nội dung SGK Sinh học 10
+            Hỗ trợ giải đáp thắc mắc, phân tích bản chất cơ chế sinh học theo nội dung SGK Sinh học 10 và pilot 11 (Bài 4, 10, 17)
           </p>
         </div>
 
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center" role="group" aria-label="Chọn khối Bio-Bot">
+          {([0, 10, 11] as const).map(g => (
+            <button key={g} onClick={() => setGrade(g)} aria-pressed={grade === g}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${grade === g ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-teal-900'}`}>
+              {g === 0 ? 'Cả hai khối' : `Sinh học ${g}${g === 11 ? ' pilot' : ''}`}
+            </button>
+          ))}
+        </div>
         {/* Mode Selector (Section 18 & 43) */}
         <div className="flex items-center p-1 bg-white rounded-xl border border-slate-200 text-xs shrink-0 self-start sm:self-center">
           <button

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CHAPTERS } from '../../data/bio10';
+import { CHAPTERS_11 } from '../../data/bio11';
 import { ENGLISH_BIO_TERMS } from '../../data/englishBioData';
 import { useAuth } from '../../hooks/useAuth';
 import { syncProgressToGoogleSheet } from '../../services/googleSheetService';
@@ -282,7 +283,12 @@ export const EnglishBioPage: React.FC = () => {
             <option value="all">Tất cả chương ({ENGLISH_BIO_TERMS.length} thuật ngữ)</option>
             {CHAPTERS.map(c => (
               <option key={c.key} value={c.key}>
-                {c.titleVi} ({ENGLISH_BIO_TERMS.filter(t => t.category === c.key).length})
+                Sinh 10 · {c.titleVi} ({ENGLISH_BIO_TERMS.filter(t => t.category === c.key).length})
+              </option>
+            ))}
+            {CHAPTERS_11.filter(c => ENGLISH_BIO_TERMS.some(t => t.category === c.key)).map(c => (
+              <option key={c.key} value={c.key}>
+                Sinh 11 pilot · {c.titleVi} ({ENGLISH_BIO_TERMS.filter(t => t.category === c.key).length})
               </option>
             ))}
           </select>

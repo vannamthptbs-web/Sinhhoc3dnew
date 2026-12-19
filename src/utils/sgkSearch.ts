@@ -1,8 +1,10 @@
 /**
- * Tra cứu ngoại tuyến trong nội dung SGK Sinh học 10 (KNTT) đã soạn trong app.
+ * Tra cứu ngoại tuyến trong nội dung SGK Sinh học 10 + pilot 11 (KNTT) đã soạn trong app.
  * Dùng cho Bio-Bot: chỉ trả lời bằng nội dung có sẵn trong bài học (kèm số trang), không tự sinh kiến thức mới.
+ * Lọc theo khối: searchSgk(query, 10 | 11); bỏ trống = cả hai khối.
  */
-import { LESSONS, LessonPack, McqTuple, shortTitle } from '../data/bio10';
+import { LessonPack, McqTuple, shortTitle } from '../data/bio10';
+import { ALL_LESSONS as LESSONS, Grade, gradeOfLesson } from '../data/curriculum';
 
 export interface SgkChunk {
   lesson: LessonPack;
@@ -77,9 +79,10 @@ function score(q: Set<string>, t: Set<string>): number {
 }
 
 /** Thuật ngữ tiếng Anh: nếu câu hỏi chứa từ tiếng Anh trong bảng thuật ngữ, trả về bài chứa thuật ngữ đó */
-function matchEnglishTerm(query: string) {
+function matchEnglishTerm(query: string, grade?: Grade) {
   const q = ` ${normalize(query)} `;
   for (const l of LESSONS) {
+    if (grade && gradeOfLesson(l) !== grade) continue;
     for (const t of l.terms) {
       const en = normalize(t[0].replace(/\(.*?\)/g, ''));
       if (en.length > 2 && q.includes(` ${en} `)) return { lesson: l, term: t };
@@ -88,9 +91,9 @@ function matchEnglishTerm(query: string) {
   return null;
 }
 
-export function searchSgk(query: string): { chunk: SgkChunk; score: number } | null {
+export function searchSgk(query: string, grade?: Grade): { chunk: SgkChunk; score: number } | null {
   const q = tokenize(query);
-  const en = matchEnglishTerm(query);
+  const en = matchEnglishTerm(query, grade);
   if (en) {
     const vi = tokenize(en.term[1]);
     vi.forEach(v => q.add(v));
@@ -99,6 +102,7 @@ export function searchSgk(query: string): { chunk: SgkChunk; score: number } | n
   const qNorm = ` ${normalize(query)} `;
   const viTermLessons = new Set<string>();
   for (const l of LESSONS) {
+    if (grade && gradeOfLesson(l) !== grade) continue;
     for (const t of l.terms) {
       const vi = normalize(t[1].replace(/\(.*?\)/g, ''));
       if (vi.length > 2 && qNorm.includes(` ${vi} `)) viTermLessons.add(l.id);
@@ -107,6 +111,7 @@ export function searchSgk(query: string): { chunk: SgkChunk; score: number } | n
   let best: { chunk: SgkChunk; score: number } | null = null;
   const bigrams = [...q].filter(t => t.includes(' '));
   for (const c of CHUNKS) {
+    if (grade && gradeOfLesson(c.lesson) !== grade) continue;
     let s = score(q, c.tokens) + (en && c.lesson.id === en.lesson.id ? 15 : 0) + (viTermLessons.has(c.lesson.id) ? 30 : 0);
     // Ưu tiên đoạn có câu định nghĩa bắt đầu bằng cụm từ được hỏi, hoặc tiêu đề mục chứa cụm từ đó
     const starts = c.lines.map(l => normalize(l));
@@ -162,5 +167,5 @@ export function pickGuideQuestion(lesson: LessonPack, query: string): McqTuple |
 }
 
 export function lessonLabel(l: LessonPack): string {
-  return `Bài ${l.lesson}. ${shortTitle(l.titleVi)}`;
+  return `${l.grade === 11 ? 'Sinh học 11 · ' : ''}Bài ${l.lesson}. ${shortTitle(l.titleVi)}`;
 }

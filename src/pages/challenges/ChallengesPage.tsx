@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import {
-  SOLO_CHALLENGE_QUESTIONS,
-  BATTLE_QUESTIONS_POOL,
+  buildSoloChallenge,
+  battlePoolOf,
   SoloChallengeQuestion,
   BattlePoolQuestion,
 } from '../../data/challengeQuestionsData';
+import type { Grade } from '../../data/curriculum';
 import { formatBioFormula } from '../../utils/formulaFormatter';
 import { syncProgressToGoogleSheet } from '../../services/googleSheetService';
 import {
@@ -36,6 +37,16 @@ import confetti from 'canvas-confetti';
 export const ChallengesPage: React.FC = () => {
   const { user, updateProgress } = useAuth();
   const [activeTab, setActiveTab] = useState<'solo_challenge' | 'live_battle'>('solo_challenge');
+  const [grade, setGrade] = useState<Grade>(() => {
+    try { return Number(localStorage.getItem('biogen_grade')) === 11 ? 11 : 10; } catch { return 10; }
+  });
+  const [soloQuestions, setSoloQuestions] = useState<SoloChallengeQuestion[]>(() => buildSoloChallenge(grade));
+  const changeGrade = (g: Grade) => {
+    setGrade(g);
+    try { localStorage.setItem('biogen_grade', String(g)); } catch { /* bỏ qua */ }
+    setSoloQuestions(buildSoloChallenge(g));
+    setSoloUserAnswers({}); setSoloSubmitted(false); setSoloCurrentIndex(0); setSoloScore(0); setSoloXpAwarded(false);
+  };
 
   // =========================================================================
   // 1. PHẦN THỬ THÁCH ĐƠN (SOLO CHALLENGE: 15 CÂU = 10 MCQ + 5 TRUE/FALSE)
@@ -46,7 +57,7 @@ export const ChallengesPage: React.FC = () => {
   const [soloScore, setSoloScore] = useState(0);
   const [soloXpAwarded, setSoloXpAwarded] = useState(false);
 
-  const currentSoloQuestion: SoloChallengeQuestion = SOLO_CHALLENGE_QUESTIONS[soloCurrentIndex];
+  const currentSoloQuestion: SoloChallengeQuestion = soloQuestions[soloCurrentIndex];
 
   const handleSelectSoloMCQ = (questionId: string, optionId: 'A' | 'B' | 'C' | 'D') => {
     if (soloSubmitted) return;
@@ -60,7 +71,7 @@ export const ChallengesPage: React.FC = () => {
 
   const handleSubmitSolo = () => {
     let correctCount = 0;
-    SOLO_CHALLENGE_QUESTIONS.forEach(q => {
+    soloQuestions.forEach(q => {
       const userAns = soloUserAnswers[q.id];
       if (userAns !== undefined && userAns === q.correctAnswer) {
         correctCount += 1;
@@ -99,6 +110,7 @@ export const ChallengesPage: React.FC = () => {
   };
 
   const handleResetSolo = () => {
+    setSoloQuestions(buildSoloChallenge(grade));
     setSoloUserAnswers({});
     setSoloSubmitted(false);
     setSoloCurrentIndex(0);
@@ -227,7 +239,7 @@ export const ChallengesPage: React.FC = () => {
   // Start battle with random questions
   const handleStartBattleMatch = () => {
     // Pick 5 to 7 random questions from pool
-    const shuffled = [...BATTLE_QUESTIONS_POOL].sort(() => 0.5 - Math.random());
+    const shuffled = [...battlePoolOf(grade)].sort(() => 0.5 - Math.random());
     const selected = shuffled.slice(0, 6);
 
     setBattleQuestions(selected);
@@ -483,7 +495,7 @@ export const ChallengesPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-rose-600 mb-1">
             <Swords className="h-4 w-4" />
-            <span>HỆ THỐNG THỬ THÁCH &amp; ĐẤU TRƯỜNG SINH HỌC 10</span>
+            <span>HỆ THỐNG THỬ THÁCH &amp; ĐẤU TRƯỜNG SINH HỌC {grade}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
             Trung Tâm Thử Thách &amp; Thi Đấu Trực Tiếp
@@ -493,6 +505,14 @@ export const ChallengesPage: React.FC = () => {
           </p>
         </div>
 
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center" role="group" aria-label="Chọn khối đấu trường">
+          {([10, 11] as Grade[]).map(g => (
+            <button key={g} onClick={() => changeGrade(g)} aria-pressed={grade === g}
+              className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${grade === g ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-teal-900'}`}>
+              Sinh học {g}{g === 11 ? ' pilot' : ''}
+            </button>
+          ))}
+        </div>
         {/* Tab switch between Solo Challenge & Live Battle */}
         <div className="flex items-center p-1.5 bg-white rounded-2xl border border-slate-200 shadow-xs text-xs shrink-0 self-start sm:self-center">
           <button
@@ -537,10 +557,10 @@ export const ChallengesPage: React.FC = () => {
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-black text-slate-900">
-                Bộ đề kiểm tra năng lực Sinh học 10
+                Bộ đề kiểm tra năng lực Sinh học {grade}{grade === 11 ? ' (pilot Bài 4, 10, 17)' : ''}
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                Gồm <strong>10 câu hỏi trắc nghiệm 4 đáp án</strong> (A, B, C, D) và <strong>5 câu hỏi đúng / sai</strong> kiểm tra tư duy khoa học theo SGK Sinh học 10 (KNTT).
+                Gồm <strong>10 câu hỏi trắc nghiệm 4 đáp án</strong> (A, B, C, D) và <strong>5 câu hỏi đúng / sai</strong> kiểm tra tư duy khoa học theo SGK Sinh học {grade} (KNTT).
               </p>
             </div>
 
@@ -577,7 +597,7 @@ export const ChallengesPage: React.FC = () => {
             <span className="text-xs text-slate-500 font-mono font-bold px-2 shrink-0">
               Câu:
             </span>
-            {SOLO_CHALLENGE_QUESTIONS.map((q, idx) => {
+            {soloQuestions.map((q, idx) => {
               const isAnswered = soloUserAnswers[q.id] !== undefined;
               const isCurrent = soloCurrentIndex === idx;
               const isCorrect = soloSubmitted && soloUserAnswers[q.id] === q.correctAnswer;
@@ -796,7 +816,7 @@ export const ChallengesPage: React.FC = () => {
                 {soloCurrentIndex + 1} / 15
               </span>
 
-              {soloCurrentIndex < SOLO_CHALLENGE_QUESTIONS.length - 1 ? (
+              {soloCurrentIndex < soloQuestions.length - 1 ? (
                 <button
                   onClick={() => setSoloCurrentIndex(prev => prev + 1)}
                   className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 font-bold text-white flex items-center gap-1.5 shadow-sm transition-all"

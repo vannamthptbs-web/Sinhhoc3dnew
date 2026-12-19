@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGeneticsTopics } from '../../data/topicsData';
-import { LESSON_BY_ID } from '../../data/bio10';
+import { ALL_LESSON_BY_ID as LESSON_BY_ID } from '../../data/curriculum';
 import { MODEL_REGISTRY } from '../models3d/registry';
 import { ModelLoader } from '../models3d/ModelLoader';
 import { useAuth } from '../../hooks/useAuth';
@@ -11,7 +11,7 @@ interface TopicModelRendererProps {
 }
 
 /**
- * Hiển thị mô hình 3D song ngữ của chủ đề (bài học SGK Sinh học 10).
+ * Hiển thị mô hình 3D song ngữ của chủ đề (bài học SGK Sinh học 10/11).
  * Bài thực hành dùng lại mô hình của bài lí thuyết liên quan.
  */
 export const TopicModelRenderer: React.FC<TopicModelRendererProps> = ({ topicId }) => {

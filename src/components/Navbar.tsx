@@ -42,10 +42,10 @@ export const Navbar: React.FC = () => {
             <div className="flex flex-col text-left">
               <div className="flex items-baseline gap-1 leading-tight">
                 <span className="font-extrabold tracking-tight text-base sm:text-lg text-slate-900">BIOGEN</span>
-                <span className="font-black text-teal-700 text-base">10</span>
+                <span className="font-black text-teal-700 text-base">10–11</span>
               </div>
               <span className="hidden 2xl:block text-[11px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5 whitespace-nowrap">
-                Nội dung Sinh học 10: Thầy Nguyễn Văn Nam - THPT Bình Sơn
+                Sinh học 10 · pilot 11: Thầy Nguyễn Văn Nam - THPT Bình Sơn
               </span>
             </div>
           </a>

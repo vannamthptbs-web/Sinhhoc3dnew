@@ -1,5 +1,5 @@
 import { EnglishTerm } from '../types/englishBio';
-import { LESSONS } from './bio10';
+import { ALL_LESSONS as LESSONS } from './curriculum';
 
 /**
  * Từ vựng English Biology – Sinh học 10 (KNTT).
