@@ -1,0 +1,115 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 11 (thực hành). Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai11_11: LessonPack = {
+  id: 'b11_bai11_thuc_hanh_tuan_hoan',
+  grade: 11,
+  lesson: 11,
+  chapter: 'b11_chuong1',
+  titleVi: 'Bài 11. Thực hành: Một số thí nghiệm về tuần hoàn',
+  titleEn: 'Practical: Experiments on Circulation',
+  pages: 'SGK Sinh học 11 – Bài 11',
+  isPractice: true,
+  modelId: 'b11_m11_circulation_lab',
+  descriptionVi: 'Thực hành tuần hoàn: đếm nhịp tim qua bắt mạch cổ tay lúc nghỉ và sau vận động, đo huyết áp bằng huyết áp kế điện tử, thí nghiệm tim ếch tìm hiểu tính tự động của tim, vai trò thần kinh giao cảm – đối giao cảm và tác động của adrenalin.',
+  minutes: 90,
+  objectives: [
+    'Đếm được nhịp tim qua bắt mạch cổ tay ở trạng thái nghỉ và sau vận động, giải thích sự thay đổi.',
+    'Đo được huyết áp bằng huyết áp kế điện tử đúng thao tác và nhận biết trạng thái sức khoẻ từ kết quả đo.',
+    'Quan sát được tính tự động của tim ếch và nêu được tác động của dây thần kinh giao cảm, đối giao cảm, adrenalin lên nhịp tim.',
+    'Tuân thủ an toàn thực hành với dụng cụ mổ, điện 6 V, hoá chất và mẫu vật; ghi báo cáo trung thực số liệu đo được.',
+  ],
+  keyConcepts: ['Bắt mạch cổ tay', 'Nhịp tim lúc nghỉ – sau vận động', 'Huyết áp kế điện tử', 'Tính tự động của tim', 'Giao cảm – đối giao cảm', 'Adrenalin'],
+  sections: [
+    {
+      heading: 'I. Mục đích và chuẩn bị',
+      bulletPoints: [
+        'Mục đích: đo huyết áp, đếm nhịp tim ở người trong các trạng thái hoạt động khác nhau; tìm hiểu tính tự động của tim ếch, vai trò dây thần kinh giao cảm – đối giao cảm và tác động của adrenalin đến hoạt động tim.',
+        'Dụng cụ, thiết bị: đồng hồ bấm giây, huyết áp kế điện tử, dụng cụ mổ (kéo, dao mổ, panh, kim chọc tuỷ), khay mổ, kim găm, bông thấm nước, móc thuỷ tinh, chỉ, máy kích thích điện, nguồn điện 6 V, cốc thuỷ tinh 250 mL.',
+        'Hoá chất, mẫu vật: dung dịch sinh lí cho động vật biến nhiệt, dung dịch sinh lí có adrenalin nồng độ 1/50 000 hoặc 1/100 000; ếch.',
+        'An toàn: cẩn thận dao mổ, kéo, kim chọc tuỷ sắc nhọn; chỉ dùng nguồn điện 6 V theo hướng dẫn, tay khô khi cầm điện cực; đeo găng tay, rửa tay sau khi tiếp xúc mẫu vật, hoá chất; xử lí mẫu vật, bông gạc theo quy định của phòng thực hành, không tự ý mang ra ngoài.',
+      ],
+    },
+    {
+      heading: 'II. Cách tiến hành – đếm nhịp tim và đo huyết áp',
+      bulletPoints: [
+        'Đếm nhịp tim: tay để ngửa, ấn ba ngón tay (trỏ, giữa, áp út) vào rãnh quay cổ tay, ấn mạnh dần đến khi cảm nhận rõ mạch đập; đếm số mạch đập trong 1 phút khi đang nghỉ, ghi số liệu.',
+        'Đếm lại ngay sau khi chạy nhanh tại chỗ 2 phút (hoặc chống tay xuống ghế nâng, hạ cơ thể vài chục lần); so sánh hai kết quả.',
+        'Đo huyết áp: người được đo ngồi ghế, tay duỗi trên mặt bàn sao cho cánh tay ngang mức tim, kéo tay áo lên; quấn bọc cao su của huyết áp kế quanh cánh tay, phía trên khuỷu tay khoảng 1 cm; ấn nút mở máy, máy tự bơm và xả khí, đọc huyết áp tâm thu, tâm trương và nhịp tim trên màn hình; muốn đo lại phải đợi khoảng 3 phút.',
+      ],
+    },
+    {
+      heading: 'III. Cách tiến hành – thí nghiệm tim ếch',
+      bulletPoints: [
+        'Tính tự động của tim: phá tuỷ sống ếch bằng kim chọc tuỷ, ghim ếch ngửa trên khay mổ, mổ lộ tim, giữ tim ẩm bằng dung dịch sinh lí; quan sát tim vẫn đập nhịp nhàng dù đã tách khỏi sự điều khiển của hệ thần kinh trung ương; đếm nhịp tim trong 1 phút.',
+        'Vai trò thần kinh giao cảm – đối giao cảm: tìm dây thần kinh hỗn hợp đến tim, dùng máy kích thích điện (nguồn 6 V) kích thích dây thần kinh, đếm lại nhịp tim và so sánh với trước kích thích.',
+        'Tác động của adrenalin: nhỏ vài giọt dung dịch sinh lí có adrenalin lên tim ếch, đếm nhịp tim sau khi nhỏ, so sánh với nhịp ban đầu; rửa tim bằng dung dịch sinh lí thường để quan sát nhịp trở lại.',
+      ],
+      highlightBox: 'Tim ếch tách khỏi cơ thể vẫn đập nhờ hệ dẫn truyền tự phát xung trong tim – đó là tính tự động của tim; thần kinh và adrenalin chỉ điều chỉnh nhanh, chậm nhịp đập.',
+    },
+    {
+      heading: 'IV. Kết quả và giải thích',
+      bulletPoints: [
+        'Nhịp tim sau vận động cao hơn lúc nghỉ rõ rệt: cơ hoạt động cần nhiều O₂ và chất dinh dưỡng, thải nhiều CO₂, nên tim đập nhanh, mạnh hơn để tăng lưu lượng máu; nghỉ ngơi nhịp tim dần trở về mức ban đầu.',
+        'Huyết áp đo được gồm huyết áp tâm thu (khi tim co) cao hơn huyết áp tâm trương (khi tim giãn); kết quả chỉ phản ánh huyết áp tại thời điểm đo, cần đo đúng tư thế, nghỉ ngơi trước đo và đo lại sau khoảng 3 phút nếu bất thường, không tự kết luận bệnh.',
+        'Tim ếch vẫn đập sau khi phá tuỷ, mổ lộ tim: chứng tỏ tính tự động của tim do nút xoang nhĩ tự phát xung.',
+        'Kích thích dây thần kinh hỗn hợp đến tim làm nhịp tim thay đổi (đối giao cảm làm tim đập chậm lại, giao cảm làm tim đập nhanh hơn); nhỏ adrenalin làm tim ếch đập nhanh, mạnh hơn, giống tác dụng của thần kinh giao cảm.',
+        'Nếu kết quả lệch dự kiến: kiểm tra vị trí bắt mạch, tư thế đo huyết áp, độ ẩm của tim ếch, nồng độ adrenalin, cường độ kích thích; ghi lại nguyên nhân vào báo cáo thay vì sửa số liệu.',
+      ],
+    },
+    {
+      heading: 'V. Thu hoạch – báo cáo thực hành',
+      bulletPoints: [
+        'Báo cáo gồm: mục đích, chuẩn bị, cách tiến hành, bảng số liệu nhịp tim lúc nghỉ – sau vận động, huyết áp các thành viên, nhịp tim ếch trước – sau kích thích thần kinh và nhỏ adrenalin, giải thích kết quả.',
+        'Giải thích vì sao nhịp tim tăng sau vận động và vì sao phải đợi khoảng 3 phút mới đo lại huyết áp.',
+        'Nêu ý nghĩa thực tiễn: tự theo dõi nhịp tim, huyết áp giúp phát hiện sớm bất thường tim mạch; luyện tập thể thao đều đặn giúp tim khoẻ, nhịp tim lúc nghỉ thấp và ổn định hơn.',
+      ],
+    },
+  ],
+  core: [
+    'Đếm nhịp tim bằng bắt mạch cổ tay trong 1 phút: sau vận động nhịp tim cao hơn lúc nghỉ vì cơ cần nhiều O₂ hơn.',
+    'Đo huyết áp bằng huyết áp kế điện tử: tay ngang mức tim, bọc cao su trên khuỷu tay khoảng 1 cm, đo lại sau khoảng 3 phút.',
+    'Tim ếch vẫn đập khi tách khỏi hệ thần kinh trung ương nhờ tính tự động của hệ dẫn truyền tim.',
+    'Thần kinh đối giao cảm làm tim đập chậm, giao cảm và adrenalin làm tim đập nhanh, mạnh hơn.',
+    'An toàn: cẩn thận dụng cụ mổ sắc nhọn, chỉ dùng điện 6 V, đeo găng, rửa tay, xử lí mẫu vật đúng quy định.',
+  ],
+  mcq: [
+    ['Đếm nhịp tim qua bắt mạch cổ tay dùng mấy ngón tay?', ['một ngón cái', 'ba ngón: trỏ, giữa, áp út', 'cả bàn tay', 'hai ngón út'], 1, 'Ấn ba ngón trỏ, giữa, áp út vào rãnh quay cổ tay.'],
+    ['Nhịp tim được đếm trong thời gian', ['10 giây', '1 phút', '5 phút', '30 phút'], 1, 'Đếm số mạch đập trong 1 phút.'],
+    ['Sau khi chạy nhanh tại chỗ 2 phút, nhịp tim', ['giảm xuống', 'tăng lên so với lúc nghỉ', 'không đổi', 'ngừng đập'], 1, 'Cơ cần nhiều O₂ nên tim đập nhanh hơn.'],
+    ['Khi đo huyết áp, cánh tay phải đặt', ['cao hơn đầu', 'ngang mức tim, duỗi trên mặt bàn', 'thõng xuống đất', 'gập chặt'], 1, 'Tay ngang mức tim để kết quả chính xác.'],
+    ['Bọc cao su của huyết áp kế quấn quanh cánh tay ở vị trí', ['cổ tay', 'phía trên khuỷu tay khoảng 1 cm', 'bàn tay', 'vai'], 1, 'Quấn trên khuỷu tay khoảng 1 cm theo hướng dẫn.'],
+    ['Muốn đo lại huyết áp phải đợi khoảng', ['10 giây', '3 phút', '30 phút', '1 ngày'], 1, 'Đợi khoảng 3 phút kể từ lần đo trước.'],
+    ['Tim ếch vẫn đập sau khi phá tuỷ sống chứng tỏ', ['tim do tuỷ sống điều khiển', 'tính tự động của tim', 'tim không cần O₂', 'adrenalin làm tim đập'], 1, 'Nút xoang nhĩ tự phát xung gây nhịp tim.'],
+    ['Nhỏ adrenalin lên tim ếch làm tim', ['đập chậm lại', 'đập nhanh, mạnh hơn', 'ngừng đập ngay', 'không thay đổi'], 1, 'Adrenalin có tác dụng giống thần kinh giao cảm.'],
+    ['Thần kinh đối giao cảm tác động lên tim làm', ['tim đập nhanh hơn', 'tim đập chậm lại', 'tim ngừng hẳn', 'tăng huyết áp tối đa'], 1, 'Đối giao cảm làm giảm nhịp tim.'],
+    ['Nguồn điện dùng cho máy kích thích trong thí nghiệm là', ['220 V', '6 V', '1000 V', 'không cần điện'], 1, 'Chỉ dùng nguồn điện 6 V theo quy trình an toàn.'],
+  ],
+  tf: [
+    ['Nhịp tim lúc nghỉ và sau vận động bằng nhau.', false, 'Sau vận động nhịp tim tăng rõ rệt.'],
+    ['Huyết áp tâm thu cao hơn huyết áp tâm trương.', true, 'Tâm thu khi tim co, tâm trương khi tim giãn.'],
+    ['Tim ếch tách khỏi hệ thần kinh trung ương thì ngừng đập ngay.', false, 'Tim có tính tự động nên vẫn đập nhịp nhàng.'],
+    ['Adrenalin làm tim đập nhanh giống tác dụng thần kinh giao cảm.', true, 'Adrenalin tăng nhịp và lực co tim.'],
+  ],
+  terms: [
+    ['heart rate', 'nhịp tim', '/hɑːt reɪt/', 'The number of heartbeats per minute.', 'Số lần tim đập trong một phút.', 'Heart rate rises after exercise.'],
+    ['pulse', 'mạch đập', '/pʌls/', 'The rhythmic expansion of an artery felt at the wrist.', 'Sự giãn nở nhịp nhàng của động mạch cảm nhận ở cổ tay.', 'Feel the pulse at the wrist.'],
+    ['blood pressure', 'huyết áp', '/blʌd ˈpreʃə/', 'The pressure of blood against artery walls.', 'Áp lực của máu lên thành động mạch.', 'Measure blood pressure with a monitor.'],
+    ['sphygmomanometer', 'huyết áp kế', '/ˌsfɪɡməʊməˈnɒmɪtə/', 'An instrument used to measure blood pressure.', 'Dụng cụ dùng để đo huyết áp.', 'The electronic sphygmomanometer inflates automatically.'],
+    ['systolic pressure', 'huyết áp tâm thu', '/sɪˈstɒlɪk ˈpreʃə/', 'Blood pressure when the heart contracts.', 'Huyết áp khi tim co bóp.', 'Systolic pressure is the higher number.'],
+    ['diastolic pressure', 'huyết áp tâm trương', '/ˌdaɪəˈstɒlɪk ˈpreʃə/', 'Blood pressure when the heart relaxes.', 'Huyết áp khi tim giãn.', 'Diastolic pressure is the lower number.'],
+    ['automaticity of the heart', 'tính tự động của tim', '/ˌɔːtəməˈtɪsəti ɒv ðə hɑːt/', 'The ability of the heart to beat on its own without nerve signals.', 'Khả năng tim tự đập không cần xung thần kinh.', 'Automaticity keeps the frog heart beating.'],
+    ['sympathetic nerve', 'thần kinh giao cảm', '/ˌsɪmpəˈθetɪk nɜːv/', 'Nerves that speed up the heart and prepare the body for action.', 'Thần kinh làm tim đập nhanh, chuẩn bị cơ thể hoạt động.', 'Sympathetic nerves increase heart rate.'],
+    ['parasympathetic nerve', 'thần kinh đối giao cảm', '/ˌpærəˌsɪmpəˈθetɪk nɜːv/', 'Nerves that slow down the heart during rest.', 'Thần kinh làm tim đập chậm lại khi nghỉ ngơi.', 'Parasympathetic nerves slow the heart.'],
+    ['adrenaline', 'adrenalin', '/əˈdrenəlɪn/', 'A hormone that makes the heart beat faster and stronger.', 'Hormone làm tim đập nhanh và mạnh hơn.', 'Adrenaline speeds up the frog heart.'],
+    ['frog heart', 'tim ếch', '/frɒɡ hɑːt/', 'The heart of a frog used to study automaticity and nerve control.', 'Tim ếch dùng nghiên cứu tính tự động và điều khiển thần kinh.', 'The exposed frog heart keeps beating.'],
+    ['stopwatch', 'đồng hồ bấm giây', '/ˈstɒpwɒtʃ/', 'A watch used to time one minute when counting the pulse.', 'Đồng hồ dùng bấm thời gian 1 phút khi đếm mạch.', 'Count the pulse for one minute with a stopwatch.'],
+  ],
+  summaryEn: [
+    'Count the pulse at the wrist for one minute: heart rate after exercise is higher than at rest because muscles need more oxygen.',
+    'Measure blood pressure with an electronic monitor, arm at heart level, cuff about 1 cm above the elbow, and wait about 3 minutes before measuring again.',
+    'The frog heart keeps beating after the spinal cord is destroyed, showing the automaticity of the heart.',
+    'Parasympathetic nerves slow the heart, while sympathetic nerves and adrenaline make it beat faster and stronger.',
+    'Work safely with sharp dissecting tools, use only the 6 V supply, wear gloves and wash hands after handling specimens.',
+  ],
+};

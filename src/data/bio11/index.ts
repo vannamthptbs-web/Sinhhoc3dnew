@@ -10,6 +10,11 @@ import { bai03_11 } from './lessons/bai03';
 import { bai05_11 } from './lessons/bai05';
 import { bai06_11 } from './lessons/bai06';
 import { bai07_11 } from './lessons/bai07';
+import { bai08_11 } from './lessons/bai08';
+import { bai09_11 } from './lessons/bai09';
+import { bai11_11 } from './lessons/bai11';
+import { bai12_11 } from './lessons/bai12';
+import { bai13_11 } from './lessons/bai13';
 import { bai04_11 } from './lessons/bai04';
 import { bai10_11 } from './lessons/bai10';
 import { bai17_11 } from './lessons/bai17';
@@ -43,12 +48,12 @@ export const TOC_11: Toc11Entry[] = [
   { lesson: 5, chapter: C1, titleVi: 'Bài 5. Thực hành: Quang hợp ở thực vật', titleEn: 'Practical: Photosynthesis in Plants', isPractice: true , pilotId: 'b11_bai05_thuc_hanh_quang_hop' },
   { lesson: 6, chapter: C1, titleVi: 'Bài 6. Hô hấp ở thực vật', titleEn: 'Respiration in Plants' , pilotId: 'b11_bai06_ho_hap_thuc_vat' },
   { lesson: 7, chapter: C1, titleVi: 'Bài 7. Thực hành: Hô hấp ở thực vật', titleEn: 'Practical: Respiration in Plants', isPractice: true , pilotId: 'b11_bai07_thuc_hanh_ho_hap' },
-  { lesson: 8, chapter: C1, titleVi: 'Bài 8. Dinh dưỡng và tiêu hoá ở động vật', titleEn: 'Nutrition and Digestion in Animals' },
-  { lesson: 9, chapter: C1, titleVi: 'Bài 9. Hô hấp ở động vật', titleEn: 'Respiration in Animals' },
+  { lesson: 8, chapter: C1, titleVi: 'Bài 8. Dinh dưỡng và tiêu hoá ở động vật', titleEn: 'Nutrition and Digestion in Animals' , pilotId: 'b11_bai08_dinh_duong_tieu_hoa' },
+  { lesson: 9, chapter: C1, titleVi: 'Bài 9. Hô hấp ở động vật', titleEn: 'Respiration in Animals' , pilotId: 'b11_bai09_ho_hap_dong_vat' },
   { lesson: 10, chapter: C1, titleVi: 'Bài 10. Tuần hoàn ở động vật', titleEn: 'Circulation in Animals', pilotId: 'b11_bai10_tuan_hoan' },
-  { lesson: 11, chapter: C1, titleVi: 'Bài 11. Thực hành: Một số thí nghiệm về tuần hoàn', titleEn: 'Practical: Experiments on Circulation', isPractice: true },
-  { lesson: 12, chapter: C1, titleVi: 'Bài 12. Miễn dịch ở người và động vật', titleEn: 'Immunity in Humans and Animals' },
-  { lesson: 13, chapter: C1, titleVi: 'Bài 13. Bài tiết và cân bằng nội môi', titleEn: 'Excretion and Homeostasis' },
+  { lesson: 11, chapter: C1, titleVi: 'Bài 11. Thực hành: Một số thí nghiệm về tuần hoàn', titleEn: 'Practical: Experiments on Circulation', isPractice: true , pilotId: 'b11_bai11_thuc_hanh_tuan_hoan' },
+  { lesson: 12, chapter: C1, titleVi: 'Bài 12. Miễn dịch ở người và động vật', titleEn: 'Immunity in Humans and Animals' , pilotId: 'b11_bai12_mien_dich' },
+  { lesson: 13, chapter: C1, titleVi: 'Bài 13. Bài tiết và cân bằng nội môi', titleEn: 'Excretion and Homeostasis' , pilotId: 'b11_bai13_bai_tiet_can_bang_noi_moi' },
   { lesson: 14, chapter: C2, titleVi: 'Bài 14. Khái quát về cảm ứng ở sinh vật', titleEn: 'Overview of Responsiveness in Organisms' },
   { lesson: 15, chapter: C2, titleVi: 'Bài 15. Cảm ứng ở thực vật', titleEn: 'Responsiveness in Plants' },
   { lesson: 16, chapter: C2, titleVi: 'Bài 16. Thực hành: Cảm ứng ở thực vật', titleEn: 'Practical: Responsiveness in Plants', isPractice: true },
@@ -68,6 +73,6 @@ export const TOC_11: Toc11Entry[] = [
 ];
 
 /** 3 bài pilot đã có nội dung + mô hình 3D */
-export const LESSONS_11: LessonPack[] = [bai01_11, bai02_11, bai03_11, bai04_11, bai05_11, bai06_11, bai07_11, bai10_11, bai17_11];
+export const LESSONS_11: LessonPack[] = [bai01_11, bai02_11, bai03_11, bai04_11, bai05_11, bai06_11, bai07_11, bai08_11, bai09_11, bai10_11, bai11_11, bai12_11, bai13_11, bai17_11];
 export const LESSON_11_BY_ID: Record<string, LessonPack> = Object.fromEntries(LESSONS_11.map(l => [l.id, l]));
 export const TOTAL_TERMS_11 = LESSONS_11.reduce((n, l) => n + l.terms.length, 0);
