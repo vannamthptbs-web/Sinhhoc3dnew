@@ -1,0 +1,105 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 15. Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai15_11: LessonPack = {
+  id: 'b11_bai15_cam_ung_thuc_vat',
+  grade: 11,
+  lesson: 15,
+  chapter: 'b11_chuong2',
+  titleVi: 'Bài 15. Cảm ứng ở thực vật',
+  titleEn: 'Responsiveness in Plants',
+  pages: 'SGK Sinh học 11 – Bài 15',
+  modelId: 'b11_m15_plant_responsiveness',
+  descriptionVi: 'Cảm ứng ở thực vật: hướng động (hướng sáng, hướng trọng lực, hướng nước, hướng hoá, hướng tiếp xúc), ứng động (ứng động sinh trưởng và không sinh trưởng), cơ chế hormone, đặc biệt là auxin, và ứng dụng trong trồng trọt.',
+  minutes: 45,
+  objectives: [
+    'Phân biệt được hướng động và ứng động; nêu được các kiểu hướng động và ứng động ở thực vật kèm ví dụ.',
+    'Giải thích được cơ chế hướng sáng, hướng trọng lực của ngọn và rễ liên quan đến sự phân bố không đều của auxin.',
+    'Trình bày được vai trò của các hormone thực vật chính: auxin, gibberellin, cytokinin, abscisic acid và ethylene trong cảm ứng, sinh trưởng.',
+    'Vận dụng được hiểu biết về cảm ứng thực vật vào trồng trọt, chăm sóc cây cảnh và điều khiển ra hoa, đậu quả.',
+  ],
+  keyConcepts: ['Hướng sáng – hướng trọng lực', 'Auxin phân bố không đều', 'Ứng động sức trương', 'Thể gối – trinh nữ', 'Khí khổng đóng mở', 'Hormone thực vật'],
+  sections: [
+    {
+      heading: 'I. Khái quát cảm ứng ở thực vật',
+      paragraphs: [
+        'Thực vật không có hệ thần kinh và cơ quan cảm giác chuyên hoá, nhưng vẫn tiếp nhận được ánh sáng, trọng lực, nước, chất hoá học, nhiệt độ và sự tiếp xúc cơ học. Tín hiệu được truyền trong cây chủ yếu bằng hormone thực vật, tín hiệu điện và sự thay đổi nồng độ ion, đặc biệt là Ca²⁺, trong tế bào.',
+        'Đáp ứng của cây thường chậm và biểu hiện bằng vận động của cơ quan. Có hai hình thức chính: hướng động, là vận động sinh trưởng có hướng theo kích thích; và ứng động, là vận động không có hướng xác định so với kích thích.',
+      ],
+    },
+    {
+      heading: 'II. Hướng động',
+      bulletPoints: [
+        'Hướng sáng: ngọn, thân cây hướng về phía ánh sáng (hướng sáng dương), giúp lá nhận nhiều ánh sáng quang hợp; rễ thường hướng sáng âm hoặc ít nhạy sáng.',
+        'Hướng trọng lực: thân, ngọn hướng lên ngược chiều trọng lực (hướng trọng lực âm), rễ hướng xuống theo chiều trọng lực (hướng trọng lực dương), giúp cây bám đất, hút nước và khoáng.',
+        'Hướng nước: rễ sinh trưởng về phía nguồn nước; hướng hoá: rễ hướng về phía chất dinh dưỡng, tránh chất độc; hướng tiếp xúc: tua cuốn, thân leo quấn quanh giá thể khi tiếp xúc.',
+        'Cơ chế hướng sáng và hướng trọng lực gắn với auxin: auxin được tổng hợp ở đỉnh ngọn, đỉnh rễ và phân bố không đều giữa hai phía cơ quan. Ở ngọn, phía tối hoặc phía dưới tích luỹ nhiều auxin hơn, tế bào phía đó kéo dài nhanh hơn nên ngọn cong về phía sáng hoặc cong lên. Ở rễ, auxin nồng độ cao lại ức chế sinh trưởng, nên phía dưới của rễ nằm ngang sinh trưởng chậm hơn, rễ cong xuống dưới.',
+      ],
+      highlightBox: 'Cùng một hormone auxin nhưng ngọn và rễ nhạy cảm khác nhau: auxin kích thích kéo dài tế bào ở ngọn, còn ở rễ nồng độ auxin cao ức chế sinh trưởng.',
+    },
+    {
+      heading: 'III. Ứng động',
+      bulletPoints: [
+        'Ứng động sinh trưởng: vận động do tốc độ sinh trưởng không đều của các phía cơ quan dưới tác động của ánh sáng, nhiệt độ, ví dụ hoa nở, khép theo ngày đêm hoặc theo nhiệt độ.',
+        'Ứng động không sinh trưởng (ứng động sức trương): vận động do sự thay đổi sức trương nước của tế bào, diễn ra nhanh và có thể đảo ngược. Ví dụ: lá trinh nữ cụp xuống khi bị chạm, cây bắt mồi khép lá khi côn trùng chạm vào lông cảm giác.',
+        'Đóng, mở khí khổng cũng là ứng động sức trương: tế bào bảo vệ trương nước thì khí khổng mở, mất nước thì khí khổng đóng, điều tiết thoát hơi nước và trao đổi khí.',
+        'Cơ chế cụp lá trinh nữ: kích thích chạm làm tín hiệu truyền tới thể gối ở gốc lá chét, cuống lá; ion K⁺ và nước rời khỏi tế bào thể gối một phía, tế bào mất sức trương, lá cụp xuống; sau một thời gian không bị kích thích, nước trở lại, lá xoè ra như cũ.',
+      ],
+    },
+    {
+      heading: 'IV. Hormone thực vật và ứng dụng',
+      bulletPoints: [
+        'Auxin: kích thích kéo dài tế bào, tạo rễ bất định, duy trì ưu thế ngọn, liên quan hướng sáng, hướng trọng lực.',
+        'Gibberellin: kích thích thân vươn dài, nảy mầm của hạt, ra hoa; cytokinin: kích thích phân chia tế bào, làm chậm hoá già của lá.',
+        'Abscisic acid (ABA): gây đóng khí khổng khi cây thiếu nước, ức chế sinh trưởng, duy trì trạng thái ngủ của hạt, chồi; ethylene: thúc quả chín, rụng lá, rụng quả.',
+        'Ứng dụng: đặt cây nơi đủ sáng, xoay chậu định kì để cây không lệch một phía; uốn, tỉa cành tạo dáng; dùng chất điều hoà sinh trưởng kích thích ra rễ, đậu quả, làm chín quả đồng loạt đúng liều lượng, tránh lạm dụng.',
+      ],
+    },
+  ],
+  core: [
+    'Cảm ứng ở thực vật gồm hướng động (có hướng theo kích thích) và ứng động (không có hướng xác định).',
+    'Ngọn hướng sáng dương, hướng trọng lực âm; rễ hướng trọng lực dương, hướng nước và hướng hoá về phía chất dinh dưỡng.',
+    'Hướng sáng, hướng trọng lực do auxin phân bố không đều: auxin kích thích kéo dài tế bào ngọn, nhưng nồng độ cao ức chế sinh trưởng rễ.',
+    'Ứng động sức trương diễn ra nhanh, đảo ngược được, ví dụ cụp lá trinh nữ, đóng mở khí khổng, khép lá cây bắt mồi.',
+    'Auxin, gibberellin, cytokinin kích thích sinh trưởng; ABA gây đóng khí khổng, ức chế sinh trưởng; ethylene thúc quả chín và rụng lá, quả.',
+  ],
+  mcq: [
+    ['Hướng động là vận động', ['không liên quan kích thích', 'sinh trưởng có hướng theo kích thích', 'chỉ do sức trương nước', 'xảy ra ở động vật'], 1, 'Hướng động có hướng xác định so với kích thích, do sinh trưởng không đều.'],
+    ['Ngọn cây cong về phía ánh sáng là', ['hướng sáng âm', 'hướng sáng dương', 'ứng động sức trương', 'hướng hoá'], 1, 'Ngọn sinh trưởng về phía có ánh sáng.'],
+    ['Rễ cây sinh trưởng xuống dưới đất là biểu hiện của', ['hướng trọng lực dương', 'hướng trọng lực âm', 'hướng sáng dương', 'ứng động'], 0, 'Rễ hướng theo chiều trọng lực.'],
+    ['Khi ngọn cây được chiếu sáng một phía, auxin tập trung nhiều hơn ở', ['phía được chiếu sáng', 'phía tối', 'rễ cây', 'lá già'], 1, 'Auxin chuyển sang phía tối, kích thích phía đó kéo dài, ngọn cong về phía sáng.'],
+    ['Ở rễ nằm ngang, phía dưới tích luỹ auxin nhiều hơn nhưng sinh trưởng chậm hơn vì', ['auxin nồng độ cao ức chế sinh trưởng rễ', 'rễ không có auxin', 'trọng lực kéo rễ xuống', 'rễ thiếu nước'], 0, 'Rễ nhạy cảm cao với auxin, nồng độ cao gây ức chế.'],
+    ['Lá trinh nữ cụp xuống khi bị chạm là', ['hướng sáng', 'ứng động không sinh trưởng (sức trương)', 'hướng trọng lực', 'hướng hoá'], 1, 'Tế bào thể gối mất nước, mất sức trương nên lá cụp.'],
+    ['Khí khổng mở khi tế bào bảo vệ', ['mất nước, xẹp xuống', 'trương nước, cong ra', 'chết đi', 'phân chia nhanh'], 1, 'Tế bào bảo vệ trương nước làm khe khí khổng mở.'],
+    ['Hormone gây đóng khí khổng khi cây thiếu nước là', ['auxin', 'gibberellin', 'abscisic acid (ABA)', 'ethylene'], 2, 'ABA tăng khi thiếu nước, làm tế bào bảo vệ mất nước, khí khổng đóng.'],
+    ['Ethylene có vai trò chính là', ['kích thích phân chia tế bào', 'thúc quả chín, rụng lá và quả', 'tạo rễ bất định', 'gây hướng sáng'], 1, 'Ethylene là hormone thúc chín quả.'],
+    ['Tua cuốn của cây mướp quấn quanh giàn là', ['hướng tiếp xúc', 'hướng nước', 'ứng động nở hoa', 'hướng hoá'], 0, 'Cơ quan sinh trưởng quấn quanh vật tiếp xúc.'],
+  ],
+  tf: [
+    ['Ứng động luôn có hướng xác định theo phía kích thích.', false, 'Ứng động không có hướng xác định so với kích thích.'],
+    ['Auxin kích thích kéo dài tế bào ở ngọn nhưng nồng độ cao ức chế sinh trưởng rễ.', true, 'Độ nhạy auxin của ngọn và rễ khác nhau.'],
+    ['Cụp lá trinh nữ là vận động đảo ngược được khi hết kích thích.', true, 'Sau một thời gian tế bào thể gối trương nước trở lại, lá xoè ra.'],
+    ['Cytokinin chủ yếu gây rụng lá, rụng quả.', false, 'Cytokinin kích thích phân chia tế bào, chậm hoá già; ethylene thúc rụng, chín quả.'],
+  ],
+  terms: [
+    ['tropism', 'hướng động', '/ˈtrəʊpɪzəm/', 'Growth movement of a plant organ in a direction related to a stimulus.', 'Vận động sinh trưởng của cơ quan thực vật theo hướng liên quan kích thích.', 'Tropism helps roots find water and shoots find light.'],
+    ['phototropism', 'hướng sáng', '/ˌfəʊtəʊˈtrəʊpɪzəm/', 'Growth of a plant organ towards or away from light.', 'Sinh trưởng của cơ quan thực vật về phía hoặc tránh xa ánh sáng.', 'Shoot phototropism is positive.'],
+    ['gravitropism', 'hướng trọng lực', '/ˌɡrævɪˈtrəʊpɪzəm/', 'Growth of a plant organ in response to gravity.', 'Sinh trưởng của cơ quan thực vật đáp ứng với trọng lực.', 'Roots show positive gravitropism.'],
+    ['nastic movement', 'ứng động', '/ˈnæstɪk ˈmuːvmənt/', 'A plant movement whose direction does not depend on the direction of the stimulus.', 'Vận động thực vật có hướng không phụ thuộc hướng kích thích.', 'Leaf folding in mimosa is a nastic movement.'],
+    ['auxin', 'auxin', '/ˈɔːksɪn/', 'A plant hormone that promotes cell elongation and root formation.', 'Hormone thực vật kích thích kéo dài tế bào và tạo rễ.', 'Auxin accumulates on the shaded side of the shoot.'],
+    ['gibberellin', 'gibberellin', '/ˌdʒɪbəˈrelɪn/', 'A plant hormone that promotes stem elongation and seed germination.', 'Hormone thực vật kích thích thân vươn dài và hạt nảy mầm.', 'Gibberellin breaks seed dormancy in some plants.'],
+    ['cytokinin', 'cytokinin', '/ˌsaɪtəʊˈkaɪnɪn/', 'A plant hormone that stimulates cell division and delays leaf ageing.', 'Hormone thực vật kích thích phân chia tế bào, làm chậm hoá già lá.', 'Cytokinin promotes cell division in shoots.'],
+    ['abscisic acid', 'abscisic acid (ABA)', '/æbˈsɪsɪk ˈæsɪd/', 'A plant hormone that closes stomata during water shortage and inhibits growth.', 'Hormone thực vật gây đóng khí khổng khi thiếu nước, ức chế sinh trưởng.', 'Abscisic acid rises when the plant lacks water.'],
+    ['ethylene', 'ethylene', '/ˈeθɪliːn/', 'A gaseous plant hormone that promotes fruit ripening and leaf fall.', 'Hormone thực vật dạng khí, thúc quả chín và rụng lá.', 'Ethylene speeds up fruit ripening.'],
+    ['pulvinus', 'thể gối', '/pʌlˈvaɪnəs/', 'A swollen base of a leaf stalk whose turgor changes cause leaf movement.', 'Phần phình ở gốc cuống lá, thay đổi sức trương gây vận động lá.', 'Water leaves pulvinus cells when mimosa is touched.'],
+    ['guard cells', 'tế bào bảo vệ (khí khổng)', '/ɡɑːd selz/', 'Paired cells that open and close the stomatal pore by changing turgor.', 'Cặp tế bào đóng mở khe khí khổng nhờ thay đổi sức trương.', 'Guard cells swell to open the stoma.'],
+    ['turgor', 'sức trương nước', '/ˈtɜːɡə/', 'The pressure of cell contents against the cell wall when the cell is full of water.', 'Áp lực của chất nguyên sinh lên thành tế bào khi tế bào đầy nước.', 'Loss of turgor makes mimosa leaflets fold.'],
+  ],
+  summaryEn: [
+    'Plant responsiveness includes tropisms, growth movements directed by a stimulus, and nastic movements, whose direction does not depend on the stimulus.',
+    'Shoots grow towards light and away from gravity; roots grow towards gravity, water and nutrients.',
+    'Phototropism and gravitropism result from uneven auxin distribution: auxin promotes shoot cell elongation but high concentrations inhibit root growth.',
+    'Turgor movements are fast and reversible, for example mimosa leaf folding and stomatal opening and closing.',
+    'Auxin, gibberellin and cytokinin promote growth; abscisic acid closes stomata and inhibits growth; ethylene promotes fruit ripening and leaf fall.',
+  ],
+};

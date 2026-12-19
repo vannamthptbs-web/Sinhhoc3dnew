@@ -15,6 +15,10 @@ import { bai09_11 } from './lessons/bai09';
 import { bai11_11 } from './lessons/bai11';
 import { bai12_11 } from './lessons/bai12';
 import { bai13_11 } from './lessons/bai13';
+import { bai14_11 } from './lessons/bai14';
+import { bai15_11 } from './lessons/bai15';
+import { bai16_11 } from './lessons/bai16';
+import { bai18_11 } from './lessons/bai18';
 import { bai04_11 } from './lessons/bai04';
 import { bai10_11 } from './lessons/bai10';
 import { bai17_11 } from './lessons/bai17';
@@ -54,11 +58,11 @@ export const TOC_11: Toc11Entry[] = [
   { lesson: 11, chapter: C1, titleVi: 'Bài 11. Thực hành: Một số thí nghiệm về tuần hoàn', titleEn: 'Practical: Experiments on Circulation', isPractice: true , pilotId: 'b11_bai11_thuc_hanh_tuan_hoan' },
   { lesson: 12, chapter: C1, titleVi: 'Bài 12. Miễn dịch ở người và động vật', titleEn: 'Immunity in Humans and Animals' , pilotId: 'b11_bai12_mien_dich' },
   { lesson: 13, chapter: C1, titleVi: 'Bài 13. Bài tiết và cân bằng nội môi', titleEn: 'Excretion and Homeostasis' , pilotId: 'b11_bai13_bai_tiet_can_bang_noi_moi' },
-  { lesson: 14, chapter: C2, titleVi: 'Bài 14. Khái quát về cảm ứng ở sinh vật', titleEn: 'Overview of Responsiveness in Organisms' },
-  { lesson: 15, chapter: C2, titleVi: 'Bài 15. Cảm ứng ở thực vật', titleEn: 'Responsiveness in Plants' },
-  { lesson: 16, chapter: C2, titleVi: 'Bài 16. Thực hành: Cảm ứng ở thực vật', titleEn: 'Practical: Responsiveness in Plants', isPractice: true },
+  { lesson: 14, chapter: C2, titleVi: 'Bài 14. Khái quát về cảm ứng ở sinh vật', titleEn: 'Overview of Responsiveness in Organisms' , pilotId: 'b11_bai14_khai_quat_cam_ung' },
+  { lesson: 15, chapter: C2, titleVi: 'Bài 15. Cảm ứng ở thực vật', titleEn: 'Responsiveness in Plants' , pilotId: 'b11_bai15_cam_ung_thuc_vat' },
+  { lesson: 16, chapter: C2, titleVi: 'Bài 16. Thực hành: Cảm ứng ở thực vật', titleEn: 'Practical: Responsiveness in Plants', isPractice: true , pilotId: 'b11_bai16_thuc_hanh_cam_ung_thuc_vat' },
   { lesson: 17, chapter: C2, titleVi: 'Bài 17. Cảm ứng ở động vật', titleEn: 'Responsiveness in Animals', pilotId: 'b11_bai17_cam_ung_dong_vat' },
-  { lesson: 18, chapter: C2, titleVi: 'Bài 18. Tập tính ở động vật', titleEn: 'Animal Behaviour' },
+  { lesson: 18, chapter: C2, titleVi: 'Bài 18. Tập tính ở động vật', titleEn: 'Animal Behaviour' , pilotId: 'b11_bai18_tap_tinh_dong_vat' },
   { lesson: 19, chapter: C3, titleVi: 'Bài 19. Khái quát về sinh trưởng và phát triển ở sinh vật', titleEn: 'Overview of Growth and Development in Organisms' },
   { lesson: 20, chapter: C3, titleVi: 'Bài 20. Sinh trưởng và phát triển ở thực vật', titleEn: 'Growth and Development in Plants' },
   { lesson: 21, chapter: C3, titleVi: 'Bài 21. Thực hành: Bấm ngọn, tỉa cành, xử lí kích thích tố và tính tuổi cây', titleEn: 'Practical: Pruning, Hormone Treatment and Tree Age', isPractice: true },
@@ -73,6 +77,6 @@ export const TOC_11: Toc11Entry[] = [
 ];
 
 /** 3 bài pilot đã có nội dung + mô hình 3D */
-export const LESSONS_11: LessonPack[] = [bai01_11, bai02_11, bai03_11, bai04_11, bai05_11, bai06_11, bai07_11, bai08_11, bai09_11, bai10_11, bai11_11, bai12_11, bai13_11, bai17_11];
+export const LESSONS_11: LessonPack[] = [bai01_11, bai02_11, bai03_11, bai04_11, bai05_11, bai06_11, bai07_11, bai08_11, bai09_11, bai10_11, bai11_11, bai12_11, bai13_11, bai14_11, bai15_11, bai16_11, bai17_11, bai18_11];
 export const LESSON_11_BY_ID: Record<string, LessonPack> = Object.fromEntries(LESSONS_11.map(l => [l.id, l]));
 export const TOTAL_TERMS_11 = LESSONS_11.reduce((n, l) => n + l.terms.length, 0);
