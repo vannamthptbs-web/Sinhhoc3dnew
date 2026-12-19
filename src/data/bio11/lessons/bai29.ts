@@ -1,0 +1,108 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 29. Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai29_11: LessonPack = {
+  id: 'b11_bai29_nganh_nghe_sinh_hoc_co_the',
+  grade: 11,
+  lesson: 29,
+  chapter: 'b11_chuong5',
+  titleVi: 'Bài 29. Một số ngành nghề liên quan đến sinh học cơ thể',
+  titleEn: 'Careers Related to Organismal Biology',
+  pages: 'SGK Sinh học 11 – Bài 29',
+  modelId: 'b11_m29_organismal_biology_careers',
+  descriptionVi: 'Một số ngành nghề liên quan đến sinh học cơ thể: y dược, thú y, nông nghiệp, thuỷ sản, công nghệ sinh học, môi trường, giáo dục và nghiên cứu; yêu cầu kiến thức, kĩ năng, đạo đức nghề nghiệp và định hướng bản thân.',
+  minutes: 45,
+  objectives: [
+    'Nêu được các nhóm ngành nghề chính liên quan đến sinh học cơ thể và công việc tiêu biểu của mỗi nhóm.',
+    'Phân tích được mối liên hệ giữa kiến thức sinh học cơ thể với từng ngành nghề.',
+    'Nêu được yêu cầu về kiến thức, kĩ năng, phẩm chất và đạo đức nghề nghiệp của người làm trong lĩnh vực này.',
+    'Bước đầu định hướng được nghề nghiệp phù hợp với năng lực, sở thích và điều kiện của bản thân.',
+  ],
+  keyConcepts: ['Y dược – xét nghiệm', 'Thú y – chăn nuôi', 'Nông nghiệp – thuỷ sản', 'Công nghệ sinh học', 'Môi trường – bảo tồn', 'Giáo dục – nghiên cứu'],
+  sections: [
+    {
+      heading: 'I. Sinh học cơ thể và thế giới nghề nghiệp',
+      paragraphs: [
+        'Sinh học cơ thể nghiên cứu trao đổi chất, cảm ứng, sinh trưởng, phát triển và sinh sản của thực vật, động vật và con người. Hiểu biết này là nền tảng của nhiều ngành nghề chăm sóc sức khoẻ, sản xuất lương thực, bảo vệ môi trường và phát triển công nghệ sinh học.',
+        'Cùng một kiến thức sinh học cơ thể được ứng dụng khác nhau tuỳ đối tượng: cơ thể người trong y dược, cây trồng trong nông nghiệp, vật nuôi trong chăn nuôi, thú y, thuỷ sản trong nuôi trồng thuỷ sản.',
+      ],
+    },
+    {
+      heading: 'II. Các nhóm ngành nghề tiêu biểu',
+      bulletPoints: [
+        'Y dược và chăm sóc sức khoẻ: bác sĩ, dược sĩ, điều dưỡng, kĩ thuật viên xét nghiệm, chuyên gia dinh dưỡng, phục hồi chức năng. Công việc dựa trên hiểu biết về hệ cơ quan, cân bằng nội môi, miễn dịch, hormone.',
+        'Thú y, chăn nuôi, thuỷ sản: bác sĩ thú y, kĩ sư chăn nuôi, kĩ sư nuôi trồng thuỷ sản. Công việc gồm chọn giống, dinh dưỡng, phòng trị bệnh, điều khiển sinh sản vật nuôi, cá, tôm.',
+        'Nông nghiệp và công nghệ thực vật: kĩ sư nông học, chuyên gia giống cây trồng, bảo vệ thực vật. Ứng dụng quang hợp, trao đổi nước, khoáng, hormone, nhân giống vô tính, thụ phấn nhân tạo để tăng năng suất, chất lượng.',
+        'Công nghệ sinh học: nghiên cứu và sản xuất vaccine, thuốc, chế phẩm sinh học, giống cây, con biến đổi gen, nuôi cấy mô, thụ tinh trong ống nghiệm, chẩn đoán bệnh bằng kĩ thuật phân tử.',
+        'Môi trường và bảo tồn: chuyên gia môi trường, kiểm lâm, cán bộ bảo tồn đa dạng sinh học, quản lí vườn quốc gia, khu bảo tồn; theo dõi sức khoẻ quần thể, hỗ trợ sinh sản loài quý hiếm.',
+        'Giáo dục và nghiên cứu: giáo viên sinh học, giảng viên, nhà nghiên cứu ở viện, trường đại học; truyền đạt kiến thức, khám phá cơ chế sống, tạo tri thức mới cho các ngành ứng dụng.',
+      ],
+    },
+    {
+      heading: 'III. Yêu cầu đối với người làm nghề',
+      bulletPoints: [
+        'Kiến thức: vững sinh học cơ thể, hoá học, vật lí, toán, tin học và ngoại ngữ để đọc tài liệu, dùng thiết bị, phân tích số liệu.',
+        'Kĩ năng: quan sát, thực nghiệm, sử dụng dụng cụ phòng thí nghiệm và hiện trường, ghi chép, phân tích, giao tiếp với bệnh nhân, nông dân, đồng nghiệp; làm việc nhóm và học tập suốt đời.',
+        'Phẩm chất: cẩn thận, trung thực với số liệu, kiên trì, yêu thiên nhiên và con người, tôn trọng sự sống.',
+        'Đạo đức nghề nghiệp: không gian lận trong nghiên cứu, khám chữa bệnh; bảo mật thông tin bệnh nhân; tuân thủ quy định an toàn sinh học, bảo vệ môi trường, phúc lợi động vật; không ứng dụng kiến thức vào mục đích gây hại.',
+        'Xu hướng: y học cá thể hoá, nông nghiệp thông minh, công nghệ gen, dữ liệu lớn và trí tuệ nhân tạo hỗ trợ chẩn đoán, chọn giống — đòi hỏi người làm nghề cập nhật công nghệ liên tục.',
+      ],
+      highlightBox: 'Nghề liên quan đến sinh học cơ thể gắn trực tiếp với sức khoẻ con người, vật nuôi, cây trồng và môi trường nên đạo đức, an toàn sinh học là yêu cầu bắt buộc.',
+    },
+    {
+      heading: 'IV. Định hướng nghề nghiệp cho bản thân',
+      bulletPoints: [
+        'Tự đánh giá: môn học yêu thích, thế mạnh quan sát, thực hành, giao tiếp hay nghiên cứu; điều kiện sức khoẻ, hoàn cảnh gia đình, địa phương.',
+        'Tìm hiểu thông tin: chương trình đào tạo, trường đào tạo, yêu cầu tuyển sinh, công việc thực tế qua sách, mạng, ngày hội hướng nghiệp, gặp gỡ người trong nghề.',
+        'Trải nghiệm: tham gia câu lạc bộ sinh học, dự án khoa học kĩ thuật, thực hành nghiêm túc, chăm sóc cây trồng, vật nuôi để kiểm chứng sở thích.',
+        'Lập kế hoạch: chọn tổ hợp môn học phù hợp, rèn ngoại ngữ, tin học, kĩ năng mềm; chuẩn bị phương án dự phòng và sẵn sàng điều chỉnh khi hiểu rõ bản thân hơn.',
+      ],
+    },
+  ],
+  core: [
+    'Sinh học cơ thể là nền tảng của y dược, thú y, nông nghiệp, thuỷ sản, công nghệ sinh học, môi trường, giáo dục, nghiên cứu.',
+    'Mỗi ngành ứng dụng kiến thức trao đổi chất, cảm ứng, sinh trưởng, sinh sản vào đối tượng người, cây trồng hoặc vật nuôi.',
+    'Người làm nghề cần kiến thức liên môn, kĩ năng thực nghiệm, giao tiếp, công nghệ và học tập suốt đời.',
+    'Đạo đức nghề nghiệp, an toàn sinh học, bảo mật thông tin và bảo vệ môi trường là yêu cầu bắt buộc.',
+    'Định hướng nghề nghiệp dựa trên tự đánh giá, tìm hiểu thông tin, trải nghiệm và lập kế hoạch học tập.',
+  ],
+  mcq: [
+    ['Kiến thức cân bằng nội môi, miễn dịch được ứng dụng trực tiếp nhất trong', ['y dược và chăm sóc sức khoẻ', 'xây dựng cầu đường', 'khai thác khoáng sản', 'thiết kế thời trang'], 0, 'Khám, chữa bệnh dựa trên hiểu biết hoạt động hệ cơ quan.'],
+    ['Bác sĩ thú y cần kiến thức sinh học cơ thể để', ['phòng trị bệnh, điều khiển sinh sản vật nuôi', 'thiết kế máy bay', 'lập trình trò chơi', 'khai thác dầu khí'], 0, 'Đối tượng của thú y là cơ thể động vật nuôi.'],
+    ['Kĩ sư nông học ứng dụng kiến thức nào để tăng năng suất cây trồng?', ['quang hợp, trao đổi nước khoáng, hormone thực vật', 'cấu tạo vỏ Trái Đất', 'dòng điện xoay chiều', 'phản ứng hạt nhân'], 0, 'Điều tiết dinh dưỡng, ánh sáng, hormone giúp cây sinh trưởng, ra hoa tốt.'],
+    ['Nuôi cấy mô, tạo vaccine thuộc lĩnh vực', ['công nghệ sinh học', 'địa chất', 'khí tượng', 'luật học'], 0, 'Công nghệ sinh học ứng dụng tế bào, vi sinh vật, gen vào sản xuất.'],
+    ['Cán bộ bảo tồn đa dạng sinh học làm công việc', ['theo dõi quần thể, bảo vệ nơi sống, hỗ trợ sinh sản loài quý hiếm', 'sản xuất xi măng', 'vận tải hàng không', 'kinh doanh bất động sản'], 0, 'Bảo tồn gắn với sinh thái và sinh lí sinh sản của loài.'],
+    ['Kĩ thuật viên xét nghiệm cần kĩ năng nổi bật là', ['cẩn thận, chính xác với mẫu và số liệu', 'vẽ tranh', 'lái xe đường dài', 'diễn xuất'], 0, 'Kết quả xét nghiệm ảnh hưởng chẩn đoán, điều trị.'],
+    ['Đạo đức nghề nghiệp trong nghiên cứu sinh học yêu cầu', ['sửa số liệu cho đẹp', 'trung thực với số liệu, tuân thủ an toàn sinh học', 'giấu mọi kết quả', 'bỏ qua phúc lợi động vật'], 1, 'Trung thực và an toàn là nguyên tắc bắt buộc.'],
+    ['Giáo viên sinh học thuộc nhóm nghề', ['giáo dục và nghiên cứu', 'chăn nuôi', 'dược phẩm', 'môi trường biển'], 0, 'Truyền đạt kiến thức và nghiên cứu khoa học sự sống.'],
+    ['Xu hướng mới của ngành nghề sinh học cơ thể là', ['ngừng dùng công nghệ', 'y học cá thể hoá, nông nghiệp thông minh, công nghệ gen', 'chỉ làm thủ công', 'không cần ngoại ngữ'], 1, 'Công nghệ mới đòi hỏi cập nhật liên tục.'],
+    ['Bước đầu tiên khi định hướng nghề nghiệp là', ['chọn trường theo bạn bè', 'tự đánh giá năng lực, sở thích của bản thân', 'bỏ học môn sinh học', 'chờ người khác quyết định'], 1, 'Hiểu bản thân trước khi tìm hiểu ngành, trường.'],
+  ],
+  tf: [
+    ['Sinh học cơ thể chỉ liên quan đến nghề bác sĩ.', false, 'Còn thú y, nông nghiệp, thuỷ sản, công nghệ sinh học, môi trường, giáo dục.'],
+    ['Bảo mật thông tin bệnh nhân là yêu cầu đạo đức trong y dược.', true, 'Thông tin sức khoẻ là riêng tư, phải được bảo vệ.'],
+    ['Người làm nghề sinh học không cần học tin học, ngoại ngữ.', false, 'Thiết bị, số liệu và tài liệu khoa học đòi hỏi cả hai kĩ năng này.'],
+    ['Trải nghiệm câu lạc bộ, dự án khoa học giúp kiểm chứng sở thích nghề nghiệp.', true, 'Trải nghiệm thực tế giúp chọn nghề phù hợp hơn.'],
+  ],
+  terms: [
+    ['career', 'ngành nghề, nghề nghiệp', '/kəˈrɪə/', 'A job or profession that a person trains for and does for a long time.', 'Công việc, nghề mà một người được đào tạo và làm lâu dài.', 'She chose a career in veterinary medicine.'],
+    ['medicine', 'y học, y dược', '/ˈmedsn/', 'The science and practice of diagnosing, treating and preventing disease.', 'Khoa học và thực hành chẩn đoán, điều trị, phòng bệnh.', 'Medicine applies knowledge of body systems.'],
+    ['veterinary medicine', 'thú y', '/ˈvetrɪnəri ˈmedsn/', 'The branch of medicine dealing with the health of animals.', 'Ngành y học chăm sóc sức khoẻ động vật.', 'Veterinary medicine protects livestock health.'],
+    ['agriculture', 'nông nghiệp', '/ˈæɡrɪkʌltʃə/', 'The practice of growing crops and raising animals for food and other products.', 'Hoạt động trồng cây, nuôi con vật lấy lương thực và sản phẩm.', 'Agriculture uses knowledge of plant physiology.'],
+    ['aquaculture', 'nuôi trồng thuỷ sản', '/ˈækwəkʌltʃə/', 'Raising fish, shrimp and other aquatic organisms in controlled conditions.', 'Nuôi cá, tôm và sinh vật thuỷ sinh trong điều kiện kiểm soát.', 'Aquaculture needs clean water and good feed.'],
+    ['biotechnology', 'công nghệ sinh học', '/ˌbaɪəʊtekˈnɒlədʒi/', 'Using living cells and organisms to make products such as vaccines and medicines.', 'Ứng dụng tế bào, sinh vật sống để tạo sản phẩm như vaccine, thuốc.', 'Biotechnology produces vaccines and new varieties.'],
+    ['conservation', 'bảo tồn', '/ˌkɒnsəˈveɪʃn/', 'Protecting species and habitats from loss and damage.', 'Bảo vệ loài và nơi sống khỏi suy giảm, phá hoại.', 'Conservation saves endangered species.'],
+    ['laboratory technician', 'kĩ thuật viên phòng xét nghiệm', '/ləˈbɒrətri tekˈnɪʃn/', 'A person who tests samples in a laboratory to support diagnosis and research.', 'Người xét nghiệm mẫu trong phòng thí nghiệm hỗ trợ chẩn đoán, nghiên cứu.', 'A laboratory technician must work accurately.'],
+    ['nutritionist', 'chuyên gia dinh dưỡng', '/njuːˈtrɪʃənɪst/', 'A specialist who advises on food and diet for health.', 'Chuyên gia tư vấn thực phẩm, khẩu phần ăn cho sức khoẻ.', 'A nutritionist plans balanced diets.'],
+    ['researcher', 'nhà nghiên cứu', '/rɪˈsɜːtʃə/', 'A person who studies a subject systematically to discover new knowledge.', 'Người nghiên cứu có hệ thống để khám phá tri thức mới.', 'A researcher designs experiments and analyses data.'],
+    ['biosafety', 'an toàn sinh học', '/ˈbaɪəʊseɪfti/', 'Practices that prevent harm from biological agents to people, animals and the environment.', 'Thực hành ngăn tác hại của tác nhân sinh học đối với người, vật nuôi, môi trường.', 'Biosafety rules protect laboratory workers.'],
+    ['professional ethics', 'đạo đức nghề nghiệp', '/prəˈfeʃənl ˈeθɪks/', 'Moral principles guiding honest and responsible work in a profession.', 'Nguyên tắc đạo đức hướng dẫn làm việc trung thực, có trách nhiệm trong nghề.', 'Professional ethics forbids falsifying data.'],
+  ],
+  summaryEn: [
+    'Organismal biology underpins medicine, veterinary science, agriculture, aquaculture, biotechnology, environment, education and research.',
+    'Each field applies knowledge of metabolism, responsiveness, growth and reproduction to humans, crops or livestock.',
+    'Workers in these fields need interdisciplinary knowledge, experimental and communication skills, technology and lifelong learning.',
+    'Professional ethics, biosafety, confidentiality and environmental protection are compulsory requirements.',
+    'Career orientation is based on self-assessment, gathering information, real experience and a study plan.',
+  ],
+};

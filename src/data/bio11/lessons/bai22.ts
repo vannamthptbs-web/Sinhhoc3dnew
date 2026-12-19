@@ -1,0 +1,106 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 22. Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai22_11: LessonPack = {
+  id: 'b11_bai22_sinh_truong_phat_trien_dong_vat',
+  grade: 11,
+  lesson: 22,
+  chapter: 'b11_chuong3',
+  titleVi: 'Bài 22. Sinh trưởng và phát triển ở động vật',
+  titleEn: 'Growth and Development in Animals',
+  pages: 'SGK Sinh học 11 – Bài 22',
+  modelId: 'b11_m22_animal_growth_development',
+  descriptionVi: 'Sinh trưởng và phát triển ở động vật: phát triển phôi, hậu phôi không biến thái và qua biến thái hoàn toàn, không hoàn toàn; hormone điều hoà ở côn trùng và động vật có xương sống; yếu tố ảnh hưởng.',
+  minutes: 45,
+  objectives: [
+    'Trình bày được các giai đoạn phát triển phôi và hậu phôi ở động vật.',
+    'Phân biệt được phát triển không qua biến thái, biến thái không hoàn toàn và biến thái hoàn toàn kèm ví dụ.',
+    'Giải thích được vai trò hormone ecdysone, juvenile hormone ở côn trùng và hormone sinh trưởng, thyroxine, hormone sinh dục ở động vật có xương sống.',
+    'Phân tích được ảnh hưởng của dinh dưỡng, nhiệt độ, ánh sáng và chất gây rối loạn nội tiết đến sinh trưởng, phát triển.',
+  ],
+  keyConcepts: ['Phôi – hậu phôi', 'Biến thái hoàn toàn', 'Biến thái không hoàn toàn', 'Ecdysone – juvenile hormone', 'Hormone sinh trưởng', 'Thyroxine – hormone sinh dục'],
+  sections: [
+    {
+      heading: 'I. Các giai đoạn phát triển ở động vật',
+      paragraphs: [
+        'Phát triển phôi diễn ra trong trứng hoặc tử cung mẹ: hợp tử phân chia thành phôi, các tế bào biệt hoá, phát sinh hình thái tạo cơ quan. Ở động vật đẻ trứng, phôi dùng chất dinh dưỡng trong trứng; ở động vật có vú, phôi nhận dinh dưỡng từ mẹ qua nhau thai.',
+        'Phát triển hậu phôi từ khi nở hoặc sinh ra đến trưởng thành, già, chết. Con non sinh trưởng tăng kích thước, khối lượng, hoàn thiện cơ quan, đến tuổi trưởng thành có khả năng sinh sản.',
+        'Tốc độ sinh trưởng không đều theo tuổi: thường nhanh ở giai đoạn non, chậm dần khi trưởng thành; nhiều loài sinh trưởng giới hạn, một số cá, bò sát sinh trưởng gần như suốt đời nhưng chậm dần.',
+      ],
+    },
+    {
+      heading: 'II. Phát triển không biến thái và qua biến thái',
+      bulletPoints: [
+        'Không qua biến thái (phát triển trực tiếp): con non nở, sinh ra giống con trưởng thành về hình thái, cấu tạo, chỉ khác kích thước và mức hoàn thiện cơ quan sinh dục. Ví dụ: người, thú, chim, bò sát.',
+        'Biến thái không hoàn toàn: ấu trùng gần giống con trưởng thành nhưng chưa có cánh hoàn chỉnh, cơ quan sinh dục chưa chín; lột xác nhiều lần lớn dần thành con trưởng thành, không có giai đoạn nhộng. Ví dụ: châu chấu, gián, chuồn chuồn, ve sầu.',
+        'Biến thái hoàn toàn: ấu trùng khác hẳn con trưởng thành về hình thái, thức ăn, môi trường sống; qua giai đoạn nhộng ít vận động, cơ thể tái cấu trúc mạnh rồi thành con trưởng thành. Ví dụ: bướm (trứng → sâu → nhộng → bướm), ruồi, muỗi, ong, ếch (trứng → nòng nọc → ếch con → ếch).',
+        'Ý nghĩa: ấu trùng và con trưởng thành dùng nguồn thức ăn, nơi sống khác nhau, giảm cạnh tranh trong loài; giai đoạn nhộng giúp vượt điều kiện bất lợi.',
+      ],
+      highlightBox: 'Biến thái hoàn toàn có nhộng và ấu trùng khác hẳn trưởng thành; biến thái không hoàn toàn không có nhộng, ấu trùng giống trưởng thành.',
+    },
+    {
+      heading: 'III. Hormone điều hoà sinh trưởng, phát triển',
+      bulletPoints: [
+        'Ở côn trùng: ecdysone gây lột xác và biến thái; juvenile hormone giữ đặc điểm ấu trùng, ngăn biến thành con trưởng thành sớm. Khi juvenile hormone giảm, ecdysone thúc hoá nhộng, thành trưởng thành. Cân bằng hai hormone quyết định mỗi lần lột xác giữ dạng ấu trùng hay chuyển giai đoạn.',
+        'Ở động vật có xương sống: hormone sinh trưởng (GH) từ tuyến yên kích thích phân chia tế bào, kéo dài xương, tổng hợp protein; thiếu GH ở trẻ gây chậm lớn, thừa gây cao quá mức hoặc to đầu chi ở người trưởng thành.',
+        'Thyroxine từ tuyến giáp điều hoà trao đổi chất, sinh trưởng, phát triển não và biến thái nòng nọc thành ếch; thiếu iod gây thiếu thyroxine, chậm phát triển.',
+        'Hormone sinh dục (testosterone, oestrogen, progesterone) thúc dậy thì, phát triển đặc điểm sinh dục phụ và khả năng sinh sản; insulin và các yếu tố tăng trưởng hỗ trợ tích luỹ chất.',
+      ],
+    },
+    {
+      heading: 'IV. Yếu tố ảnh hưởng và ứng dụng',
+      bulletPoints: [
+        'Di truyền quy định giới hạn kích thước, nhịp trưởng thành; dinh dưỡng cung cấp protein, khoáng, vitamin cho xây dựng cơ thể; thiếu ăn, bệnh tật làm chậm lớn.',
+        'Nhiệt độ, ánh sáng ảnh hưởng tốc độ phát triển, lột xác, dậy thì ở nhiều loài; động vật biến nhiệt phát triển nhanh hơn trong giới hạn nhiệt thích hợp.',
+        'Chất gây rối loạn nội tiết trong môi trường có thể làm biến thái, sinh sản bất thường ở cá, ếch, côn trùng; cần giảm thải hoá chất độc hại.',
+        'Ứng dụng: chăn nuôi chọn giống, khẩu phần hợp lí, điều khiển nhiệt độ, ánh sáng; dùng hormone, chất tương tự juvenile hormone diệt côn trùng hại chọn lọc, đúng quy định an toàn.',
+      ],
+    },
+  ],
+  core: [
+    'Phát triển động vật gồm giai đoạn phôi và hậu phôi đến trưởng thành, già, chết.',
+    'Không biến thái: con non giống trưởng thành; biến thái không hoàn toàn: ấu trùng giống trưởng thành, không nhộng.',
+    'Biến thái hoàn toàn: ấu trùng khác hẳn trưởng thành, qua nhộng tái cấu trúc cơ thể.',
+    'Ecdysone gây lột xác, biến thái; juvenile hormone giữ dạng ấu trùng ở côn trùng.',
+    'GH, thyroxine và hormone sinh dục điều hoà lớn lên, biến thái, dậy thì ở động vật có xương sống.',
+  ],
+  mcq: [
+    ['Phát triển phôi ở động vật diễn ra', ['sau khi trưởng thành', 'trong trứng hoặc tử cung, từ hợp tử đến khi nở, sinh', 'chỉ ở côn trùng', 'không cần biệt hoá tế bào'], 1, 'Phôi hình thành cơ quan trước khi nở hoặc sinh.'],
+    ['Con non giống con trưởng thành, chỉ nhỏ hơn là kiểu phát triển', ['biến thái hoàn toàn', 'không qua biến thái', 'biến thái không hoàn toàn', 'không phát triển'], 1, 'Ví dụ người, chim, thú.'],
+    ['Châu chấu phát triển theo kiểu', ['biến thái hoàn toàn có nhộng', 'biến thái không hoàn toàn, lột xác lớn dần', 'không lột xác', 'phát triển trực tiếp không ấu trùng'], 1, 'Ấu trùng châu chấu giống trưởng thành, chưa cánh hoàn chỉnh.'],
+    ['Trình tự biến thái hoàn toàn ở bướm là', ['trứng → nhộng → sâu → bướm', 'trứng → sâu → nhộng → bướm', 'sâu → trứng → bướm → nhộng', 'trứng → bướm con → bướm'], 1, 'Sâu là ấu trùng, nhộng tái cấu trúc thành bướm.'],
+    ['Hormone gây lột xác, biến thái ở côn trùng là', ['juvenile hormone', 'ecdysone', 'insulin', 'adrenaline'], 1, 'Ecdysone thúc lột xác và chuyển giai đoạn.'],
+    ['Juvenile hormone cao sẽ', ['giữ đặc điểm ấu trùng', 'thúc hoá nhộng ngay', 'gây dậy thì', 'làm xương dài ra'], 0, 'Juvenile hormone ngăn trưởng thành sớm.'],
+    ['Hormone sinh trưởng GH được tiết từ', ['tuyến giáp', 'tuyến yên', 'tuyến tụy', 'buồng trứng'], 1, 'GH từ thuỳ trước tuyến yên.'],
+    ['Thyroxine có vai trò quan trọng trong', ['biến thái nòng nọc thành ếch', 'lột xác châu chấu', 'ra hoa cây ngày ngắn', 'nảy mầm hạt'], 0, 'Thyroxine thúc biến thái ở lưỡng cư.'],
+    ['Dậy thì và đặc điểm sinh dục phụ do hormone nào thúc đẩy?', ['hormone sinh dục', 'ecdysone', 'auxin', 'juvenile hormone'], 0, 'Testosterone, oestrogen thúc dậy thì.'],
+    ['Thiếu protein, khoáng kéo dài ở vật non làm', ['lớn nhanh hơn', 'chậm sinh trưởng, phát triển', 'biến thái hoàn toàn', 'không ảnh hưởng xương'], 1, 'Thiếu chất xây dựng cơ thể làm chậm lớn.'],
+  ],
+  tf: [
+    ['Biến thái không hoàn toàn có giai đoạn nhộng.', false, 'Nhộng chỉ có ở biến thái hoàn toàn.'],
+    ['Ấu trùng bướm và bướm trưởng thành ăn thức ăn khác nhau, giảm cạnh tranh.', true, 'Sâu ăn lá, bướm hút mật hoa.'],
+    ['Thiếu GH ở trẻ em có thể gây chậm lớn, thấp bé.', true, 'GH kích thích kéo dài xương và tổng hợp protein.'],
+    ['Nhiệt độ không ảnh hưởng phát triển động vật biến nhiệt.', false, 'Trong giới hạn thích hợp, ấm hơn thường phát triển nhanh hơn.'],
+  ],
+  terms: [
+    ['embryonic development', 'phát triển phôi', '/ˌembriˈɒnɪk dɪˈveləpmənt/', 'Development from zygote to hatching or birth.', 'Phát triển từ hợp tử đến khi nở hoặc sinh.', 'Embryonic development forms the organs.'],
+    ['post-embryonic development', 'phát triển hậu phôi', '/pəʊst ˌembriˈɒnɪk dɪˈveləpmənt/', 'Development from hatching or birth to adulthood.', 'Phát triển từ khi nở, sinh đến trưởng thành.', 'Post-embryonic development may include metamorphosis.'],
+    ['metamorphosis', 'biến thái', '/ˌmetəˈmɔːfəsɪs/', 'Major change in body form during development.', 'Sự biến đổi lớn về hình thái cơ thể trong phát triển.', 'Butterflies undergo complete metamorphosis.'],
+    ['complete metamorphosis', 'biến thái hoàn toàn', '/kəmˈpliːt ˌmetəˈmɔːfəsɪs/', 'Metamorphosis with larva, pupa and adult stages.', 'Biến thái có ấu trùng, nhộng và con trưởng thành.', 'Frogs show complete metamorphosis.'],
+    ['incomplete metamorphosis', 'biến thái không hoàn toàn', '/ˌɪnkəmˈpliːt ˌmetəˈmɔːfəsɪs/', 'Metamorphosis without a pupa; young resemble adults.', 'Biến thái không có nhộng; con non giống trưởng thành.', 'Grasshoppers have incomplete metamorphosis.'],
+    ['larva', 'ấu trùng', '/ˈlɑːvə/', 'Immature stage that differs from the adult in complete metamorphosis.', 'Giai đoạn non khác con trưởng thành trong biến thái hoàn toàn.', 'The caterpillar is a butterfly larva.'],
+    ['pupa', 'nhộng', '/ˈpjuːpə/', 'Inactive stage in which the larva is reorganised into an adult.', 'Giai đoạn ít vận động, ấu trùng tái cấu trúc thành trưởng thành.', 'The pupa does not feed.'],
+    ['moulting', 'lột xác', '/ˈməʊltɪŋ/', 'Shedding of the outer covering to allow growth.', 'Bỏ lớp vỏ ngoài để cơ thể lớn lên.', 'Moulting is controlled by ecdysone.'],
+    ['ecdysone', 'ecdysone', '/ˈekdɪsəʊn/', 'Insect hormone that triggers moulting and metamorphosis.', 'Hormone côn trùng gây lột xác, biến thái.', 'Ecdysone triggers each moult.'],
+    ['juvenile hormone', 'hormone trẻ (juvenile hormone)', '/ˈdʒuːvənaɪl ˈhɔːməʊn/', 'Insect hormone that keeps larval characteristics.', 'Hormone côn trùng giữ đặc điểm ấu trùng.', 'Juvenile hormone prevents early adulthood.'],
+    ['growth hormone', 'hormone sinh trưởng (GH)', '/ɡrəʊθ ˈhɔːməʊn/', 'Pituitary hormone that stimulates body growth.', 'Hormone tuyến yên kích thích cơ thể lớn lên.', 'Growth hormone lengthens bones.'],
+    ['thyroxine', 'thyroxine', '/θaɪˈrɒksiːn/', 'Thyroid hormone regulating metabolism, growth and metamorphosis.', 'Hormone tuyến giáp điều hoà trao đổi chất, sinh trưởng, biến thái.', 'Thyroxine drives tadpole metamorphosis.'],
+  ],
+  summaryEn: [
+    'Animal development consists of embryonic development followed by post-embryonic development to maturity, ageing and death.',
+    'In direct development the young resemble adults; in incomplete metamorphosis the young resemble adults but there is no pupa.',
+    'In complete metamorphosis the larva differs greatly from the adult and is reorganised during the pupa stage.',
+    'Ecdysone triggers moulting and metamorphosis in insects, while juvenile hormone maintains larval characteristics.',
+    'Growth hormone, thyroxine and sex hormones regulate growth, metamorphosis and puberty in vertebrates.',
+  ],
+};

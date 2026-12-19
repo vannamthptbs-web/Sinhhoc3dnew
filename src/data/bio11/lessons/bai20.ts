@@ -1,0 +1,107 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 20. Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai20_11: LessonPack = {
+  id: 'b11_bai20_sinh_truong_phat_trien_thuc_vat',
+  grade: 11,
+  lesson: 20,
+  chapter: 'b11_chuong3',
+  titleVi: 'Bài 20. Sinh trưởng và phát triển ở thực vật',
+  titleEn: 'Growth and Development in Plants',
+  pages: 'SGK Sinh học 11 – Bài 20',
+  modelId: 'b11_m20_plant_growth_development',
+  descriptionVi: 'Sinh trưởng và phát triển ở thực vật: mô phân sinh đỉnh và bên, sinh trưởng sơ cấp và thứ cấp, hormone thực vật, quang chu kì, xuân hoá, sự ngủ và nảy mầm, ra hoa kết quả.',
+  minutes: 45,
+  objectives: [
+    'Phân biệt được mô phân sinh đỉnh, mô phân sinh bên và vai trò trong sinh trưởng sơ cấp, thứ cấp.',
+    'Trình bày được vai trò các hormone thực vật chính và tương tác kích thích – ức chế trong sinh trưởng, phát triển.',
+    'Giải thích được quang chu kì, cây ngày dài, cây ngày ngắn, cây trung tính và vai trò của phytochrome.',
+    'Nêu được điều kiện nảy mầm, sự ngủ của hạt, chồi và ứng dụng điều khiển ra hoa, đậu quả, tạo dáng cây.',
+  ],
+  keyConcepts: ['Mô phân sinh đỉnh – bên', 'Sinh trưởng sơ cấp – thứ cấp', 'Auxin – gibberellin – cytokinin', 'ABA – ethylene', 'Quang chu kì', 'Ngủ – nảy mầm – ra hoa'],
+  sections: [
+    {
+      heading: 'I. Mô phân sinh và các kiểu sinh trưởng',
+      paragraphs: [
+        'Thực vật sinh trưởng liên tục nhờ mô phân sinh – nhóm tế bào chưa biệt hoá, phân chia liên tục. Mô phân sinh đỉnh ở đỉnh ngọn, đỉnh rễ tạo tế bào mới làm thân, rễ dài ra, gọi là sinh trưởng sơ cấp.',
+        'Mô phân sinh bên gồm tầng phát sinh mạch (tượng tầng) và tầng phát sinh bần. Tượng tầng tạo mạch gỗ thứ cấp vào trong, mạch rây thứ cấp ra ngoài làm thân, rễ to ra; tầng phát sinh bần tạo vỏ bảo vệ. Đây là sinh trưởng thứ cấp, rõ ở cây hai lá mầm thân gỗ.',
+        'Tế bào con sau phân chia kéo dài mạnh nhờ hút nước, thành tế bào giãn ra, rồi biệt hoá thành mạch dẫn, mô nâng đỡ, lá, hoa. Sinh trưởng của cây một năm hoàn thành trong một vụ; cây lâu năm sinh trưởng nhiều năm, có vòng năm ở thân gỗ.',
+      ],
+    },
+    {
+      heading: 'II. Hormone thực vật điều hoà sinh trưởng, phát triển',
+      bulletPoints: [
+        'Auxin (chủ yếu IAA): tổng hợp ở đỉnh ngọn, lá non; kích thích kéo dài tế bào, tạo rễ bất định, duy trì ưu thế ngọn, ức chế chồi bên; nồng độ cao ức chế rễ.',
+        'Gibberellin: kích thích thân vươn dài, phá ngủ hạt và chồi, thúc nảy mầm, ra hoa ở một số cây; thiếu gibberellin cây lùn.',
+        'Cytokinin: tổng hợp chủ yếu ở rễ; kích thích phân chia tế bào, phát triển chồi bên, làm chậm hoá già lá; tỉ lệ cytokinin/auxin quyết định tạo chồi hay rễ trong nuôi cấy mô.',
+        'Abscisic acid (ABA): ức chế sinh trưởng, duy trì ngủ hạt, chồi, gây đóng khí khổng khi thiếu nước. Ethylene: thúc quả chín, rụng lá, quả, hoá già.',
+        'Các hormone tác động tương hỗ, cân bằng động: ví dụ auxin cao giữ ưu thế ngọn, cytokinin thúc chồi bên; ABA giữ hạt ngủ, gibberellin phá ngủ để nảy mầm. Dùng chất điều hoà sinh trưởng phải đúng liều, đúng thời điểm, tránh lạm dụng gây hại sức khoẻ và môi trường.',
+      ],
+    },
+    {
+      heading: 'III. Quang chu kì, xuân hoá và ra hoa',
+      bulletPoints: [
+        'Quang chu kì là phản ứng của cây với độ dài ngày, đêm. Yếu tố quyết định chủ yếu là độ dài đêm tối liên tục, được cảm nhận ở lá nhờ sắc tố phytochrome.',
+        'Cây ngày dài (lúa mì, cải, hành…): ra hoa khi đêm ngắn hơn ngưỡng tới hạn. Cây ngày ngắn (lúa, đậu tương, hoa cúc…): ra hoa khi đêm dài hơn ngưỡng tới hạn. Cây trung tính (cà chua, ngô…): ra hoa không phụ thuộc độ dài ngày, chủ yếu theo tuổi và dinh dưỡng.',
+        'Lá cảm nhận quang chu kì, tạo tín hiệu ra hoa (florigen) vận chuyển tới đỉnh ngọn, chuyển mô phân sinh sinh dưỡng thành mô phân sinh hoa.',
+        'Xuân hoá: một số cây cần trải qua thời gian lạnh nhất định mới ra hoa, ví dụ lúa mì mùa đông. Nhiệt độ, tuổi cây và dinh dưỡng cũng ảnh hưởng ra hoa.',
+        'Ứng dụng: thắp đèn kéo dài ngày hoặc che tối rút ngắn ngày để điều khiển hoa cúc, thanh long ra hoa trái vụ; chọn giống, thời vụ phù hợp quang chu kì địa phương.',
+      ],
+      highlightBox: 'Cây ngày ngắn thực chất là cây “đêm dài”: chỉ cần một tia sáng ngắn giữa đêm cũng có thể ngăn ra hoa.',
+    },
+    {
+      heading: 'IV. Ngủ, nảy mầm và vòng đời cây',
+      bulletPoints: [
+        'Hạt ngủ do vỏ hạt cứng, phôi chưa chín hoặc ABA cao. Ngủ giúp hạt tránh nảy mầm khi điều kiện bất lợi, phát tán xa.',
+        'Nảy mầm cần đủ nước, oxy, nhiệt độ thích hợp và hạt đã phá ngủ. Hạt hút nước, gibberellin kích thích tạo enzyme phân giải tinh bột, protein dự trữ nuôi phôi; rễ mầm ra trước, rồi thân mầm vươn lên.',
+        'Cây phát triển qua giai đoạn sinh dưỡng (rễ, thân, lá) rồi giai đoạn sinh sản (hoa, quả, hạt), cuối cùng già, rụng lá, chết hoặc ngủ đông tuỳ loài.',
+      ],
+    },
+  ],
+  core: [
+    'Mô phân sinh đỉnh gây sinh trưởng sơ cấp làm cây dài ra; mô phân sinh bên gây sinh trưởng thứ cấp làm thân, rễ to ra.',
+    'Auxin, gibberellin, cytokinin chủ yếu kích thích sinh trưởng; ABA ức chế, giữ ngủ; ethylene thúc chín quả, rụng lá.',
+    'Cân bằng hormone quyết định ưu thế ngọn, tạo rễ, chồi, nảy mầm, ra hoa và hoá già.',
+    'Quang chu kì do lá cảm nhận qua phytochrome, độ dài đêm quyết định cây ngày dài, ngày ngắn ra hoa.',
+    'Hạt nảy mầm khi phá ngủ và đủ nước, oxy, nhiệt độ; gibberellin huy động chất dự trữ nuôi phôi.',
+  ],
+  mcq: [
+    ['Mô phân sinh đỉnh ở ngọn, rễ có vai trò', ['làm thân to ra', 'tạo tế bào mới làm thân, rễ dài ra', 'tạo vỏ bần', 'gây rụng lá'], 1, 'Đó là sinh trưởng sơ cấp.'],
+    ['Sinh trưởng thứ cấp làm thân cây gỗ to ra chủ yếu nhờ', ['mô phân sinh đỉnh', 'tượng tầng', 'khí khổng', 'lá non'], 1, 'Tượng tầng tạo gỗ thứ cấp và rây thứ cấp.'],
+    ['Ưu thế ngọn do hormone nào duy trì chủ yếu?', ['auxin ở đỉnh ngọn', 'ethylene', 'ABA', 'cytokinin ở rễ'], 0, 'Auxin từ đỉnh ức chế chồi bên.'],
+    ['Hormone phá ngủ hạt, thúc nảy mầm là', ['ABA', 'gibberellin', 'ethylene', 'auxin nồng độ cao'], 1, 'Gibberellin kích thích enzyme phân giải chất dự trữ.'],
+    ['Cytokinin có vai trò chính là', ['gây đóng khí khổng', 'kích thích phân chia tế bào, chậm già lá', 'thúc quả chín', 'giữ hạt ngủ'], 1, 'Cytokinin thúc phân chia tế bào và chồi bên.'],
+    ['Quả chín nhanh khi có nhiều', ['ethylene', 'ABA', 'cytokinin', 'auxin'], 0, 'Ethylene là hormone thúc chín quả.'],
+    ['Cây ngày ngắn ra hoa khi', ['đêm ngắn hơn ngưỡng tới hạn', 'đêm dài hơn ngưỡng tới hạn', 'không có đêm', 'nhiệt độ rất cao'], 1, 'Cây ngày ngắn cần đêm dài liên tục.'],
+    ['Cơ quan cảm nhận quang chu kì chủ yếu là', ['rễ', 'lá', 'hoa', 'quả'], 1, 'Lá chứa phytochrome, tạo tín hiệu ra hoa.'],
+    ['Hạt không nảy mầm dù đủ nước, ấm có thể vì', ['hạt đang ngủ, ABA cao hoặc vỏ cứng', 'thiếu ánh sáng luôn luôn', 'hạt không có phôi ở mọi loài', 'quá nhiều oxy'], 0, 'Ngủ hạt ngăn nảy mầm chưa đúng lúc.'],
+    ['Thắp đèn ban đêm cho thanh long nhằm', ['rút ngắn đêm, thúc ra hoa trái vụ', 'tăng ABA', 'làm cây ngủ', 'ngăn quang hợp'], 0, 'Thanh long phản ứng ngày dài, thắp đèn phá đêm dài.'],
+  ],
+  tf: [
+    ['Sinh trưởng sơ cấp làm cây dài ra, sinh trưởng thứ cấp làm cây to ra.', true, 'Đỉnh gây dài ra, tượng tầng gây to ra.'],
+    ['ABA thúc hạt nảy mầm nhanh.', false, 'ABA duy trì ngủ, gibberellin phá ngủ.'],
+    ['Độ dài đêm liên tục quan trọng hơn độ dài ngày trong quang chu kì.', true, 'Phá đêm bằng ánh sáng ngắn có thể đổi phản ứng ra hoa.'],
+    ['Dùng hormone thực vật càng nhiều càng tốt.', false, 'Quá liều gây rối loạn sinh trưởng, hại sức khoẻ, môi trường.'],
+  ],
+  terms: [
+    ['apical meristem', 'mô phân sinh đỉnh', '/ˈeɪpɪkl ˈmerɪstem/', 'Meristem at shoot and root tips that makes organs grow longer.', 'Mô phân sinh ở đỉnh ngọn, rễ làm cơ quan dài ra.', 'Apical meristem drives primary growth.'],
+    ['lateral meristem', 'mô phân sinh bên', '/ˈlætərəl ˈmerɪstem/', 'Meristem that makes stems and roots grow thicker.', 'Mô phân sinh làm thân, rễ to ra.', 'Lateral meristem produces secondary growth.'],
+    ['primary growth', 'sinh trưởng sơ cấp', '/ˈpraɪməri ɡrəʊθ/', 'Growth in length from apical meristems.', 'Sinh trưởng dài ra nhờ mô phân sinh đỉnh.', 'Primary growth lengthens the shoot.'],
+    ['secondary growth', 'sinh trưởng thứ cấp', '/ˈsekəndri ɡrəʊθ/', 'Growth in thickness from lateral meristems.', 'Sinh trưởng to ra nhờ mô phân sinh bên.', 'Secondary growth forms tree trunks.'],
+    ['apical dominance', 'ưu thế ngọn', '/ˈeɪpɪkl ˈdɒmɪnəns/', 'Suppression of side buds by auxin from the shoot tip.', 'Sự ức chế chồi bên bởi auxin từ đỉnh ngọn.', 'Pruning removes apical dominance.'],
+    ['photoperiodism', 'quang chu kì', '/ˌfəʊtəʊˈpɪəriədɪzəm/', 'Response of plants to the relative length of day and night.', 'Phản ứng của cây với độ dài tương đối của ngày, đêm.', 'Photoperiodism controls flowering time.'],
+    ['phytochrome', 'phytochrome', '/ˈfaɪtəkrəʊm/', 'Light-sensitive pigment in leaves that detects day and night length.', 'Sắc tố nhạy sáng ở lá, cảm nhận độ dài ngày, đêm.', 'Phytochrome senses a break in the night.'],
+    ['short-day plant', 'cây ngày ngắn', '/ʃɔːt deɪ plɑːnt/', 'Plant that flowers when nights are longer than a critical length.', 'Cây ra hoa khi đêm dài hơn ngưỡng tới hạn.', 'Chrysanthemum is a short-day plant.'],
+    ['long-day plant', 'cây ngày dài', '/lɒŋ deɪ plɑːnt/', 'Plant that flowers when nights are shorter than a critical length.', 'Cây ra hoa khi đêm ngắn hơn ngưỡng tới hạn.', 'Wheat is a long-day plant.'],
+    ['dormancy', 'sự ngủ (hạt, chồi)', '/ˈdɔːmənsi/', 'State of suspended growth in seeds or buds.', 'Trạng thái ngừng sinh trưởng của hạt hoặc chồi.', 'Dormancy protects seeds in winter.'],
+    ['germination', 'sự nảy mầm', '/ˌdʒɜːmɪˈneɪʃn/', 'Process by which a seed begins to grow.', 'Quá trình hạt bắt đầu sinh trưởng.', 'Germination needs water and oxygen.'],
+    ['vernalisation', 'xuân hoá', '/ˌvɜːnəlaɪˈzeɪʃn/', 'Requirement of a cold period before a plant can flower.', 'Yêu cầu trải qua thời gian lạnh trước khi cây ra hoa.', 'Winter wheat needs vernalisation.'],
+  ],
+  summaryEn: [
+    'Apical meristems produce primary growth in length; lateral meristems produce secondary growth in thickness.',
+    'Auxin, gibberellin and cytokinin mainly promote growth, while abscisic acid inhibits growth and ethylene promotes ripening and leaf fall.',
+    'Hormone balance controls apical dominance, root and shoot formation, germination, flowering and ageing.',
+    'Photoperiodism is sensed by phytochrome in leaves; night length determines flowering in long-day and short-day plants.',
+    'Seeds germinate after dormancy is broken, given water, oxygen and suitable temperature; gibberellin mobilises stored food.',
+  ],
+};

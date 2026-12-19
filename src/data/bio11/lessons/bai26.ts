@@ -1,0 +1,112 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 26 (thực hành). Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai26_11: LessonPack = {
+  id: 'b11_bai26_thuc_hanh_nhan_giong_thu_phan',
+  grade: 11,
+  lesson: 26,
+  chapter: 'b11_chuong4',
+  titleVi: 'Bài 26. Thực hành: Nhân giống vô tính và thụ phấn cho cây',
+  titleEn: 'Practical: Vegetative Propagation and Pollination',
+  pages: 'SGK Sinh học 11 – Bài 26',
+  isPractice: true,
+  modelId: 'b11_m26_propagation_pollination_lab',
+  descriptionVi: 'Thực hành nhân giống vô tính (giâm cành, chiết cành hoặc ghép) và thụ phấn nhân tạo cho cây: mục đích, dụng cụ, cách tiến hành, ghi kết quả và an toàn lao động.',
+  minutes: 90,
+  objectives: [
+    'Thực hiện được một kĩ thuật nhân giống vô tính: giâm cành, chiết cành hoặc ghép cành, ghép mắt đúng quy trình.',
+    'Thực hiện được thụ phấn nhân tạo: khử đực, bao cách li, lấy phấn và đưa phấn lên đầu nhụy.',
+    'Quan sát, ghi chép và giải thích được kết quả: cành giâm ra rễ, cành chiết ra rễ, hoa được thụ phấn đậu quả.',
+    'Tuân thủ an toàn khi dùng dao, kéo cắt cành và vệ sinh dụng cụ, tay sau thực hành.',
+  ],
+  keyConcepts: ['Giâm cành', 'Chiết cành', 'Ghép – tầng sinh gỗ', 'Khử đực – bao cách li', 'Thụ phấn nhân tạo', 'An toàn dụng cụ sắc'],
+  sections: [
+    {
+      heading: 'I. Mục đích và chuẩn bị',
+      paragraphs: [
+        'Mục đích: rèn kĩ năng nhân giống vô tính để tạo cây con giữ nguyên tính trạng của cây mẹ; rèn kĩ năng thụ phấn nhân tạo để chủ động lai tạo hoặc tăng tỉ lệ đậu quả; quan sát kết quả theo thời gian và rút ra điều kiện thành công.',
+      ],
+      bulletPoints: [
+        'Mẫu vật: cành bánh tẻ khoẻ, không sâu bệnh của cây dễ giâm (rau muống, sắn, hoa giấy, trầu bà) hoặc cây chiết, ghép (cam, chanh, hoa hồng); cây đang ra hoa để thụ phấn (bí, mướp, ngô hoặc hoa lưỡng tính theo hướng dẫn giáo viên).',
+        'Dụng cụ: dao sắc hoặc kéo cắt cành đã khử trùng, chậu hoặc bầu đất tơi xốp, đất ẩm, xơ dừa hoặc mùn, túi nilon trong, dây buộc, giấy hoặc túi bao hoa, panh, bông, bút lông mềm, thẻ ghi tên, sổ ghi chép.',
+        'Hoá chất (nếu giáo viên cho phép): chất kích thích ra rễ dùng đúng liều ghi trên nhãn; không tự ý tăng nồng độ.',
+        'Chuẩn bị trước: chọn cây mẹ khoẻ, đánh dấu cành và hoa thí nghiệm, ghi ngày bắt đầu, phân công nhóm và người ghi chép.',
+      ],
+    },
+    {
+      heading: 'II. Thí nghiệm 1 – Nhân giống vô tính (giâm, chiết hoặc ghép)',
+      bulletPoints: [
+        'Giâm cành: cắt đoạn cành bánh tẻ dài khoảng 15–20 cm, có 2–3 mắt, cắt vát ở đầu dưới ngay dưới mắt, tỉa bớt lá để giảm thoát hơi nước; cắm nghiêng vào đất ẩm, ngập khoảng một phần ba đến một nửa đoạn cành; tưới giữ ẩm, đặt nơi râm mát.',
+        'Chiết cành: chọn cành bánh tẻ, khoanh vỏ một đoạn khoảng 2–3 cm, cạo sạch tầng sinh gỗ, để khô vết khoanh; bó bầu đất ẩm hoặc xơ dừa quanh vết khoanh, bọc nilon, buộc chặt hai đầu; giữ ẩm bầu, khi rễ trắng mọc nhiều thì cắt cành đem trồng.',
+        'Ghép cành hoặc ghép mắt: cắt cành ghép hoặc mắt ghép có chồi ngủ, tạo mặt cắt phẳng; mở vỏ hoặc cắt gốc ghép tương ứng sao cho tầng sinh gỗ của cành ghép tiếp xúc khít với tầng sinh gỗ của gốc ghép; buộc chặt, bọc giữ ẩm, tránh nước mưa vào vết ghép.',
+        'Chăm sóc và theo dõi: giữ ẩm vừa phải, tránh úng và nắng gắt; ghi ngày ra rễ, ra chồi, tỉ lệ sống; so sánh với cành đối chứng không xử lí kích rễ nếu có.',
+      ],
+      highlightBox: 'Điều kiện chung của nhân giống vô tính: cành khoẻ, mặt cắt sạch, giữ ẩm, tránh mất nước và nhiễm nấm; ghép thành công khi tầng sinh gỗ hai phần tiếp xúc khít.',
+    },
+    {
+      heading: 'III. Thí nghiệm 2 – Thụ phấn nhân tạo cho cây',
+      bulletPoints: [
+        'Chọn hoa sắp nở của cây mẹ, ghi thẻ đánh dấu. Với hoa lưỡng tính cần lai: khử đực bằng cách dùng panh gắp bỏ bao phấn trước khi bao phấn chín, tránh làm tổn thương nhụy.',
+        'Bao cách li hoa đã khử đực bằng túi giấy hoặc túi nilon thoáng khí để ngăn hạt phấn lạ và côn trùng; ghi tên giống bố, giống mẹ, ngày bao.',
+        'Khi đầu nhụy tiết chất dính, sẵn sàng nhận phấn: lấy hạt phấn từ hoa đực hoặc hoa cây bố đã chín, dùng bút lông mềm hoặc bông quét nhẹ hạt phấn lên đầu nhụy, hoặc úp hoa đực lên hoa cái ở cây đơn tính như bí, mướp.',
+        'Bao lại hoa sau thụ phấn, ghi ngày thụ phấn; vài ngày sau tháo bao khi bầu bắt đầu lớn; theo dõi tỉ lệ đậu quả, so sánh với hoa đối chứng thụ phấn tự nhiên.',
+        'Với ngô: rung bông cờ lấy phấn vào túi, rắc lên râu ngô (đầu nhụy) khi râu còn tươi, thực hiện buổi sáng khô ráo để hạt phấn còn sức sống.',
+      ],
+    },
+    {
+      heading: 'IV. Kết quả, báo cáo và an toàn',
+      bulletPoints: [
+        'Kết quả dự kiến: cành giâm ra rễ bất định và chồi mới sau một đến vài tuần tuỳ loài; bầu chiết xuất hiện rễ trắng; mắt ghép nảy chồi; hoa thụ phấn nhân tạo đậu quả, hạt phát triển.',
+        'Báo cáo: ghi bảng ngày tháng, thao tác, số cành hoặc hoa thí nghiệm, số thành công, tỉ lệ phần trăm, ảnh chụp hoặc hình vẽ; giải thích nguyên nhân thành công, thất bại (cành non, mất nước, úng, nhiễm nấm, thụ phấn sai thời điểm).',
+        'An toàn: dao, kéo sắc phải cắt hướng ra ngoài cơ thể, không đưa tay trước lưỡi cắt, cất dụng cụ sau khi dùng; khử trùng dụng cụ trước và sau khi cắt để tránh lây bệnh cây.',
+        'Không nếm mẫu vật, tránh hít phấn hoa nếu dị ứng, đeo găng tay khi tiếp xúc đất và chất kích rễ; rửa tay bằng xà phòng sau thực hành; thu gom rác, túi nilon đúng nơi quy định.',
+      ],
+    },
+  ],
+  core: [
+    'Giâm cành dùng đoạn cành bánh tẻ cắm vào đất ẩm; chiết cành khoanh vỏ, bó bầu ẩm cho ra rễ ngay trên cây mẹ.',
+    'Ghép thành công khi tầng sinh gỗ của cành ghép tiếp xúc khít với tầng sinh gỗ của gốc ghép và vết ghép được giữ ẩm, buộc chặt.',
+    'Thụ phấn nhân tạo gồm khử đực, bao cách li, lấy phấn chín quét lên đầu nhụy đúng thời điểm, bao lại và ghi thẻ.',
+    'Ghi chép ngày, tỉ lệ ra rễ, sống, đậu quả và giải thích kết quả bằng điều kiện ẩm, ánh sáng, thời điểm thụ phấn.',
+    'An toàn: cắt hướng ra ngoài, khử trùng dụng cụ, đeo găng, tránh dị ứng phấn, rửa tay sau thực hành.',
+  ],
+  mcq: [
+    ['Cành dùng để giâm tốt nhất là', ['cành non đầu ngọn còn mềm', 'cành bánh tẻ khoẻ, có mắt ngủ', 'cành già khô', 'cành đang sâu bệnh'], 1, 'Cành bánh tẻ có đủ chất dự trữ và mắt để ra rễ, ra chồi.'],
+    ['Khi giâm cành, tỉa bớt lá nhằm', ['tăng quang hợp', 'giảm thoát hơi nước, tránh cành khô héo', 'làm cành nặng hơn', 'kích thích ra hoa'], 1, 'Cành chưa có rễ nên cần hạn chế mất nước qua lá.'],
+    ['Chiết cành khác giâm cành ở chỗ', ['cành ra rễ ngay trên cây mẹ rồi mới cắt trồng', 'không cần đất ẩm', 'dùng hạt để trồng', 'phải khử đực'], 0, 'Bầu chiết bó trên cành còn nối với cây mẹ.'],
+    ['Khi khoanh vỏ chiết cành cần cạo sạch', ['lớp biểu bì lá', 'tầng sinh gỗ ở vết khoanh', 'toàn bộ gỗ', 'mắt ngủ'], 1, 'Cạo sạch tầng sinh gỗ ngăn mạch rây nối lại, chất dinh dưỡng dồn phía trên vết khoanh kích thích ra rễ.'],
+    ['Ghép cành thành công khi', ['hai mặt cắt khô hoàn toàn', 'tầng sinh gỗ của cành ghép tiếp xúc khít với gốc ghép', 'buộc thật lỏng', 'ngâm vết ghép trong nước'], 1, 'Tầng sinh gỗ tiếp xúc giúp mô liền và dẫn truyền chất.'],
+    ['Khử đực trong lai hoa lưỡng tính là', ['bỏ nhụy', 'gắp bỏ bao phấn trước khi chín', 'bỏ cánh hoa', 'cắt bầu nhụy'], 1, 'Loại bỏ bao phấn để tránh tự thụ phấn.'],
+    ['Bao cách li hoa sau khử đực nhằm', ['tăng nhiệt độ hoa', 'ngăn hạt phấn lạ và côn trùng', 'làm hoa nở nhanh', 'giữ hoa khô'], 1, 'Đảm bảo chỉ hạt phấn của cây bố được đưa vào.'],
+    ['Thời điểm thụ phấn nhân tạo tốt là khi', ['đầu nhụy tiết chất dính, hạt phấn đã chín', 'hoa đã tàn', 'trời mưa to', 'bầu đã thành quả'], 0, 'Đầu nhụy sẵn sàng nhận phấn và phấn còn sức sống.'],
+    ['Ở ngô, bộ phận nhận hạt phấn là', ['bông cờ', 'râu ngô', 'lá bi', 'thân cây'], 1, 'Râu ngô là đầu nhụy kéo dài của hoa cái.'],
+    ['Việc an toàn bắt buộc khi cắt cành là', ['cắt hướng về phía tay giữ cành', 'cắt hướng ra ngoài, khử trùng dụng cụ', 'dùng dao cùn cho đỡ đứt tay', 'không cần rửa tay'], 1, 'Tránh thương tích và lây bệnh giữa các cây.'],
+  ],
+  tf: [
+    ['Cành giâm cần giữ ẩm nhưng không úng nước.', true, 'Ẩm giúp ra rễ, úng gây thối cành, nhiễm nấm.'],
+    ['Thụ phấn nhân tạo không cần bao cách li nếu làm nhanh.', false, 'Không bao, hạt phấn lạ có thể thụ phấn làm sai kết quả lai.'],
+    ['Chất kích thích ra rễ càng đậm đặc càng tốt.', false, 'Phải dùng đúng liều trên nhãn, quá liều gây hại cành và người dùng.'],
+    ['Ghi thẻ ngày, giống bố mẹ giúp theo dõi và báo cáo kết quả chính xác.', true, 'Thẻ ghi giúp phân biệt các cành, hoa thí nghiệm theo thời gian.'],
+  ],
+  terms: [
+    ['vegetative propagation', 'nhân giống vô tính (sinh dưỡng)', '/ˈvedʒətətɪv ˌprɒpəˈɡeɪʃn/', 'Producing new plants from vegetative parts without seeds.', 'Tạo cây mới từ bộ phận sinh dưỡng, không dùng hạt.', 'Vegetative propagation keeps the traits of the mother plant.'],
+    ['cutting', 'giâm cành (cành giâm)', '/ˈkʌtɪŋ/', 'A piece of stem planted in moist soil to grow roots and form a new plant.', 'Đoạn cành cắm vào đất ẩm để ra rễ thành cây mới.', 'A cutting needs moist soil and shade.'],
+    ['air layering', 'chiết cành', '/eə ˈleɪərɪŋ/', 'Rooting a branch while it is still attached to the mother plant by wrapping the ringed part in moist soil.', 'Làm cành ra rễ ngay trên cây mẹ bằng cách bó bầu đất ẩm quanh vết khoanh vỏ.', 'Air layering is used for citrus trees.'],
+    ['grafting', 'ghép cành, ghép mắt', '/ˈɡrɑːftɪŋ/', 'Joining a scion or bud onto a rootstock so their cambium layers meet and grow together.', 'Nối cành ghép hoặc mắt ghép vào gốc ghép sao cho tầng sinh gỗ tiếp xúc và liền lại.', 'Grafting combines a good fruit variety with a strong rootstock.'],
+    ['cambium', 'tầng sinh gỗ', '/ˈkæmbiəm/', 'The thin layer of dividing cells between wood and bark that produces new xylem and phloem.', 'Lớp tế bào phân chia mỏng giữa gỗ và vỏ, tạo mạch gỗ và mạch rây mới.', 'The cambium of scion and stock must touch in grafting.'],
+    ['emasculation', 'khử đực', '/ɪˌmæskjəˈleɪʃn/', 'Removing the anthers of a flower before they mature to prevent self-pollination.', 'Gắp bỏ bao phấn trước khi chín để tránh tự thụ phấn.', 'Emasculation is done before the anthers release pollen.'],
+    ['artificial pollination', 'thụ phấn nhân tạo', '/ˌɑːtɪˈfɪʃl ˌpɒləˈneɪʃn/', 'Transferring pollen to a stigma by hand to control breeding or increase fruit set.', 'Đưa hạt phấn lên đầu nhụy bằng tay để chủ động lai tạo hoặc tăng đậu quả.', 'Artificial pollination helps breed new varieties.'],
+    ['isolation bag', 'túi bao cách li', '/ˌaɪsəˈleɪʃn bæɡ/', 'A bag covering a flower to keep out unwanted pollen and insects.', 'Túi bao hoa để ngăn hạt phấn lạ và côn trùng.', 'Cover the flower with an isolation bag after emasculation.'],
+    ['adventitious root', 'rễ bất định', '/ˌædvənˈtɪʃəs ruːt/', 'A root growing from a stem or leaf rather than from the primary root.', 'Rễ mọc từ thân hoặc lá, không phải từ rễ chính.', 'Cuttings form adventitious roots.'],
+    ['rooting hormone', 'chất kích thích ra rễ', '/ˈruːtɪŋ ˈhɔːməʊn/', 'A substance applied to cuttings to promote root formation, used at the labelled dose.', 'Chất xử lí cành giâm để kích thích ra rễ, dùng đúng liều trên nhãn.', 'Use rooting hormone at the labelled dose only.'],
+    ['fruit set', 'đậu quả', '/fruːt set/', 'The development of the ovary into a young fruit after pollination and fertilisation.', 'Sự phát triển của bầu thành quả non sau thụ phấn, thụ tinh.', 'Good pollination increases fruit set.'],
+    ['sterilise', 'khử trùng', '/ˈsterəlaɪz/', 'To clean tools to kill germs and prevent spreading plant diseases.', 'Làm sạch dụng cụ để diệt mầm bệnh, tránh lây bệnh cây.', 'Sterilise the knife before cutting another plant.'],
+  ],
+  summaryEn: [
+    'Cuttings use healthy semi-woody stems planted in moist soil; air layering roots a ringed branch on the mother plant before it is cut off.',
+    'Grafting succeeds when the cambium of the scion touches the cambium of the rootstock and the union is tied and kept moist.',
+    'Artificial pollination includes emasculation, isolation bagging, applying ripe pollen to a receptive stigma, rebagging and labelling.',
+    'Record dates, rooting, survival and fruit set rates, and explain results by moisture, light and pollination timing.',
+    'Safety: cut away from the body, sterilise tools, wear gloves, avoid pollen allergy, and wash hands after the practical.',
+  ],
+};

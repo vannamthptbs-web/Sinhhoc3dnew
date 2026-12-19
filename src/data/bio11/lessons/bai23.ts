@@ -1,0 +1,108 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 23 (thực hành). Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai23_11: LessonPack = {
+  id: 'b11_bai23_thuc_hanh_quan_sat_bien_thai',
+  grade: 11,
+  lesson: 23,
+  chapter: 'b11_chuong3',
+  titleVi: 'Bài 23. Thực hành: Quan sát biến thái ở động vật',
+  titleEn: 'Practical: Observing Metamorphosis in Animals',
+  pages: 'SGK Sinh học 11 – Bài 23',
+  isPractice: true,
+  modelId: 'b11_m23_metamorphosis_lab',
+  descriptionVi: 'Thực hành quan sát biến thái ở động vật: nuôi, theo dõi sâu bướm hoặc nòng nọc, châu chấu qua các giai đoạn; ghi hình thái, thức ăn, vận động; phân loại biến thái, giải thích hormone và an toàn, đạo đức với vật nuôi.',
+  minutes: 90,
+  objectives: [
+    'Quan sát, mô tả được hình thái, vận động, thức ăn của động vật qua các giai đoạn biến thái.',
+    'Phân biệt được biến thái hoàn toàn và không hoàn toàn dựa trên bằng chứng quan sát, ảnh, mẫu vật.',
+    'Giải thích được vai trò ecdysone, juvenile hormone hoặc thyroxine trong chuyển giai đoạn.',
+    'Nuôi giữ mẫu vật nhân đạo, ghi chép theo thời gian, viết báo cáo và tuân thủ an toàn vệ sinh.',
+  ],
+  keyConcepts: ['Trứng – ấu trùng – nhộng – trưởng thành', 'Lột xác', 'Thức ăn từng giai đoạn', 'Biến thái hoàn toàn – không hoàn toàn', 'Hormone biến thái', 'Nuôi nhân đạo – an toàn'],
+  sections: [
+    {
+      heading: 'I. Mục đích, dụng cụ và an toàn',
+      bulletPoints: [
+        'Mục đích: trực tiếp quan sát sự biến đổi hình thái, vận động, thức ăn qua các giai đoạn phát triển; kết luận kiểu biến thái và vai trò hormone điều hoà.',
+        'Dụng cụ: hộp nuôi trong suốt có nắp lưới thoáng khí, lá cây thức ăn đúng loài hoặc thức ăn phù hợp, bông ẩm, bình xịt nước sạch, kính lúp, thước, nhãn, sổ ghi, máy ảnh; bể nhỏ, nước sạch không clo, đá, cây thuỷ sinh nếu quan sát nòng nọc; tranh, video, mẫu ngâm các giai đoạn châu chấu, bướm để đối chiếu.',
+        'Mẫu vật gợi ý: sâu bướm ăn lá quen thuộc, không gây ngứa, không độc; hoặc nòng nọc ếch địa phương; châu chấu, dế qua ảnh, mẫu vật. Chỉ dùng loài giáo viên xác nhận an toàn, không bắt động vật hoang dã quý hiếm, không mua bán trái phép.',
+        'An toàn và đạo đức: rửa tay trước, sau khi tiếp xúc mẫu, lá, nước nuôi; không chạm sâu lông, không bóp, kéo mẫu; không để hộp nuôi nắng gắt, không cho ăn thức ăn lạ, hoá chất; thay lá, nước bẩn nhẹ nhàng; sau thực hành thả mẫu về đúng nơi sống nếu giáo viên hướng dẫn và loài bản địa khoẻ mạnh, hoặc tiếp tục nuôi đến trưởng thành rồi thả; không thả loài ngoại lai.',
+      ],
+    },
+    {
+      heading: 'II. Cách tiến hành quan sát biến thái hoàn toàn',
+      bulletPoints: [
+        'Bước 1 – Lập hồ sơ ban đầu: ghi loài dự đoán, ngày, nơi thu mẫu, giai đoạn hiện tại; chụp ảnh cạnh thước, đo chiều dài, mô tả màu, chân, miệng, cách vận động, thức ăn.',
+        'Bước 2 – Nuôi theo dõi: đặt sâu vào hộp thoáng, cho lá tươi đúng cây chủ, giữ ẩm nhẹ, tránh nắng trực tiếp; nòng nọc nuôi trong nước sạch, có chỗ leo lên khi mọc chân. Quan sát mỗi ngày cùng giờ, ghi lượng ăn, phân, lột xác, thay đổi hình thái, chụp ảnh cùng góc.',
+        'Bước 3 – Giai đoạn chuyển đổi: khi sâu ngừng ăn, tìm chỗ hoá nhộng, không rung lắc hộp; ghi ngày hoá nhộng, màu, hình dạng nhộng. Với nòng nọc, ghi ngày mọc chân sau, chân trước, đuôi ngắn dần, bắt đầu thở khí trời, ăn thức ăn khác.',
+        'Bước 4 – Trưởng thành: ghi ngày bướm, ếch con xuất hiện, cánh xoè, khô; thức ăn, vận động mới. Không chạm cánh bướm mới nở; để bướm bay, ếch rời nước tự nhiên trong điều kiện an toàn.',
+        'Kết quả dự kiến: sâu ăn lá, lột xác lớn dần, hoá nhộng ít vận động, thành bướm có cánh, hút mật; hoặc nòng nọc có đuôi, mang, sống dưới nước biến thành ếch có chân, phổi, sống trên cạn. Đó là biến thái hoàn toàn.',
+      ],
+    },
+    {
+      heading: 'III. Đối chiếu biến thái không hoàn toàn và giải thích',
+      bulletPoints: [
+        'Quan sát châu chấu, dế qua mẫu, ảnh các tuổi: con non giống trưởng thành, chưa cánh hoàn chỉnh, lột xác nhiều lần, cánh dài dần, không có nhộng, thức ăn tương tự trưởng thành. Kết luận biến thái không hoàn toàn.',
+        'Lập bảng so sánh: giai đoạn, hình thái, chân, cánh hoặc đuôi, thức ăn, môi trường sống, vận động của mẫu quan sát và mẫu đối chiếu.',
+        'Giải thích côn trùng: ecdysone gây lột xác; juvenile hormone cao giữ dạng ấu trùng, giảm xuống cho phép hoá nhộng, thành trưởng thành. Giải thích ếch: thyroxine thúc mọc chân, tiêu đuôi, chuyển hô hấp mang sang phổi, da.',
+        'Ý nghĩa sinh học: ấu trùng, trưởng thành dùng thức ăn, nơi sống khác nhau giảm cạnh tranh; nhộng giúp vượt thời gian bất lợi; lột xác cho phép cơ thể lớn lên dù vỏ ngoài cứng.',
+      ],
+    },
+    {
+      heading: 'IV. Thu hoạch, sai số và kết luận',
+      bulletPoints: [
+        'Báo cáo gồm mục đích, dụng cụ, cách tiến hành, bảng, ảnh theo ngày, giải thích, kết luận kiểu biến thái; ghi rõ bằng chứng: có hay không có nhộng, ấu trùng giống hay khác trưởng thành.',
+        'Sai số, hạn chế: mẫu chết, bệnh, thức ăn không đúng cây chủ, nhiệt độ thay đổi làm tốc độ biến thái khác nhau, quan sát bỏ sót lần lột xác ban đêm; khắc phục bằng nuôi dự phòng, ghi điều kiện nuôi, chụp ảnh thường xuyên, không kết luận vượt quá bằng chứng.',
+        'Không dùng hormone, hoá chất thúc biến thái trong bài thực hành này; chỉ quan sát quá trình tự nhiên và giải thích bằng kiến thức hormone đã học.',
+      ],
+      highlightBox: 'Kết luận kiểu biến thái phải dựa bằng chứng: có nhộng và ấu trùng khác hẳn trưởng thành là hoàn toàn; không nhộng, con non giống trưởng thành là không hoàn toàn.',
+    },
+  ],
+  core: [
+    'Bướm: trứng → sâu ăn lá → nhộng → bướm có cánh hút mật, là biến thái hoàn toàn.',
+    'Ếch: trứng → nòng nọc có đuôi, mang → ếch con mọc chân, tiêu đuôi → ếch trưởng thành.',
+    'Châu chấu: con non giống trưởng thành, lột xác lớn dần, không nhộng, là biến thái không hoàn toàn.',
+    'Ecdysone gây lột xác, juvenile hormone giữ dạng ấu trùng; thyroxine thúc biến thái ếch.',
+    'Quan sát cần ghi chép, ảnh theo thời gian, nuôi nhân đạo, vệ sinh và thả mẫu đúng quy định.',
+  ],
+  mcq: [
+    ['Giai đoạn sâu bướm ngừng ăn, ít vận động, tái cấu trúc cơ thể là', ['trứng', 'nhộng', 'ấu trùng tuổi một', 'trưởng thành'], 1, 'Nhộng là giai đoạn chuyển sâu thành bướm.'],
+    ['Bằng chứng chắc chắn của biến thái hoàn toàn là', ['con non nhỏ hơn trưởng thành', 'có nhộng, ấu trùng khác hẳn trưởng thành', 'lột xác một lần', 'sống trên cạn'], 1, 'Đó là dấu hiệu phân biệt với không hoàn toàn.'],
+    ['Châu chấu con khác trưởng thành chủ yếu ở', ['không có chân', 'cánh chưa hoàn chỉnh, cơ quan sinh dục chưa chín', 'có đuôi bơi', 'có nhộng'], 1, 'Con non châu chấu giống trưởng thành, cánh ngắn.'],
+    ['Nòng nọc biến thành ếch, thay đổi nào đúng?', ['đuôi dài ra, mất chân', 'mọc chân, đuôi tiêu dần, thở bằng phổi, da', 'mọc cánh', 'hoá nhộng'], 1, 'Ếch chuyển từ sống dưới nước lên cạn.'],
+    ['Hormone thúc biến thái nòng nọc là', ['thyroxine', 'juvenile hormone', 'auxin', 'ethylene'], 0, 'Thyroxine từ tuyến giáp thúc biến thái ếch.'],
+    ['Khi juvenile hormone giảm ở sâu bướm, sâu sẽ', ['giữ dạng sâu mãi', 'hoá nhộng, thành bướm dưới tác động ecdysone', 'mọc thêm đuôi', 'ngừng lột xác vĩnh viễn'], 1, 'Giảm juvenile hormone cho phép chuyển giai đoạn.'],
+    ['Việc chụp ảnh mẫu cạnh thước mỗi ngày giúp', ['thay thế nuôi mẫu', 'so sánh kích thước, hình thái theo thời gian', 'thúc biến thái nhanh', 'không cần ghi chép'], 1, 'Ảnh có thước là bằng chứng định lượng.'],
+    ['Cách nuôi sâu bướm đúng là', ['cho ăn lá lạ bất kì', 'cho lá đúng cây chủ, hộp thoáng, tránh nắng gắt', 'đậy kín không khí', 'xịt thuốc trừ sâu nhẹ'], 1, 'Thức ăn đúng loài và điều kiện thoáng, mát.'],
+    ['Sau thực hành, xử lí mẫu đúng nhất là', ['thả loài ngoại lai ra môi trường', 'thả loài bản địa khoẻ về nơi sống theo hướng dẫn giáo viên', 'giết mẫu để làm tiêu bản mọi trường hợp', 'bỏ vào thùng rác khi còn sống'], 1, 'Nuôi nhân đạo, không gây hại hệ sinh thái.'],
+    ['Sâu và bướm ăn khác nhau có ý nghĩa', ['tăng cạnh tranh trong loài', 'giảm cạnh tranh thức ăn giữa các giai đoạn', 'làm bướm không sinh sản', 'ngăn lột xác'], 1, 'Sâu ăn lá, bướm hút mật nên ít cạnh tranh.'],
+  ],
+  tf: [
+    ['Nhộng bướm ăn lá rất nhiều để lớn nhanh.', false, 'Nhộng không ăn, dùng chất dự trữ tái cấu trúc cơ thể.'],
+    ['Châu chấu không có giai đoạn nhộng.', true, 'Châu chấu biến thái không hoàn toàn.'],
+    ['Không nên chạm cánh bướm mới nở vì cánh còn mềm, dễ tổn thương.', true, 'Cánh cần xoè, khô tự nhiên.'],
+    ['Chỉ cần nhìn một giai đoạn là đủ kết luận kiểu biến thái.', false, 'Cần theo dõi chuỗi giai đoạn và bằng chứng nhộng, hình thái.'],
+  ],
+  terms: [
+    ['metamorphosis', 'biến thái', '/ˌmetəˈmɔːfəsɪs/', 'Major change in body form during development.', 'Biến đổi lớn về hình thái cơ thể trong phát triển.', 'Observe metamorphosis day by day.'],
+    ['caterpillar', 'sâu bướm', '/ˈkætəpɪlə/', 'Larva of a butterfly or moth that feeds on leaves.', 'Ấu trùng bướm, ăn lá.', 'The caterpillar feeds on host leaves.'],
+    ['pupa', 'nhộng', '/ˈpjuːpə/', 'Inactive stage where a larva is reorganised into an adult.', 'Giai đoạn ít vận động, ấu trùng tái cấu trúc thành trưởng thành.', 'Do not shake the pupa.'],
+    ['tadpole', 'nòng nọc', '/ˈtædpəʊl/', 'Larva of a frog, living in water with a tail and gills.', 'Ấu trùng ếch, sống dưới nước, có đuôi và mang.', 'The tadpole grows hind legs first.'],
+    ['nymph', 'con non (biến thái không hoàn toàn)', '/nɪmf/', 'Young insect resembling the adult but without full wings.', 'Côn trùng non giống trưởng thành nhưng cánh chưa hoàn chỉnh.', 'A grasshopper nymph moults several times.'],
+    ['moulting', 'lột xác', '/ˈməʊltɪŋ/', 'Shedding the outer covering to allow growth.', 'Bỏ lớp vỏ ngoài để cơ thể lớn lên.', 'Record each moulting date.'],
+    ['host plant', 'cây chủ (thức ăn của sâu)', '/həʊst plɑːnt/', 'Plant species that a larva feeds on.', 'Loài cây ấu trùng ăn.', 'Give fresh host plant leaves daily.'],
+    ['observation record', 'bản ghi quan sát', '/ˌɒbzəˈveɪʃn ˈrekɔːd/', 'Written and photographic record of changes over time.', 'Bản ghi, ảnh về thay đổi theo thời gian.', 'Keep an observation record with dates.'],
+    ['gills', 'mang', '/ɡɪlz/', 'Organs for breathing in water.', 'Cơ quan hô hấp dưới nước.', 'Tadpole gills are replaced by lungs.'],
+    ['adult', 'con trưởng thành', '/ˈædʌlt/', 'Fully developed stage able to reproduce.', 'Giai đoạn phát triển đầy đủ, có thể sinh sản.', 'The adult butterfly drinks nectar.'],
+    ['humane care', 'chăm sóc nhân đạo', '/hjuːˈmeɪn keə/', 'Keeping animals without causing avoidable harm.', 'Nuôi giữ động vật không gây hại tránh được.', 'Humane care means clean, suitable housing.'],
+    ['release', 'thả về tự nhiên', '/rɪˈliːs/', 'Returning a healthy native animal to its habitat.', 'Đưa động vật bản địa khoẻ mạnh về nơi sống.', 'Release the butterfly when its wings are dry.'],
+  ],
+  summaryEn: [
+    'A butterfly develops from egg to leaf-eating caterpillar, then pupa, then winged adult feeding on nectar: complete metamorphosis.',
+    'A frog develops from egg to tadpole with tail and gills, then grows legs, loses its tail and becomes an adult frog.',
+    'A grasshopper nymph resembles the adult, moults several times and has no pupa: incomplete metamorphosis.',
+    'Ecdysone triggers moulting, juvenile hormone maintains the larva, and thyroxine drives frog metamorphosis.',
+    'Observation needs dated records and photos, humane care, hygiene and release of native animals as directed.',
+  ],
+};

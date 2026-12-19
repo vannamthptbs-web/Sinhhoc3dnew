@@ -19,6 +19,17 @@ import { bai14_11 } from './lessons/bai14';
 import { bai15_11 } from './lessons/bai15';
 import { bai16_11 } from './lessons/bai16';
 import { bai18_11 } from './lessons/bai18';
+import { bai19_11 } from './lessons/bai19';
+import { bai20_11 } from './lessons/bai20';
+import { bai21_11 } from './lessons/bai21';
+import { bai22_11 } from './lessons/bai22';
+import { bai23_11 } from './lessons/bai23';
+import { bai24_11 } from './lessons/bai24';
+import { bai25_11 } from './lessons/bai25';
+import { bai26_11 } from './lessons/bai26';
+import { bai27_11 } from './lessons/bai27';
+import { bai28_11 } from './lessons/bai28';
+import { bai29_11 } from './lessons/bai29';
 import { bai04_11 } from './lessons/bai04';
 import { bai10_11 } from './lessons/bai10';
 import { bai17_11 } from './lessons/bai17';
@@ -63,20 +74,20 @@ export const TOC_11: Toc11Entry[] = [
   { lesson: 16, chapter: C2, titleVi: 'Bài 16. Thực hành: Cảm ứng ở thực vật', titleEn: 'Practical: Responsiveness in Plants', isPractice: true , pilotId: 'b11_bai16_thuc_hanh_cam_ung_thuc_vat' },
   { lesson: 17, chapter: C2, titleVi: 'Bài 17. Cảm ứng ở động vật', titleEn: 'Responsiveness in Animals', pilotId: 'b11_bai17_cam_ung_dong_vat' },
   { lesson: 18, chapter: C2, titleVi: 'Bài 18. Tập tính ở động vật', titleEn: 'Animal Behaviour' , pilotId: 'b11_bai18_tap_tinh_dong_vat' },
-  { lesson: 19, chapter: C3, titleVi: 'Bài 19. Khái quát về sinh trưởng và phát triển ở sinh vật', titleEn: 'Overview of Growth and Development in Organisms' },
-  { lesson: 20, chapter: C3, titleVi: 'Bài 20. Sinh trưởng và phát triển ở thực vật', titleEn: 'Growth and Development in Plants' },
-  { lesson: 21, chapter: C3, titleVi: 'Bài 21. Thực hành: Bấm ngọn, tỉa cành, xử lí kích thích tố và tính tuổi cây', titleEn: 'Practical: Pruning, Hormone Treatment and Tree Age', isPractice: true },
-  { lesson: 22, chapter: C3, titleVi: 'Bài 22. Sinh trưởng và phát triển ở động vật', titleEn: 'Growth and Development in Animals' },
-  { lesson: 23, chapter: C3, titleVi: 'Bài 23. Thực hành: Quan sát biến thái ở động vật', titleEn: 'Practical: Observing Metamorphosis in Animals', isPractice: true },
-  { lesson: 24, chapter: C4, titleVi: 'Bài 24. Khái quát về sinh sản ở sinh vật', titleEn: 'Overview of Reproduction in Organisms' },
-  { lesson: 25, chapter: C4, titleVi: 'Bài 25. Sinh sản ở thực vật', titleEn: 'Reproduction in Plants' },
-  { lesson: 26, chapter: C4, titleVi: 'Bài 26. Thực hành: Nhân giống vô tính và thụ phấn cho cây', titleEn: 'Practical: Vegetative Propagation and Pollination', isPractice: true },
-  { lesson: 27, chapter: C4, titleVi: 'Bài 27. Sinh sản ở động vật', titleEn: 'Reproduction in Animals' },
-  { lesson: 28, chapter: C5, titleVi: 'Bài 28. Mối quan hệ giữa các quá trình sinh lí trong cơ thể sinh vật', titleEn: 'Relationships Between Physiological Processes in Organisms' },
-  { lesson: 29, chapter: C5, titleVi: 'Bài 29. Một số ngành nghề liên quan đến sinh học cơ thể', titleEn: 'Careers Related to Organismal Biology' },
+  { lesson: 19, chapter: C3, titleVi: 'Bài 19. Khái quát về sinh trưởng và phát triển ở sinh vật', titleEn: 'Overview of Growth and Development in Organisms' , pilotId: 'b11_bai19_khai_quat_sinh_truong_phat_trien' },
+  { lesson: 20, chapter: C3, titleVi: 'Bài 20. Sinh trưởng và phát triển ở thực vật', titleEn: 'Growth and Development in Plants' , pilotId: 'b11_bai20_sinh_truong_phat_trien_thuc_vat' },
+  { lesson: 21, chapter: C3, titleVi: 'Bài 21. Thực hành: Bấm ngọn, tỉa cành, xử lí kích thích tố và tính tuổi cây', titleEn: 'Practical: Pruning, Hormone Treatment and Tree Age', isPractice: true , pilotId: 'b11_bai21_thuc_hanh_bam_ngon_tia_canh' },
+  { lesson: 22, chapter: C3, titleVi: 'Bài 22. Sinh trưởng và phát triển ở động vật', titleEn: 'Growth and Development in Animals' , pilotId: 'b11_bai22_sinh_truong_phat_trien_dong_vat' },
+  { lesson: 23, chapter: C3, titleVi: 'Bài 23. Thực hành: Quan sát biến thái ở động vật', titleEn: 'Practical: Observing Metamorphosis in Animals', isPractice: true , pilotId: 'b11_bai23_thuc_hanh_quan_sat_bien_thai' },
+  { lesson: 24, chapter: C4, titleVi: 'Bài 24. Khái quát về sinh sản ở sinh vật', titleEn: 'Overview of Reproduction in Organisms' , pilotId: 'b11_bai24_khai_quat_sinh_san' },
+  { lesson: 25, chapter: C4, titleVi: 'Bài 25. Sinh sản ở thực vật', titleEn: 'Reproduction in Plants' , pilotId: 'b11_bai25_sinh_san_thuc_vat' },
+  { lesson: 26, chapter: C4, titleVi: 'Bài 26. Thực hành: Nhân giống vô tính và thụ phấn cho cây', titleEn: 'Practical: Vegetative Propagation and Pollination', isPractice: true , pilotId: 'b11_bai26_thuc_hanh_nhan_giong_thu_phan' },
+  { lesson: 27, chapter: C4, titleVi: 'Bài 27. Sinh sản ở động vật', titleEn: 'Reproduction in Animals' , pilotId: 'b11_bai27_sinh_san_dong_vat' },
+  { lesson: 28, chapter: C5, titleVi: 'Bài 28. Mối quan hệ giữa các quá trình sinh lí trong cơ thể sinh vật', titleEn: 'Relationships Between Physiological Processes in Organisms' , pilotId: 'b11_bai28_quan_he_qua_trinh_sinh_li' },
+  { lesson: 29, chapter: C5, titleVi: 'Bài 29. Một số ngành nghề liên quan đến sinh học cơ thể', titleEn: 'Careers Related to Organismal Biology' , pilotId: 'b11_bai29_nganh_nghe_sinh_hoc_co_the' },
 ];
 
 /** 3 bài pilot đã có nội dung + mô hình 3D */
-export const LESSONS_11: LessonPack[] = [bai01_11, bai02_11, bai03_11, bai04_11, bai05_11, bai06_11, bai07_11, bai08_11, bai09_11, bai10_11, bai11_11, bai12_11, bai13_11, bai14_11, bai15_11, bai16_11, bai17_11, bai18_11];
+export const LESSONS_11: LessonPack[] = [bai01_11, bai02_11, bai03_11, bai04_11, bai05_11, bai06_11, bai07_11, bai08_11, bai09_11, bai10_11, bai11_11, bai12_11, bai13_11, bai14_11, bai15_11, bai16_11, bai17_11, bai18_11, bai19_11, bai20_11, bai21_11, bai22_11, bai23_11, bai24_11, bai25_11, bai26_11, bai27_11, bai28_11, bai29_11];
 export const LESSON_11_BY_ID: Record<string, LessonPack> = Object.fromEntries(LESSONS_11.map(l => [l.id, l]));
 export const TOTAL_TERMS_11 = LESSONS_11.reduce((n, l) => n + l.terms.length, 0);

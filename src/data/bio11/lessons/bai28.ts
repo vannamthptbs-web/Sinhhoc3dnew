@@ -1,0 +1,106 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 28. Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai28_11: LessonPack = {
+  id: 'b11_bai28_quan_he_qua_trinh_sinh_li',
+  grade: 11,
+  lesson: 28,
+  chapter: 'b11_chuong5',
+  titleVi: 'Bài 28. Mối quan hệ giữa các quá trình sinh lí trong cơ thể sinh vật',
+  titleEn: 'Relationships Between Physiological Processes in Organisms',
+  pages: 'SGK Sinh học 11 – Bài 28',
+  modelId: 'b11_m28_physiological_relationships',
+  descriptionVi: 'Mối quan hệ giữa các quá trình sinh lí trong cơ thể sinh vật: trao đổi chất là trung tâm, cảm ứng điều tiết, sinh trưởng, phát triển và sinh sản phụ thuộc lẫn nhau; điều hoà thần kinh, thể dịch và cân bằng nội môi.',
+  minutes: 45,
+  objectives: [
+    'Phân tích được mối quan hệ giữa trao đổi chất, cảm ứng, sinh trưởng, phát triển và sinh sản trong cơ thể sinh vật.',
+    'Lấy được ví dụ ở thực vật và động vật cho thấy một quá trình thay đổi kéo theo thay đổi ở các quá trình khác.',
+    'Giải thích được vai trò điều hoà của hệ thần kinh, hormone và cơ chế điều hoà ngược trong cân bằng nội môi.',
+    'Vận dụng được hiểu biết này vào chăm sóc cây trồng, vật nuôi và bảo vệ sức khoẻ con người.',
+  ],
+  keyConcepts: ['Trao đổi chất trung tâm', 'Cảm ứng điều tiết', 'Sinh trưởng – phát triển', 'Sinh sản phụ thuộc dinh dưỡng', 'Cân bằng nội môi', 'Điều hoà ngược'],
+  sections: [
+    {
+      heading: 'I. Cơ thể là một thể thống nhất',
+      paragraphs: [
+        'Các quá trình sinh lí trong cơ thể sinh vật không diễn ra độc lập mà liên hệ, phụ thuộc và điều tiết lẫn nhau, tạo thành một thể thống nhất. Trao đổi chất và chuyển hoá năng lượng là quá trình trung tâm, cung cấp vật chất và năng lượng cho mọi hoạt động sống.',
+        'Cảm ứng giúp cơ thể tiếp nhận kích thích và điều tiết các quá trình cho phù hợp môi trường. Sinh trưởng, phát triển và sinh sản là kết quả của trao đổi chất tích luỹ, đồng thời quay lại tác động lên nhu cầu trao đổi chất.',
+      ],
+    },
+    {
+      heading: 'II. Mối quan hệ ở thực vật',
+      bulletPoints: [
+        'Quang hợp tạo chất hữu cơ; hô hấp phân giải chất hữu cơ giải phóng năng lượng cho hấp thụ khoáng, sinh trưởng, ra hoa. Quang hợp mạnh, hô hấp hợp lí thì cây tích luỹ được sinh khối.',
+        'Trao đổi nước và khoáng quyết định quang hợp: thiếu nước khí khổng đóng, CO₂ khó vào lá, quang hợp giảm, cây chậm lớn, hoa quả rụng. Đủ nước, khoáng thì lá xanh, quang hợp mạnh, sinh trưởng nhanh.',
+        'Cảm ứng và hormone điều tiết sinh trưởng, sinh sản: auxin, gibberellin thúc sinh trưởng; quang chu kì và hormone florigen điều khiển ra hoa; ethylene thúc quả chín. Cây chỉ ra hoa tốt khi tích luỹ đủ chất dinh dưỡng.',
+        'Ví dụ liên hoàn: bón thừa đạm làm cây ra nhiều lá, thân mềm, chậm ra hoa, dễ đổ ngã và sâu bệnh; thiếu kali làm vận chuyển chất kém, quả nhỏ, chất lượng giảm.',
+      ],
+    },
+    {
+      heading: 'III. Mối quan hệ ở động vật và người',
+      bulletPoints: [
+        'Tiêu hoá cung cấp chất dinh dưỡng; hô hấp cung cấp oxygen và thải CO₂; tuần hoàn vận chuyển chất dinh dưỡng, oxygen, hormone tới tế bào và đưa chất thải tới cơ quan bài tiết; bài tiết thải chất độc, giữ cân bằng nước, muối.',
+        'Miễn dịch bảo vệ cơ thể khỏi mầm bệnh, giúp các hệ cơ quan hoạt động bình thường. Khi sốt cao kéo dài, tiêu hoá, tuần hoàn, thần kinh đều bị ảnh hưởng.',
+        'Hệ thần kinh và hệ nội tiết điều hoà, phối hợp mọi quá trình: vận động cần năng lượng từ hô hấp tế bào; khi chạy nhanh, nhịp tim, nhịp thở tăng, mồ hôi tiết ra để thải nhiệt.',
+        'Sinh trưởng, phát triển và sinh sản phụ thuộc dinh dưỡng, hormone: thiếu protein, vitamin, khoáng làm trẻ chậm lớn, dậy thì muộn; hormone sinh trưởng, hormone tuyến giáp, hormone sinh dục phối hợp điều khiển các giai đoạn phát triển.',
+        'Ví dụ liên hoàn: suy thận làm chất thải tích tụ, huyết áp tăng, thiếu máu, xương yếu; tiểu đường do thiếu insulin ảnh hưởng chuyển hoá đường, tuần hoàn, thần kinh, thị lực.',
+      ],
+      highlightBox: 'Một cơ quan rối loạn không chỉ gây triệu chứng tại chỗ mà kéo theo rối loạn nhiều hệ cơ quan khác — vì vậy chăm sóc sức khoẻ phải toàn diện.',
+    },
+    {
+      heading: 'IV. Điều hoà và cân bằng nội môi',
+      bulletPoints: [
+        'Cân bằng nội môi là duy trì ổn định các điều kiện lí, hoá trong cơ thể như nhiệt độ, pH, áp suất thẩm thấu, nồng độ glucose, muối khoáng.',
+        'Cơ chế điều hoà ngược: khi một chỉ số lệch khỏi mức bình thường, hệ thần kinh và hormone tác động đưa chỉ số trở về mức cân bằng, ví dụ insulin và glucagon điều hoà glucose máu; ADH điều hoà tái hấp thụ nước ở thận.',
+        'Ở thực vật, đóng mở khí khổng, điều tiết hormone ABA khi thiếu nước, rụng lá mùa khô là cách giữ cân bằng nước và năng lượng.',
+        'Ứng dụng: bón phân cân đối, tưới nước hợp lí cho cây; khẩu phần ăn đủ chất, vận động, ngủ đủ giấc, khám sức khoẻ định kì cho người và vật nuôi.',
+      ],
+    },
+  ],
+  core: [
+    'Trao đổi chất là trung tâm, cung cấp vật chất, năng lượng cho cảm ứng, sinh trưởng, phát triển và sinh sản.',
+    'Ở thực vật, nước, khoáng, quang hợp, hô hấp, hormone và quang chu kì liên hệ chặt chẽ quyết định sinh trưởng, ra hoa, đậu quả.',
+    'Ở động vật, tiêu hoá, hô hấp, tuần hoàn, bài tiết, miễn dịch phối hợp, được điều hoà bởi thần kinh và nội tiết.',
+    'Sinh trưởng, phát triển, sinh sản phụ thuộc dinh dưỡng và hormone; một hệ rối loạn kéo theo nhiều hệ khác rối loạn.',
+    'Điều hoà ngược giữ cân bằng nội môi về nhiệt độ, glucose, nước, muối và pH trong cơ thể.',
+  ],
+  mcq: [
+    ['Quá trình sinh lí trung tâm cung cấp vật chất, năng lượng cho mọi hoạt động sống là', ['cảm ứng', 'trao đổi chất và chuyển hoá năng lượng', 'sinh sản', 'bài tiết'], 1, 'Trao đổi chất tạo nguyên liệu và ATP cho các quá trình khác.'],
+    ['Khi cây thiếu nước, quang hợp giảm chủ yếu vì', ['khí khổng đóng, CO₂ khó vào lá', 'lá đổi màu đỏ', 'rễ ngừng hô hấp ngay', 'hoa nở nhiều hơn'], 0, 'ABA tăng, khí khổng đóng để giữ nước, CO₂ vào ít.'],
+    ['Bón thừa đạm thường làm cây', ['ra hoa sớm, quả to', 'nhiều lá, thân mềm, chậm ra hoa, dễ sâu bệnh', 'ngừng quang hợp', 'rễ dài bất thường'], 1, 'Dinh dưỡng lệch làm sinh trưởng sinh dưỡng lấn sinh sản.'],
+    ['Hệ cơ quan vận chuyển chất dinh dưỡng, oxygen, hormone tới tế bào là', ['tiêu hoá', 'tuần hoàn', 'bài tiết', 'miễn dịch'], 1, 'Máu trong hệ tuần hoàn làm nhiệm vụ vận chuyển.'],
+    ['Khi chạy nhanh, nhịp tim và nhịp thở tăng vì', ['cơ cần nhiều oxygen và thải CO₂, nhiệt', 'cơ thể muốn tiết kiệm năng lượng', 'tiêu hoá tăng mạnh', 'thận ngừng hoạt động'], 0, 'Thần kinh, hormone điều hoà phối hợp đáp ứng nhu cầu cơ.'],
+    ['Hormone điều hoà glucose máu theo cơ chế ngược gồm', ['auxin và ethylene', 'insulin và glucagon', 'FSH và LH', 'adrenaline và thyroxine chỉ'], 1, 'Insulin hạ, glucagon nâng glucose máu về mức cân bằng.'],
+    ['Cân bằng nội môi là', ['giữ nguyên mọi chỉ số không đổi tuyệt đối', 'duy trì ổn định tương đối điều kiện trong cơ thể', 'ngừng trao đổi chất', 'tăng nhiệt độ cơ thể liên tục'], 1, 'Các chỉ số dao động quanh mức bình thường nhờ điều hoà.'],
+    ['Thiếu protein kéo dài ở trẻ em gây', ['tăng trưởng nhanh hơn', 'chậm lớn, miễn dịch yếu, phát triển trí tuệ kém', 'dậy thì sớm', 'xương chắc hơn'], 1, 'Protein là nguyên liệu xây dựng tế bào, enzyme, kháng thể.'],
+    ['Ở thực vật, hormone tăng khi thiếu nước gây đóng khí khổng là', ['gibberellin', 'cytokinin', 'abscisic acid (ABA)', 'auxin'], 2, 'ABA giúp cây giữ nước trong điều kiện khô hạn.'],
+    ['Ví dụ đúng về quan hệ liên hoàn giữa các hệ cơ quan là', ['suy thận chỉ ảnh hưởng nước tiểu', 'suy thận kéo theo tăng huyết áp, thiếu máu, xương yếu', 'sốt không ảnh hưởng tiêu hoá', 'thiếu insulin chỉ ảnh hưởng tuyến tuỵ'], 1, 'Một hệ rối loạn lan sang nhiều hệ khác.'],
+  ],
+  tf: [
+    ['Sinh sản không phụ thuộc vào trao đổi chất và dinh dưỡng.', false, 'Cơ thể cần tích luỹ đủ chất mới sinh sản tốt.'],
+    ['Hệ thần kinh và hệ nội tiết cùng điều hoà các quá trình sinh lí.', true, 'Tín hiệu thần kinh nhanh, hormone tác động rộng và lâu hơn.'],
+    ['Điều hoà ngược giúp đưa chỉ số lệch trở về mức cân bằng.', true, 'Ví dụ insulin, glucagon điều hoà glucose máu.'],
+    ['Quang hợp và hô hấp ở cây không liên quan nhau.', false, 'Sản phẩm quang hợp là nguyên liệu hô hấp và ngược lại.'],
+  ],
+  terms: [
+    ['metabolism', 'trao đổi chất', '/məˈtæbəlɪzəm/', 'All chemical processes in the body that build up and break down substances and release energy.', 'Toàn bộ quá trình hoá học trong cơ thể tổng hợp, phân giải chất và giải phóng năng lượng.', 'Metabolism supplies energy for growth and reproduction.'],
+    ['homeostasis', 'cân bằng nội môi', '/ˌhəʊmiəˈsteɪsɪs/', 'Maintaining stable internal conditions such as temperature, pH and glucose level.', 'Duy trì ổn định điều kiện trong cơ thể như nhiệt độ, pH, nồng độ glucose.', 'Homeostasis keeps body temperature near 37 degrees Celsius.'],
+    ['negative feedback', 'điều hoà ngược', '/ˈneɡətɪv ˈfiːdbæk/', 'A control mechanism that reverses a change to bring a value back to normal.', 'Cơ chế điều hoà đảo ngược sự thay đổi, đưa chỉ số về mức bình thường.', 'Negative feedback controls blood glucose.'],
+    ['nervous system', 'hệ thần kinh', '/ˈnɜːvəs ˈsɪstəm/', 'The system that receives stimuli and coordinates body activities by nerve impulses.', 'Hệ tiếp nhận kích thích và phối hợp hoạt động cơ thể bằng xung thần kinh.', 'The nervous system speeds up heart rate during exercise.'],
+    ['endocrine system', 'hệ nội tiết', '/ˈendəʊkrɪn ˈsɪstəm/', 'The system of glands secreting hormones that regulate body processes.', 'Hệ các tuyến tiết hormone điều hoà các quá trình trong cơ thể.', 'The endocrine system regulates growth and reproduction.'],
+    ['hormone', 'hormone (kích thích tố)', '/ˈhɔːməʊn/', 'A chemical messenger carried by blood that regulates target organs.', 'Chất truyền tin hoá học theo máu điều hoà cơ quan đích.', 'Insulin is a hormone from the pancreas.'],
+    ['insulin', 'insulin', '/ˈɪnsjəlɪn/', 'A pancreatic hormone that lowers blood glucose by promoting uptake into cells.', 'Hormone tuyến tuỵ hạ glucose máu bằng cách thúc tế bào hấp thụ glucose.', 'Lack of insulin causes diabetes.'],
+    ['circulation', 'tuần hoàn', '/ˌsɜːkjəˈleɪʃn/', 'The transport of blood around the body delivering nutrients, oxygen and hormones.', 'Sự vận chuyển máu khắp cơ thể, đưa dinh dưỡng, oxygen và hormone.', 'Circulation links digestion, respiration and excretion.'],
+    ['excretion', 'bài tiết', '/ɪkˈskriːʃn/', 'Removal of waste products from the body, mainly by the kidneys.', 'Sự thải chất thải khỏi cơ thể, chủ yếu qua thận.', 'Excretion keeps water and salt balance.'],
+    ['immunity', 'miễn dịch', '/ɪˈmjuːnəti/', 'The ability of the body to resist pathogens and foreign substances.', 'Khả năng cơ thể chống lại mầm bệnh và chất lạ.', 'Immunity protects all organ systems.'],
+    ['growth', 'sinh trưởng', '/ɡrəʊθ/', 'Increase in size and mass of the body or its parts.', 'Sự tăng kích thước và khối lượng của cơ thể hoặc bộ phận.', 'Growth needs nutrients and energy from metabolism.'],
+    ['development', 'phát triển', '/dɪˈveləpmənt/', 'Changes in structure and function as an organism matures through life stages.', 'Sự biến đổi cấu trúc, chức năng khi sinh vật trưởng thành qua các giai đoạn.', 'Development includes puberty and ageing.'],
+  ],
+  summaryEn: [
+    'Metabolism is the central process, supplying matter and energy for responsiveness, growth, development and reproduction.',
+    'In plants, water, minerals, photosynthesis, respiration, hormones and photoperiod together determine growth, flowering and fruiting.',
+    'In animals, digestion, respiration, circulation, excretion and immunity work together, coordinated by nerves and hormones.',
+    'Growth, development and reproduction depend on nutrition and hormones; disorder in one system affects many others.',
+    'Negative feedback maintains homeostasis of temperature, glucose, water, salts and pH in the body.',
+  ],
+};

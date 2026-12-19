@@ -1,0 +1,110 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 25. Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai25_11: LessonPack = {
+  id: 'b11_bai25_sinh_san_thuc_vat',
+  grade: 11,
+  lesson: 25,
+  chapter: 'b11_chuong4',
+  titleVi: 'Bài 25. Sinh sản ở thực vật',
+  titleEn: 'Reproduction in Plants',
+  pages: 'SGK Sinh học 11 – Bài 25',
+  modelId: 'b11_m25_plant_reproduction',
+  descriptionVi: 'Sinh sản ở thực vật: sinh sản vô tính tự nhiên và nhân tạo, cấu tạo hoa, thụ phấn, thụ tinh kép, hình thành hạt và quả, phát tán hạt và điều hoà sự ra hoa.',
+  minutes: 45,
+  objectives: [
+    'Nêu được các hình thức sinh sản vô tính tự nhiên và nhân tạo ở thực vật kèm ví dụ và ý nghĩa.',
+    'Mô tả được cấu tạo hoa, đặc biệt là nhị và nhụy, gắn với chức năng sinh sản hữu tính.',
+    'Trình bày được quá trình thụ phấn, thụ tinh kép và sự hình thành hạt, quả ở thực vật có hoa.',
+    'Giải thích được điều hoà ra hoa bởi tuổi cây, quang chu kì, nhiệt độ và hormone; vận dụng vào trồng trọt.',
+  ],
+  keyConcepts: ['Sinh dưỡng – giâm, chiết, ghép', 'Hoa: nhị – nhụy', 'Thụ phấn', 'Thụ tinh kép', 'Hợp tử 2n – nội nhũ 3n', 'Hạt – quả'],
+  sections: [
+    {
+      heading: 'I. Sinh sản vô tính ở thực vật',
+      bulletPoints: [
+        'Sinh sản sinh dưỡng tự nhiên: cây mới từ thân rễ (gừng, cỏ tranh), thân bò (dâu tây, rau má), thân củ (khoai tây), rễ củ (khoai lang), lá (thuốc bỏng) hoặc chồi phụ.',
+        'Sinh sản vô tính nhân tạo: giâm cành (sắn, mía), chiết cành (cam, chanh, vải), ghép cành, ghép mắt (xoài, bưởi, hoa hồng) và nuôi cấy mô tế bào trong phòng thí nghiệm.',
+        'Ý nghĩa: nhân nhanh giống, giữ nguyên tính trạng tốt của cây mẹ, rút ngắn thời gian ra hoa, đậu quả so với trồng từ hạt.',
+        'Hạn chế: cây con ít đa dạng di truyền, dễ nhiễm bệnh đồng loạt; cần kết hợp chọn giống hữu tính để tạo giống mới.',
+      ],
+    },
+    {
+      heading: 'II. Cấu tạo hoa và sự hình thành giao tử',
+      paragraphs: [
+        'Hoa là cơ quan sinh sản hữu tính của thực vật có hoa. Hoa lưỡng tính gồm đài hoa, tràng hoa (cánh hoa), bộ nhị và bộ nhụy đặt trên đế hoa. Đài và tràng bảo vệ, thu hút côn trùng thụ phấn; nhị và nhụy trực tiếp tạo giao tử.',
+      ],
+      bulletPoints: [
+        'Nhị gồm chỉ nhị và bao phấn; trong bao phấn, tế bào mẹ hạt phấn giảm phân tạo hạt phấn. Mỗi hạt phấn chứa tế bào sinh dưỡng và tế bào sinh sản, tế bào sinh sản phân chia tạo hai giao tử đực.',
+        'Nhụy gồm đầu nhụy, vòi nhụy và bầu nhụy; trong bầu có noãn, trong noãn có túi phôi chứa tế bào trứng (giao tử cái, n), hai tế bào kèm và nhân cực (2n) ở trung tâm.',
+        'Hoa đơn tính chỉ có nhị hoặc chỉ có nhụy; cây đơn tính cùng gốc (ngô, bí) hoặc khác gốc (đu đủ, mướp đắng một số giống).',
+      ],
+    },
+    {
+      heading: 'III. Thụ phấn và thụ tinh kép',
+      bulletPoints: [
+        'Thụ phấn là quá trình hạt phấn được chuyển từ bao phấn tới đầu nhụy. Thụ phấn tự thụ xảy ra trong cùng một hoa hoặc cùng một cây; thụ phấn giao phấn là hạt phấn từ cây này tới hoa cây khác nhờ gió, côn trùng, nước hoặc con người.',
+        'Sau thụ phấn, hạt phấn nảy mầm thành ống phấn xuyên qua vòi nhụy tới noãn, mang theo hai giao tử đực vào túi phôi.',
+        'Thụ tinh kép: giao tử đực thứ nhất kết hợp với tế bào trứng tạo hợp tử 2n; giao tử đực thứ hai kết hợp với nhân cực 2n tạo tế bào nội nhũ 3n. Đây là đặc trưng của thực vật có hoa.',
+        'Hợp tử phát triển thành phôi; tế bào nội nhũ phân chia tạo nội nhũ giàu chất dinh dưỡng nuôi phôi khi hạt nảy mầm.',
+      ],
+      highlightBox: 'Thụ tinh kép tạo đồng thời phôi (2n) và nội nhũ (3n) nuôi phôi — hiệu quả dinh dưỡng cao của thực vật có hoa.',
+    },
+    {
+      heading: 'IV. Hình thành hạt, quả và điều hoà ra hoa',
+      bulletPoints: [
+        'Noãn sau thụ tinh phát triển thành hạt: phôi gồm rễ mầm, thân mầm, chồi mầm và lá mầm; vỏ noãn thành vỏ hạt; chất dự trữ nằm ở nội nhũ (lúa, ngô) hoặc trong lá mầm (đậu, lạc).',
+        'Bầu nhụy phát triển thành quả, bảo vệ hạt và giúp phát tán. Quả thật do bầu phát triển; quả giả có thêm phần khác của hoa tham gia, ví dụ táo, điều. Quả đơn tính hình thành không qua thụ tinh nên thường không hạt, ví dụ chuối, dưa hấu tam bội.',
+        'Phát tán hạt nhờ gió (hạt có cánh, lông), nước, động vật (quả ngon, hạt có móc bám) hoặc tự phát tán giúp cây mở rộng vùng phân bố, giảm cạnh tranh.',
+        'Ra hoa được điều hoà bởi tuổi và kích thước cây, quang chu kì (cây ngày ngắn như lúa, cây ngày dài như hành), nhiệt độ thấp kéo dài (xuân hoá ở lúa mì), và hormone như florigen, gibberellin.',
+        'Ứng dụng: thắp đèn, che tối điều khiển ra hoa; xử lí lạnh, dùng chất điều hoà sinh trưởng đúng liều để ra hoa, đậu quả trái vụ.',
+      ],
+    },
+  ],
+  core: [
+    'Thực vật sinh sản vô tính bằng cơ quan sinh dưỡng tự nhiên hoặc giâm, chiết, ghép, nuôi cấy mô nhân tạo.',
+    'Hoa chứa nhị tạo hạt phấn và nhụy chứa noãn, túi phôi với tế bào trứng và nhân cực.',
+    'Thụ phấn chuyển hạt phấn tới đầu nhụy; ống phấn đưa hai giao tử đực vào túi phôi.',
+    'Thụ tinh kép: một giao tử đực + trứng tạo hợp tử 2n, giao tử còn lại + nhân cực tạo nội nhũ 3n.',
+    'Noãn thành hạt, bầu thành quả; ra hoa chịu điều hoà của quang chu kì, nhiệt độ, tuổi cây và hormone.',
+  ],
+  mcq: [
+    ['Cây dâu tây sinh sản sinh dưỡng tự nhiên bằng', ['thân bò', 'lá', 'rễ củ', 'bào tử'], 0, 'Thân bò mọc chồi ở các mấu, bén rễ thành cây mới.'],
+    ['Ghép cành là hình thức', ['sinh sản hữu tính', 'sinh sản vô tính nhân tạo', 'thụ phấn giao phấn', 'phát tán hạt'], 1, 'Cành ghép sống nhờ gốc ghép, giữ tính trạng của cây cho cành.'],
+    ['Bộ phận của hoa tạo hạt phấn là', ['đầu nhụy', 'bao phấn của nhị', 'bầu nhụy', 'cánh hoa'], 1, 'Trong bao phấn hình thành các hạt phấn.'],
+    ['Túi phôi nằm trong', ['bao phấn', 'noãn trong bầu nhụy', 'chỉ nhị', 'đế hoa'], 1, 'Noãn chứa túi phôi với tế bào trứng và nhân cực.'],
+    ['Thụ phấn là quá trình', ['hợp tử phát triển thành phôi', 'hạt phấn chuyển tới đầu nhụy', 'bầu thành quả', 'hạt nảy mầm'], 1, 'Thụ phấn đưa hạt phấn từ bao phấn đến đầu nhụy.'],
+    ['Ống phấn có vai trò', ['tạo nội nhũ', 'đưa hai giao tử đực vào túi phôi', 'bảo vệ hạt', 'thu hút côn trùng'], 1, 'Ống phấn xuyên vòi nhụy, mang giao tử đực tới noãn.'],
+    ['Trong thụ tinh kép, hợp tử được tạo thành từ', ['giao tử đực + nhân cực', 'giao tử đực + tế bào trứng', 'hai tế bào kèm', 'tế bào sinh dưỡng + trứng'], 1, 'Giao tử đực n kết hợp trứng n tạo hợp tử 2n.'],
+    ['Nội nhũ có bộ nhiễm sắc thể', ['n', '2n', '3n', '4n'], 2, 'Giao tử đực n + nhân cực 2n tạo tế bào nội nhũ 3n.'],
+    ['Quả được hình thành chủ yếu từ', ['noãn', 'bầu nhụy', 'đầu nhụy', 'bao phấn'], 1, 'Bầu nhụy phát triển thành quả, noãn thành hạt.'],
+    ['Cây ngày ngắn ra hoa khi', ['đêm dài hơn một ngưỡng nhất định', 'ngày rất dài', 'không có ánh sáng', 'trời lạnh đóng băng'], 0, 'Cây ngày ngắn như lúa cần đêm dài để ra hoa.'],
+  ],
+  tf: [
+    ['Thụ tinh kép là đặc trưng của thực vật có hoa.', true, 'Hai giao tử đực cùng tham gia thụ tinh trong túi phôi.'],
+    ['Hạt được hình thành từ bầu nhụy, quả từ noãn.', false, 'Ngược lại: noãn thành hạt, bầu thành quả.'],
+    ['Giâm cành giữ nguyên tính trạng tốt của cây mẹ.', true, 'Cây con sinh sản vô tính giống cây mẹ về di truyền.'],
+    ['Quả đơn tính thường không có hạt vì không qua thụ tinh.', true, 'Bầu phát triển thành quả mà noãn không được thụ tinh.'],
+  ],
+  terms: [
+    ['flower', 'hoa', '/ˈflaʊə/', 'The reproductive organ of flowering plants, containing stamens and carpels.', 'Cơ quan sinh sản của thực vật có hoa, chứa nhị và nhụy.', 'The flower attracts insects for pollination.'],
+    ['stamen', 'nhị', '/ˈsteɪmən/', 'The male part of a flower, made of a filament and an anther producing pollen.', 'Bộ phận đực của hoa, gồm chỉ nhị và bao phấn tạo hạt phấn.', 'Each stamen carries an anther full of pollen.'],
+    ['carpel', 'nhụy (lá noãn)', '/ˈkɑːpl/', 'The female part of a flower, with stigma, style and ovary containing ovules.', 'Bộ phận cái của hoa, gồm đầu nhụy, vòi nhụy và bầu chứa noãn.', 'The carpel receives pollen on its stigma.'],
+    ['pollen grain', 'hạt phấn', '/ˈpɒlən ɡreɪn/', 'A grain produced in the anther that carries the male gametes.', 'Hạt tạo trong bao phấn, mang giao tử đực.', 'A pollen grain germinates on the stigma.'],
+    ['ovule', 'noãn', '/ˈɒvjuːl/', 'The structure inside the ovary that contains the embryo sac and becomes the seed.', 'Cấu trúc trong bầu chứa túi phôi, phát triển thành hạt.', 'After fertilisation the ovule becomes a seed.'],
+    ['embryo sac', 'túi phôi', '/ˈembriəʊ sæk/', 'The female gametophyte inside the ovule, containing the egg cell and polar nuclei.', 'Thể giao tử cái trong noãn, chứa tế bào trứng và nhân cực.', 'Double fertilisation happens inside the embryo sac.'],
+    ['pollination', 'thụ phấn', '/ˌpɒləˈneɪʃn/', 'The transfer of pollen from an anther to a stigma.', 'Sự chuyển hạt phấn từ bao phấn tới đầu nhụy.', 'Bees help pollination of many crops.'],
+    ['double fertilisation', 'thụ tinh kép', '/ˈdʌbl ˌfɜːtəlaɪˈzeɪʃn/', 'Fertilisation in flowering plants where one male gamete forms the zygote and another forms the endosperm.', 'Thụ tinh ở thực vật có hoa, một giao tử đực tạo hợp tử, giao tử kia tạo nội nhũ.', 'Double fertilisation is unique to flowering plants.'],
+    ['endosperm', 'nội nhũ', '/ˈendəʊspɜːm/', 'Triploid nutritive tissue in the seed that feeds the embryo.', 'Mô dinh dưỡng tam bội trong hạt, nuôi phôi.', 'Rice grains store food mainly in the endosperm.'],
+    ['seed', 'hạt', '/siːd/', 'The structure formed from a fertilised ovule, containing the embryo and food store.', 'Cấu trúc hình thành từ noãn đã thụ tinh, chứa phôi và chất dự trữ.', 'A seed germinates when conditions are suitable.'],
+    ['fruit', 'quả', '/fruːt/', 'The structure formed from the ovary after fertilisation, protecting and dispersing seeds.', 'Cấu trúc hình thành từ bầu sau thụ tinh, bảo vệ và phát tán hạt.', 'The fruit protects the seeds inside.'],
+    ['photoperiodism', 'quang chu kì', '/ˌfəʊtəʊˈpɪəriədɪzəm/', 'The response of a plant to the relative length of day and night, controlling flowering.', 'Đáp ứng của cây với độ dài tương đối ngày và đêm, điều khiển ra hoa.', 'Photoperiodism controls flowering in rice.'],
+  ],
+  summaryEn: [
+    'Plants reproduce asexually by vegetative organs naturally or by cuttings, layering, grafting and tissue culture artificially.',
+    'The flower contains stamens producing pollen and carpels whose ovules hold the embryo sac with the egg cell and polar nuclei.',
+    'Pollination transfers pollen to the stigma; the pollen tube delivers two male gametes into the embryo sac.',
+    'In double fertilisation, one male gamete plus the egg forms the 2n zygote, and the other plus the polar nuclei forms the 3n endosperm.',
+    'The ovule becomes the seed and the ovary becomes the fruit; flowering is regulated by photoperiod, temperature, plant age and hormones.',
+  ],
+};

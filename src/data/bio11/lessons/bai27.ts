@@ -1,0 +1,111 @@
+import { LessonPack } from '../../bio10/types';
+
+/** Sinh học 11 KNTT – Bài 27. Trang SGK chưa đối chiếu chắc nên ghi thận trọng theo bài. */
+export const bai27_11: LessonPack = {
+  id: 'b11_bai27_sinh_san_dong_vat',
+  grade: 11,
+  lesson: 27,
+  chapter: 'b11_chuong4',
+  titleVi: 'Bài 27. Sinh sản ở động vật',
+  titleEn: 'Reproduction in Animals',
+  pages: 'SGK Sinh học 11 – Bài 27',
+  modelId: 'b11_m27_animal_reproduction',
+  descriptionVi: 'Sinh sản ở động vật: sinh sản vô tính và hữu tính, cơ quan sinh dục và giao tử, thụ tinh ngoài và thụ tinh trong, đẻ trứng và đẻ con, phát triển phôi, điều hoà sinh sản bằng hormone và chu kì sinh sản.',
+  minutes: 45,
+  objectives: [
+    'Nêu được các hình thức sinh sản vô tính ở động vật và đặc điểm sinh sản hữu tính.',
+    'Phân biệt được thụ tinh ngoài với thụ tinh trong, đẻ trứng với đẻ con, kèm ví dụ và ý nghĩa thích nghi.',
+    'Trình bày được vai trò của GnRH, FSH, LH, testosterone, estrogen, progesterone trong điều hoà sinh sản.',
+    'Giải thích được chu kì sinh sản, cơ chế điều hoà ngược và một số biện pháp điều khiển sinh sản ở vật nuôi, người.',
+  ],
+  keyConcepts: ['Giao tử – thụ tinh', 'Thụ tinh ngoài / trong', 'Đẻ trứng – đẻ con', 'GnRH – FSH – LH', 'Estrogen – progesterone', 'Điều hoà ngược'],
+  sections: [
+    {
+      heading: 'I. Các hình thức sinh sản ở động vật',
+      bulletPoints: [
+        'Sinh sản vô tính: phân đôi ở trùng roi, trùng giày; nảy chồi ở thuỷ tức, san hô; phân mảnh và tái sinh ở giun dẹp, sao biển; trinh sinh ở ong, rệp, một số loài thằn lằn — trứng không thụ tinh phát triển thành cá thể mới.',
+        'Sinh sản hữu tính phổ biến ở động vật đa bào: cơ thể đực tạo tinh trùng, cơ thể cái tạo trứng; thụ tinh tạo hợp tử, hợp tử phát triển thành phôi và cơ thể mới.',
+        'Động vật đơn tính có cơ quan sinh dục đực và cái trên hai cá thể riêng; động vật lưỡng tính như giun đất, ốc sên có cả hai cơ quan trên cùng cơ thể nhưng thường vẫn giao phối chéo.',
+      ],
+    },
+    {
+      heading: 'II. Thụ tinh, đẻ trứng và đẻ con',
+      bulletPoints: [
+        'Thụ tinh ngoài: trứng và tinh trùng được phóng ra môi trường nước và kết hợp ngoài cơ thể, gặp ở cá, ếch. Số trứng nhiều nhưng tỉ lệ sống sót thấp, phụ thuộc môi trường.',
+        'Thụ tinh trong: tinh trùng được đưa vào cơ quan sinh dục cái, thụ tinh trong cơ thể, gặp ở bò sát, chim, thú, côn trùng. Hiệu quả thụ tinh cao, số trứng ít hơn.',
+        'Đẻ trứng: phôi phát triển trong trứng ngoài cơ thể mẹ, dinh dưỡng từ lòng đỏ, ví dụ chim, bò sát, cá. Một số loài ấp trứng, bảo vệ trứng.',
+        'Đẻ con: phôi phát triển trong tử cung, nhận dinh dưỡng từ mẹ qua nhau thai, ví dụ thú có nhau. Noãn thai sinh: trứng nở trong cơ thể mẹ rồi con non chui ra, ví dụ cá mập, rắn lục một số loài.',
+        'Phát triển phôi gồm phân cắt hợp tử thành nhiều tế bào, tạo phôi nang, phôi vị với các lá phôi, hình thành cơ quan. Sau sinh hoặc nở, con non sinh trưởng, có thể qua biến thái ở ếch, côn trùng.',
+      ],
+    },
+    {
+      heading: 'III. Điều hoà sinh sản bằng hormone',
+      paragraphs: [
+        'Sinh sản ở động vật bậc cao được điều hoà bởi hệ thần kinh và hệ nội tiết theo trục vùng dưới đồi – tuyến yên – tuyến sinh dục, với cơ chế điều hoà ngược giữ cân bằng hormone.',
+      ],
+      bulletPoints: [
+        'Vùng dưới đồi tiết GnRH kích thích tuyến yên tiết FSH và LH. FSH kích thích tạo giao tử; LH kích thích tiết hormone sinh dục và gây rụng trứng ở cá thể cái.',
+        'Ở cá thể đực: tinh hoàn tiết testosterone kích thích tạo tinh trùng và hình thành đặc điểm sinh dục thứ cấp như bờm, gạc, giọng trầm. Testosterone tăng cao ức chế ngược vùng dưới đồi và tuyến yên.',
+        'Ở cá thể cái: buồng trứng tiết estrogen kích thích niêm mạc tử cung phát triển và đặc điểm sinh dục thứ cấp; sau rụng trứng, thể vàng tiết progesterone duy trì niêm mạc tử cung chuẩn bị cho phôi làm tổ.',
+        'Chu kì kinh nguyệt ở người và chu kì động dục ở thú cái là biến đổi lặp lại của buồng trứng và tử cung dưới tác động phối hợp của GnRH, FSH, LH, estrogen, progesterone; nếu không có thai, progesterone giảm, niêm mạc tử cung bong ra.',
+        'Yếu tố môi trường như ánh sáng, nhiệt độ, dinh dưỡng, mùa vụ ảnh hưởng thời điểm sinh sản, ví dụ nhiều loài chim, thú sinh sản theo mùa để con non gặp điều kiện thuận lợi.',
+      ],
+      highlightBox: 'Trục vùng dưới đồi – tuyến yên – tuyến sinh dục vận hành theo điều hoà ngược: hormone sinh dục tăng thì ức chế tiết GnRH, FSH, LH và ngược lại.',
+    },
+    {
+      heading: 'IV. Điều khiển sinh sản và ý nghĩa',
+      bulletPoints: [
+        'Trong chăn nuôi: chọn giống, thụ tinh nhân tạo, gây động dục đồng loạt, cấy truyền phôi giúp tăng năng suất, giữ giống tốt, giảm lây bệnh qua giao phối tự nhiên.',
+        'Trong y học: hỗ trợ sinh sản như thụ tinh trong ống nghiệm cho các cặp vợ chồng hiếm muộn; biện pháp tránh thai dựa trên nguyên lí ngăn rụng trứng, ngăn tinh trùng gặp trứng hoặc ngăn phôi làm tổ.',
+        'Bảo tồn: nhân nuôi, hỗ trợ sinh sản loài quý hiếm, bảo vệ nơi sinh sản tự nhiên như bãi đẻ của rùa biển, vùng sinh sản của cá.',
+        'Sinh sản điều độ, chăm sóc sức khoẻ sinh sản là trách nhiệm của mỗi cá nhân, gia đình và xã hội.',
+      ],
+    },
+  ],
+  core: [
+    'Động vật sinh sản vô tính bằng phân đôi, nảy chồi, phân mảnh, trinh sinh; hữu tính qua tinh trùng, trứng và thụ tinh.',
+    'Thụ tinh ngoài trong nước, nhiều trứng, sống sót thấp; thụ tinh trong hiệu quả cao ở động vật trên cạn.',
+    'Đẻ trứng phôi sống nhờ lòng đỏ; đẻ con phôi nhận dinh dưỡng từ mẹ qua nhau thai.',
+    'GnRH kích thích tuyến yên tiết FSH, LH; tuyến sinh dục tiết testosterone hoặc estrogen, progesterone điều hoà tạo giao tử và chu kì.',
+    'Điều hoà ngược trên trục vùng dưới đồi – tuyến yên – tuyến sinh dục giữ cân bằng hormone sinh sản.',
+  ],
+  mcq: [
+    ['Trinh sinh là hình thức', ['thụ tinh ngoài', 'trứng không thụ tinh phát triển thành cá thể mới', 'đẻ con qua nhau thai', 'nảy chồi ở san hô'], 1, 'Gặp ở ong đực, rệp; không có sự kết hợp giao tử.'],
+    ['Thụ tinh ngoài thường gặp ở', ['chim', 'thú', 'cá và ếch', 'bò sát'], 2, 'Trứng và tinh trùng kết hợp trong môi trường nước.'],
+    ['Ưu điểm của thụ tinh trong là', ['số trứng rất nhiều', 'hiệu quả thụ tinh cao, phôi được bảo vệ tốt hơn', 'không cần giao phối', 'con giống hệt mẹ'], 1, 'Tinh trùng được đưa trực tiếp vào cơ quan sinh dục cái.'],
+    ['Phôi của động vật đẻ con nhận dinh dưỡng từ mẹ qua', ['lòng đỏ trứng', 'nhau thai', 'vỏ trứng', 'túi ấp'], 1, 'Nhau thai trao đổi chất giữa mẹ và phôi.'],
+    ['GnRH được tiết ra từ', ['tuyến yên', 'vùng dưới đồi', 'tinh hoàn', 'buồng trứng'], 1, 'GnRH kích thích tuyến yên tiết FSH và LH.'],
+    ['FSH có vai trò chính là', ['gây rụng trứng trực tiếp', 'kích thích tạo giao tử ở tuyến sinh dục', 'duy trì niêm mạc tử cung', 'tạo đặc điểm sinh dục thứ cấp ở đực'], 1, 'FSH kích thích ống sinh tinh và nang trứng phát triển.'],
+    ['Hormone gây rụng trứng là', ['progesterone', 'LH tăng cao', 'testosterone', 'insulin'], 1, 'Đỉnh LH kích thích nang trứng chín vỡ, giải phóng trứng.'],
+    ['Testosterone được tiết chủ yếu từ', ['tuyến yên', 'tinh hoàn', 'thể vàng', 'tuyến giáp'], 1, 'Tế bào kẽ trong tinh hoàn tiết testosterone.'],
+    ['Progesterone có vai trò', ['kích thích tạo tinh trùng', 'duy trì niêm mạc tử cung cho phôi làm tổ', 'gây bong niêm mạc tử cung', 'ức chế tạo trứng vĩnh viễn'], 1, 'Thể vàng tiết progesterone sau rụng trứng.'],
+    ['Khi testosterone trong máu tăng cao, cơ thể đáp ứng bằng', ['tăng tiết GnRH, FSH, LH', 'ức chế ngược vùng dưới đồi và tuyến yên', 'tăng tạo trứng', 'ngừng mọi hormone'], 1, 'Điều hoà ngược giữ nồng độ hormone ổn định.'],
+  ],
+  tf: [
+    ['Động vật thụ tinh ngoài thường đẻ rất ít trứng.', false, 'Chúng đẻ nhiều trứng vì tỉ lệ thụ tinh, sống sót thấp.'],
+    ['Estrogen và progesterone đều do buồng trứng tiết ra.', true, 'Nang trứng tiết estrogen, thể vàng tiết progesterone.'],
+    ['Chu kì sinh sản chỉ do hormone quyết định, không liên quan môi trường.', false, 'Ánh sáng, nhiệt độ, dinh dưỡng, mùa vụ đều ảnh hưởng.'],
+    ['Thụ tinh nhân tạo trong chăn nuôi giúp giữ giống tốt và giảm lây bệnh.', true, 'Tinh giống tốt được kiểm tra, không cần giao phối trực tiếp.'],
+  ],
+  terms: [
+    ['sperm', 'tinh trùng', '/spɜːm/', 'The male gamete produced in the testes.', 'Giao tử đực được tạo ra ở tinh hoàn.', 'Sperm are produced continuously in adult males.'],
+    ['egg cell', 'trứng (tế bào trứng)', '/eɡ sel/', 'The female gamete produced in the ovaries.', 'Giao tử cái được tạo ra ở buồng trứng.', 'The egg cell is released at ovulation.'],
+    ['external fertilisation', 'thụ tinh ngoài', '/ɪkˈstɜːnl ˌfɜːtəlaɪˈzeɪʃn/', 'Fertilisation occurring outside the body, usually in water.', 'Thụ tinh diễn ra ngoài cơ thể, thường trong nước.', 'Frogs show external fertilisation.'],
+    ['internal fertilisation', 'thụ tinh trong', '/ɪnˈtɜːnl ˌfɜːtəlaɪˈzeɪʃn/', 'Fertilisation occurring inside the female reproductive tract.', 'Thụ tinh diễn ra trong cơ quan sinh dục cái.', 'Birds and mammals have internal fertilisation.'],
+    ['embryo', 'phôi', '/ˈembriəʊ/', 'The early stage of development after fertilisation, before organs are fully formed.', 'Giai đoạn phát triển sớm sau thụ tinh, trước khi cơ quan hình thành đầy đủ.', 'The embryo develops inside the egg or uterus.'],
+    ['placenta', 'nhau thai', '/pləˈsentə/', 'The organ through which the embryo receives nutrients and oxygen from the mother.', 'Cơ quan qua đó phôi nhận dinh dưỡng và oxygen từ mẹ.', 'The placenta connects mother and embryo.'],
+    ['ovulation', 'rụng trứng', '/ˌɒvjəˈleɪʃn/', 'The release of a mature egg cell from the ovary.', 'Sự giải phóng trứng chín khỏi buồng trứng.', 'Ovulation is triggered by a surge of LH.'],
+    ['testosterone', 'testosterone', '/teˈstɒstəroʊn/', 'The main male sex hormone, stimulating sperm production and secondary sexual traits.', 'Hormone sinh dục đực chính, kích thích tạo tinh trùng và đặc điểm sinh dục thứ cấp.', 'Testosterone rises during puberty in males.'],
+    ['oestrogen', 'estrogen', '/ˈiːstrədʒən/', 'A female sex hormone that develops the uterine lining and secondary sexual traits.', 'Hormone sinh dục cái, phát triển niêm mạc tử cung và đặc điểm sinh dục thứ cấp.', 'Oestrogen thickens the lining of the uterus.'],
+    ['progesterone', 'progesterone', '/prəˈdʒestərəʊn/', 'A hormone from the corpus luteum that maintains the uterine lining for implantation.', 'Hormone từ thể vàng, duy trì niêm mạc tử cung cho phôi làm tổ.', 'Progesterone prepares the uterus for pregnancy.'],
+    ['menstrual cycle', 'chu kì kinh nguyệt', '/ˈmenstruəl ˈsaɪkl/', 'The monthly cycle of ovary and uterus changes controlled by reproductive hormones.', 'Chu kì hằng tháng của buồng trứng và tử cung, điều hoà bởi hormone sinh sản.', 'The menstrual cycle is controlled by FSH, LH, oestrogen and progesterone.'],
+    ['parthenogenesis', 'trinh sinh', '/ˌpɑːθənəʊˈdʒenəsɪs/', 'Development of an unfertilised egg into a new individual.', 'Sự phát triển của trứng không thụ tinh thành cá thể mới.', 'Male bees develop by parthenogenesis.'],
+  ],
+  summaryEn: [
+    'Animals reproduce asexually by fission, budding, fragmentation and parthenogenesis, and sexually through sperm, eggs and fertilisation.',
+    'External fertilisation occurs in water with many eggs and low survival; internal fertilisation is more efficient in land animals.',
+    'Egg-laying embryos feed on yolk; live-bearing embryos receive nutrients from the mother through the placenta.',
+    'GnRH stimulates the pituitary to release FSH and LH; the gonads release testosterone or oestrogen and progesterone to control gamete production and cycles.',
+    'Negative feedback along the hypothalamus–pituitary–gonad axis keeps reproductive hormone levels balanced.',
+  ],
+};
