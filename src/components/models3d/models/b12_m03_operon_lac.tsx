@@ -98,7 +98,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           </group>
         ))}
       </Part>
-      <Tag show={stage >= 2} p={[3.45, 2.95, 0.3]} tone="amber">Lactose trong môi trường</Tag>
+      <Tag show={stage >= 2} p={[3.3, 2.55, 0.3]} tone="amber">Lactose trong môi trường</Tag>
       <Tag show={stage === 1} p={[0.35, 1.05, 0.4]} tone="rose">Operon ĐÓNG – không phiên mã</Tag>
       <Tag show={stage >= 2} p={[2.05, 2.35, 0.3]} tone="emerald">Operon MỞ – phiên mã lacZ/Y/A</Tag>
 
@@ -129,7 +129,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="structural" p={[2.95, -2.8, 0.2]} anchor={[2.4, -0.8, 0.2]} />
       <Label id="repressor" p={[repX + 1.3, repY + 1.45, 0.4]} anchor={[repX + 0.25, repY + 0.55, 0.4]} />
       <Label id="polymerase" p={[polX - 1.35, 1.6, 0.5]} anchor={[polX - 0.3, 0.25, 0.5]} />
-      <Label id="lactose" p={[3.45, 3.55, 0.3]} anchor={[3.45, 2.55, 0.3]} onlySelected />
+      <Label id="lactose" p={[3.3, 3.05, 0.3]} anchor={[3.45, 2.55, 0.3]} onlySelected />
       <Label id="mrna_enzyme" p={[-0.55, 1.85, 0.6]} anchor={[0.35, 0.85, 0.6]} />
     </group>
   );

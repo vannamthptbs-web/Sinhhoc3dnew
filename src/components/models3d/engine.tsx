@@ -86,6 +86,13 @@ interface Ctx {
   t: number;
   onPick: (id: string) => void;
   setHovered: (id: string | null) => void;
+  /** Đợt 2 chống giật + nhãn (chỉ Sinh 11/12, id b11_/b12_): preload mọi
+   *  giai đoạn, tái dùng vật liệu, nhãn rộng/tự đẩy/ẩn theo giai đoạn.
+   *  Sinh 10 không bật cờ này nên giữ nguyên hành vi cũ. */
+  perf?: boolean;
+  /** Bản giai đoạn dựng sẵn đang ẩn (preload): không nhãn, không bấm,
+   *  không chạy hiệu ứng vòng lặp — chỉ giữ hình học/vật liệu sẵn sàng */
+  preload?: boolean;
 }
 
 const SceneCtx = createContext<Ctx>({
@@ -161,6 +168,19 @@ function clampCalculatePosition(el: THREE.Object3D, camera: THREE.Camera, size: 
   const y = (-_v.y * 0.5 + 0.5) * size.height;
   const mx = Math.min(104, size.width / 2);
   const my = 52;
+  return [
+    Math.max(mx, Math.min(size.width - mx, x)),
+    Math.max(my, Math.min(size.height - my, y)),
+  ];
+}
+/** Kẹp nhãn Sinh 11/12 (đợt 2 C4): lề rộng hơn theo nhãn tối thiểu 140px
+ *  và chiều cao 2 dòng, nhãn không bị cắt ở mép trên/dưới khung */
+function clampCalculatePositionPerf(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }): number[] {
+  el.getWorldPosition(_v).project(camera);
+  const x = (_v.x * 0.5 + 0.5) * size.width;
+  const y = (-_v.y * 0.5 + 0.5) * size.height;
+  const mx = Math.min(118, size.width / 2);
+  const my = Math.min(66, size.height / 2);
   return [
     Math.max(mx, Math.min(size.width - mx, x)),
     Math.max(my, Math.min(size.height - my, y)),
@@ -439,6 +459,49 @@ export function organic(geo: THREE.BufferGeometry, amp = 0.014, freq = 2.6): THR
 /* ------------------------------------------------------------------ */
 type V3 = [number, number, number];
 
+/* Cache vật liệu dùng chung (đợt 2, Sinh 11/12): cùng thông số thì dùng
+ * chung một MeshPhysicalMaterial cho mọi mesh/mọi giai đoạn dựng sẵn */
+const _matCache = new Map<string, THREE.MeshPhysicalMaterial>();
+function cachedMaterial(p: {
+  c: string; o: number; r: number; m: number; intensity: number;
+  isTranslucent: boolean; opacity: number; envMapIntensity: number;
+  side: THREE.Side; wire: boolean;
+}): THREE.MeshPhysicalMaterial {
+  const key = [p.c, p.o, p.r, p.m, p.intensity, p.opacity, p.envMapIntensity, p.side, p.wire].join('|');
+  let mat = _matCache.get(key);
+  if (!mat) {
+    mat = new THREE.MeshPhysicalMaterial({
+      color: p.c,
+      map: albedoTexture(),
+      roughness: p.r,
+      metalness: p.m,
+      clearcoat: p.isTranslucent ? 0.22 : 0.06,
+      clearcoatRoughness: 0.62,
+      sheen: 0.35,
+      sheenRoughness: 0.85,
+      sheenColor: new THREE.Color(p.c),
+      iridescence: 0,
+      ior: 1.38,
+      thickness: 0,
+      attenuationColor: new THREE.Color(p.c),
+      attenuationDistance: 100,
+      bumpMap: grainTexture(),
+      bumpScale: p.isTranslucent ? 0.35 : 1.2,
+      roughnessMap: roughTexture(),
+      envMapIntensity: p.envMapIntensity,
+      transparent: p.isTranslucent,
+      opacity: p.opacity,
+      depthWrite: p.o >= 0.92,
+      emissive: new THREE.Color(p.c),
+      emissiveIntensity: p.intensity,
+      side: p.side,
+      wireframe: p.wire,
+    });
+    _matCache.set(key, mat);
+  }
+  return mat;
+}
+
 /** Vật liệu PBR sinh học cao cấp: có độ bóng màng (clearcoat), tán xạ nhẹ (sheen) & tự phát sáng khi chọn */
 export const M: React.FC<{
   c: string;
@@ -450,7 +513,7 @@ export const M: React.FC<{
   wire?: boolean;
 }> = ({ c: cRaw, o = 1, r = 0.68, m = 0.0, e = 0, side, wire }) => {
   const c = mutedColor(cRaw);
-  const { selected, hovered } = useContext(SceneCtx);
+  const { selected, hovered, perf } = useContext(SceneCtx);
   const pid = useContext(PartIdCtx);
   const isSelected = Boolean(pid && selected === pid);
   const isHovered = Boolean(pid && hovered === pid);
@@ -460,6 +523,19 @@ export const M: React.FC<{
   const baseEmissive = e > 0 ? e : 0.05;
   const intensity = isSelected ? 0.55 : isHovered ? 0.3 : baseEmissive;
   const isTranslucent = o < 1;
+
+  // Đợt 2 (Sinh 11/12): tái dùng vật liệu từ cache dùng chung — chuyển giai
+  // đoạn không tạo vật liệu mới, không biên dịch lại chương trình đổ bóng.
+  // Trạng thái chọn/hover nằm trong khóa cache nên highlight vẫn đúng bộ phận.
+  if (perf) {
+    const mat = cachedMaterial({
+      c, o, r: active ? Math.max(0.22, r * 0.72) : r, m, intensity, isTranslucent,
+      opacity: isSelected && isTranslucent ? Math.min(0.92, o + 0.18) : isTranslucent ? o * 0.72 : o,
+      envMapIntensity: active ? 1.0 : 0.75,
+      side: side ?? THREE.FrontSide, wire: !!wire,
+    });
+    return <primitive object={mat} attach="material" dispose={null} />;
+  }
 
   return (
     <meshPhysicalMaterial
@@ -498,7 +574,7 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
   children,
   ...rest
 }) => {
-  const { onPick, setHovered, partsById, t } = useContext(SceneCtx);
+  const { onPick, setHovered, partsById, t, preload } = useContext(SceneCtx);
   const info = partsById[id];
   if (!visibleAtT(info?.stages, t)) return null;
 
@@ -506,17 +582,17 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
     <PartIdCtx.Provider value={id}>
       <group
         {...rest}
-        onClick={(e: ThreeEvent<MouseEvent>) => {
+        onClick={preload ? undefined : (e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
           if (e.delta > 6) return; // vừa kéo xoay xong, không tính là bấm chọn
           onPick(id);
         }}
-        onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+        onPointerOver={preload ? undefined : (e: ThreeEvent<PointerEvent>) => {
           e.stopPropagation();
           setHovered(id);
           document.body.style.cursor = 'pointer';
         }}
-        onPointerOut={() => {
+        onPointerOut={preload ? undefined : () => {
           setHovered(null);
           document.body.style.cursor = 'auto';
         }}
@@ -529,12 +605,16 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
 
 /** Nhãn 3D song ngữ hiện đại có ghim định vị (3D Anchor Pin) & chống đè nhãn */
 export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3; onlySelected?: boolean }> = ({ id, p, anchor, onlySelected }) => {
-  const { labelMode, quizActive, partsById, selected, hovered, t, onPick, setHovered } = useContext(SceneCtx);
+  const { labelMode, quizActive, partsById, selected, hovered, t, stage, perf, preload, onPick, setHovered } = useContext(SceneCtx);
   const info = partsById[id];
   const isSel = selected === id;
   const isHov = hovered === id;
 
-  const hiddenByStage = !info || !visibleAtT(info.stages, t);
+  // C3: Sinh 11/12 nhãn ẩn theo đúng giai đoạn hiện tại (mốc gần nhất),
+  // không treo sang giai đoạn bộ phận đã ẩn trong lúc chuyển
+  const hiddenByStage = !info || (perf
+    ? (!!info.stages && !info.stages.includes(stage))
+    : !visibleAtT(info.stages, t));
   const hiddenByMode =
     labelMode === 'none' ||
     quizActive ||
@@ -554,6 +634,10 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
     const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().normalize());
     return { pos: from.add(to).multiplyScalar(0.5), quat, len, end: to };
   }, [anchor?.[0], anchor?.[1], anchor?.[2], p[0], p[1], p[2]]);
+
+  // Bản giai đoạn dựng sẵn đang ẩn: không dựng nhãn/đường dẫn (đợt 2 B).
+  // Đặt sau hooks để số hooks không đổi khi bản này thành giai đoạn hiện.
+  if (preload) return null;
 
   return (
     <group position={p}>
@@ -581,16 +665,17 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
         portal={portal}
         position={[0, 0.08, 0]}
         center
-        calculatePosition={clampCalculatePosition}
+        calculatePosition={perf ? clampCalculatePositionPerf : clampCalculatePosition}
         zIndexRange={isSel ? [90, 60] : isHov ? [55, 35] : [25, 0]}
         style={{ pointerEvents: hidden ? 'none' : 'auto' }}
       >
         {!hidden && info && (
-          <div className="flex flex-col items-center select-none">
+          <div className="flex flex-col items-center select-none" {...(perf ? { 'data-bio-label': id, 'data-bio-selected': isSel ? '1' : undefined } : {})}>
             <button
               onClick={() => onPick(id)}
               onMouseEnter={() => setHovered(id)}
               onMouseLeave={() => setHovered(null)}
+              style={perf ? { minWidth: 140, maxWidth: 200 } : undefined}
               className={`group relative max-w-[min(44vw,190px)] whitespace-normal break-words rounded px-1.5 py-0.5 sm:px-2 text-left transition-all duration-150 ${
                 isSel
                   ? 'bg-teal-950 text-white ring-2 ring-amber-400 shadow-lg scale-110'
@@ -609,13 +694,13 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                 />
                 <div>
                   {labelMode !== 'en' && (
-                    <span className={`block text-[9px] sm:text-[10px] font-bold leading-tight tracking-tight ${isSel ? 'text-white' : 'text-slate-900'}`}>
+                    <span className={`block text-[9px] sm:text-[10px] font-bold leading-tight tracking-tight ${perf ? 'line-clamp-2' : ''} ${isSel ? 'text-white' : 'text-slate-900'}`}>
                       {info.nameVi}
                     </span>
                   )}
                   {labelMode !== 'vi' && (
                     <span
-                      className={`block leading-tight ${
+                      className={`block leading-tight ${perf ? 'line-clamp-2' : ''} ${
                         labelMode === 'en'
                           ? `text-[10px] font-bold ${isSel ? 'text-teal-200' : 'text-teal-800'}`
                           : `text-[8.5px] font-semibold ${isSel ? 'text-teal-200/90' : 'text-teal-800/85'}`
@@ -792,12 +877,13 @@ export const Damp: React.FC<{
   exact?: boolean;
   children: React.ReactNode;
 }> = ({ to = [0, 0, 0], s = 1, rot = [0, 0, 0], speed = 3, exact, children }) => {
+  const { preload } = useContext(SceneCtx);
   const ref = useRef<THREE.Group>(null);
   const tp = useMemo(() => new THREE.Vector3(...to), [to[0], to[1], to[2]]);
   const te = useMemo(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), [rot[0], rot[1], rot[2]]);
   useFrame((_, dt) => {
     const g = ref.current;
-    if (!g || exact) return;
+    if (!g || exact || preload) return;
     const k = 1 - Math.exp(-dt * speed);
     g.position.lerp(tp, k);
     const cs = g.scale.x + (Math.max(0.0001, s) - g.scale.x) * k;
@@ -846,9 +932,11 @@ export const Flow: React.FC<{
   speed?: number;
   offset?: number;
 }> = ({ path, n = 6, r = 0.08, c, speed = 0.25, offset = 0 }) => {
+  const { preload } = useContext(SceneCtx);
   const curve = useMemo(() => new THREE.CatmullRomCurve3(path.map(q => new THREE.Vector3(...q))), [JSON.stringify(path)]);
   const refs = useRef<(THREE.Group | null)[]>([]);
   useFrame(({ clock }) => {
+    if (preload) return;
     const t = clock.getElapsedTime() * speed + offset;
     refs.current.forEach((g, i) => {
       if (!g) return;
@@ -881,9 +969,10 @@ export const Bob: React.FC<{ amp?: number; speed?: number; phase?: number; child
   phase = 0,
   children,
 }) => {
+  const { preload } = useContext(SceneCtx);
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
-    if (ref.current) ref.current.position.y = Math.sin(clock.getElapsedTime() * speed + phase) * amp;
+    if (ref.current && !preload) ref.current.position.y = Math.sin(clock.getElapsedTime() * speed + phase) * amp;
   });
   return <group ref={ref}>{children}</group>;
 };
@@ -919,7 +1008,7 @@ export const Tag: React.FC<{
   tone?: 'amber' | 'sky' | 'rose' | 'emerald' | 'slate';
   show?: boolean;
 }> = ({ p, children, tone = 'slate', show = true }) => {
-  const { labelMode } = useContext(SceneCtx);
+  const { labelMode, perf, preload } = useContext(SceneCtx);
   const tones: Record<string, string> = {
     amber: 'bg-amber-400/95 text-slate-950 border-amber-200',
     sky: 'bg-sky-500/95 text-white border-sky-300/40',
@@ -928,10 +1017,12 @@ export const Tag: React.FC<{
     slate: 'bg-slate-900/90 text-slate-100 border-white/20',
   };
   const portal = usePortal();
+  if (preload) return null; // bản giai đoạn dựng sẵn đang ẩn (đợt 2 B)
   return (
-    <Html portal={portal} position={p} center calculatePosition={clampCalculatePosition} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
+    <Html portal={portal} position={p} center calculatePosition={perf ? clampCalculatePositionPerf : clampCalculatePosition} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
       {show && labelMode !== 'none' && (
         <div
+          {...(perf ? { 'data-bio-tag': '1' } : {})}
           className={`max-w-[82vw] whitespace-normal text-center sm:max-w-none sm:whitespace-nowrap rounded-lg border px-2 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}
         >
           {children}
@@ -1048,6 +1139,80 @@ const Shadowify: React.FC<{ groupRef: React.RefObject<THREE.Group | null>; stage
   return null;
 };
 
+/** Một bản giai đoạn dựng sẵn (đợt 2 B, Sinh 11/12): mọi giai đoạn mount
+ *  một lần khi mở bài (hình học + vật liệu tạo sẵn), chuyển giai đoạn chỉ
+ *  bật/tắt `visible` — không tạo mesh/texture/đèn mới lúc chuyển.
+ *  Bản đang ẩn: tắt raycast để không chặn bấm vào cảnh hiện, không nhãn,
+ *  không hiệu ứng vòng lặp (ctx.preload). React.memo: bản ẩn không render
+ *  lại trong lúc timeline chạy. */
+const StageCopy = React.memo(function StageCopy({ def, index, active, stage, tScene, ctx, idleCtx }: {
+  def: ModelDef;
+  index: number;
+  active: boolean;
+  stage: number;
+  tScene: number;
+  ctx: Ctx;
+  idleCtx: Ctx;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    g.userData.__stageCopy = true;
+    g.traverse(o => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      if (active) {
+        const orig = mesh.userData.__origRaycast as THREE.Mesh['raycast'] | undefined;
+        if (orig) mesh.raycast = orig;
+      } else {
+        if (!mesh.userData.__origRaycast) mesh.userData.__origRaycast = mesh.raycast;
+        mesh.raycast = () => null;
+      }
+    });
+  }, [active]);
+  return (
+    <group ref={ref} visible={active}>
+      <SceneCtx.Provider value={active ? ctx : idleCtx}>
+        <def.Scene stage={active ? stage : index} t={active ? tScene : index} />
+      </SceneCtx.Provider>
+    </group>
+  );
+});
+
+/** Biên dịch sẵn chương trình đổ bóng của mọi giai đoạn dựng sẵn ngay khi
+ *  mở bài (compileAsync chạy nền, không chặn khung hình), để lần chuyển
+ *  giai đoạn đầu không khựng vì compile shader/vật liệu mới */
+const PreloadWarm: React.FC<{ defId: string }> = ({ defId }) => {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      // compile chỉ duyệt vật đang hiện: bật tạm mọi bản giai đoạn,
+      // gọi compileAsync xong tắt lại ngay (không nhấp nháy)
+      const copies: THREE.Object3D[] = [];
+      scene.traverse(o => { if (o.userData.__stageCopy) copies.push(o); });
+      const prev = copies.map(o => o.visible);
+      copies.forEach(o => { o.visible = true; });
+      try {
+        const p = (gl as any).compileAsync?.(scene, camera) as Promise<unknown> | undefined;
+        if (p) p.catch(() => {});
+        else gl.compile(scene, camera);
+      } catch { /* compile là tối ưu, lỗi thì bỏ qua */ }
+      copies.forEach((o, i) => { o.visible = prev[i]; });
+    };
+    const ric = (window as any).requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
+    const handle = ric ? ric(run, { timeout: 1500 }) : window.setTimeout(run, 350);
+    return () => {
+      cancelled = true;
+      if (ric) (window as any).cancelIdleCallback?.(handle);
+      else clearTimeout(handle);
+    };
+  }, [gl, scene, camera, defId]);
+  return null;
+};
+
 export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -1134,6 +1299,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
   const stages = def.stages || [];
   const isTl = !!def.timeline && stages.length > 1;
+  // Đợt 2 chống giật + nhãn: chỉ Sinh 11/12 (Sinh 10 giữ nguyên)
+  const perf = /^b1[12]_/.test(def.id) && isTl;
   const maxT = Math.max(0, stages.length - 1);
   const stage = isTl ? Math.min(maxT, Math.max(0, Math.round(t))) : stageState;
   /* Đoạn chuyển cảnh sạch: Scene/nhãn/danh sách bộ phận chỉ thấy t đã chốt
@@ -1167,6 +1334,59 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
 
+  /* Đợt 2 C2/C4 (Sinh 11/12): tự đẩy nhãn/thẻ chú thích ra khi chồng lấn
+     và kẹp trong khung canvas. Chạy trên DOM nhãn thật (≤ ~14 nhãn) mỗi
+     160ms; reset transform rồi đo/đẩy đồng bộ trong cùng khung hình nên
+     không nhấp nháy. Đường dẫn 3D vẫn chỉ đúng vật, chỉ hộp chữ dịch đi. */
+  useEffect(() => {
+    if (!perf) return;
+    const resolve = () => {
+      const host = hostRef.current;
+      if (!host) return;
+      const els = Array.from(host.querySelectorAll<HTMLElement>('[data-bio-label],[data-bio-tag]'))
+        .filter(el => el.offsetWidth > 0 && el.offsetHeight > 0);
+      if (!els.length) return;
+      els.forEach(el => { el.style.transform = ''; });
+      const hostRect = host.getBoundingClientRect();
+      if (hostRect.bottom < 0 || hostRect.top > window.innerHeight) return; // ngoài màn hình thì thôi
+      const items = els.map(el => {
+        const r = el.getBoundingClientRect();
+        return { el, x: r.left - hostRect.left, y: r.top - hostRect.top, w: r.width, h: r.height, dx: 0, dy: 0 };
+      });
+      const pad = 5;
+      for (let iter = 0; iter < 4; iter++) {
+        let moved = false;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i], b = items[j];
+            const ox = Math.min(a.x + a.dx + a.w, b.x + b.dx + b.w) - Math.max(a.x + a.dx, b.x + b.dx) + pad;
+            const oy = Math.min(a.y + a.dy + a.h, b.y + b.dy + b.h) - Math.max(a.y + a.dy, b.y + b.dy) + pad;
+            if (ox <= 0 || oy <= 0) continue;
+            moved = true;
+            if (ox < oy) {
+              const dir = (a.x + a.dx + a.w / 2) <= (b.x + b.dx + b.w / 2) ? 1 : -1;
+              a.dx -= (dir * ox) / 2; b.dx += (dir * ox) / 2;
+            } else {
+              const dir = (a.y + a.dy + a.h / 2) <= (b.y + b.dy + b.h / 2) ? 1 : -1;
+              a.dy -= (dir * oy) / 2; b.dy += (dir * oy) / 2;
+            }
+          }
+        }
+        if (!moved) break;
+      }
+      items.forEach(it => {
+        // Kẹp hộp chữ trong khung (C4), chừa lề 4px
+        it.dx = Math.max(4 - it.x, Math.min(hostRect.width - 4 - it.w - it.x, it.dx));
+        it.dy = Math.max(4 - it.y, Math.min(hostRect.height - 4 - it.h - it.y, it.dy));
+        const sel = it.el.dataset.bioSelected ? ' scale(1.1)' : '';
+        it.el.style.transform = `translate(${it.dx.toFixed(1)}px, ${it.dy.toFixed(1)}px)${sel}`;
+      });
+    };
+    const iv = setInterval(resolve, 300);
+    const t0 = setTimeout(resolve, 60);
+    return () => { clearInterval(iv); clearTimeout(t0); };
+  }, [perf, def.id]);
+
   /* Vòng rAF timeline: chạy chuyển đoạn, dừng ở mốc, animate tới target */
   useEffect(() => {
     if (!isTl) return;
@@ -1177,11 +1397,13 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      /* Đoạn chuyển cảnh sạch chạy nhanh hơn (~1,4s): chỉ mờ dần/hiện dần,
-         không cần 4s như đoạn quá trình thật nội suy liên tục */
+      /* Đoạn chuyển cảnh sạch chạy nhanh hơn: chỉ mờ dần/hiện dần, không
+         cần 4s như đoạn quá trình thật nội suy liên tục. Sinh 11/12 (đợt 2)
+         rút còn ~0,9s như nhịp chuyển của b12 bài 1–8, hết mờ kéo dài. */
       const segRate = (cur: number, dir: number) => {
         const seg = dir >= 0 ? Math.floor(cur) : Math.ceil(cur) - 1;
-        const boost = def.sceneCuts?.includes(seg) ? transSec / 1.4 : 1;
+        const cutSec = /^b1[12]_/.test(def.id) ? 0.9 : 1.4;
+        const boost = def.sceneCuts?.includes(seg) ? transSec / cutSec : 1;
         return (speedRef.current / transSec) * boost; // mốc/giây
       };
       if (targetRef.current !== null) {
@@ -1322,7 +1544,27 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     t: tScene,
     onPick,
     setHovered,
+    perf,
   };
+  /* Ctx tĩnh cho bản giai đoạn dựng sẵn đang ẩn: không đổi theo timeline
+     nên React.memo giữ nguyên bản ẩn, không render lại lúc chuyển */
+  const idleCtxs = useMemo<Ctx[]>(
+    () => stages.map((_, i) => ({
+      selected: null,
+      hovered: null,
+      labelMode: 'none' as LabelMode,
+      quizActive: false,
+      partsById,
+      stage: i,
+      t: i,
+      onPick: () => {},
+      setHovered: () => {},
+      perf: true,
+      preload: true,
+    })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [def.id, partsById],
+  );
   const quizTarget = quiz?.active ? partsById[quiz.queue[quiz.idx]] : null;
 
   const canvasBgClass =
@@ -1523,9 +1765,27 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                     <ContactShadows position={[0, -3.05, 0]} scale={15} far={4.6} blur={2.6} opacity={visualTheme === 'daylight' ? 0.34 : 0.62} resolution={512} color="#0a1620" />
                     <Suspense fallback={null}>
                       <group ref={sceneGroupRef}>
-                        <def.Scene stage={stage} t={tScene} />
+                        {perf ? (
+                          /* Đợt 2 B: dựng sẵn mọi giai đoạn khi mở bài, chuyển
+                             chỉ bật/tắt hiện bản tương ứng (StageCopy) */
+                          stages.map((_, i) => (
+                            <StageCopy
+                              key={i}
+                              def={def}
+                              index={i}
+                              active={i === stage}
+                              stage={i === stage ? stage : i}
+                              tScene={i === stage ? tScene : i}
+                              ctx={i === stage ? ctx : idleCtxs[i]}
+                              idleCtx={idleCtxs[i]}
+                            />
+                          ))
+                        ) : (
+                          <def.Scene stage={stage} t={tScene} />
+                        )}
                       </group>
                     </Suspense>
+                    {perf && <PreloadWarm defId={def.id} />}
                     <Shadowify groupRef={sceneGroupRef} stage={isTl ? 0 : stage} />
                     <AutoFitCamera
                       groupRef={sceneGroupRef}
@@ -1781,7 +2041,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                   </div>
                   {Math.abs(t - stage) > 0.04 && (
                     <div className="text-[10.5px] font-semibold text-sky-600">
-                      {inCut ? 'Chuyển cảnh' : 'Đang chuyển'}: {stages[Math.floor(t)].titleVi} → {stages[Math.min(maxT, Math.ceil(t))].titleVi}
+                      {inCut && !perf ? 'Chuyển cảnh' : 'Đang chuyển'}: {stages[Math.floor(t)].titleVi} → {stages[Math.min(maxT, Math.ceil(t))].titleVi}
                     </div>
                   )}
                 </div>

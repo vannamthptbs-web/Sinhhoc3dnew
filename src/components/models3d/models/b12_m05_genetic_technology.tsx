@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Bob, kf, kfV3, clamp01 } from '../engine';
+import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, kf, kfV3, clamp01 } from '../engine';
 import { OrgBall, V3 } from './b11_shared';
 
 /**
@@ -35,6 +35,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     return [Math.cos(a) * rr, Math.sin(a) * rr - rr, 0];
   });
   function lerpR(tt: number) { return kf(tt, [0.95, R, R, R]); } // GĐ2 cung gene cùng bán kính plasmid
+  const enzPos = kfV3(t, [[-1.55, -0.55, 0.45], [-1.9, 1.35, 0.45], [-1.9, 3.4, 0.45], [-1.9, 3.4, 0.45]]);
   const cellScale = Math.max(0.001, kf(t, [0.001, 0.001, 1, 1]));
   const insulinN = kf(t, [0, 0, 0, 6]);
   return (
@@ -64,15 +65,25 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       </Part>
       <Tag show={stage <= 1} p={[center[0] + 1.15, center[1] - 1.55, 0.3]} tone="amber">Gene kháng kháng sinh</Tag>
 
-      {/* Gene đích */}
+      {/* Gene đích: GĐ1 đoạn cong rời bên trái; từ GĐ2 là một cung đỏ LIỀN
+          trong vòng plasmid đúng chỗ cắt (cùng tâm, cùng bán kính R, hai đầu
+          chạm đúng hai đầu plasmid), 2 chấm ligase vàng ở 2 mối nối */}
       <Part id="gene_dich" position={genePos}>
-        <Tube pts={geneArc} r={0.11} c="#16a34a" seg={60} />
-        {geneArc.filter((_, i) => i % 2 === 0).map((p, i) => <Ball key={i} p={[p[0], p[1], 0.1]} r={0.105} c={i % 2 ? '#4ade80' : '#fbbf24'} />)}
+        <Tube pts={geneArc} r={0.13} c="#dc2626" seg={60} />
+        {geneArc.filter((_, i) => i % 3 === 0).map((p, i) => <Ball key={i} p={[p[0], p[1], 0.09]} r={0.09} c={i % 2 ? '#fca5a5' : '#fbbf24'} />)}
       </Part>
+      {stage >= 1 && [-1, 1].map(side => (
+        <Ball
+          key={side}
+          p={[center[0] + side * Math.cos(Math.PI / 2 - 0.95) * R, center[1] + Math.sin(Math.PI / 2 - 0.95) * R, 0.16]}
+          r={0.17}
+          c="#f59e0b"
+        />
+      ))}
       <Tag show={stage === 0} p={[-2.9, 1.95, 0.3]} tone="emerald">Gene insulin của người</Tag>
 
       {/* Enzyme cắt giới hạn dạng kéo */}
-      <Part id="enzyme_cat" position={kfV3(t, [[-1.55, -0.55, 0.45], [0.15, 2.15, 0.45], [0.15, 3.4, 0.45], [0.15, 3.4, 0.45]])} scale={Math.max(0.001, kf(t, [1, 1, 0.001, 0.001]))}>
+      <Part id="enzyme_cat" position={enzPos} scale={Math.max(0.001, kf(t, [1, 1, 0.001, 0.001]))}>
         <OrgBall r={0.3} c="#dc2626" s={[0.9, 1.1, 0.9]} amp={0.04} />
         <Tube pts={[[0, 0.25, 0.1], [-0.38, 0.72, 0.12]]} r={0.055} c="#fca5a5" seg={16} />
         <Tube pts={[[0, 0.25, 0.1], [0.38, 0.72, 0.12]]} r={0.055} c="#fca5a5" seg={16} />
@@ -110,16 +121,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {stage === 3 && <Flow path={[[3.3, 0.75, 0.5], [3.65, 1.25, 0.55], [3.9, 1.65, 0.55]]} n={3} c="#f472b6" r={0.055} speed={0.45} />}
       <Tag show={stage === 3} p={[3.75, 2.45, 0.4]} tone="rose">Insulin tinh khiết</Tag>
       <Tag show={stage === 2} p={[1.7, -2.35, 0.3]} tone="emerald">Chọn lọc trên môi trường kháng sinh</Tag>
-      <Bob amp={0.05} speed={1.15}>
-        <Ball p={[-3.7, -1.6, 0.2]} r={0.15} c="#38bdf8" />
-        <Ball p={[-3.15, -1.95, 0.3]} r={0.12} c="#4ade80" />
-        <Ball p={[-3.95, -2.15, 0.1]} r={0.11} c="#fbbf24" />
-      </Bob>
       {stage === 0 && <Arrow a={[-2.15, 0.35, 0.3]} b={[-0.35, 0.45, 0.3]} c="#16a34a" r={0.035} />}
 
       <Label id="plasmid" p={[-0.55, -1.55, 0.2]} anchor={[0.35, -0.55, 0.2]} />
       {stage <= 1 && <Label id="gene_dich" p={[genePos[0] - 1.05, genePos[1] + 1.6, 0.25]} anchor={[genePos[0] - 0.35, genePos[1] + 0.2, 0.25]} />}
-      <Label id="enzyme_cat" p={[-1.55, -1.75, 0.45]} anchor={[-1.55, -0.85, 0.45]} />
+      <Label id="enzyme_cat" p={[enzPos[0] - 0.75, enzPos[1] - 1.15, 0.45]} anchor={[enzPos[0], enzPos[1] - 0.3, 0.45]} />
       <Label id="ligase" p={[3.35, 2.6, 0.5]} anchor={[2.2, 1.35, 0.5]} onlySelected />
       <Label id="te_bao_nhan" p={[0.15, 2.85, 0]} anchor={[0.5, 1.75, 0.2]} />
       <Label id="insulin" p={[4.05, 0.55, 0.55]} anchor={[3.95, 1.35, 0.55]} />

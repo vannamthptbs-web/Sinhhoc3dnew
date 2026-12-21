@@ -145,7 +145,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage === 1} p={[-2.55, -2.25, 0.5]} tone="emerald">Bậc 1 · sản xuất</Tag>
       <Tag show={stage === 1} p={[-0.55, -2.25, 0.5]} tone="emerald">Bậc 2 · ăn thực vật</Tag>
       <Tag show={stage === 1} p={[1.65, -2.25, 0.5]} tone="amber">Bậc 3–4 · ăn thịt</Tag>
-      <Tag show={stage === 0} p={[-1.15, 3.35, 0.3]} tone="sky">Lưới thức ăn: một loài ăn nhiều loài, bị nhiều loài ăn</Tag>
+      <Tag show={stage === 0} p={[-1.15, 2.9, 0.3]} tone="sky">Lưới thức ăn: một loài ăn nhiều loài, bị nhiều loài ăn</Tag>
 
       {/* Sinh vật phân giải + vòng vật chất */}
       <Part id="decomposer">
@@ -176,10 +176,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage >= 2} p={[3.55, 0.55, 0.4]} tone="rose">1000 → 100 → 10 → 1 (≈10%/bậc)</Tag>
       <Tag show={stage >= 2} p={[3.55, -2.55, 0.4]} tone="slate">Tháp năng lượng</Tag>
 
-      <Label id="sun" p={[-3.9, 3.55, 0]} anchor={[-3.9, 3.0, 0]} onlySelected />
+      <Label id="sun" p={[-3.9, 3.1, 0]} anchor={[-3.9, 3.0, 0]} onlySelected />
       <Label id="producer" p={[-3.5, 0.65, 0.4]} anchor={[-3.2, -0.8, 0.4]} />
       <Label id="herbivore" p={[-0.75, 0.35, 0.6]} anchor={[-0.75, -0.55, 0.6]} onlySelected />
-      <Label id="carnivore" p={[2.55, 3.45, 0.3]} anchor={[1.85, 2.6, 0.3]} />
+      <Label id="carnivore" p={[2.55, 3.05, 0.3]} anchor={[1.85, 2.6, 0.3]} />
       <Label id="decomposer" p={[-3.35, -0.95, 0.8]} anchor={[-3.35, -1.65, 0.8]} onlySelected />
       <Label id="pyramid" p={[3.55, 1.25, 0.4]} anchor={[3.55, 0.15, 0.4]} />
     </group>

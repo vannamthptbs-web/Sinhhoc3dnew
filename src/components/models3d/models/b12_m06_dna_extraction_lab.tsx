@@ -115,7 +115,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage === 0} p={[-0.6, 1.35, 0.3]} tone="amber">Nghiền nát mẫu chuối</Tag>
       {stage === 3 && <Arrow a={[2.85, 0.9, 0.5]} b={[2.25, 0.35, 0.5]} c="#0d9488" r={0.035} />}
 
-      <Label id="mau" p={[-2.6, 0.15, 0.3]} anchor={[-3.15, -0.85, 0.35]} />
+      <Label id="mau" p={[-2.45, 0.3, 0.3]} anchor={[-0.75, -0.62, 0.35]} />
       <Label id="tay_rua" p={[3.55, 0.75, 0.2]} anchor={[3.45, -0.35, 0.25]} />
       <Label id="loc" p={[-0.85, 2.35, 0.2]} anchor={[0.05, 1.15, 0.25]} />
       <Label id="con_lanh" p={[3.6, 1.95, 0.4]} anchor={[2.25, 0.15, 0.4]} />
