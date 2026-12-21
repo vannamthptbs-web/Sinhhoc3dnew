@@ -89,16 +89,22 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           {Array.from({ length: 8 }, (_, i) => (
             <MiniChr key={`n${i}`} p={[-3.55 + (i % 4) * 0.95, 1.05 - Math.floor(i / 4) * 1.5, 0.1]} c={chrColors[i % 6]} s={0.72} />
           ))}
-          {Array.from({ length: 8 }, (_, i) => (
-            <MiniChr key={`m${i}`} p={[0.75 + (i % 4) * 0.95, 1.05 - Math.floor(i / 4) * 1.5, 0.1]} c={chrColors[i % 6]} s={i === 6 ? 0.5 : 0.72} />
+          {Array.from({ length: 5 }, (_, i) => (
+            <MiniChr key={`m${i}`} p={[0.75 + (i % 4) * 0.95, 1.05 - Math.floor(i / 4) * 1.5, 0.1]} c={chrColors[i % 6]} s={i === 4 ? 0.5 : 0.72} />
           ))}
-          {/* NST thừa khoanh đỏ */}
-          <MiniChr p={[3.6, -0.45, 0.2]} c="#dc2626" s={0.62} />
-          <Tube pts={[[3.28, 0.22, 0.4], [3.92, 0.22, 0.4], [3.92, -1.12, 0.4], [3.28, -1.12, 0.4]]} r={0.04} c="#dc2626" closed seg={50} />
+          {/* Thừa NST 21: đủ 3 chiếc cùng nhóm, khoanh đỏ cả ba */}
+          {([1.85, 2.5, 3.15] as const).map((x, i) => (
+            <MiniChr key={x} p={[x, -0.45, 0.2]} c={['#dc2626', '#ef4444', '#b91c1c'][i]} s={0.62} />
+          ))}
+          <Tube pts={Array.from({ length: 33 }, (_, i) => {
+            const a = (i / 32) * Math.PI * 2;
+            return [2.5 + Math.cos(a) * 0.98, -0.45 + Math.sin(a) * 0.75, 0.4] as V3;
+          })} r={0.04} c="#dc2626" seg={80} />
         </Part>
         <Tag show={stage === 2} p={[-2.15, 2.35, 0.3]} tone="sky">Bình thường: 46 NST</Tag>
         <Tag show={stage === 2} p={[2.15, 2.35, 0.3]} tone="rose">Đột biến: thừa NST 21</Tag>
-        <Tag show={stage === 2} p={[1.7, -1.75, 0.4]} tone="amber">NST ngắn: mất đoạn</Tag>
+        <Tag show={stage === 2} p={[0.75, -1.75, 0.4]} tone="amber">NST ngắn: mất đoạn</Tag>
+        <Tag show={stage === 2} p={[2.5, -1.75, 0.4]} tone="rose">3 chiếc NST 21</Tag>
       </group>
 
       {/* Mốc 3: báo cáo */}

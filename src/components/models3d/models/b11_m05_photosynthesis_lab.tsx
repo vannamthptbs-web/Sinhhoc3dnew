@@ -69,15 +69,34 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="chloroplast_view">
           <group position={[1.75, 0.25, 0.2]}>
             <OrgBall r={1.55} c="#ecfdf5" s={[1, 1, 0.28]} amp={0.012} />
+            {/* lưới tế bào biểu bì xếp khít: mỗi tế bào có thành bao quanh,
+                lục lạp nằm gọn bên trong từng tế bào */}
+            {([
+              [-0.48, 0.86], [0.48, 0.86],
+              [-0.95, 0.29], [0, 0.29], [0.95, 0.29],
+              [-0.95, -0.29], [0, -0.29], [0.95, -0.29],
+              [-0.48, -0.86], [0.48, -0.86],
+            ] as [number, number][]).map(([cx, cy], ci) => (
+              <group key={ci} position={[cx, cy, 0]}>
+                {/* chất tế bào nhạt màu lấp đầy ô */}
+                <OrgBall p={[0, 0, 0.34]} r={0.5} c={ci % 2 ? '#dcfce7' : '#bbf7d0'} s={[0.92, 0.55, 0.18]} amp={0.01} />
+                {/* thành tế bào: viền bo góc khép kín quanh ô */}
+                <Tube closed seg={72} r={0.03} c="#15803d"
+                  pts={Array.from({ length: 20 }, (_, i) => {
+                    const a = (i / 20) * Math.PI * 2;
+                    const px = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 0.55) * 0.46;
+                    const py = Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), 0.55) * 0.275;
+                    return [px, py, 0.46] as V3;
+                  })} />
+                {/* lục lạp bầu dục trong tế bào, trôi nhẹ theo dòng tế bào chất */}
+                {[[-0.25, 0.1], [0.02, -0.11], [0.25, 0.09], [-0.04, 0.11]].map(([dx, dy], i) => (
+                  <Bob key={i} amp={0.025} speed={1.1} phase={ci * 0.9 + i * 0.8}>
+                    <OrgBall p={[dx, dy, 0.48]} r={0.11} c={(ci + i) % 2 ? '#16a34a' : '#22c55e'} s={[1.5, 0.72, 0.5]} rot={[0, 0, ((ci + i) % 3 - 1) * 0.45]} />
+                  </Bob>
+                ))}
+              </group>
+            ))}
             <Ring R={1.55} r={0.09} c="#0f766e" />
-            {[[-0.75, 0.65], [0.15, 0.85], [0.85, 0.35], [-0.95, -0.25], [-0.05, -0.05], [0.75, -0.65], [-0.55, -0.95], [0.35, -1.05]].map(([x, y], i) => (
-              <Bob key={i} amp={0.045} speed={1.1} phase={i * 0.8}>
-                <OrgBall p={[x, y, 0.42]} r={0.27} c={i % 2 ? '#16a34a' : '#22c55e'} s={[1.5, 0.72, 0.5]} rot={[0, 0, i * 0.65]} />
-              </Bob>
-            ))}
-            {[-0.5, 0.45].map((x, i) => (
-              <Tube key={i} pts={[[x - 0.7, -1.25, 0.3], [x, -0.2, 0.32], [x + 0.65, 0.95, 0.3]]} r={0.028} c="#86efac" seg={32} />
-            ))}
           </group>
           <Tag show={stage === 0} p={[1.75, -2.05, 0]} tone="emerald">Trường kính hiển vi · vật kính 40×</Tag>
         </Part>

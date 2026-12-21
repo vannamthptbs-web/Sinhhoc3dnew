@@ -24,12 +24,28 @@ const parts: ModelDef['parts'] = [
   { id: 'effector', nameVi: 'Cơ quan đáp ứng (cơ)', nameEn: 'Effector (muscle)', ipa: '/ɪˈfektə/', color: '#e11d48', stages: [3], descVi: 'Cơ co hoặc tuyến tiết dịch thực hiện đáp ứng của phản xạ.', descEn: 'Muscle contraction or gland secretion carries out the reflex response.' },
 ];
 
-/** Xung điện chạy dọc sợi trục, lặp liên tục */
-const Pulse: React.FC<{ from: number; to: number; y?: number; z?: number }> = ({ from, to, y = 0, z = 0.55 }) => {
+/** Xung nhảy cóc eo Ranvier → eo Ranvier: dừng tái tạo điện thế tại mỗi eo,
+ *  rồi nhảy nhanh qua đoạn myelin tới eo kế tiếp (không chạy đều dọc sợi) */
+const Pulse: React.FC<{ pts: number[]; y?: number; z?: number }> = ({ pts, y = 0, z = 0.55 }) => {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
-    const u = (clock.getElapsedTime() * 0.22) % 1;
-    if (ref.current) ref.current.position.set(from + (to - from) * u, y, z);
+    const g = ref.current;
+    if (!g) return;
+    const hops = pts.length - 1;
+    const seg = (clock.getElapsedTime() * 0.75) % hops;
+    const i = Math.min(hops - 1, Math.floor(seg));
+    const f = seg - i;
+    if (f < 0.55) {
+      // dừng tại eo: điện thế được tái tạo, xung phình sáng
+      g.position.set(pts[i], y, z);
+      g.scale.setScalar(1 + 0.35 * Math.sin((f / 0.55) * Math.PI));
+    } else {
+      // nhảy qua đoạn myelin tới eo kế tiếp theo cung nhẹ
+      const u = (f - 0.55) / 0.45;
+      const e = u * u * (3 - 2 * u);
+      g.position.set(pts[i] + (pts[i + 1] - pts[i]) * e, y + Math.sin(u * Math.PI) * 0.38, z);
+      g.scale.setScalar(0.8);
+    }
   });
   return (
     <group ref={ref}>
@@ -51,7 +67,8 @@ const MyelinatedAxon: React.FC<{ x0: number; x1: number; y?: number; r?: number 
       </Part>
       <Part id="myelin">
         {Array.from({ length: segs }).map((_, i) => (
-          <OrgBall key={i} p={[x0 + len * (i + 0.5), y, 0]} r={r * 1.9} c={i % 2 ? '#38bdf8' : '#7dd3fc'} s={[len / (r * 3.4), 1, 1]} amp={0.012} />
+          // đoạn myelin chừa hở eo Ranvier ở hai đầu, không phủ kín sợi trục
+          <OrgBall key={i} p={[x0 + len * (i + 0.5), y, 0]} r={r * 1.9} c={i % 2 ? '#38bdf8' : '#7dd3fc'} s={[(len / 2 - 0.11) / (r * 1.9), 1, 1]} amp={0.012} />
         ))}
       </Part>
       <Part id="ranvier">
@@ -114,14 +131,16 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 1: điện thế hoạt động chạy */}
       <Damp exact s={w(1)}>
         <MyelinatedAxon x0={-3.3} x1={3.3} y={0.15} r={0.24} />
-        <Pulse from={-3.55} to={3.55} y={0.15} z={0.62} />
-        {/* ion ngoài/trong màng */}
-        {[-2.9, -1.75, -0.6, 0.55, 1.7, 2.85].map((x, i) => (
+        {/* xung nhảy qua đúng các eo Ranvier x = −1,98; −0,66; 0,66; 1,98 */}
+        <Pulse pts={[-3.3, -1.98, -0.66, 0.66, 1.98, 3.3]} y={0.15} z={0.62} />
+        {/* Na⁺ vào, K⁺ ra CHỈ tại eo Ranvier (kênh ion tập trung ở eo,
+            đoạn myelin cách điện không trao đổi ion) */}
+        {[-1.98, -0.66, 0.66, 1.98].map((x, i) => (
           <React.Fragment key={i}>
-            <Ball p={[x, 1.05, 0.35]} r={0.11} c="#22c55e" />
-            <Ball p={[x + 0.35, -0.72, 0.35]} r={0.11} c="#a855f7" />
-            <Arrow a={[x, 0.88, 0.4]} b={[x, 0.58, 0.45]} c="#22c55e" r={0.032} />
-            <Arrow a={[x + 0.35, -0.42, 0.45]} b={[x + 0.35, -0.68, 0.4]} c="#a855f7" r={0.032} />
+            <Ball p={[x - 0.14, 1.02, 0.35]} r={0.11} c="#22c55e" />
+            <Ball p={[x + 0.14, -0.78, 0.35]} r={0.11} c="#a855f7" />
+            <Arrow a={[x - 0.14, 0.85, 0.42]} b={[x - 0.05, 0.52, 0.45]} c="#22c55e" r={0.032} />
+            <Arrow a={[x + 0.05, -0.22, 0.45]} b={[x + 0.14, -0.58, 0.42]} c="#a855f7" r={0.032} />
           </React.Fragment>
         ))}
         <Tag show={stage === 1} p={[-3.5, 1.3, 0]} tone="emerald">Na⁺ vào · khử cực</Tag>

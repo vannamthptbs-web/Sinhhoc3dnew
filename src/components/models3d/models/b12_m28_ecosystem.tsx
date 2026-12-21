@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, kf } from '../engine';
+import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Rod, kf } from '../engine';
 import { OrgBall, Sun } from './b11_shared';
 import { Ground, Tree, Grass, Flower, Animal, Bird, Fish, Mushroom, stageScale } from './b12_eco_shared';
 
@@ -10,6 +10,25 @@ const parts: ModelDef['parts'] = [
   { id: 'kieu_hst', nameVi: 'Tự nhiên – nhân tạo', nameEn: 'Natural and artificial ecosystems', ipa: '/ˌɑːtɪˈfɪʃl ˈiːkəʊsɪstəmz/', color: '#f59e0b', stages: [2], descVi: 'Tự nhiên đa dạng, tự điều chỉnh tốt; ruộng, ao nuôi ít loài, phụ thuộc con người.', descEn: 'Natural systems are diverse; artificial ones depend on humans.' },
   { id: 'can_bang', nameVi: 'Cân bằng – tự điều chỉnh', nameEn: 'Balance and self-regulation', ipa: '/ˌself ˌreɡjuˈleɪʃn/', color: '#db2777', stages: [3], descVi: 'Quan hệ giữa loài kéo hệ về cân bằng, nhưng khả năng tự điều chỉnh có giới hạn.', descEn: 'Interactions restore balance within limits.' },
 ];
+
+/** Cụm vi khuẩn hình que (GĐ2): cùng nấm làm sinh vật phân giải, đặt sát nấm. */
+const Bacteria: React.FC = () => (
+  <group>
+    {([
+      [3.62, -1.22, 0.65, 0.5, '#7c3aed'],
+      [3.08, -1.02, 0.6, -0.35, '#0ea5e9'],
+      [3.88, -1.68, 0.62, -0.7, '#db2777'],
+      [3.3, -1.48, 0.68, 0.95, '#7c3aed'],
+    ] as [number, number, number, number, string][]).map(([x, y, z, rz, c], i) => (
+      <group key={i} position={[x, y, z]} rotation={[0, 0, rz]}>
+        <OrgBall r={0.17} c={c} s={[1.9, 0.72, 0.72]} amp={0.015} />
+        <Ball p={[-0.1, 0.02, 0.11]} r={0.045} c="#ffffff" />
+        <Ball p={[0.12, -0.02, 0.11]} r={0.045} c="#fde68a" />
+        <Tube pts={[[-0.3, 0, 0], [-0.48, 0.12, 0.02], [-0.62, -0.04, 0.02]]} r={0.022} c={c} seg={16} />
+      </group>
+    ))}
+  </group>
+);
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => stageScale(kf, t, i);
@@ -42,14 +61,18 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Animal p={[1.55, -1.5, 0.5]} c="#ea580c" belly="#ffedd5" s={0.95} tail="#c2410c" flip />
           <Mushroom p={[3.25, -1.95, 0.55]} />
           <Mushroom p={[2.55, -2.15, 0.6]} s={0.7} c="#f59e0b" />
+          <Bacteria />
           <Bird p={[0.65, 1.15, 0.45]} s={0.78} c="#db2777" />
         </Part>
         <Arrow a={[-2.15, -1.35, 0.65]} b={[-1.05, -1.5, 0.65]} c="#16a34a" r={0.04} />
         <Arrow a={[0.45, -1.45, 0.65]} b={[0.95, -1.4, 0.65]} c="#ea580c" r={0.04} />
         <Flow path={[[3.1, -1.45, 0.7], [1.6, -0.55, 0.65], [-1.2, -0.75, 0.6], [-2.95, -0.15, 0.55]]} n={4} c="#a16207" r={0.055} speed={0.35} />
-        <Tag show={stage === 1} p={[-2.65, 1.65, 0.4]} tone="emerald">Sản xuất</Tag>
+        {/* nhãn gắn đúng đối tượng: Sản xuất chỉ cây xanh, Phân giải chỉ nấm + vi khuẩn */}
+        <Rod a={[-3.15, 1.68, 0.5]} b={[-3.15, 1.42, 0.5]} r={0.025} c="#16a34a" />
+        <Rod a={[3.3, -0.38, 0.5]} b={[3.3, -0.82, 0.5]} r={0.025} c="#e11d48" />
+        <Tag show={stage === 1} p={[-3.0, 1.85, 0.4]} tone="emerald">Sản xuất: cây xanh</Tag>
         <Tag show={stage === 1} p={[0.6, -2.8, 0.4]} tone="amber">Tiêu thụ</Tag>
-        <Tag show={stage === 1} p={[3.0, -0.75, 0.4]} tone="rose">Phân giải trả chất vô cơ</Tag>
+        <Tag show={stage === 1} p={[3.15, -0.15, 0.4]} tone="rose">Phân giải: nấm, vi khuẩn</Tag>
       </group>
 
       <group scale={w(2)} position={[0, 0.1, 0]}>

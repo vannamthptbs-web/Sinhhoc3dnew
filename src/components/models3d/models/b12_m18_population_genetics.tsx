@@ -62,23 +62,33 @@ const parts: ModelDef['parts'] = [
 ];
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => Math.max(0.001, kf(t, [0, 1, 2, 3].map(j => (j === i ? 1 : 0.001))));
-  const pop: [number, number, string][] = [
-    [-3.2, 1.15, '#0284c7'], [-2.05, 1.45, '#16a34a'], [-0.9, 1.1, '#0284c7'], [0.25, 1.5, '#f59e0b'], [1.4, 1.1, '#16a34a'], [2.55, 1.45, '#0284c7'], [3.45, 1.05, '#dc2626'],
-    [-2.7, -0.25, '#16a34a'], [-1.5, -0.55, '#0284c7'], [-0.3, -0.2, '#16a34a'], [0.9, -0.55, '#0284c7'], [2.05, -0.2, '#f59e0b'], [3.1, -0.55, '#16a34a'],
-    [-2.0, -1.75, '#0284c7'], [-0.7, -1.95, '#16a34a'], [0.6, -1.7, '#0284c7'], [1.85, -1.95, '#16a34a'],
+  // GĐ1: đúng 3 màu theo kiểu gene, khớp màu cột AA/Aa/aa ở GĐ2.
+  // Hai chấm trên mỗi cá thể là cặp allele: chấm trắng = A, chấm đen = a.
+  const genoColor = { AA: '#0284c7', Aa: '#16a34a', aa: '#dc2626' } as const;
+  const pop: [number, number, keyof typeof genoColor][] = [
+    [-3.2, 1.15, 'AA'], [-2.05, 1.45, 'Aa'], [-0.9, 1.1, 'AA'], [0.25, 1.5, 'Aa'], [1.4, 1.1, 'Aa'], [2.55, 1.45, 'AA'], [3.45, 1.05, 'aa'],
+    [-2.7, -0.25, 'Aa'], [-1.5, -0.55, 'AA'], [-0.3, -0.2, 'Aa'], [0.9, -0.55, 'aa'], [2.05, -0.2, 'Aa'], [3.1, -0.55, 'Aa'],
+    [-2.0, -1.75, 'aa'], [-0.7, -1.95, 'Aa'], [0.6, -1.7, 'AA'], [1.85, -1.95, 'aa'],
   ];
   return (
     <group>
       <group scale={w(0)} position={[0, 0.25, 0]}>
         <OrgBall p={[0, 0, -0.55]} r={1} c="#e0f2fe" o={0.6} s={[4.35, 2.75, 0.4]} amp={0.008} />
         <Part id="von_gene">
-          {pop.map(([x, y, c], i) => (
-            <group key={i}><OrgBall p={[x, y, 0.15]} r={0.42} c={c} s={[0.95, 1.12, 0.8]} amp={0.025} /><Ball p={[x - 0.13, y + 0.12, 0.55]} r={0.11} c="#f8fafc" /><Ball p={[x + 0.13, y + 0.12, 0.55]} r={0.11} c={i % 3 ? '#f8fafc' : '#0f172a'} /></group>
+          {pop.map(([x, y, g], i) => (
+            <group key={i}>
+              <OrgBall p={[x, y, 0.15]} r={0.42} c={genoColor[g]} s={[0.95, 1.12, 0.8]} amp={0.025} />
+              <Ball p={[x - 0.13, y + 0.12, 0.55]} r={0.11} c={g === 'aa' ? '#0f172a' : '#f8fafc'} />
+              <Ball p={[x + 0.13, y + 0.12, 0.55]} r={0.11} c={g === 'AA' ? '#f8fafc' : '#0f172a'} />
+            </group>
           ))}
         </Part>
-        <Tag show={stage === 0} p={[-2.2, 2.75, 0.4]} tone="sky">Allele A: tần số p</Tag>
-        <Tag show={stage === 0} p={[2.2, 2.75, 0.4]} tone="rose">Allele a: tần số q</Tag>
-        <Tag show={stage === 0} p={[0, -3.0, 0.4]} tone="slate">p + q = 1</Tag>
+        <Tag show={stage === 0} p={[-2.55, 2.75, 0.4]} tone="sky">Allele A (chấm trắng): tần số p</Tag>
+        <Tag show={stage === 0} p={[0, 2.75, 0.4]} tone="slate">p + q = 1</Tag>
+        <Tag show={stage === 0} p={[2.55, 2.75, 0.4]} tone="rose">Allele a (chấm đen): tần số q</Tag>
+        <Tag show={stage === 0} p={[-2.7, -3.0, 0.4]} tone="sky">● AA – xanh dương</Tag>
+        <Tag show={stage === 0} p={[0, -3.0, 0.4]} tone="emerald">● Aa – xanh lá</Tag>
+        <Tag show={stage === 0} p={[2.7, -3.0, 0.4]} tone="rose">● aa – đỏ</Tag>
       </group>
       <group scale={w(1)} position={[0, 0.2, 0]}>
         <Part id="hardy">

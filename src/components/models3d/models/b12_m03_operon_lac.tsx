@@ -11,8 +11,8 @@ const parts: ModelDef['parts'] = [
   { id: 'promoter', nameVi: 'Promoter (P)', nameEn: 'Promoter', ipa: '/prəˈməʊtə/', color: '#16a34a', descVi: 'Vị trí RNA polymerase bám vào để khởi đầu phiên mã các gene cấu trúc của operon.', descEn: 'Where RNA polymerase binds to start transcribing the structural genes.' },
   { id: 'operator', nameVi: 'Operator (O)', nameEn: 'Operator', ipa: '/ˈɒpəreɪtə/', color: '#dc2626', descVi: 'Vị trí protein ức chế bám vào; khi operator bị chiếm, RNA polymerase không phiên mã được lacZ, lacY, lacA.', descEn: 'Where the repressor binds; when occupied, RNA polymerase cannot transcribe lacZ, lacY and lacA.' },
   { id: 'structural', nameVi: 'Gene cấu trúc lacZ – lacY – lacA', nameEn: 'Structural genes lacZ, lacY, lacA', ipa: '/ˈstrʌktʃərəl dʒiːnz/', color: '#0284c7', descVi: 'Ba gene mã hoá enzyme vận chuyển và phân giải lactose; lacZ mã hoá β-galactosidase cắt lactose thành glucose và galactose.', descEn: 'Code for lactose transport and breakdown enzymes; lacZ codes for beta-galactosidase.' },
-  { id: 'repressor', nameVi: 'Protein ức chế (lacI)', nameEn: 'Repressor protein', ipa: '/rɪˈpresə/', color: '#7c3aed', descVi: 'Do gene điều hoà lacI mã hoá. Không có lactose: bám operator đóng operon. Có allolactose gắn vào: biến đổi cấu hình, rời operator.', descEn: 'Coded by lacI. Without lactose it blocks the operator; allolactose inactivates it and it leaves.' },
-  { id: 'polymerase', nameVi: 'RNA polymerase', nameEn: 'RNA polymerase', ipa: '/ɑːr en ˈeɪ pəˈlɪməreɪz/', color: '#ea580c', descVi: 'Enzyme bám promoter, trượt dọc DNA tổng hợp mRNA theo nguyên tắc bổ sung khi operon mở.', descEn: 'Binds the promoter and slides along DNA synthesising mRNA when the operon is on.' },
+  { id: 'repressor', nameVi: 'Protein ức chế (lacI)', nameEn: 'Repressor protein', ipa: '/rɪˈpresə/', color: '#7c3aed', stages: [1, 2, 3], descVi: 'Do gene điều hoà lacI mã hoá. Không có lactose: bám operator đóng operon. Có allolactose gắn vào: biến đổi cấu hình, rời operator.', descEn: 'Coded by lacI. Without lactose it blocks the operator; allolactose inactivates it and it leaves.' },
+  { id: 'polymerase', nameVi: 'RNA polymerase', nameEn: 'RNA polymerase', ipa: '/ɑːr en ˈeɪ pəˈlɪməreɪz/', color: '#ea580c', stages: [1, 2, 3], descVi: 'Enzyme bám promoter, trượt dọc DNA tổng hợp mRNA theo nguyên tắc bổ sung khi operon mở.', descEn: 'Binds the promoter and slides along DNA synthesising mRNA when the operon is on.' },
   { id: 'lactose', nameVi: 'Lactose – allolactose', nameEn: 'Lactose and allolactose', ipa: '/ˈlæktəʊs/', color: '#f59e0b', stages: [2, 3], descVi: 'Lactose trong môi trường chuyển thành allolactose – chất cảm ứng gắn protein ức chế, mở operon để vi khuẩn dùng lactose làm nguồn năng lượng.', descEn: 'Lactose is converted to allolactose, the inducer that inactivates the repressor and switches the operon on.' },
   { id: 'mrna_enzyme', nameVi: 'mRNA và enzyme phân giải lactose', nameEn: 'mRNA and lactose enzymes', ipa: '/ˈenzaɪmz/', color: '#0d9488', stages: [2, 3], descVi: 'mRNA chung của lacZ/Y/A được dịch mã tạo các enzyme hấp thụ và phân giải lactose thành glucose + galactose.', descEn: 'The shared lac mRNA is translated into enzymes that take up and split lactose into glucose and galactose.' },
 ];
@@ -41,11 +41,12 @@ const DnaSegment: React.FC<{ x0: number; x1: number; c: string }> = ({ x0, x1, c
 };
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  // Protein ức chế: bám operator (giai đoạn 0-1) -> rời đi (2-3)
-  const repX = kf(t, [-1.55, -1.55, -2.9, -3.15]);
-  const repY = kf(t, [0.42, 0.42, 1.55, 1.75]);
-  // RNA polymerase: chờ ở promoter -> trượt qua gene cấu trúc
-  const polX = kf(t, [-2.55, -2.55, 0.7, 2.9]);
+  // Protein ức chế: GĐ1 chưa có (chỉ cấu trúc operon), GĐ2 mới bám operator đóng operon,
+  // GĐ3-4 rời operator khi có lactose
+  const repX = kf(t, [-3.7, -1.55, -2.9, -3.15]);
+  const repY = kf(t, [1.35, 0.42, 1.55, 1.75]);
+  // RNA polymerase: GĐ1 chưa xuất hiện, GĐ2 chờ ở promoter (bị chặn), GĐ3-4 trượt phiên mã
+  const polX = kf(t, [-2.7, -2.55, 0.7, 2.9]);
   const mrnaLen = kf(t, [0.001, 0.001, 0.62, 1]);
   return (
     <group>
@@ -98,7 +99,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         ))}
       </Part>
       <Tag show={stage >= 2} p={[3.45, 2.95, 0.3]} tone="amber">Lactose trong môi trường</Tag>
-      <Tag show={stage <= 1} p={[0.35, 1.05, 0.4]} tone="rose">Operon ĐÓNG – không phiên mã</Tag>
+      <Tag show={stage === 1} p={[0.35, 1.05, 0.4]} tone="rose">Operon ĐÓNG – không phiên mã</Tag>
       <Tag show={stage >= 2} p={[2.05, 2.35, 0.3]} tone="emerald">Operon MỞ – phiên mã lacZ/Y/A</Tag>
 
       {/* mRNA mọc ra sau polymerase + enzyme phân giải lactose */}
@@ -119,9 +120,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </group>
       </Part>
       <Tag show={stage === 3} p={[3.15, 0.05, 0.6]} tone="emerald">Lactose → glucose + galactose</Tag>
-      <Flow path={[[polX + 0.4, 0.15, 0.6], [polX + 0.1, 0.65, 0.6], [Math.max(-0.9, polX - 0.5), 0.8, 0.6]]} n={3} c="#2dd4bf" r={0.055} speed={0.45} />
-      <Arrow a={[-3.1, -2.0, 0.2]} b={[3.6, -2.0, 0.2]} c="#64748b" r={0.032} />
-      <Tag p={[0.25, -2.38, 0.2]} tone="slate">Chiều phiên mã</Tag>
+      {stage >= 2 && <Flow path={[[polX + 0.4, 0.15, 0.6], [polX + 0.1, 0.65, 0.6], [Math.max(-0.9, polX - 0.5), 0.8, 0.6]]} n={3} c="#2dd4bf" r={0.055} speed={0.45} />}
+      {stage >= 1 && <Arrow a={[-3.1, -2.0, 0.2]} b={[3.6, -2.0, 0.2]} c="#64748b" r={0.032} />}
+      <Tag show={stage >= 1} p={[0.25, -2.38, 0.2]} tone="slate">Chiều phiên mã</Tag>
 
       <Label id="promoter" p={[-2.7, 0.75, 0.2]} anchor={[-2.7, -0.35, 0.2]} onlySelected />
       <Label id="operator" p={[-1.65, -2.75, 0.2]} anchor={[-1.65, -0.8, 0.2]} onlySelected />

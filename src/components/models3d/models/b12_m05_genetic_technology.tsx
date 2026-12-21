@@ -11,28 +11,30 @@ const parts: ModelDef['parts'] = [
   { id: 'plasmid', nameVi: 'Plasmid – thể truyền', nameEn: 'Plasmid vector', ipa: '/ˈplæzmɪd/', color: '#0284c7', descVi: 'Phân tử DNA vòng nhỏ của vi khuẩn, tự nhân đôi độc lập với nhiễm sắc thể, thường mang gene kháng kháng sinh làm dấu hiệu chọn lọc.', descEn: 'A small circular bacterial DNA that replicates independently and often carries an antibiotic-resistance marker.' },
   { id: 'gene_dich', nameVi: 'Gene đích (gene insulin)', nameEn: 'Target gene (insulin gene)', ipa: '/ˈtɑːɡɪt dʒiːn/', color: '#16a34a', descVi: 'Đoạn DNA mang thông tin cần chuyển, ví dụ gene mã hoá insulin của người, được tách ra và cắt tạo đầu dính bổ sung với plasmid.', descEn: 'The DNA segment to be transferred, such as the human insulin gene, cut to form sticky ends matching the plasmid.' },
   { id: 'enzyme_cat', nameVi: 'Enzyme cắt giới hạn', nameEn: 'Restriction enzyme', ipa: '/rɪˈstrɪkʃn ˈenzaɪm/', color: '#dc2626', stages: [0, 1], descVi: 'Cắt DNA tại trình tự nucleotide đặc hiệu, tạo đầu dính. Dùng cùng một enzyme cho gene đích và plasmid để hai đầu khớp bổ sung nhau.', descEn: 'Cuts DNA at a specific sequence leaving sticky ends; the same enzyme is used for gene and plasmid.' },
-  { id: 'ligase', nameVi: 'Ligase gắn gene', nameEn: 'DNA ligase', ipa: '/ˈlɪɡeɪs/', color: '#f59e0b', stages: [1, 2], descVi: 'Hàn gắn gene đích vào plasmid đã mở vòng, tạo phân tử DNA tái tổ hợp hoàn chỉnh.', descEn: 'Seals the target gene into the opened plasmid, forming recombinant DNA.' },
+  { id: 'ligase', nameVi: 'Ligase gắn gene', nameEn: 'DNA ligase', ipa: '/ˈlɪɡeɪs/', color: '#f59e0b', stages: [1], descVi: 'Hàn gắn gene đích vào plasmid đã mở vòng, tạo phân tử DNA tái tổ hợp hoàn chỉnh.', descEn: 'Seals the target gene into the opened plasmid, forming recombinant DNA.' },
   { id: 'te_bao_nhan', nameVi: 'Tế bào vi khuẩn nhận', nameEn: 'Bacterial host cell', ipa: '/bækˈtɪəriəl həʊst sel/', color: '#0d9488', stages: [2, 3], descVi: 'DNA tái tổ hợp được đưa vào tế bào vi khuẩn (biến nạp); nuôi trên môi trường chọn lọc để nhận diện tế bào mang plasmid, tế bào nhân lên tạo nhiều bản sao gene đích.', descEn: 'Recombinant DNA enters bacterial cells; selection identifies cells carrying the plasmid, which then multiply.' },
   { id: 'insulin', nameVi: 'Sản phẩm insulin', nameEn: 'Insulin product', ipa: '/ˈɪnsjəlɪn/', color: '#db2777', stages: [3], descVi: 'Vi khuẩn biểu hiện gene insulin của người, sản xuất insulin số lượng lớn, tinh khiết để điều trị bệnh đái tháo đường.', descEn: 'The bacteria express the human insulin gene, producing pure insulin in large amounts.' },
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  // Plasmid: vòng tròn mở dần ở giai đoạn 1, sau đó di chuyển vào tế bào
-  const gap = kf(t, [0.12, 1.05, 0.12, 0.12]); // nửa góc hở của vòng
+  // Plasmid: GĐ1 vòng khép kín; GĐ2 bị cắt mở đúng nửa góc 0,95 rad bằng cung gene đích,
+  // gene lấp khớp chỗ cắt + ligase nối hai đầu nên vòng khép kín trở lại (DNA tái tổ hợp)
+  const gap = kf(t, [0.03, 0.95, 0.95, 0.95]); // nửa góc hở của vòng = nửa cung gene đích
   const center = kfV3(t, [[1.15, 0.55, 0], [1.15, 0.55, 0], [1.7, 0.35, 0.2], [1.7, 0.35, 0.2]]);
   const R = 1.25;
   const arc: V3[] = Array.from({ length: 49 }, (_, i) => {
     const a = Math.PI / 2 + gap + (i / 48) * (Math.PI * 2 - gap * 2);
     return [center[0] + Math.cos(a) * R, center[1] + Math.sin(a) * R, center[2]];
   });
-  // Gene đích: đoạn cong bên trái, bay vào chỗ hở của plasmid ở giai đoạn 1→2
-  const genePos = kfV3(t, [[-2.9, 0.75, 0.2], [-1.15, 1.75, 0.25], [center[0], center[1] + R, 0.2], [center[0], center[1] + R, 0.2]]);
+  // Gene đích: GĐ1 đoạn cong bên trái; GĐ2 khớp đúng vào chỗ cắt của plasmid
+  // (cùng tâm, cùng bán kính R nên hai đầu dính chạm đúng hai đầu plasmid)
+  const genePos = kfV3(t, [[-2.9, 0.75, 0.2], [center[0], center[1] + R, 0.2], [center[0], center[1] + R, 0.2], [center[0], center[1] + R, 0.2]]);
   const geneArc: V3[] = Array.from({ length: 17 }, (_, i) => {
     const a = Math.PI / 2 - 0.95 + (i / 16) * 1.9;
     const rr = lerpR(t);
     return [Math.cos(a) * rr, Math.sin(a) * rr - rr, 0];
   });
-  function lerpR(tt: number) { return 0.95 + clamp01(tt - 1) * 0.3; }
+  function lerpR(tt: number) { return kf(tt, [0.95, R, R, R]); } // GĐ2 cung gene cùng bán kính plasmid
   const cellScale = Math.max(0.001, kf(t, [0.001, 0.001, 1, 1]));
   const insulinN = kf(t, [0, 0, 0, 6]);
   return (
@@ -78,12 +80,17 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Ball p={[0.42, 0.8, 0.12]} r={0.09} c="#dc2626" />
       </Part>
 
-      {/* Ligase hàn gắn */}
-      <Part id="ligase" position={kfV3(t, [[-4.4, 2.6, 0.5], [2.35, 2.15, 0.5], [2.35, 3.5, 0.5], [2.35, 3.5, 0.5]])} scale={Math.max(0.001, kf(t, [0.001, 1, 0.001, 0.001]))}>
-        <OrgBall r={0.32} c="#f59e0b" s={[1.1, 0.9, 0.9]} amp={0.05} />
-        <Ball p={[0.2, 0.22, 0.18]} r={0.12} c="#fde68a" />
+      {/* Ligase hàn gắn: hai phân tử ôm đúng hai mối nối gene đích – plasmid ở GĐ2 */}
+      <Part id="ligase" position={[center[0], center[1] + Math.sin(Math.PI / 2 - 0.95) * R, 0.35]} scale={Math.max(0.001, kf(t, [0.001, 1, 0.001, 0.001]))}>
+        {[-1, 1].map(side => (
+          <group key={side} position={[side * Math.cos(Math.PI / 2 - 0.95) * R, 0, 0]}>
+            <OrgBall r={0.3} c="#f59e0b" o={0.92} s={[1.1, 0.9, 0.9]} amp={0.05} />
+            <Ball p={[side * 0.16, 0.2, 0.18]} r={0.11} c="#fde68a" />
+            <Ball r={0.13} c="#fff7ed" />
+          </group>
+        ))}
       </Part>
-      <Tag show={stage === 1} p={[1.15, 3.05, 0.3]} tone="amber">Đầu dính bổ sung khớp nhau</Tag>
+      <Tag show={stage === 1} p={[1.15, 3.05, 0.3]} tone="amber">Gene khớp chỗ cắt – ligase nối, plasmid khép kín</Tag>
 
       {/* Insulin sản xuất ở giai đoạn cuối */}
       <Part id="insulin">
@@ -111,9 +118,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {stage === 0 && <Arrow a={[-2.15, 0.35, 0.3]} b={[-0.35, 0.45, 0.3]} c="#16a34a" r={0.035} />}
 
       <Label id="plasmid" p={[-0.55, -1.55, 0.2]} anchor={[0.35, -0.55, 0.2]} />
-      <Label id="gene_dich" p={[-3.15, 2.75, 0.25]} anchor={[-2.95, 1.35, 0.25]} />
+      {stage <= 1 && <Label id="gene_dich" p={[genePos[0] - 1.05, genePos[1] + 1.6, 0.25]} anchor={[genePos[0] - 0.35, genePos[1] + 0.2, 0.25]} />}
       <Label id="enzyme_cat" p={[-1.55, -1.75, 0.45]} anchor={[-1.55, -0.85, 0.45]} />
-      <Label id="ligase" p={[3.35, 3.0, 0.5]} anchor={[2.4, 2.35, 0.5]} onlySelected />
+      <Label id="ligase" p={[3.35, 2.6, 0.5]} anchor={[2.2, 1.35, 0.5]} onlySelected />
       <Label id="te_bao_nhan" p={[0.15, 2.85, 0]} anchor={[0.5, 1.75, 0.2]} />
       <Label id="insulin" p={[4.05, 0.55, 0.55]} anchor={[3.95, 1.35, 0.55]} />
     </group>

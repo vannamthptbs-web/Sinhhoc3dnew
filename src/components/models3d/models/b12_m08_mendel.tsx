@@ -59,6 +59,20 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     { yellow: false, round: false },
   ];
   const show16 = clamp01(t - 2);
+  // Giao tử luôn mang tổ hợp allele của cơ thể tạo ra nó:
+  // P AABB -> AB, aabb -> ab; F1 AaBb -> AB, Ab, aB, ab.
+  // Riêng mốc lai một tính chỉ xét một cặp allele nên giao tử chỉ là A hoặc a.
+  const alleleColor: Record<string, string> = { A: '#f59e0b', a: '#84cc16', B: '#0284c7', b: '#a78bfa' };
+  const orbit = (labels: string[], radius: number) => labels.map((label, i) => {
+    const a = i * (Math.PI * 2 / labels.length) + 0.6 + t * 0.35;
+    return { label, p: [Math.cos(a) * radius, Math.sin(a) * radius * 0.78, 0.55] as V3 };
+  });
+  const gameteSets: { center: V3; gametes: { label: string; p: V3 }[] }[] = [
+    { center: [-2.45, 0.1, 0], gametes: [{ label: 'AB', p: [-0.52, 0, 0.6] }, { label: 'ab', p: [0.52, 0, 0.6] }] },
+    { center: [-3.35, 0.55, 0], gametes: orbit(['AB', 'Ab', 'aB', 'ab'], 1.3) },
+    { center: [-3.35, 0.55, 0], gametes: orbit(['A', 'a'], 1.15) },
+    { center: [-3.35, 0.55, 0], gametes: orbit(['AB', 'Ab', 'aB', 'ab'], 1.3) },
+  ];
   return (
     <group>
       {/* Hai cây bố mẹ P */}
@@ -73,24 +87,25 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage === 1} p={[-3.35, 2.45, 0.3]} tone="amber">F1: toàn vàng, trơn AaBb</Tag>
       <Tag show={stage >= 2} p={[-3.5, 2.3, 0.3]} tone="slate">F1 tự thụ phấn</Tag>
 
-      {/* Giao tử bay ra từ cây F1 */}
+      {/* Giao tử: mỗi quả cầu mang trọn tổ hợp allele ghi trên nhãn của nó */}
       <Part id="giao_tu">
-        {(['A', 'a', 'B', 'b'] as const).map((g, i) => {
-          const a = i * 1.7 + t * 0.4;
-          const r = 1.05 + kf(t, [0.2, 0.55, 0.35, 0.35]);
-          return (
-            <group key={g} position={[-3.35 + Math.cos(a) * r, 0.55 + Math.sin(a) * r * 0.75, 0.55]}>
-              <Ball r={0.21} c={['#f59e0b', '#84cc16', '#0284c7', '#a78bfa'][i]} />
-              <Ball p={[0.07, 0.08, 0.14]} r={0.07} c="#ffffff" />
-            </group>
-          );
-        })}
+        {gameteSets.map((set, si) => (
+          <group key={si} position={set.center} scale={Math.max(0.001, kf(t, [0, 1, 2, 3].map(j => (j === si ? 1 : 0.001))))}>
+            {set.gametes.map(g => (
+              <group key={g.label} position={g.p}>
+                <OrgBall r={0.28} c="#e0f2fe" o={0.88} amp={0.02} />
+                {g.label.split('').map((allele, ai, arr) => (
+                  <Ball key={ai} p={[arr.length === 1 ? 0 : (ai === 0 ? -0.12 : 0.12), 0, 0.2]} r={arr.length === 1 ? 0.14 : 0.12} c={alleleColor[allele]} />
+                ))}
+                <Ball p={[0.1, 0.14, 0.2]} r={0.06} c="#ffffff" o={0.9} />
+              </group>
+            ))}
+          </group>
+        ))}
       </Part>
-      {(['A', 'a', 'B', 'b'] as const).map((g, i) => {
-        const a = i * 1.7 + t * 0.4;
-        const r = 1.05 + kf(t, [0.2, 0.55, 0.35, 0.35]);
-        return <Tag key={g} p={[-3.35 + Math.cos(a) * r, 0.55 + Math.sin(a) * r * 0.75 + 0.42, 0.6]} tone="slate">{g}</Tag>;
-      })}
+      {gameteSets.map((set, si) => set.gametes.map(g => (
+        <Tag key={`${si}-${g.label}`} show={stage === si} p={[set.center[0] + g.p[0], set.center[1] + g.p[1] + 0.5, 0.65]} tone="slate">{g.label}</Tag>
+      )))}
 
       {/* Bảng tổ hợp hạt F2 */}
       <group position={[1.55, 0.55, 0.1]} scale={gridW}>

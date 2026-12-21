@@ -46,20 +46,38 @@ const RootSystem: React.FC = () => {
   );
 };
 
-/** Khí khổng phóng to: hai tế bào bảo vệ + khe */
-const Stoma: React.FC<{ p?: V3; open?: boolean; s?: number }> = ({ p = [0, 0, 0], open = true, s = 1 }) => (
-  <group position={p} scale={s}>
-    <OrgBall p={[-0.42, 0, 0]} r={0.52} c="#16a34a" s={[0.62, 1.45, 0.55]} rot={[0, 0, open ? 0.28 : 0.05]} />
-    <OrgBall p={[0.42, 0, 0]} r={0.52} c="#22c55e" s={[0.62, 1.45, 0.55]} rot={[0, 0, open ? -0.28 : -0.05]} />
-    {[-0.42, 0.42].map((x, i) => (
-      <React.Fragment key={i}>
-        <OrgBall p={[x, 0.32, 0.3]} r={0.16} c="#15803d" s={[0.7, 1.2, 0.5]} />
-        <OrgBall p={[x, -0.35, 0.3]} r={0.16} c="#15803d" s={[0.7, 1.2, 0.5]} />
-      </React.Fragment>
-    ))}
-    {open && <OrgBall r={0.3} c="#e0f2fe" o={0.85} s={[0.42, 1.5, 0.3]} />}
-  </group>
-);
+/** Khí khổng phóng to: hai tế bào bảo vệ hình hạt đậu úp mặt cong vào nhau,
+ *  dính nhau ở hai đầu, lỗ khí ở giữa mở (trương nước) hoặc đóng (mất nước) */
+const Stoma: React.FC<{ p?: V3; open?: boolean; s?: number }> = ({ p = [0, 0, 0], open = true, s = 1 }) => {
+  // Đường tâm của một tế bào hạt đậu: hai đầu chụm sát trục giữa,
+  // phần giữa cong ra ngoài khi mở, ép sát trục giữa khi đóng.
+  const bow = open ? 0.46 : 0.25; // độ cong ra ngoài ở giữa tế bào
+  const arc = (side: 1 | -1): V3[] => Array.from({ length: 9 }, (_, i) => {
+    const u = i / 8; // 0 ở đầu dưới → 1 ở đầu trên
+    const y = -0.72 + u * 1.44;
+    const x = side * (0.1 + (bow - 0.1) * Math.sin(u * Math.PI));
+    return [x, y, 0] as V3;
+  });
+  // Thành trong dày chạy dọc mép lỗ khí
+  const innerWall = (side: 1 | -1): V3[] => arc(side).map(([x, y]) => [x - side * 0.2, y, 0.14] as V3);
+  return (
+    <group position={p} scale={[s, s, s * 0.72]}>
+      {/* lỗ khí: khe tối ở giữa khi mở, chỉ còn vệt khép khi đóng */}
+      {open
+        ? <OrgBall p={[0, 0, -0.08]} r={0.3} c="#14532d" s={[0.7, 1.85, 0.3]} amp={0.01} />
+        : <Tube pts={[[0, -0.58, 0.1], [0, 0, 0.12], [0, 0.58, 0.1]]} r={0.028} c="#14532d" seg={24} />}
+      {([-1, 1] as const).map(side => (
+        <React.Fragment key={side}>
+          <Tube pts={arc(side)} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} seg={56} />
+          {/* đầu tế bào bo tròn, hai tế bào dính nhau ở hai đầu lỗ */}
+          <Ball p={[side * 0.1, 0.72, 0]} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} />
+          <Ball p={[side * 0.1, -0.72, 0]} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} />
+          <Tube pts={innerWall(side)} r={0.045} c="#15803d" seg={48} />
+        </React.Fragment>
+      ))}
+    </group>
+  );
+};
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));

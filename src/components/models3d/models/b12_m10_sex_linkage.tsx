@@ -105,8 +105,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <group scale={w(3)} position={[0, 0.3, 0]}>
         <Person p={[-2.9, 1.3, 0]} female={false} affected />
         <Person p={[-1.0, 1.3, 0]} female />
+        {/* Bố đủ cặp XY: X dài bên trái, Y ngắn mang gene bên phải */}
+        <Part id="nst_x"><SexChr p={[-3.4, -0.15, 0.1]} kind="X" s={0.72} /></Part>
         <Part id="gene_y">
-          <SexChr p={[-3.35, -0.15, 0.1]} kind="Y" gene="#16a34a" s={0.8} />
+          <SexChr p={[-2.55, -0.28, 0.1]} kind="Y" gene="#16a34a" s={0.8} />
           {[-2.7, -0.9, 0.9].map((x, i) => (
             <group key={i}>
               <SexChr p={[x - 0.35, -1.55, 0.1]} kind="X" s={0.58} />

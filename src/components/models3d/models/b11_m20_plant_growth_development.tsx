@@ -26,6 +26,18 @@ const Flower: React.FC<{ p: [number, number, number]; c?: string }> = ({ p, c = 
   </group>
 );
 
+const PhotoPlant: React.FC<{ x: number; baseY: number; flower: boolean; flowerC?: string }> = ({ x, baseY, flower, flowerC = '#f472b6' }) => (
+  <group>
+    <OrgBall p={[x, baseY - 0.12, 0]} r={0.42} c="#92400e" s={[1.35, 0.4, 0.8]} amp={0.05} />
+    <Tube pts={[[x, baseY, 0.1], [x + 0.04, baseY + 0.55, 0.15], [x, baseY + 1.05, 0.2]]} r={0.09} c="#15803d" seg={36} />
+    <Leaf p={[x - 0.52, baseY + 0.55, 0.1]} rot={0.55} s={0.68} />
+    <Leaf p={[x + 0.52, baseY + 0.78, 0.1]} rot={-0.45} s={0.68} />
+    {flower ? (
+      <group position={[x, baseY + 1.32, 0.4]} scale={0.72}><Flower p={[0, 0, 0]} c={flowerC} /></group>
+    ) : <Ball p={[x, baseY + 1.18, 0.4]} r={0.18} c="#4ade80" />}
+  </group>
+);
+
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
@@ -84,23 +96,27 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       <Damp exact s={w(2)}>
         <Part id="photoperiodism">
-          <Sun p={[-3.55, 2.4, 0]} target={[-2.2, 0.7, 0]} />
-          <OrgBall p={[3.45, 2.35, 0.25]} r={0.38} c="#fde68a" s={[0.75, 1, 0.45]} amp={0.01} />
-          <OrgBall p={[3.68, 2.5, 0.45]} r={0.32} c="#1e3a5f" s={[0.75, 1, 0.4]} amp={0.01} />
-          <Tube pts={[[-2.25, -2.35, 0.1], [-2.2, -0.6, 0.15], [-2.25, 0.85, 0.2]]} r={0.12} c="#15803d" seg={40} />
-          <Leaf p={[-3.05, 0.25, 0.1]} rot={0.55} /><Leaf p={[-1.45, 0.55, 0.1]} rot={-0.45} />
-          <Flower p={[-2.25, 1.35, 0.45]} />
-          <Tube pts={[[1.75, -2.35, 0.1], [1.8, -0.6, 0.15], [1.75, 0.85, 0.2]]} r={0.12} c="#15803d" seg={40} />
-          <Leaf p={[0.95, 0.25, 0.1]} rot={0.55} /><Leaf p={[2.55, 0.55, 0.1]} rot={-0.45} />
-          <Ball p={[1.75, 1.2, 0.45]} r={0.24} c="#4ade80" />
-          <Tag show={stage === 2} p={[-2.25, -1.45, 0]} tone="amber">Đêm ngắn: cây ngày dài ra hoa</Tag>
-          <Tag show={stage === 2} p={[1.75, -1.45, 0]} tone="sky">Đêm dài: cây ngày ngắn ra hoa</Tag>
-          <Tag show={stage === 2} p={[0, -2.75, 0]} tone="slate">Phá đêm bằng sáng ngắn có thể ngăn ra hoa cây ngày ngắn</Tag>
+          {/* Bảng 2×2: hàng = loại cây (ngày ngắn trên, ngày dài dưới), cột = độ dài đêm (dài trái, ngắn phải) */}
+          <OrgBall p={[-3.5, 2.3, 0.25]} r={0.38} c="#fde68a" s={[0.75, 1, 0.45]} amp={0.01} />
+          <OrgBall p={[-3.27, 2.45, 0.45]} r={0.32} c="#1e3a5f" s={[0.75, 1, 0.4]} amp={0.01} />
+          <Sun p={[3.55, 2.35, 0]} target={[2.0, 1.2, 0]} />
+          <Tube pts={[[0, -2.6, 0.02], [0, 2.05, 0.02]]} r={0.025} c="#94a3b8" seg={20} />
+          <Tube pts={[[-3.9, -0.58, 0.02], [3.9, -0.58, 0.02]]} r={0.025} c="#94a3b8" seg={20} />
+          <PhotoPlant x={-2.0} baseY={0.35} flower />
+          <PhotoPlant x={2.0} baseY={0.35} flower={false} />
+          <PhotoPlant x={-2.0} baseY={-2.35} flower={false} />
+          <PhotoPlant x={2.0} baseY={-2.35} flower flowerC="#a78bfa" />
+          <Tag show={stage === 2} p={[-2.0, -0.25, 0]} tone="amber">Ngày ngắn + đêm dài → ra hoa</Tag>
+          <Tag show={stage === 2} p={[2.0, -0.25, 0]} tone="slate">Ngày ngắn + đêm ngắn → không hoa</Tag>
+          <Tag show={stage === 2} p={[-2.0, -2.95, 0]} tone="slate">Ngày dài + đêm dài → không hoa</Tag>
+          <Tag show={stage === 2} p={[2.0, -2.95, 0]} tone="amber">Ngày dài + đêm ngắn → ra hoa</Tag>
+          <Tag show={stage === 2} p={[0, 2.18, 0]} tone="slate">Phá đêm bằng sáng ngắn → ngăn hoa cây ngày ngắn</Tag>
         </Part>
         <Part id="phytochrome">
-          {[[-3.05, 0.45], [-1.45, 0.75], [0.95, 0.45], [2.55, 0.75]].map(([x, y], i) => <Ball key={i} p={[x, y, 0.65]} r={0.14} c="#65a30d" />)}
-          <Flow path={[[-2.6, 0.75, 0.7], [-2.35, 1.05, 0.7], [-2.25, 1.3, 0.7]]} n={3} c="#84cc16" r={0.055} speed={0.5} />
-          <Tag show={stage === 2} p={[0, 2.65, 0]} tone="emerald">Lá cảm nhận → tín hiệu ra hoa → đỉnh ngọn</Tag>
+          {[[-2.52, 1.0], [2.52, 1.23], [-2.52, -1.7], [2.52, -1.47]].map(([x, y], i) => <Ball key={i} p={[x, y, 0.5]} r={0.13} c="#65a30d" />)}
+          <Flow path={[[-2.4, 1.15, 0.6], [-2.15, 1.45, 0.65], [-2.0, 1.62, 0.65]]} n={3} c="#84cc16" r={0.055} speed={0.5} />
+          <Flow path={[[2.4, -1.4, 0.6], [2.15, -1.2, 0.65], [2.0, -1.08, 0.65]]} n={3} c="#84cc16" r={0.055} speed={0.5} offset={0.3} />
+          <Tag show={stage === 2} p={[0, 2.68, 0]} tone="emerald">Lá cảm nhận độ dài đêm → tín hiệu ra hoa → đỉnh ngọn</Tag>
         </Part>
       </Damp>
 
@@ -135,8 +151,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="auxin_gibberellin" p={[-3.1, 3.0, 0.4]} anchor={[-3.2, 1.95, 0.65]} />
       <Label id="cytokinin" p={[0.85, -2.95, 0.4]} anchor={[-0.75, 0.05, 0.6]} onlySelected />
       <Label id="aba_ethylene" p={[3.1, 3.0, 0.4]} anchor={[3.2, 2.0, 0.65]} />
-      <Label id="photoperiodism" p={[-2.4, 2.85, 0.4]} anchor={[-2.25, 1.4, 0.65]} onlySelected />
-      <Label id="phytochrome" p={[2.45, 2.85, 0.4]} anchor={[2.55, 0.75, 0.75]} />
+      <Label id="photoperiodism" p={[-2.4, 2.85, 0.4]} anchor={[-2.0, 1.67, 0.65]} onlySelected />
+      <Label id="phytochrome" p={[2.45, 2.85, 0.4]} anchor={[2.52, 1.23, 0.6]} />
       <Label id="dormancy_germination" p={[-0.8, 2.65, 0.4]} anchor={[-0.75, -0.55, 0.65]} />
     </group>
   );

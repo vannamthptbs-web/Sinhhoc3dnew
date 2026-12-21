@@ -92,11 +92,12 @@ const Heart: React.FC<{ s?: number }> = ({ s = 1 }) => (
   </group>
 );
 
-/** Tim thu nhỏ cho sơ đồ vòng tuần hoàn / tiến hoá */
+/** Tim thu nhỏ cho sơ đồ vòng tuần hoàn / tiến hoá.
+ *  Tim cá 2 ngăn chỉ chứa máu nghèo O₂ nên toàn bộ tim một màu xanh. */
 const MiniHeart: React.FC<{ chambers: 2 | 3 | 4; p: V3; s?: number }> = ({ chambers, p, s = 1 }) => (
   <group position={p} scale={s}>
     <Beat amp={0.05}>
-      <OrgBall p={[0, -0.12, -0.18]} r={0.62} c="#e11d48" s={[1.05, 1.2, 0.7]} amp={0.02} />
+      <OrgBall p={[0, -0.12, -0.18]} r={0.62} c={chambers === 2 ? '#1d4ed8' : '#e11d48'} s={[1.05, 1.2, 0.7]} amp={0.02} />
       {chambers === 2 && (<>
         <OrgBall p={[0, 0.42, 0.12]} r={0.34} c="#60a5fa" s={[1.1, 0.85, 0.75]} />
         <OrgBall p={[0, -0.32, 0.14]} r={0.42} c="#2563eb" s={[0.95, 1.25, 0.78]} />
@@ -206,10 +207,15 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           {[-0.28, 0, 0.28].map((dx, i) => (
             <OrgBall key={i} p={[-2.8 + dx, 1.15, 0.1]} r={0.42} c="#f43f5e" o={0.9} s={[0.42, 1.15, 0.5]} rot={[0, 0, dx * 0.8]} />
           ))}
+          {/* tim → mang: máu nghèo O₂ (xanh); mang → cơ thể: máu giàu O₂ (đỏ);
+              cơ thể → tâm nhĩ: máu đã nhả O₂, nghèo O₂ trở lại (xanh) */}
           <Tube pts={[[-2.8, 0.05, 0.3], [-2.8, 0.75, 0.3]]} r={0.09} c="#2563eb" seg={24} />
-          <Tube pts={[[-2.45, 1.25, 0.3], [-1.95, 0.75, 0.3], [-2.15, -0.35, 0.3], [-2.55, -0.95, 0.3]]} r={0.09} c="#dc2626" seg={48} />
+          <Tube pts={[[-2.45, 1.25, 0.3], [-1.95, 0.75, 0.3], [-2.02, 0.05, 0.3]]} r={0.09} c="#dc2626" seg={48} />
+          <OrgBall p={[-1.98, -0.22, 0.12]} r={0.3} c="#fde68a" o={0.85} s={[1.1, 0.95, 0.6]} amp={0.03} />
+          <Tube pts={[[-2.02, -0.05, 0.3], [-2.28, -0.38, 0.3], [-2.52, -0.2, 0.3]]} r={0.09} c="#2563eb" seg={36} />
           <Flow path={[[-2.8, 0.05, 0.45], [-2.8, 0.75, 0.45]]} n={3} c="#60a5fa" r={0.06} speed={0.6} />
-          <Flow path={[[-2.45, 1.25, 0.45], [-1.95, 0.75, 0.45], [-2.15, -0.35, 0.45], [-2.55, -0.95, 0.45]]} n={4} c="#f87171" r={0.06} speed={0.6} offset={0.3} />
+          <Flow path={[[-2.45, 1.25, 0.45], [-1.95, 0.75, 0.45], [-2.02, 0.05, 0.45]]} n={4} c="#f87171" r={0.06} speed={0.6} offset={0.3} />
+          <Flow path={[[-2.02, -0.05, 0.45], [-2.28, -0.38, 0.45], [-2.52, -0.2, 0.45]]} n={2} c="#60a5fa" r={0.06} speed={0.6} offset={0.55} />
           <Tag show={stage === 3} p={[-2.8, 1.95, 0]} tone="sky">Mang · Gills</Tag>
           <Tag show={stage === 3} p={[-2.8, -1.85, 0]} tone="sky">Đơn · tim 2 ngăn</Tag>
         </Part>

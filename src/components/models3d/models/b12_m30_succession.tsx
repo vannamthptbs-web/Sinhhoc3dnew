@@ -68,7 +68,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage === 1} p={[0, 2.95, 0.4]} tone="emerald">Đất hình thành → cỏ, cây bụi</Tag>
       <Tag show={stage === 2} p={[0, 3.05, 0.4]} tone="sky">Cây gỗ lớn dần, che bóng cây ưa sáng</Tag>
       <Tag show={stage === 3} p={[0, 3.15, 0.4]} tone="rose">Rừng đỉnh cực: đa dạng, ổn định</Tag>
-      <Tag show={stage >= 1} p={[0, -2.95, 0.4]} tone="slate">Thứ sinh sau cháy/nương rẫy: nhanh hơn nhờ đất, mầm sống còn lại</Tag>
+      {/* Chuỗi cảnh này là diễn thế nguyên sinh (đá trần → đỉnh cực) nên không gắn
+          dòng diễn thế thứ sinh vào các giai đoạn nguyên sinh. */}
 
       <Label id="tien_phong" p={[-3.9, -0.35, 0.4]} anchor={[-3.2, -1.2, 0.5]} onlySelected />
       <Label id="co_cay_bui" p={[3.9, -0.55, 0.4]} anchor={[1.85, -1.2, 0.4]} onlySelected />

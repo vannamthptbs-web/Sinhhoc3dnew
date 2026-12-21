@@ -73,6 +73,36 @@ const Seedling: React.FC<{ p?: V3; leaves?: boolean }> = ({ p = [0, 0, 0], leave
   </group>
 );
 
+/** Một khí khổng dưới kính hiển vi: hai tế bào bảo vệ hình hạt đậu úp nhau,
+ *  dính ở hai đầu, lỗ khí ở giữa; lục lạp nằm trong thân tế bào bảo vệ */
+const StomaView: React.FC<{ open?: boolean }> = ({ open = true }) => {
+  const bow = open ? 0.46 : 0.25;
+  const arc = (side: 1 | -1): V3[] => Array.from({ length: 9 }, (_, i) => {
+    const u = i / 8;
+    return [side * (0.1 + (bow - 0.1) * Math.sin(u * Math.PI)), -0.72 + u * 1.44, 0] as V3;
+  });
+  return (
+    <group scale={[1, 1, 0.72]}>
+      {open
+        ? <OrgBall p={[0, 0, -0.08]} r={0.3} c="#14532d" s={[0.7, 1.85, 0.3]} amp={0.01} />
+        : <Tube pts={[[0, -0.58, 0.1], [0, 0, 0.12], [0, 0.58, 0.1]]} r={0.028} c="#14532d" seg={24} />}
+      {([-1, 1] as const).map(side => (
+        <React.Fragment key={side}>
+          <Tube pts={arc(side)} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} seg={56} />
+          <Ball p={[side * 0.1, 0.72, 0]} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} />
+          <Ball p={[side * 0.1, -0.72, 0]} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} />
+          {/* lục lạp trong tế bào bảo vệ, chạy theo đường cong của tế bào */}
+          {[0.3, 0.5, 0.7].map(u => (
+            <OrgBall key={u}
+              p={[side * (0.1 + (bow - 0.1) * Math.sin(u * Math.PI)), -0.72 + u * 1.44, 0.21]}
+              r={0.11} c="#15803d" s={[0.85, 1.5, 0.55]} rot={[0, 0, side * (0.5 - u) * 0.9]} />
+          ))}
+        </React.Fragment>
+      ))}
+    </group>
+  );
+};
+
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
@@ -157,11 +187,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <group position={[2.35, 0.35, 0.3]}>
             <OrgBall r={1.05} c="#dcfce7" s={[1, 1, 0.3]} amp={0.015} />
             <Ring R={1.05} r={0.07} c="#0f766e" />
-            {[[-0.45, 0.4], [0.42, 0.25], [-0.15, -0.5], [0.55, -0.55]].map(([x, y], i) => (
-              <group key={i} position={[x, y, 0.35]} rotation={[0, 0, i * 0.7]}>
-                <OrgBall p={[-0.14, 0, 0]} r={0.2} c="#16a34a" s={[0.62, 1.45, 0.5]} rot={[0, 0, 0.25]} />
-                <OrgBall p={[0.14, 0, 0]} r={0.2} c="#22c55e" s={[0.62, 1.45, 0.5]} rot={[0, 0, -0.25]} />
-                <OrgBall r={0.12} c="#e0f2fe" s={[0.4, 1.4, 0.3]} />
+            {[[-0.42, 0.4], [0.42, 0.28], [-0.18, -0.45], [0.5, -0.48]].map(([x, y], i) => (
+              <group key={i} position={[x, y, 0.35]} rotation={[0, 0, i * 0.7]} scale={0.34}>
+                <StomaView open={i !== 2} />
               </group>
             ))}
           </group>

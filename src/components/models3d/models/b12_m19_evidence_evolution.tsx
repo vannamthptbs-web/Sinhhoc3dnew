@@ -60,13 +60,113 @@ const parts: ModelDef['parts'] = [
   { id: 'phoi_dia_li', nameVi: 'Phôi sinh học và địa lí sinh vật', nameEn: 'Embryology and biogeography', ipa: '/ˌembriˈɒlədʒi/', color: '#16a34a', stages: [2], descVi: 'Phôi có xương sống giống nhau giai đoạn sớm; loài đảo họ hàng loài đất liền gần nhất.', descEn: 'Embryos and island distribution reveal ancestry.' },
   { id: 'phan_tu', nameVi: 'Bằng chứng sinh học phân tử', nameEn: 'Molecular evidence', ipa: '/məˈlekjələ ˈevɪdəns/', color: '#db2777', stages: [3], descVi: 'Mã di truyền chung; DNA càng giống, họ hàng càng gần.', descEn: 'Shared genetic code and DNA similarity.' },
 ];
-const Limb: React.FC<{ p: V3; c: string; s?: number; flip?: boolean }> = ({ p, c, s = 1, flip }) => (
-  <group position={p} scale={[flip ? -s : s, s, s]}>
-    <Tube pts={[[0, 0.75, 0], [0.12, 0.05, 0.05]]} r={0.14} c={c} seg={18} />
-    <Tube pts={[[0.12, 0.05, 0.05], [0.42, -0.55, 0.08]]} r={0.1} c={c} seg={18} />
-    <Tube pts={[[0.05, 0.02, -0.05], [0.2, -0.58, -0.02]]} r={0.09} c={c} seg={18} />
-    {[0, 1, 2, 3].map(i => <Tube key={i} pts={[[0.3 + i * 0.07, -0.58, 0.05], [0.18 + i * 0.24, -1.12, 0.08]]} r={0.045} c={c} seg={14} />)}
-    <Ball p={[0, 0.78, 0.08]} r={0.17} c="#fef3c7" /><Ball p={[0.12, 0.05, 0.12]} r={0.14} c="#fef3c7" />
+/**
+ * Chi trước tương đồng: CÙNG một sơ đồ xương ở cả ba (xương cánh tay vàng →
+ * hai xương cẳng tay xanh → cổ tay + 5 ngón hồng), chỉ hình ngoài khác nhau:
+ * bàn tay người, màng cánh dơi (ngón kéo dài đỡ màng), vây cá voi (ngón nằm trong vây).
+ */
+const Limb: React.FC<{ p: V3; kind: 'hand' | 'bat' | 'flipper'; s?: number }> = ({ p, kind, s = 1 }) => {
+  const wrist: V3 = [0.32, -0.55, 0.3];
+  const digits: Record<typeof kind, V3[]> = {
+    hand: [[-0.05, -0.95, 0.3], [0.12, -1.3, 0.3], [0.32, -1.38, 0.3], [0.52, -1.32, 0.3], [0.68, -1.16, 0.3]],
+    bat: [[0.02, -0.74, 0.3], [-0.58, -1.32, 0.3], [0.02, -1.56, 0.3], [0.62, -1.46, 0.3], [0.96, -1.04, 0.3]],
+    flipper: [[0.02, -1.04, 0.3], [0.2, -1.22, 0.3], [0.4, -1.27, 0.3], [0.58, -1.18, 0.3], [0.7, -1.0, 0.3]],
+  };
+  return (
+    <group position={p} scale={s}>
+      {/* hình ngoài (nằm sau xương) */}
+      {kind === 'hand' && (<>
+        <Tube pts={[[0.12, 0.05, 0.05], [0.32, -0.55, 0.08]]} r={0.19} c="#fda4af" seg={18} />
+        <OrgBall p={[0.32, -0.82, 0.02]} r={0.42} c="#fda4af" s={[0.95, 1.12, 0.38]} amp={0.015} />
+        {digits.hand.map((d, i) => <Tube key={i} pts={[[wrist[0], wrist[1] - 0.18, 0.1], [d[0], d[1], 0.12]]} r={0.085} c="#fda4af" seg={14} />)}
+      </>)}
+      {kind === 'bat' && (<>
+        <OrgBall p={[-0.18, 0.94, -0.12]} r={0.34} c="#4c1d95" s={[0.85, 1.15, 0.7]} amp={0.02} />
+        <Ball p={[-0.18, 1.32, -0.05]} r={0.19} c="#4c1d95" />
+        <OrgBall p={[-0.3, 1.54, -0.05]} r={0.1} c="#4c1d95" s={[0.55, 1.4, 0.5]} amp={0.015} />
+        <OrgBall p={[-0.05, 1.54, -0.05]} r={0.1} c="#4c1d95" s={[0.55, 1.4, 0.5]} amp={0.015} />
+        <OrgBall p={[0.14, -1.0, -0.08]} r={0.8} c="#6d28d9" o={0.48} s={[1.18, 0.8, 0.16]} rot={[0, 0, -0.16]} amp={0.015} />
+        <OrgBall p={[-0.42, -0.78, -0.1]} r={0.52} c="#7c3aed" o={0.45} s={[1.05, 0.72, 0.16]} rot={[0, 0, 0.4]} amp={0.015} />
+      </>)}
+      {kind === 'flipper' && (<>
+        <OrgBall p={[-0.3, 0.98, -0.18]} r={0.56} c="#0369a1" o={0.85} s={[1.4, 0.78, 0.72]} amp={0.02} />
+        <OrgBall p={[0.36, -0.88, -0.02]} r={0.6} c="#0284c7" o={0.6} s={[0.86, 1.28, 0.34]} rot={[0, 0, 0.28]} amp={0.015} />
+      </>)}
+      {/* sơ đồ xương chung: cùng màu từng đoạn ở cả ba chi */}
+      <Tube pts={[[0, 0.78, 0.22], [0.12, 0.05, 0.26]]} r={0.125} c="#f59e0b" seg={18} />
+      <Tube pts={[[0.12, 0.05, 0.28], [0.4, -0.55, 0.3]]} r={0.085} c="#0284c7" seg={18} />
+      <Tube pts={[[0.04, 0.02, 0.2], [0.24, -0.57, 0.24]]} r={0.08} c="#0284c7" seg={18} />
+      {digits[kind].map((d, i) => <Tube key={i} pts={[wrist, d]} r={0.042} c="#db2777" seg={14} />)}
+      <Ball p={[0, 0.8, 0.3]} r={0.16} c="#fef3c7" />
+      <Ball p={[0.12, 0.05, 0.34]} r={0.135} c="#fef3c7" />
+      <Ball p={wrist} r={0.12} c="#fef3c7" />
+    </group>
+  );
+};
+/** Côn trùng riêng cho cơ quan tương tự: cánh màng gắn vào ngực côn trùng, không dính vào chim. */
+const Insect: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
+  <group position={p} scale={s}>
+    <OrgBall p={[-0.4, 0.42, -0.12]} r={0.5} c="#c4b5fd" o={0.65} s={[1.15, 0.42, 0.16]} rot={[0, 0, 0.65]} amp={0.015} />
+    <OrgBall p={[0.4, 0.42, -0.12]} r={0.5} c="#c4b5fd" o={0.65} s={[1.15, 0.42, 0.16]} rot={[0, 0, -0.65]} amp={0.015} />
+    <OrgBall p={[-0.36, 0.02, -0.14]} r={0.4} c="#ddd6fe" o={0.6} s={[1.1, 0.4, 0.16]} rot={[0, 0, 0.25]} amp={0.015} />
+    <OrgBall p={[0.36, 0.02, -0.14]} r={0.4} c="#ddd6fe" o={0.6} s={[1.1, 0.4, 0.16]} rot={[0, 0, -0.25]} amp={0.015} />
+    <OrgBall p={[0, -0.48, 0.05]} r={0.34} c="#7c3aed" s={[0.82, 1.4, 0.78]} amp={0.02} />
+    {[-0.72, -0.48, -0.24].map((y, i) => <OrgBall key={i} p={[0, y, 0.3]} r={0.2} c="#facc15" s={[1.15, 0.32, 0.5]} amp={0.01} />)}
+    <OrgBall p={[0, 0.18, 0.08]} r={0.3} c="#5b21b6" s={[0.92, 1.05, 0.85]} amp={0.02} />
+    <Ball p={[0, 0.62, 0.1]} r={0.22} c="#5b21b6" />
+    <Ball p={[-0.1, 0.68, 0.28]} r={0.07} c="#0f172a" /><Ball p={[0.1, 0.68, 0.28]} r={0.07} c="#0f172a" />
+    <Tube pts={[[-0.08, 0.8, 0.12], [-0.34, 1.12, 0.12]]} r={0.028} c="#4c1d95" seg={14} />
+    <Tube pts={[[0.08, 0.8, 0.12], [0.34, 1.12, 0.12]]} r={0.028} c="#4c1d95" seg={14} />
+    {[-1, 1].map(side => [0.32, 0.05, -0.22].map((y, i) => (
+      <Tube key={`${side}-${i}`} pts={[[side * 0.22, y, 0.15], [side * 0.55, y - 0.28, 0.18]]} r={0.03} c="#4c1d95" seg={12} />
+    )))}
+  </group>
+);
+/**
+ * Archaeopteryx (GĐ1): lông vũ như chim NHƯNG hàm có răng, cánh còn vuốt,
+ * đuôi xương dài nhiều đốt có lông hai bên — không phải chim hiện đại.
+ */
+const Archaeopteryx: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
+  <group position={p} scale={s}>
+    {/* đuôi xương dài: chuỗi đốt nhỏ dần + lông hai bên từng đốt */}
+    <Tube pts={[[-0.55, 0.08, 0.05], [-1.35, -0.12, 0.05], [-2.15, -0.42, 0.05]]} r={0.11} c="#57534e" seg={28} />
+    {Array.from({ length: 7 }, (_, i) => {
+      const x = -0.75 - i * 0.24, y = 0.02 - i * 0.07, r = 0.15 - i * 0.013;
+      return (
+        <group key={i}>
+          <Ball p={[x, y, 0.16]} r={r} c="#d6d3d1" />
+          <OrgBall p={[x - 0.05, y + 0.24, -0.02]} r={0.3} c="#78716c" s={[1.25, 0.38, 0.3]} rot={[0, 0, 0.65]} amp={0.015} />
+          <OrgBall p={[x - 0.05, y - 0.24, -0.02]} r={0.3} c="#a8a29e" s={[1.25, 0.38, 0.3]} rot={[0, 0, -0.65]} amp={0.015} />
+        </group>
+      );
+    })}
+    {/* thân + cánh lông vũ */}
+    <OrgBall r={0.56} c="#57534e" s={[1.4, 0.92, 0.85]} amp={0.02} />
+    <OrgBall p={[-0.12, 0.1, 0.42]} r={0.46} c="#44403c" s={[1.45, 0.6, 0.3]} rot={[0, 0, -0.32]} amp={0.02} />
+    {[-0.55, -0.3, -0.05].map((x, i) => (
+      <OrgBall key={i} p={[x, -0.12 - i * 0.04, 0.4]} r={0.34} c="#78716c" s={[1.5, 0.34, 0.26]} rot={[0, 0, -0.5]} amp={0.015} />
+    ))}
+    {/* vuốt cánh: 3 vuốt cong nhô khỏi mép trước cánh */}
+    {[0, 1, 2].map(i => (
+      <Tube key={i} pts={[[0.42, 0.34 - i * 0.13, 0.58], [0.72, 0.3 - i * 0.15, 0.6], [0.82, 0.08 - i * 0.15, 0.6]]} r={0.045} c="#1c1917" seg={18} />
+    ))}
+    {/* đầu, hàm dài có răng (không mỏ sừng như chim nay) */}
+    <Ball p={[0.68, 0.42, 0.12]} r={0.33} c="#57534e" />
+    <Ball p={[0.82, 0.52, 0.4]} r={0.07} c="#0f172a" />
+    <Tube pts={[[0.9, 0.42, 0.2], [1.52, 0.3, 0.2]]} r={0.1} c="#78716c" seg={16} />
+    <Tube pts={[[0.92, 0.2, 0.2], [1.46, 0.08, 0.2]]} r={0.07} c="#a8a29e" seg={16} />
+    {[0, 1, 2, 3, 4].map(i => (
+      <group key={i}>
+        <Rod a={[1.02 + i * 0.11, 0.34 - i * 0.02, 0.32]} b={[1.02 + i * 0.11, 0.18 - i * 0.02, 0.32]} r={0.03} c="#ffffff" />
+        <Rod a={[1.06 + i * 0.1, 0.1 - i * 0.015, 0.32]} b={[1.06 + i * 0.1, 0.22 - i * 0.015, 0.32]} r={0.024} c="#ffffff" />
+      </group>
+    ))}
+    {/* chân có vuốt */}
+    <Rod a={[-0.12, -0.48, 0.18]} b={[-0.12, -0.92, 0.18]} r={0.045} c="#44403c" />
+    <Rod a={[0.24, -0.48, 0.18]} b={[0.24, -0.92, 0.18]} r={0.045} c="#44403c" />
+    {[-0.12, 0.24].map((x, i) => (
+      <Tube key={i} pts={[[x, -0.92, 0.2], [x + 0.22, -0.98, 0.2], [x + 0.3, -0.88, 0.2]]} r={0.035} c="#1c1917" seg={14} />
+    ))}
   </group>
 );
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
@@ -78,28 +178,33 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           {[['#fde68a', 1.55], ['#f59e0b', 0.75], ['#b45309', -0.05], ['#92400e', -0.85], ['#78350f', -1.65]].map(([c, y], i) => (
             <OrgBall key={i} p={[0, y as number, -0.45]} r={1} c={c as string} o={0.88} s={[4.35, 0.42, 0.55]} amp={0.012} />
           ))}
-          <Bird p={[-1.9, 0.75, 0.25]} s={0.95} c="#78716c" beak={0.55} />
-          <Tube pts={[[-2.85, 0.35, 0.3], [-3.55, -0.15, 0.3]]} r={0.09} c="#57534e" seg={16} />
+          <Archaeopteryx p={[-1.55, 0.75, 0.25]} s={0.92} />
           {[-0.2, 0.75, 1.7, 2.65].map((x, i) => <RingDNA key={i} p={[x, -0.85 + (i % 2) * 0.8, 0.35]} r={0.3} c="#fef3c7" />)}
           <Quad p={[2.35, -1.45, 0.2]} s={0.72} c="#a8a29e" />
         </Part>
-        <Tag show={stage === 0} p={[-1.9, 2.35, 0.4]} tone="amber">Archaeopteryx: bò sát – chim</Tag>
+        <Tag show={stage === 0} p={[-1.9, 2.35, 0.4]} tone="amber">Archaeopteryx: răng · vuốt cánh · đuôi xương dài</Tag>
         <Tag show={stage === 0} p={[2.35, 1.95, 0.4]} tone="slate">Lớp trẻ ở trên</Tag>
         <Tag show={stage === 0} p={[0, -2.65, 0.4]} tone="slate">Lớp cổ ở dưới: sinh vật biến đổi theo thời gian</Tag>
       </group>
       <group scale={w(1)} position={[0, 0.2, 0]}>
         <Part id="giai_phau">
-          <Limb p={[-3.15, 0.85, 0]} c="#f59e0b" />
-          <Limb p={[-1.55, 0.85, 0]} c="#0284c7" s={1.05} />
-          <Limb p={[0.1, 0.85, 0]} c="#16a34a" s={0.95} />
-          <Bird p={[2.15, 0.75, 0]} s={0.9} c="#db2777" beak={0.45} />
-          <OrgBall p={[3.45, 1.35, 0.2]} r={0.55} c="#a78bfa" o={0.75} s={[1.25, 0.55, 0.25]} rot={[0, 0, 0.55]} amp={0.02} />
-          <OrgBall p={[3.45, 0.55, 0.2]} r={0.55} c="#c4b5fd" o={0.75} s={[1.25, 0.55, 0.25]} rot={[0, 0, -0.55]} amp={0.02} />
-          <Ball p={[3.0, 0.95, 0.35]} r={0.24} c="#7c3aed" />
+          {/* tương đồng: cùng sơ đồ xương, hình ngoài khác nhau */}
+          <Limb p={[-3.3, 0.85, 0]} kind="hand" />
+          <Limb p={[-1.85, 0.85, 0]} kind="bat" s={0.94} />
+          <Limb p={[-0.4, 0.85, 0]} kind="flipper" />
+          {/* tương tự: chim và côn trùng là hai con riêng, cách nhau rõ */}
+          <Bird p={[1.55, 0.85, 0]} s={0.68} c="#db2777" beak={0.45} />
+          <Insect p={[3.42, 0.8, 0.1]} s={0.88} />
         </Part>
-        <Tag show={stage === 1} p={[-1.55, 2.55, 0.4]} tone="sky">Tương đồng: người – dơi – cá voi</Tag>
-        <Tag show={stage === 1} p={[2.75, 2.55, 0.4]} tone="rose">Tương tự: cánh chim – cánh côn trùng</Tag>
-        <Tag show={stage === 1} p={[0, -1.95, 0.4]} tone="slate">Cùng nguồn gốc ≠ cùng chức năng</Tag>
+        <Rod a={[0.66, 2.0, 0.3]} b={[0.66, -0.85, 0.3]} r={0.03} c="#94a3b8" />
+        <Tag show={stage === 1} p={[-1.85, 2.75, 0.4]} tone="sky">Tương đồng: cùng bộ xương, khác hình ngoài</Tag>
+        <Tag show={stage === 1} p={[2.45, 2.75, 0.4]} tone="rose">Tương tự: cùng bay, khác nguồn gốc</Tag>
+        <Tag show={stage === 1} p={[-3.15, -0.95, 0.4]} tone="slate">Tay người</Tag>
+        <Tag show={stage === 1} p={[-1.7, -0.95, 0.4]} tone="slate">Cánh dơi</Tag>
+        <Tag show={stage === 1} p={[-0.25, -0.95, 0.4]} tone="slate">Vây cá voi</Tag>
+        <Tag show={stage === 1} p={[1.55, -0.95, 0.4]} tone="slate">Cánh chim</Tag>
+        <Tag show={stage === 1} p={[3.42, -0.95, 0.4]} tone="slate">Cánh côn trùng</Tag>
+        <Tag show={stage === 1} p={[0, -1.85, 0.4]} tone="slate">Cùng nguồn gốc ≠ cùng chức năng</Tag>
       </group>
       <group scale={w(2)} position={[0, 0.2, 0]}>
         <Part id="phoi_dia_li">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Tag, Arrow, Bob, kf } from '../engine';
+import { ModelDef, Part, Label, Ball, Tube, Tag, Arrow, Bob, BoxM, kf } from '../engine';
 import { OrgBall, V3 } from './b11_shared';
 
 /** Bài 13 Sinh 12 – Di truyền người/y học: phả hệ, karyotype + DNA, sàng lọc/tư vấn, liệu pháp gene. */
@@ -18,6 +18,32 @@ const Person: React.FC<{ p: V3; female: boolean; affected?: boolean; carrier?: b
   </group>
 );
 
+/** Ký hiệu phả hệ chuẩn: □ nam, ○ nữ; tô đen = mắc bệnh, chấm giữa = mang allele bệnh */
+const PedigreeSymbol: React.FC<{ p: V3; female: boolean; affected?: boolean; carrier?: boolean }> = ({ p, female, affected, carrier }) => {
+  const fill = affected ? '#1e293b' : '#ffffff';
+  const edge = '#334155';
+  const h = 0.34;
+  return (
+    <group position={p}>
+      {female
+        ? <Ball r={h} c={fill} s={[1, 1, 0.35]} />
+        : <BoxM s={[h * 2, h * 2, 0.18]} c={fill} />}
+      {female
+        ? <Tube pts={Array.from({ length: 33 }, (_, i) => {
+            const a = (i / 32) * Math.PI * 2;
+            return [Math.cos(a) * h, Math.sin(a) * h, 0.14] as V3;
+          })} r={0.035} c={edge} seg={72} />
+        : <Tube pts={[[-h, h, 0.14], [0, h, 0.14], [h, h, 0.14], [h, 0, 0.14], [h, -h, 0.14], [0, -h, 0.14], [-h, -h, 0.14], [-h, 0, 0.14], [-h, h, 0.14]]} r={0.035} c={edge} seg={64} />}
+      {carrier && !affected && <Ball p={[0, 0, 0.18]} r={0.11} c="#7c3aed" />}
+    </group>
+  );
+};
+
+/** Đường phả hệ thẳng: ngang hôn nhân / hàng con, dọc nối thế hệ */
+const PedLine: React.FC<{ a: V3; b: V3 }> = ({ a, b }) => (
+  <Tube pts={[a, b]} r={0.035} c="#334155" seg={12} />
+);
+
 const MiniChr: React.FC<{ p: V3; c: string; s?: number }> = ({ p, c, s = 1 }) => (
   <group position={p} scale={s}>
     <Tube pts={[[-0.12, 0.85, 0], [-0.04, 0.15, 0.03], [-0.1, -0.85, 0]]} r={0.13} c={c} seg={30} />
@@ -31,42 +57,53 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const karyoColors = ['#0284c7', '#16a34a', '#f59e0b', '#db2777', '#7c3aed', '#0d9488'];
   return (
     <group>
-      {/* Mốc 0: phả hệ 3 thế hệ */}
+      {/* Mốc 0: phả hệ 3 thế hệ, ký hiệu chuẩn □ nam ○ nữ, tô đen = mắc bệnh */}
       <group scale={w(0)} position={[0, 0.35, 0]}>
         <Part id="pha_he">
-          <Person p={[-2.9, 1.75, 0]} female carrier s={0.85} />
-          <Person p={[-1.15, 1.75, 0]} female={false} carrier s={0.85} />
-          <Tube pts={[[-2.4, 1.55, 0.2], [-1.65, 1.55, 0.2]]} r={0.035} c="#64748b" seg={12} />
-          <Tube pts={[[-2.0, 1.55, 0.2], [-2.0, 0.95, 0.2], [-3.4, 0.95, 0.2], [-0.6, 0.95, 0.2]]} r={0.035} c="#64748b" seg={40} />
-          <Person p={[-3.4, 0.15, 0]} female s={0.85} />
-          <Person p={[-2.0, 0.15, 0]} female={false} affected s={0.85} />
-          <Person p={[-0.6, 0.15, 0]} female carrier s={0.85} />
-          <Person p={[1.15, 0.15, 0]} female={false} s={0.85} />
-          <Tube pts={[[-0.1, -0.05, 0.2], [0.65, -0.05, 0.2]]} r={0.035} c="#64748b" seg={12} />
-          <Tube pts={[[0.28, -0.05, 0.2], [0.28, -0.65, 0.2], [-0.35, -0.65, 0.2], [0.9, -0.65, 0.2]]} r={0.035} c="#64748b" seg={40} />
-          <Person p={[-0.35, -1.45, 0]} female={false} s={0.8} />
-          <Person p={[0.9, -1.45, 0]} female affected s={0.8} />
-          <Bob amp={0.05} speed={1.1}>
-            <OrgBall p={[3.15, 1.35, 0.1]} r={0.62} c="#dbeafe" o={0.8} amp={0.02} />
-            <Ball p={[3.15, 1.35, 0.6]} r={0.24} c="#7c3aed" />
-          </Bob>
+          {/* Thế hệ I: bố □ bên trái – mẹ ○ bên phải, đường ngang hôn nhân */}
+          <PedigreeSymbol p={[-2.9, 1.85, 0]} female={false} carrier />
+          <PedigreeSymbol p={[-1.15, 1.85, 0]} female carrier />
+          <PedLine a={[-2.56, 1.85, 0.1]} b={[-1.49, 1.85, 0.1]} />
+          {/* Đường dọc từ giữa đường hôn nhân xuống hàng con, rồi dọc tới từng con */}
+          <PedLine a={[-2.02, 1.85, 0.1]} b={[-2.02, 1.05, 0.1]} />
+          <PedLine a={[-3.4, 1.05, 0.1]} b={[-0.6, 1.05, 0.1]} />
+          {[-3.4, -2.0, -0.6].map(x => <PedLine key={x} a={[x, 1.05, 0.1]} b={[x, 0.49, 0.1]} />)}
+          {/* Thế hệ II */}
+          <PedigreeSymbol p={[-3.4, 0.15, 0]} female />
+          <PedigreeSymbol p={[-2.0, 0.15, 0]} female={false} affected />
+          <PedigreeSymbol p={[-0.6, 0.15, 0]} female carrier />
+          <PedigreeSymbol p={[1.15, 0.15, 0]} female={false} />
+          <PedLine a={[-0.26, 0.15, 0.1]} b={[0.81, 0.15, 0.1]} />
+          <PedLine a={[0.28, 0.15, 0.1]} b={[0.28, -0.65, 0.1]} />
+          <PedLine a={[-0.35, -0.65, 0.1]} b={[0.9, -0.65, 0.1]} />
+          {[-0.35, 0.9].map(x => <PedLine key={x} a={[x, -0.65, 0.1]} b={[x, -1.11, 0.1]} />)}
+          {/* Thế hệ III */}
+          <PedigreeSymbol p={[-0.35, -1.45, 0]} female={false} />
+          <PedigreeSymbol p={[0.9, -1.45, 0]} female affected />
         </Part>
         <Tag show={stage === 0} p={[-2.0, 2.85, 0.3]} tone="slate">Bố mẹ bình thường, mang allele lặn</Tag>
         <Tag show={stage === 0} p={[-2.0, -0.85, 0.3]} tone="rose">Con mắc bệnh: allele lặn</Tag>
-        <Tag show={stage === 0} p={[3.15, 2.35, 0.3]} tone="sky">Chấm tím: mang allele bệnh</Tag>
+        <Tag show={stage === 0} p={[3.15, 2.85, 0.3]} tone="slate">□ nam · ○ nữ</Tag>
+        <Tag show={stage === 0} p={[3.15, 2.2, 0.3]} tone="slate">Tô đen: mắc bệnh</Tag>
+        <Tag show={stage === 0} p={[3.15, 1.55, 0.3]} tone="sky">Chấm tím: mang allele bệnh</Tag>
       </group>
 
       {/* Mốc 1: karyotype + ống DNA */}
       <group scale={w(1)} position={[0, 0.35, 0]}>
         <OrgBall p={[-1.55, 0.35, -0.45]} r={1} c="#ede9fe" o={0.6} s={[2.5, 1.85, 0.3]} amp={0.008} />
         <Part id="xet_nghiem">
-          {Array.from({ length: 12 }, (_, i) => {
+          {Array.from({ length: 10 }, (_, i) => {
             const col = i % 6, row = Math.floor(i / 6);
             return <MiniChr key={i} p={[-3.55 + col * 0.8, 1.05 - row * 1.45, 0.1]} c={karyoColors[i % 6]} s={0.72} />;
           })}
-          {/* NST 21 thừa, khoanh đỏ */}
-          <MiniChr p={[0.35, -0.4, 0.2]} c="#dc2626" s={0.62} />
-          <Tube pts={[[0.02, 0.18, 0.4], [0.68, 0.18, 0.4], [0.68, -0.98, 0.4], [0.02, -0.98, 0.4]]} r={0.04} c="#dc2626" closed seg={50} />
+          {/* Thừa NST 21: đủ 3 chiếc cùng nhóm, khoanh đỏ cả ba */}
+          {([-0.35, 0.12, 0.59] as const).map((x, i) => (
+            <MiniChr key={x} p={[x, -0.4, 0.2]} c={['#dc2626', '#ef4444', '#b91c1c'][i]} s={0.62} />
+          ))}
+          <Tube pts={Array.from({ length: 33 }, (_, i) => {
+            const a = (i / 32) * Math.PI * 2;
+            return [0.12 + Math.cos(a) * 0.78, -0.4 + Math.sin(a) * 0.72, 0.4] as V3;
+          })} r={0.04} c="#dc2626" seg={80} />
           {/* ống nghiệm DNA */}
           <group position={[2.85, 0.15, 0.15]}>
             <Tube pts={[[0, 1.25, 0], [0, -0.95, 0]]} r={0.34} c="#bae6fd" seg={30} />
@@ -82,7 +119,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           </group>
         </Part>
         <Tag show={stage === 1} p={[-1.55, 2.35, 0.3]} tone="slate">Karyotype: bộ NST</Tag>
-        <Tag show={stage === 1} p={[0.35, -1.55, 0.4]} tone="rose">Thừa NST 21: Down</Tag>
+        <Tag show={stage === 1} p={[0.12, -1.55, 0.4]} tone="rose">3 chiếc NST 21: Down</Tag>
         <Tag show={stage === 1} p={[2.85, 1.95, 0.3]} tone="sky">Xét nghiệm DNA</Tag>
       </group>
 

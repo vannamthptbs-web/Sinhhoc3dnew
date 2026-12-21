@@ -48,8 +48,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tube pts={[[-0.55, -0.15, 0.3], [0, -0.55, 0.38], [0.55, -0.95, 0.3]]} r={0.055} c="#db2777" seg={30} />
           <Tube pts={[[0.55, -0.15, 0.3], [0, -0.55, 0.38], [-0.55, -0.95, 0.3]]} r={0.055} c="#f472b6" seg={30} />
         </Part>
-        <Tag p={[-1.9, 2.45, 0.3]} tone="sky">B thân xám – V cánh dài</Tag>
-        <Tag p={[1.55, 2.45, 0.3]} tone="amber">b thân đen – v cánh cụt</Tag>
+        <Tag show={stage <= 1} p={[-1.9, 2.45, 0.3]} tone="sky">B thân xám – V cánh dài</Tag>
+        <Tag show={stage <= 1} p={[1.55, 2.45, 0.3]} tone="amber">b thân đen – v cánh cụt</Tag>
         <Tag show={stage === 1} p={[0, -2.35, 0.4]} tone="rose">Điểm bắt chéo: trao đổi đoạn</Tag>
         <Tag show={stage === 0} p={[0, -2.35, 0.4]} tone="slate">Hai gene trên cùng một NST</Tag>
       </group>
@@ -75,27 +75,21 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Tag show={stage === 2} p={[0, -2.15, 0.3]} tone="slate">Tần số hoán vị f = % giao tử hoán vị ≤ 50%</Tag>
       </group>
 
-      {/* Mốc 3: bản đồ di truyền */}
+      {/* Mốc 3: bản đồ di truyền – chỉ hai gene B và V đã xét từ đầu */}
       <group scale={mapW} position={[0, 0.3, 0]}>
         <Part id="ban_do">
           <Tube pts={[[-3.9, 0.35, 0.1], [0, 0.5, 0.15], [3.9, 0.35, 0.1]]} r={0.17} c="#86efac" seg={60} />
-          {([[-3.4, '#0284c7', 'B'], [-1.55, '#7c3aed', 'C'], [0.85, '#db2777', 'D'], [3.35, '#16a34a', 'V']] as const).map(([x, c]) => (
+          {([[-3.4, '#0284c7'], [3.35, '#16a34a']] as const).map(([x, c]) => (
             <group key={x}>
               <Ball p={[x, 0.42, 0.32]} r={0.27} c={c} />
               <Tube pts={[[x, 0.15, 0.2], [x, -0.55, 0.2]]} r={0.035} c="#64748b" seg={12} />
             </group>
           ))}
-          <Arrow a={[-3.4, -1.05, 0.3]} b={[-1.55, -1.05, 0.3]} c="#7c3aed" r={0.04} />
-          <Arrow a={[-1.55, -1.65, 0.3]} b={[0.85, -1.65, 0.3]} c="#db2777" r={0.04} />
-          <Arrow a={[0.85, -1.05, 0.3]} b={[3.35, -1.05, 0.3]} c="#16a34a" r={0.04} />
+          <Arrow a={[-3.4, -1.05, 0.3]} b={[3.35, -1.05, 0.3]} c="#16a34a" r={0.04} />
         </Part>
         <Tag show={stage === 3} p={[-3.4, 1.3, 0.3]} tone="sky">Gene B</Tag>
-        <Tag show={stage === 3} p={[-1.55, 1.3, 0.3]} tone="slate">Gene C</Tag>
-        <Tag show={stage === 3} p={[0.85, 1.3, 0.3]} tone="rose">Gene D</Tag>
         <Tag show={stage === 3} p={[3.35, 1.3, 0.3]} tone="emerald">Gene V</Tag>
-        <Tag show={stage === 3} p={[-2.45, -0.62, 0.35]} tone="slate">9 cM</Tag>
-        <Tag show={stage === 3} p={[-0.35, -1.28, 0.35]} tone="slate">12 cM</Tag>
-        <Tag show={stage === 3} p={[2.1, -0.62, 0.35]} tone="slate">13 cM</Tag>
+        <Tag show={stage === 3} p={[0, -0.62, 0.35]} tone="slate">Khoảng cách B–V (cM)</Tag>
         <Tag show={stage === 3} p={[0, 2.35, 0.3]} tone="emerald">1 cM = 1% tần số hoán vị</Tag>
       </group>
 

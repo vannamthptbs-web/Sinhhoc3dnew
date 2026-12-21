@@ -79,10 +79,16 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 1} p={[0.85, 2.65, 0]} tone="amber">Sao biển phân mảnh – tái sinh</Tag>
         </Part>
         <Part id="spore">
-          <Tube pts={[[3.35, -2.35, 0], [3.35, -0.75, 0.1], [3.3, 0.35, 0.15]]} r={0.09} c="#65a30d" seg={36} />
-          <OrgBall p={[3.3, 0.75, 0.2]} r={0.55} c="#84cc16" s={[1.35, 0.62, 0.75]} />
-          <Flow path={[[3.05, 0.45, 0.55], [2.35, -0.15, 0.55], [1.75, -0.85, 0.5]]} n={4} c="#a3e635" r={0.075} speed={0.45} />
-          <Tag show={stage === 1} p={[3.15, 1.95, 0]} tone="emerald">Nấm phóng bào tử</Tag>
+          {/* Nấm mũ nâu đốm trắng, thân trắng kem */}
+          <Tube pts={[[3.35, -2.35, 0], [3.35, -0.75, 0.1], [3.32, 0.3, 0.15]]} r={0.14} c="#fef3c7" seg={36} />
+          <OrgBall p={[3.3, 0.52, 0.2]} r={0.52} c="#fde68a" s={[1.3, 0.42, 0.72]} />
+          <OrgBall p={[3.3, 0.78, 0.2]} r={0.56} c="#92400e" s={[1.38, 0.66, 0.78]} />
+          <Ball p={[3.0, 1.02, 0.62]} r={0.11} c="#fff7ed" />
+          <Ball p={[3.45, 1.12, 0.6]} r={0.13} c="#fff7ed" />
+          <Ball p={[3.72, 0.88, 0.58]} r={0.09} c="#fff7ed" />
+          <Ball p={[3.22, 0.82, 0.72]} r={0.08} c="#fff7ed" />
+          <Flow path={[[3.05, 0.4, 0.55], [2.35, -0.15, 0.55], [1.75, -0.85, 0.5]]} n={4} c="#d6a35c" r={0.075} speed={0.45} />
+          <Tag show={stage === 1} p={[3.15, 1.95, 0]} tone="amber">Nấm phóng bào tử</Tag>
         </Part>
         <Tag show={stage === 1} p={[0.15, -2.7, 0]} tone="slate">Đều từ một cơ thể mẹ · con giống mẹ</Tag>
       </Damp>

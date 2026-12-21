@@ -53,6 +53,38 @@ const Helix: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
 );
 const TreeBranch: React.FC<{ pts: V3[]; c?: string; r?: number }> = ({ pts, c = '#92400e', r = 0.09 }) => <Tube pts={pts} r={r} c={c} seg={36} />;
 
+/**
+ * Khủng long (GĐ3): cổ dài, đuôi dài thuôn, 4 chân cột đỡ thân lớn,
+ * đầu nhỏ — dáng khủng long thật, không phải thú bốn chân kiểu chó/mèo.
+ */
+const Dinosaur: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
+  <group position={p} scale={s}>
+    {/* đuôi dài thuôn dần ra sau */}
+    <Tube pts={[[-0.95, 0.18, 0], [-1.75, 0.02, 0]]} r={0.24} c="#4d7c0f" seg={20} />
+    <Tube pts={[[-1.75, 0.02, 0], [-2.45, -0.28, 0], [-2.95, -0.62, 0]]} r={0.13} c="#65a30d" seg={20} />
+    <Ball p={[-2.98, -0.64, 0]} r={0.07} c="#65a30d" />
+    {/* thân lớn + bụng sáng */}
+    <OrgBall r={0.78} c="#65a30d" s={[1.62, 1.02, 0.92]} amp={0.02} />
+    <OrgBall p={[0.05, -0.34, 0.3]} r={0.58} c="#d9f99d" s={[1.5, 0.72, 0.6]} amp={0.015} />
+    {[[-0.55, 0.52], [0.05, 0.68], [0.6, 0.52]].map(([x, y], i) => (
+      <Ball key={i} p={[x, y, 0.55]} r={0.13} c="#3f6212" />
+    ))}
+    {/* cổ dài vươn lên, đầu nhỏ */}
+    <Tube pts={[[0.85, 0.28, 0], [1.32, 0.88, 0]]} r={0.26} c="#65a30d" seg={20} />
+    <Tube pts={[[1.32, 0.88, 0], [1.68, 1.48, 0]]} r={0.18} c="#65a30d" seg={20} />
+    <OrgBall p={[1.88, 1.62, 0.05]} r={0.27} c="#65a30d" s={[1.4, 0.78, 0.78]} amp={0.015} />
+    <Ball p={[1.94, 1.72, 0.26]} r={0.055} c="#0f172a" />
+    <Tube pts={[[2.02, 1.5, 0.22], [2.24, 1.52, 0.22]]} r={0.028} c="#3f6212" seg={12} />
+    {/* 4 chân cột thẳng, bàn chân phẳng */}
+    {[[-0.68, 0.3], [-0.68, -0.3], [0.68, 0.3], [0.68, -0.3]].map(([x, z], i) => (
+      <group key={i}>
+        <Tube pts={[[x, -0.5, z], [x, -1.28, z]]} r={0.19} c="#4d7c0f" seg={16} />
+        <OrgBall p={[x + 0.06, -1.34, z]} r={0.2} c="#3f6212" s={[1.25, 0.45, 0.95]} amp={0.01} />
+      </group>
+    ))}
+  </group>
+);
+
 /** Bài 22 Sinh 12 – Tiến hoá lớn và phát sinh chủng loại. */
 const parts: ModelDef['parts'] = [
   { id: 'cay_phat_sinh', nameVi: 'Cây phát sinh chủng loại', nameEn: 'Phylogenetic tree', ipa: '/ˌfaɪləʊdʒəˈnetɪk triː/', color: '#92400e', stages: [0], descVi: 'Gốc tổ tiên chung, nút phân nhánh, ngọn loài; họ hàng gần khi chung nút gần.', descEn: 'Nodes show common ancestors.' },
@@ -73,13 +105,16 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <TreeBranch pts={[[-1.85, -0.25, 0], [-0.75, 0.95, 0.05]]} r={0.1} />
           <TreeBranch pts={[[1.85, -0.25, 0], [0.85, 0.95, 0.05]]} r={0.1} />
           <TreeBranch pts={[[1.85, -0.25, 0], [3.15, 0.95, 0.05]]} r={0.1} />
+          {/* cặp chị em cùng nút: trái hai chim, phải hai thú */}
           <Bird p={[-3.25, 1.55, 0.2]} s={0.78} c="#0284c7" beak={0.4} />
-          <Quad p={[-0.8, 1.45, 0.15]} s={0.72} c="#f59e0b" />
-          <Quad p={[0.9, 1.45, 0.15]} s={0.78} c="#f8fafc" />
-          <Bird p={[3.25, 1.55, 0.2]} s={0.82} c="#db2777" beak={0.62} flip />
+          <Bird p={[-0.8, 1.55, 0.2]} s={0.82} c="#db2777" beak={0.62} flip />
+          <Quad p={[0.9, 1.45, 0.15]} s={0.72} c="#f59e0b" />
+          <Quad p={[3.15, 1.45, 0.15]} s={0.78} c="#cbd5e1" />
           <Ball p={[0, -1.25, 0.35]} r={0.2} c="#dc2626" />
           <Ball p={[-1.85, -0.25, 0.35]} r={0.17} c="#f59e0b" /><Ball p={[1.85, -0.25, 0.35]} r={0.17} c="#16a34a" />
         </Part>
+        <Tag show={stage === 0} p={[-2.0, 2.85, 0.4]} tone="sky">Hai chim chị em</Tag>
+        <Tag show={stage === 0} p={[2.0, 2.85, 0.4]} tone="amber">Hai thú chị em</Tag>
         <Tag show={stage === 0} p={[0, -3.15, 0.4]} tone="amber">Gốc: tổ tiên chung</Tag>
         <Tag show={stage === 0} p={[-1.85, -0.95, 0.4]} tone="sky">Nút phân nhánh</Tag>
         <Tag show={stage === 0} p={[1.85, -0.95, 0.4]} tone="emerald">Chung nút gần = họ hàng gần</Tag>
@@ -100,8 +135,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       </group>
       <group scale={w(2)} position={[0, 0.15, 0]}>
         <Part id="tuyet_chung">
-          <Quad p={[-2.15, -0.65, 0.1]} s={1.45} c="#65a30d" />
-          <Tube pts={[[-3.55, -0.15, 0.1], [-4.15, 0.75, 0.1]]} r={0.12} c="#4d7c0f" seg={18} />
+          <Dinosaur p={[-1.35, -0.55, 0.1]} s={0.88} />
           <Ball p={[2.85, 2.05, 0.3]} r={0.62} c="#f59e0b" />
           <Tube pts={[[3.75, 2.95, 0.2], [3.05, 2.25, 0.25]]} r={0.14} c="#dc2626" seg={18} />
           <Quad p={[2.35, -1.35, 0.15]} s={0.68} c="#f59e0b" />

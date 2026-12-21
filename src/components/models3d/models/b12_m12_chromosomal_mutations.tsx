@@ -59,18 +59,25 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Tag show={stage === 0} p={[0, -1.75, 0.3]} tone="slate">Thay đổi số lượng / trật tự gene</Tag>
       </group>
 
-      {/* Mốc 1: không phân li */}
+      {/* Mốc 1: không phân li ở giảm phân I – đủ 4 giao tử:
+          2 giao tử n + 1 mang cả hai chiếc của cặp, 2 giao tử n − 1 không mang chiếc nào */}
       <group scale={w(1)} position={[0, 0.3, 0]}>
         <Part id="khong_phan_li">
           <Cell p={[-2.9, 1.15, 0]} chrs={[{ dx: -0.35, c: '#7c3aed' }, { dx: 0.35, c: '#a78bfa' }]} r={1.05} />
-          <Cell p={[0.35, -1.15, 0.1]} chrs={[{ dx: -0.5, c: '#7c3aed' }, { dx: 0, c: '#a78bfa' }, { dx: 0.5, c: '#0284c7' }]} r={0.95} />
-          <Cell p={[3.15, -1.15, 0.1]} chrs={[{ dx: 0, c: '#0284c7' }]} r={0.95} />
+          {[-3.3, -1.1].map(x => (
+            <Cell key={x} p={[x, -1.25, 0.1]} chrs={[{ dx: -0.42, c: '#7c3aed' }, { dx: 0, c: '#a78bfa' }, { dx: 0.42, c: '#0284c7' }]} r={0.82} />
+          ))}
+          {[1.1, 3.3].map(x => (
+            <Cell key={x} p={[x, -1.25, 0.1]} chrs={[{ dx: 0, c: '#0284c7' }]} r={0.82} />
+          ))}
         </Part>
-        <Arrow a={[-2.2, 0.45, 0.3]} b={[-0.35, -0.35, 0.3]} c="#dc2626" r={0.045} />
-        <Arrow a={[-1.85, 0.65, 0.3]} b={[2.45, -0.35, 0.3]} c="#f59e0b" r={0.04} />
+        <Arrow a={[-3.15, 0.35, 0.3]} b={[-3.3, -0.55, 0.3]} c="#dc2626" r={0.04} />
+        <Arrow a={[-2.65, 0.35, 0.3]} b={[-1.25, -0.55, 0.3]} c="#dc2626" r={0.04} />
+        <Arrow a={[-2.15, 0.55, 0.3]} b={[0.95, -0.55, 0.3]} c="#f59e0b" r={0.04} />
+        <Arrow a={[-1.95, 0.85, 0.3]} b={[3.1, -0.55, 0.3]} c="#f59e0b" r={0.04} />
         <Tag show={stage === 1} p={[-2.9, 2.65, 0.3]} tone="slate">Tế bào sinh giao tử 2n</Tag>
-        <Tag show={stage === 1} p={[0.35, -2.55, 0.3]} tone="rose">Giao tử n + 1 (thừa 1 NST)</Tag>
-        <Tag show={stage === 1} p={[3.15, -2.55, 0.3]} tone="amber">Giao tử n − 1</Tag>
+        {[-3.3, -1.1].map(x => <Tag key={x} show={stage === 1} p={[x, -2.45, 0.3]} tone="rose">Giao tử n + 1</Tag>)}
+        {[1.1, 3.3].map(x => <Tag key={x} show={stage === 1} p={[x, -2.45, 0.3]} tone="amber">Giao tử n − 1</Tag>)}
         <Tag show={stage === 1} p={[1.5, 1.9, 0.3]} tone="rose">Cặp NST không tách nhau</Tag>
       </group>
 
@@ -119,7 +126,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="khong_phan_li" p={[-3.6, -1.6, 0.3]} anchor={[-2.6, 0.4, 0.3]} onlySelected />
       <Label id="lech_boi" p={[0, -2.5, 0.3]} anchor={[0, -1.75, 0.3]} />
       <Label id="da_boi" p={[-0.6, -2.7, 0.3]} anchor={[0.2, -2.0, 0.3]} />
-      {stage === 1 && <Tag p={[-3.55, -2.5, 0.3]} tone="slate">+ giao tử n → 2n ± 1</Tag>}
+      {stage === 1 && <Tag p={[1.5, 1.15, 0.3]} tone="slate">Thụ tinh với giao tử n → 2n ± 1</Tag>}
     </group>
   );
 };

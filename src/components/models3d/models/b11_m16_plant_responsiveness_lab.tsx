@@ -78,18 +78,31 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 1: hướng sáng trong hộp tối */}
       <Damp exact s={w(1)}>
         <Part id="light_hole">
-          {/* vỏ hộp tối bán trong, bo tròn, lỗ sáng phía phải */}
-          <OrgBall p={[-1.15, 0.15, -0.35]} r={1.55} c="#475569" o={0.42} s={[1.35, 1.45, 0.72]} amp={0.015} />
-          <Ring p={[0.72, 1.25, 0.45]} R={0.34} r={0.07} c="#f59e0b" />
-          <Ball p={[0.72, 1.25, 0.42]} r={0.27} c="#fde68a" />
-          <Flow path={[[3.35, 1.95, 0.5], [2.1, 1.65, 0.52], [0.95, 1.3, 0.5], [0.05, 1.05, 0.45]]} n={5} c="#fbbf24" r={0.07} speed={0.55} />
-          <Tag show={stage === 1} p={[-1.15, 2.7, 0]} tone="slate">Hộp tối · một lỗ sáng</Tag>
+          {/* hộp giấy tối ĐỤC hoàn toàn, mở mặt trước kiểu cắt lớp để nhìn cây bên trong;
+              thành phải chỉ có MỘT lỗ sáng duy nhất ở ngang ngọn cây */}
+          <OrgBall p={[-1.28, -1.02, -0.72]} r={1} c="#1e293b" s={[1.62, 2.18, 0.12]} amp={0.01} />
+          <OrgBall p={[-2.9, -1.02, 0]} r={1} c="#273449" s={[0.12, 2.18, 0.72]} amp={0.01} />
+          <OrgBall p={[-1.28, 1.16, 0]} r={1} c="#273449" s={[1.62, 0.12, 0.72]} amp={0.01} />
+          <OrgBall p={[-1.28, -3.2, 0]} r={1} c="#273449" s={[1.62, 0.12, 0.72]} amp={0.01} />
+          {/* thành phải: hai đoạn trên/dưới chừa đúng một lỗ tròn y≈0,55 */}
+          <OrgBall p={[0.34, 1.0, 0]} r={1} c="#273449" s={[0.12, 0.16, 0.72]} amp={0.01} />
+          <OrgBall p={[0.34, -1.48, 0]} r={1} c="#273449" s={[0.12, 1.73, 0.72]} amp={0.01} />
+          {/* mép cắt mặt trước của hộp */}
+          <OrgBall p={[-2.9, -1.02, 0.72]} r={1} c="#3b4a63" s={[0.09, 2.18, 0.07]} amp={0.01} />
+          <OrgBall p={[-1.28, 1.16, 0.72]} r={1} c="#3b4a63" s={[1.62, 0.09, 0.07]} amp={0.01} />
+          <OrgBall p={[0.34, -1.48, 0.72]} r={1} c="#3b4a63" s={[0.09, 1.73, 0.07]} amp={0.01} />
+          {/* lỗ sáng duy nhất trên thành phải + vệt sáng lọt vào tới ngọn cây */}
+          <Ring p={[0.36, 0.55, 0.15]} R={0.3} r={0.06} c="#f59e0b" rot={[0, Math.PI / 2, 0]} />
+          <Ball p={[0.36, 0.55, 0.15]} r={0.27} c="#fde68a" s={[0.3, 1, 1]} />
+          <Tube pts={[[0.34, 0.55, 0.4], [-0.05, 0.45, 0.42], [-0.38, 0.36, 0.42]]} r={0.1} c="#fde68a" o={0.35} seg={28} />
+          <Flow path={[[3.35, 1.7, 0.5], [2.1, 1.15, 0.52], [0.85, 0.72, 0.5], [0.38, 0.56, 0.48], [-0.15, 0.42, 0.46], [-0.42, 0.34, 0.45]]} n={6} c="#fbbf24" r={0.07} speed={0.55} />
+          <Tag show={stage === 1} p={[-1.28, 1.65, 0]} tone="slate">Hộp tối đục · một lỗ sáng</Tag>
         </Part>
         <Sun p={[3.65, 2.35, 0]} target={[1.6, 1.55, 0]} />
         <Part id="phototropism_result">
           <PotPlant p={[-1.35, -2.0, 0.15]} bend={0.85} />
-          <Arrow a={[-1.55, 0.95, 0.55]} b={[-0.55, 1.25, 0.55]} c="#22c55e" r={0.045} />
-          <Tag show={stage === 1} p={[-1.15, -2.85, 0]} tone="emerald">Ngọn cong về lỗ sáng</Tag>
+          <Arrow a={[-1.25, 0.05, 0.6]} b={[-0.4, 0.38, 0.6]} c="#22c55e" r={0.045} />
+          <Tag show={stage === 1} p={[-1.28, -2.95, 0.8]} tone="emerald">Ngọn cong về lỗ sáng</Tag>
         </Part>
         <Part id="control">
           <PotPlant p={[2.55, -2.0, 0]} c="#84cc16" />
@@ -183,7 +196,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="control" p={[kf(t, [0.15, 2.55, -3.25, 5.5]), kf(t, [2.85, 2.45, 2.95, 0]), 0.4]} anchor={[kf(t, [0.15, 2.55, -3.25, 5.5]), kf(t, [1.15, 1.15, 1.75, 0]), 0.45]} onlySelected={stage !== 0} />
       <Label id="record" p={[kf(t, [3.75, 5.5, 5.5, 3.85]), kf(t, [1.35, 0, 0, 0.55]), 0.45]} anchor={[kf(t, [3.25, 5.5, 5.5, 3.3]), kf(t, [1.75, 0, 0, 0.95]), 0.5]} onlySelected />
       <Label id="light_hole" p={[-3.45, 1.65, 0.45]} anchor={[-1.9, 1.15, 0.5]} />
-      <Label id="phototropism_result" p={[0.35, 2.75, 0.5]} anchor={[-0.45, 1.15, 0.55]} onlySelected />
+      <Label id="phototropism_result" p={[0.35, 2.75, 0.5]} anchor={[-0.35, 0.4, 0.55]} onlySelected />
       <Label id="gravity_setup" p={[-2.85, -2.55, 0.5]} anchor={[-1.55, -1.35, 0.55]} onlySelected />
       <Label id="root_response" p={[-3.55, -1.85, 0.55]} anchor={[-1.95, -2.15, 0.65]} onlySelected />
       <Label id="shoot_response" p={[2.85, 2.55, 0.55]} anchor={[1.3, 1.75, 0.65]} onlySelected />
