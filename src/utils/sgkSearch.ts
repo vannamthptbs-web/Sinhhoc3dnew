@@ -167,5 +167,5 @@ export function pickGuideQuestion(lesson: LessonPack, query: string): McqTuple |
 }
 
 export function lessonLabel(l: LessonPack): string {
-  return `${l.grade === 11 ? 'Sinh học 11 · ' : ''}Bài ${l.lesson}. ${shortTitle(l.titleVi)}`;
+  return `${l.grade && l.grade !== 10 ? `Sinh học ${l.grade} · ` : ''}Bài ${l.lesson}. ${shortTitle(l.titleVi)}`;
 }

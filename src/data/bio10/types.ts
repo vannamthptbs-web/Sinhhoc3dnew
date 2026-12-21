@@ -19,7 +19,16 @@ export type ChapterKey =
   | 'b11_chuong2'
   | 'b11_chuong3'
   | 'b11_chuong4'
-  | 'b11_chuong5';
+  | 'b11_chuong5'
+  // Sinh học 12 (pilot): khoá riêng theo 8 chương SGK
+  | 'b12_chuong1'
+  | 'b12_chuong2'
+  | 'b12_chuong3'
+  | 'b12_chuong4'
+  | 'b12_chuong5'
+  | 'b12_chuong6'
+  | 'b12_chuong7'
+  | 'b12_chuong8';
 
 export interface ChapterInfo {
   key: ChapterKey;

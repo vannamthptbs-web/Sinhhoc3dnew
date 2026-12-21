@@ -20,7 +20,7 @@ export const BioBotPage: React.FC = () => {
   const { user } = useAuth();
   const [mode, setMode] = useState<'ask' | 'guided'>('guided');
   const [grade, setGrade] = useState<Grade | 0>(() => {
-    try { const v = Number(localStorage.getItem('biogen_grade')); return v === 10 || v === 11 ? (v as Grade) : 0; } catch { return 0; }
+    try { const v = Number(localStorage.getItem('biogen_grade')); return v === 10 || v === 11 || v === 12 ? (v as Grade) : 0; } catch { return 0; }
   });
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -29,7 +29,7 @@ export const BioBotPage: React.FC = () => {
     {
       id: 'msg_welcome',
       sender: 'bot',
-      text: `Xin chào ${user?.fullName || 'bạn'}! Mình là Bio-Bot – trợ lý học tập Sinh học của bạn.\n\nHiện tại mình đang ở chế độ [HƯỚNG DẪN TƯ DUY] (Guided Learning). Mình trả lời dựa trên nội dung 19 bài SGK Sinh học 10 và 3 bài pilot Sinh học 11 (Bài 4, 10, 17) (KNTT), có ghi nguồn và thuật ngữ tiếng Anh. Chọn khối ở trên để lọc câu trả lời. Ở chế độ này, mình sẽ hỏi lại bạn một câu gợi mở trước khi đưa lời giải. Bạn muốn ôn nội dung nào hôm nay?`,
+      text: `Xin chào ${user?.fullName || 'bạn'}! Mình là Bio-Bot – trợ lý học tập Sinh học của bạn.\n\nHiện tại mình đang ở chế độ [HƯỚNG DẪN TƯ DUY] (Guided Learning). Mình trả lời dựa trên nội dung SGK Sinh học 10, 11 và 3 bài pilot Sinh học 12 (Bài 2, 3, 29) (KNTT), có ghi nguồn và thuật ngữ tiếng Anh. Chọn khối ở trên để lọc câu trả lời. Ở chế độ này, mình sẽ hỏi lại bạn một câu gợi mở trước khi đưa lời giải. Bạn muốn ôn nội dung nào hôm nay?`,
       mode: 'guided',
       timestamp: nowTime(),
     },
@@ -137,21 +137,21 @@ export const BioBotPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-1">
             <Bot className="h-4 w-4" />
-            <span>TRỢ LÝ HỌC TẬP SINH HỌC 10 · 11</span>
+            <span>TRỢ LÝ HỌC TẬP SINH HỌC 10 · 11 · 12</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
             Bio-Bot – Trợ lý học tập Sinh học
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Hỗ trợ giải đáp thắc mắc, phân tích bản chất cơ chế sinh học theo nội dung SGK Sinh học 10 và pilot 11 (Bài 4, 10, 17)
+            Hỗ trợ giải đáp thắc mắc, phân tích bản chất cơ chế sinh học theo nội dung SGK Sinh học 10, 11 và pilot 12 (Bài 2, 3, 29)
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-center" role="group" aria-label="Chọn khối Bio-Bot">
-          {([0, 10, 11] as const).map(g => (
+          {([0, 10, 11, 12] as const).map(g => (
             <button key={g} onClick={() => setGrade(g)} aria-pressed={grade === g}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${grade === g ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-teal-900'}`}>
-              {g === 0 ? 'Cả hai khối' : `Sinh học ${g}${g === 11 ? ' pilot' : ''}`}
+              {g === 0 ? 'Cả ba khối' : `Sinh học ${g}${g === 12 ? ' pilot' : ''}`}
             </button>
           ))}
         </div>

@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useNavigation, hrefFor } from '../hooks/useNavigation';
+import { LESSONS } from '../data/bio10';
+import { LESSONS_11, TOC_11 } from '../data/bio11';
+import { LESSONS_12, TOC_12 } from '../data/bio12';
 import {
   Dna,
   BookOpen,
@@ -42,10 +45,10 @@ export const Navbar: React.FC = () => {
             <div className="flex flex-col text-left">
               <div className="flex items-baseline gap-1 leading-tight">
                 <span className="font-extrabold tracking-tight text-base sm:text-lg text-slate-900">BIOGEN</span>
-                <span className="font-black text-teal-700 text-base">10–11</span>
+                <span className="font-black text-teal-700 text-base">10–12</span>
               </div>
               <span className="hidden 2xl:block text-[11px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5 whitespace-nowrap">
-                Sinh học 10 · pilot 11: Thầy Nguyễn Văn Nam - THPT Bình Sơn
+                Sinh học 10 ({LESSONS.length} bài) · 11 ({LESSONS_11.length}/{TOC_11.length} bài) · 12 pilot ({LESSONS_12.length}/{TOC_12.length} bài) — Thầy Nguyễn Văn Nam, THPT Bình Sơn
               </span>
             </div>
           </a>
@@ -232,6 +235,20 @@ export const Navbar: React.FC = () => {
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-2 text-xs text-slate-700 shadow-md">
+          <button
+            onClick={() => { setMobileMenuOpen(false); openJoinClassModal(); }}
+            className="w-full flex items-center gap-2 px-3 py-2.5 font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors"
+          >
+            <KeyRound className="h-4 w-4" />
+            <span>Tham gia lớp bằng mã</span>
+          </button>
+          {!user && (
+            <a href={hrefFor('register')} onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-teal-50 hover:text-teal-800 rounded-xl transition-colors">
+              <GraduationCap className="h-4 w-4 text-teal-700" />
+              <span>Đăng ký tài khoản giáo viên</span>
+            </a>
+          )}
 
           <a
             href={hrefFor('knowledge_map')}
@@ -239,7 +256,7 @@ export const Navbar: React.FC = () => {
             className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl transition-colors"
           >
             <BookOpen className="h-4 w-4 text-sky-500" />
-            <span>Bản đồ kiến thức</span>
+            <span>Kho học liệu — Bản đồ kiến thức</span>
           </a>
 
           <a

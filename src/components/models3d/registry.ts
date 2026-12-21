@@ -51,6 +51,10 @@ export const MODEL_REGISTRY: Record<string, () => Promise<{ default: ModelDef }>
   b11_m04_photosynthesis: () => import('./models/b11_m04_photosynthesis'),
   b11_m10_circulation: () => import('./models/b11_m10_circulation'),
   b11_m17_neuron: () => import('./models/b11_m17_neuron'),
+  // Pilot Sinh học 12 (local, chưa push live, chờ Nam duyệt ảnh)
+  b12_m02_translation: () => import('./models/b12_m02_translation'),
+  b12_m03_operon_lac: () => import('./models/b12_m03_operon_lac'),
+  b12_m29_food_web: () => import('./models/b12_m29_food_web'),
 };
 
 export const MODEL_IDS = Object.keys(MODEL_REGISTRY);

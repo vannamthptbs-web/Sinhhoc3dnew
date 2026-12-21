@@ -331,7 +331,7 @@ export const TopicDetailPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
       <details className="lg:hidden rounded-md border border-slate-300 bg-white">
-        <summary className="cursor-pointer px-3 py-2.5 text-sm font-bold text-slate-800">Mục lục {topic.grade === 11 ? '29 bài Sinh học 11' : '19 bài Sinh học 10'} — đang ở: {topic.titleVi}</summary>
+        <summary className="cursor-pointer px-3 py-2.5 text-sm font-bold text-slate-800">Mục lục {topic.grade === 12 ? '35 bài Sinh học 12' : topic.grade === 11 ? '29 bài Sinh học 11' : '19 bài Sinh học 10'} — đang ở: {topic.titleVi}</summary>
         <div className="p-2 pt-0"><LessonSidebar currentId={topic.id} /></div>
       </details>
       <aside className="hidden lg:block sticky top-[88px]"><LessonSidebar currentId={topic.id} /></aside>
@@ -347,9 +347,11 @@ export const TopicDetailPage: React.FC = () => {
         </button>
 
         <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
-          {topic.grade === 11
-            ? <span className="text-cyan-400 font-bold">Sinh học 11 · Bài {topic.lesson}/29:</span>
-            : <span className="text-cyan-400 font-bold">Sinh học 10 · Chủ đề {topic.order}/{topics.filter(t => (t.grade || 10) === 10).length}:</span>}
+          {topic.grade === 12
+            ? <span className="text-cyan-400 font-bold">Sinh học 12 · Bài {topic.lesson}/35:</span>
+            : topic.grade === 11
+              ? <span className="text-cyan-400 font-bold">Sinh học 11 · Bài {topic.lesson}/29:</span>
+              : <span className="text-cyan-400 font-bold">Sinh học 10 · Chủ đề {topic.order}/{topics.filter(t => (t.grade || 10) === 10).length}:</span>}
           <span>{topic.titleVi}</span>
         </div>
       </div>

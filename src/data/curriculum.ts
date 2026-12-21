@@ -5,12 +5,14 @@
  */
 import { CHAPTERS, LESSONS, ChapterInfo, LessonPack } from './bio10';
 import { CHAPTERS_11, LESSONS_11 } from './bio11';
+import { CHAPTERS_12, LESSONS_12 } from './bio12';
 
 export type Grade = 10 | 11 | 12;
 
 export const ALL_LESSONS: LessonPack[] = [
   ...LESSONS.map(l => ({ ...l, grade: 10 as const })),
   ...LESSONS_11,
+  ...LESSONS_12,
 ];
 export const ALL_LESSON_BY_ID: Record<string, LessonPack> = Object.fromEntries(ALL_LESSONS.map(l => [l.id, l]));
 
@@ -24,8 +26,8 @@ export function lessonsOfGrade(grade: Grade): LessonPack[] {
   return ALL_LESSONS.filter(l => gradeOfLesson(l) === grade);
 }
 export function chaptersOfGrade(grade: Grade): ChapterInfo[] {
-  return grade === 11 ? CHAPTERS_11 : CHAPTERS;
+  return grade === 12 ? CHAPTERS_12 : grade === 11 ? CHAPTERS_11 : CHAPTERS;
 }
 export function getAnyChapter(key: string): ChapterInfo {
-  return CHAPTERS_11.find(c => c.key === key) || CHAPTERS.find(c => c.key === key) || CHAPTERS[0];
+  return CHAPTERS_12.find(c => c.key === key) || CHAPTERS_11.find(c => c.key === key) || CHAPTERS.find(c => c.key === key) || CHAPTERS[0];
 }

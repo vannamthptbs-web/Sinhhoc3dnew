@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CHAPTERS, LESSONS } from '../data/bio10';
 import { CHAPTERS_11, TOC_11 } from '../data/bio11';
+import { CHAPTERS_12, TOC_12 } from '../data/bio12';
 import { getAnyLesson } from '../data/curriculum';
 import { hrefFor } from '../hooks/useNavigation';
 import { useAuth } from '../hooks/useAuth';
@@ -17,8 +18,8 @@ const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 
 /** Mục lục bên trái theo khối của bài đang mở: khối 10 đủ 19 bài; khối 11 đủ 29 bài
  *  (3 bài pilot mở được, bài chưa làm ghi Sắp có). grade ép khối khi ở bản đồ kiến thức. */
-export const LessonSidebar: React.FC<{ currentId?: string; grade?: 10 | 11 }> = ({ currentId, grade: gradeProp }) => {
-  const grade = gradeProp || (currentId && getAnyLesson(currentId)?.grade === 11 ? 11 : 10);
+export const LessonSidebar: React.FC<{ currentId?: string; grade?: 10 | 11 | 12 }> = ({ currentId, grade: gradeProp }) => {
+  const grade = gradeProp || ((currentId && getAnyLesson(currentId)?.grade) || 10);
   const { userProgress } = useAuth();
   const [q, setQ] = useState('');
   const [viewed, setViewed] = useState<string[]>([]);
@@ -31,29 +32,34 @@ export const LessonSidebar: React.FC<{ currentId?: string; grade?: 10 | 11 }> = 
     const nq = norm(q.trim());
     return nq ? LESSONS.filter(l => norm(`${l.titleVi} ${l.titleEn} bài ${l.lesson}`).includes(nq)) : LESSONS;
   }, [q]);
+  const toc = grade === 12 ? TOC_12 : TOC_11;
+  const chaptersToc = grade === 12 ? CHAPTERS_12 : CHAPTERS_11;
   const shown11 = useMemo(() => {
     const nq = norm(q.trim());
-    return nq ? TOC_11.filter(l => norm(`${l.titleVi} ${l.titleEn} bài ${l.lesson}`).includes(nq)) : TOC_11;
-  }, [q]);
+    return nq ? toc.filter(l => norm(`${l.titleVi} ${l.titleEn} bài ${l.lesson}`).includes(nq)) : toc;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, grade]);
   const isViewed = (id: string) => viewed.includes(id) || (userProgress[id]?.progressPercent || 0) > 0;
   return (
-    <nav aria-label={grade === 11 ? 'Mục lục 29 bài Sinh học 11' : 'Mục lục 19 bài Sinh học 10'} className="rounded-md border border-slate-300 bg-white">
+    <nav aria-label={grade === 10 ? `Mục lục ${LESSONS.length} bài Sinh học 10` : `Mục lục ${toc.length} bài Sinh học ${grade}`} className="rounded-md border border-slate-300 bg-white">
       <div className="border-b border-slate-200 p-3">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-teal-800">{grade === 11 ? `Mục lục ${TOC_11.length} bài · Sinh học 11` : `Mục lục ${LESSONS.length} bài · Sinh học 10`}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-teal-800">{grade === 10 ? `Mục lục ${LESSONS.length} bài · Sinh học 10` : `Mục lục ${toc.length} bài · Sinh học ${grade}`}</p>
         <label className="mt-2 flex items-center gap-2 rounded-md border border-slate-300 px-2 py-1.5">
           <Search className="h-4 w-4 shrink-0 text-slate-600" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm bài, ví dụ: tế bào, virus…"
             className="w-full min-w-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-500" />
         </label>
         <p className="mt-2 text-[11px] leading-snug text-slate-600">
-          {grade === 11
-            ? 'Pilot: Bài 4, 10, 17 đã mở. Các bài còn lại sắp có.'
-            : 'Số bài theo SGK nên bỏ quãng 6, 9, 11, 15, 18, 23 (bài thực hành, không có bài lý thuyết riêng).'}
+          {grade === 12
+            ? 'Pilot: Bài 2, 3, 29 đã mở. Các bài còn lại sắp có.'
+            : grade === 11
+              ? 'Đã mở đủ 29/29 bài Sinh học 11.'
+              : 'Số bài theo SGK nên bỏ quãng 6, 9, 11, 15, 18, 23 (bài thực hành, không có bài lý thuyết riêng).'}
         </p>
       </div>
       <div className="max-h-[calc(100vh-240px)] overflow-y-auto p-2">
-        {(grade === 11 ? shown11.length : shown.length) === 0 && <p className="p-2 text-sm text-slate-600">Không có bài nào khớp “{q}”. <button className="font-semibold text-teal-800 underline" onClick={() => setQ('')}>Xóa tìm kiếm</button></p>}
-        {grade === 11 && CHAPTERS_11.map(c => {
+        {(grade === 10 ? shown.length : shown11.length) === 0 && <p className="p-2 text-sm text-slate-600">Không có bài nào khớp “{q}”. <button className="font-semibold text-teal-800 underline" onClick={() => setQ('')}>Xóa tìm kiếm</button></p>}
+        {grade !== 10 && chaptersToc.map(c => {
           const list = shown11.filter(l => l.chapter === c.key);
           if (!list.length) return null;
           return (

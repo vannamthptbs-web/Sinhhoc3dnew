@@ -4,12 +4,13 @@ export type { GeneticsTopic };
 
 import { LESSONS, shortTitle } from './bio10';
 import { LESSONS_11 } from './bio11';
+import { LESSONS_12 } from './bio12';
 
 /**
  * Chủ đề = bài lý thuyết SGK KNTT: 19 bài Sinh học 10 + 3 bài pilot Sinh học 11.
  * Dữ liệu sinh tự động từ src/data/bio10/lessons/*.ts
  */
-const toTopic = (l: (typeof LESSONS)[number], idx: number, grade: 10 | 11): GeneticsTopic => ({
+const toTopic = (l: (typeof LESSONS)[number], idx: number, grade: 10 | 11 | 12): GeneticsTopic => ({
   id: l.id,
   order: idx + 1,
   module: l.chapter,
@@ -32,6 +33,7 @@ const toTopic = (l: (typeof LESSONS)[number], idx: number, grade: 10 | 11): Gene
 export const DEFAULT_GENETICS_TOPICS: GeneticsTopic[] = [
   ...LESSONS.map((l, idx) => toTopic(l, idx, 10)),
   ...LESSONS_11.map((l, idx) => toTopic(l, LESSONS.length + idx, 11)),
+  ...LESSONS_12.map((l, idx) => toTopic(l, LESSONS.length + LESSONS_11.length + idx, 12)),
 ];
 
 /** Tên ngắn của chủ đề (bỏ tiền tố "Bài n.") */

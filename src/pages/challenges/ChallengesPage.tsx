@@ -38,7 +38,7 @@ export const ChallengesPage: React.FC = () => {
   const { user, updateProgress } = useAuth();
   const [activeTab, setActiveTab] = useState<'solo_challenge' | 'live_battle'>('solo_challenge');
   const [grade, setGrade] = useState<Grade>(() => {
-    try { return Number(localStorage.getItem('biogen_grade')) === 11 ? 11 : 10; } catch { return 10; }
+    try { const v = Number(localStorage.getItem('biogen_grade')); return v === 11 || v === 12 ? (v as Grade) : 10; } catch { return 10; }
   });
   const [soloQuestions, setSoloQuestions] = useState<SoloChallengeQuestion[]>(() => buildSoloChallenge(grade));
   const changeGrade = (g: Grade) => {
@@ -506,10 +506,10 @@ export const ChallengesPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-center" role="group" aria-label="Chọn khối đấu trường">
-          {([10, 11] as Grade[]).map(g => (
+          {([10, 11, 12] as Grade[]).map(g => (
             <button key={g} onClick={() => changeGrade(g)} aria-pressed={grade === g}
               className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${grade === g ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-teal-900'}`}>
-              Sinh học {g}{g === 11 ? ' pilot' : ''}
+              Sinh học {g}{g === 12 ? ' pilot' : ''}
             </button>
           ))}
         </div>
@@ -557,7 +557,7 @@ export const ChallengesPage: React.FC = () => {
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-black text-slate-900">
-                Bộ đề kiểm tra năng lực Sinh học {grade}{grade === 11 ? ' (pilot Bài 4, 10, 17)' : ''}
+                Bộ đề kiểm tra năng lực Sinh học {grade}{grade === 12 ? ' (pilot Bài 2, 3, 29)' : ''}
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed font-normal">
                 Gồm <strong>10 câu hỏi trắc nghiệm 4 đáp án</strong> (A, B, C, D) và <strong>5 câu hỏi đúng / sai</strong> kiểm tra tư duy khoa học theo SGK Sinh học {grade} (KNTT).
