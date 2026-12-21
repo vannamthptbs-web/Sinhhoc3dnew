@@ -242,7 +242,7 @@ export const LessonLibrary: React.FC<{ grade: Grade; setGrade: (g: Grade) => voi
           {([10, 11, 12] as Grade[]).map(g => (
             <button key={g} role="tab" aria-selected={grade === g} onClick={() => changeGrade(g)}
               className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${grade === g ? 'bg-teal-700 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-900'}`}>
-              Sinh học {g}{g === 11 ? ` · ${LESSONS_11.length}/${TOC_11.length} bài đã mở` : g === 12 ? ` · pilot ${LESSONS_12.length}/${TOC_12.length} bài` : ` · ${LESSONS.length} bài đã mở`}
+              Sinh học {g}{g === 11 ? ` · ${LESSONS_11.length}/${TOC_11.length} bài đã mở` : g === 12 ? ` · ${LESSONS_12.length}/${TOC_12.length} bài đã mở` : ` · ${LESSONS.length} bài đã mở`}
             </button>
           ))}
           <p className="ml-auto text-sm font-semibold text-slate-600" aria-live="polite">

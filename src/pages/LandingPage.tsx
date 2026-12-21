@@ -115,11 +115,11 @@ export const LandingPage: React.FC = () => {
   const gradeCards: { g: Grade; title: string; line: string; open: number; total?: number; note: string }[] = [
     { g: 10, title: 'Sinh học 10', line: `${OPEN_10} bài lý thuyết đã mở`, open: OPEN_10, note: `${CHAPTERS.length - 1} chương · Sinh học tế bào, vi sinh vật và virus` },
     { g: 11, title: 'Sinh học 11', line: `${OPEN_11}/${TOTAL_11} bài đã mở`, open: OPEN_11, total: TOTAL_11, note: '5 chương · Sinh học cơ thể, đang mở dần theo chương' },
-    { g: 12, title: 'Sinh học 12', line: `pilot ${OPEN_12}/${TOTAL_12} bài đã mở`, open: OPEN_12, total: TOTAL_12, note: '8 chương · Di truyền, tiến hoá, sinh thái; đang mở dần theo chương' },
+    { g: 12, title: 'Sinh học 12', line: `${OPEN_12}/${TOTAL_12} bài đã mở`, open: OPEN_12, total: TOTAL_12, note: '8 chương · Di truyền, tiến hoá, sinh thái và môi trường' },
   ];
 
   const stats = [
-    { value: `${OPEN_ALL} bài đã mở`, label: `Khối 10: ${OPEN_10} bài · Khối 11: ${OPEN_11}/${TOTAL_11} · Khối 12 pilot: ${OPEN_12}/${TOTAL_12} bài` },
+    { value: `${OPEN_ALL} bài đã mở`, label: `Khối 10: ${OPEN_10} bài · Khối 11: ${OPEN_11}/${TOTAL_11} · Khối 12: ${OPEN_12}/${TOTAL_12} bài` },
     { value: `${TERMS_ALL} thuật ngữ`, label: 'English Biology, IPA và phát âm' },
     { value: `${QUESTIONS_ALL} câu luyện tập`, label: 'Trắc nghiệm và đúng – sai theo bài' },
     { value: 'KNTT', label: 'Bám SGK Kết nối tri thức với cuộc sống' },

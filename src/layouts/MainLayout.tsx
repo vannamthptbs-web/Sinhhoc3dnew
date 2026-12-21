@@ -32,7 +32,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
             </p>
             <p className="mt-3 leading-relaxed">
               Kho học liệu Sinh học 3D song ngữ Việt – Anh của thầy Nguyễn Văn Nam – THPT Bình Sơn.
-              Đã mở {openAll} bài (khối 10: {LESSONS.length} bài; khối 11: {LESSONS_11.length}/{TOC_11.length} bài; khối 12 pilot: {LESSONS_12.length}/{TOC_12.length} bài),
+              Đã mở {openAll} bài (khối 10: {LESSONS.length} bài; khối 11: {LESSONS_11.length}/{TOC_11.length} bài; khối 12: {LESSONS_12.length}/{TOC_12.length} bài),
               {' '}{TOTAL_TERMS + TOTAL_TERMS_11 + TOTAL_TERMS_12} thuật ngữ English Biology kèm IPA. Xem bài không cần đăng nhập.
             </p>
           </div>

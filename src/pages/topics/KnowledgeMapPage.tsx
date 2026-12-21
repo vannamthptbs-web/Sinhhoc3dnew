@@ -21,8 +21,8 @@ export const KnowledgeMapPage: React.FC = () => {
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-slate-600">
           {grade === 10 && `${LESSONS.length} bài lý thuyết khối 10, sắp xếp theo chương SGK.`}
-          {grade === 11 && `Mục lục ${TOC_11.length} bài khối 11 theo 5 chương; ${LESSONS_11.length} bài đã mở, ${TOC_11.length - LESSONS_11.length} bài sắp có.`}
-          {grade === 12 && `Mục lục ${TOC_12.length} bài khối 12 theo 8 chương; pilot ${LESSONS_12.length} bài đã mở (Bài 2, 3, 29), ${TOC_12.length - LESSONS_12.length} bài sắp có.`}
+          {grade === 11 && `Mục lục ${TOC_11.length} bài khối 11 theo 5 chương; ${LESSONS_11.length}/${TOC_11.length} bài đã mở${TOC_11.length > LESSONS_11.length ? `, ${TOC_11.length - LESSONS_11.length} bài sắp có` : ''}.`}
+          {grade === 12 && `Mục lục ${TOC_12.length} bài khối 12 theo 8 chương; ${LESSONS_12.length}/${TOC_12.length} bài đã mở${TOC_12.length > LESSONS_12.length ? `, ${TOC_12.length - LESSONS_12.length} bài sắp có` : ''}.`}
           {' '}Mỗi bài đã mở có mô hình 3D song ngữ, thuật ngữ English Biology kèm IPA và tóm tắt tiếng Anh.
         </p>
       </div>

@@ -7,6 +7,7 @@ import {
   BattlePoolQuestion,
 } from '../../data/challengeQuestionsData';
 import type { Grade } from '../../data/curriculum';
+import { LESSONS_12, TOC_12 } from '../../data/bio12';
 import { formatBioFormula } from '../../utils/formulaFormatter';
 import { syncProgressToGoogleSheet } from '../../services/googleSheetService';
 import {
@@ -509,7 +510,7 @@ export const ChallengesPage: React.FC = () => {
           {([10, 11, 12] as Grade[]).map(g => (
             <button key={g} onClick={() => changeGrade(g)} aria-pressed={grade === g}
               className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${grade === g ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-teal-900'}`}>
-              Sinh học {g}{g === 12 ? ' pilot' : ''}
+              Sinh học {g}
             </button>
           ))}
         </div>
@@ -557,7 +558,7 @@ export const ChallengesPage: React.FC = () => {
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-black text-slate-900">
-                Bộ đề kiểm tra năng lực Sinh học {grade}{grade === 12 ? ' (pilot Bài 2, 3, 29)' : ''}
+                Bộ đề kiểm tra năng lực Sinh học {grade}{grade === 12 ? ` (${LESSONS_12.length}/${TOC_12.length} bài đã mở)` : ''}
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed font-normal">
                 Gồm <strong>10 câu hỏi trắc nghiệm 4 đáp án</strong> (A, B, C, D) và <strong>5 câu hỏi đúng / sai</strong> kiểm tra tư duy khoa học theo SGK Sinh học {grade} (KNTT).

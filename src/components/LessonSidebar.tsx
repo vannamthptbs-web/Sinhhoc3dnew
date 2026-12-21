@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CHAPTERS, LESSONS } from '../data/bio10';
-import { CHAPTERS_11, TOC_11 } from '../data/bio11';
-import { CHAPTERS_12, TOC_12 } from '../data/bio12';
+import { CHAPTERS_11, TOC_11, LESSONS_11 } from '../data/bio11';
+import { CHAPTERS_12, TOC_12, LESSONS_12 } from '../data/bio12';
 import { getAnyLesson } from '../data/curriculum';
 import { hrefFor } from '../hooks/useNavigation';
 import { useAuth } from '../hooks/useAuth';
@@ -17,7 +17,7 @@ export function markLessonViewed(id: string) {
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
 /** Mục lục bên trái theo khối của bài đang mở: khối 10 đủ 19 bài; khối 11 đủ 29 bài
- *  (3 bài pilot mở được, bài chưa làm ghi Sắp có). grade ép khối khi ở bản đồ kiến thức. */
+ *  (bài đã mở suy từ LESSONS_11/LESSONS_12, bài chưa làm ghi Sắp có). grade ép khối khi ở bản đồ kiến thức. */
 export const LessonSidebar: React.FC<{ currentId?: string; grade?: 10 | 11 | 12 }> = ({ currentId, grade: gradeProp }) => {
   const grade = gradeProp || ((currentId && getAnyLesson(currentId)?.grade) || 10);
   const { userProgress } = useAuth();
@@ -51,9 +51,9 @@ export const LessonSidebar: React.FC<{ currentId?: string; grade?: 10 | 11 | 12 
         </label>
         <p className="mt-2 text-[11px] leading-snug text-slate-600">
           {grade === 12
-            ? 'Pilot: Bài 2, 3, 29 đã mở. Các bài còn lại sắp có.'
+            ? `Đã mở ${LESSONS_12.length}/${TOC_12.length} bài Sinh học 12${LESSONS_12.length < TOC_12.length ? '. Các bài còn lại sắp có.' : '.'}`
             : grade === 11
-              ? 'Đã mở đủ 29/29 bài Sinh học 11.'
+              ? `Đã mở ${LESSONS_11.length}/${TOC_11.length} bài Sinh học 11${LESSONS_11.length < TOC_11.length ? '. Các bài còn lại sắp có.' : '.'}`
               : 'Số bài theo SGK nên bỏ quãng 6, 9, 11, 15, 18, 23 (bài thực hành, không có bài lý thuyết riêng).'}
         </p>
       </div>

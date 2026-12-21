@@ -3,6 +3,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { searchSgk, relatedTerms, pickGuideQuestion, relevantLines, lessonLabel } from '../../utils/sgkSearch';
 import type { McqTuple } from '../../data/bio10';
 import type { Grade } from '../../data/curriculum';
+import { LESSONS_12, TOC_12 } from '../../data/bio12';
 import { Bot, Send, Sparkles, MessageSquare, Lightbulb, CheckCircle2, User } from 'lucide-react';
 
 const nowTime = () =>
@@ -29,7 +30,7 @@ export const BioBotPage: React.FC = () => {
     {
       id: 'msg_welcome',
       sender: 'bot',
-      text: `Xin chào ${user?.fullName || 'bạn'}! Mình là Bio-Bot – trợ lý học tập Sinh học của bạn.\n\nHiện tại mình đang ở chế độ [HƯỚNG DẪN TƯ DUY] (Guided Learning). Mình trả lời dựa trên nội dung SGK Sinh học 10, 11 và 3 bài pilot Sinh học 12 (Bài 2, 3, 29) (KNTT), có ghi nguồn và thuật ngữ tiếng Anh. Chọn khối ở trên để lọc câu trả lời. Ở chế độ này, mình sẽ hỏi lại bạn một câu gợi mở trước khi đưa lời giải. Bạn muốn ôn nội dung nào hôm nay?`,
+      text: `Xin chào ${user?.fullName || 'bạn'}! Mình là Bio-Bot – trợ lý học tập Sinh học của bạn.\n\nHiện tại mình đang ở chế độ [HƯỚNG DẪN TƯ DUY] (Guided Learning). Mình trả lời dựa trên nội dung SGK Sinh học 10, 11 và Sinh học 12 (${LESSONS_12.length}/${TOC_12.length} bài đã mở) (KNTT), có ghi nguồn và thuật ngữ tiếng Anh. Chọn khối ở trên để lọc câu trả lời. Ở chế độ này, mình sẽ hỏi lại bạn một câu gợi mở trước khi đưa lời giải. Bạn muốn ôn nội dung nào hôm nay?`,
       mode: 'guided',
       timestamp: nowTime(),
     },
@@ -143,7 +144,7 @@ export const BioBotPage: React.FC = () => {
             Bio-Bot – Trợ lý học tập Sinh học
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Hỗ trợ giải đáp thắc mắc, phân tích bản chất cơ chế sinh học theo nội dung SGK Sinh học 10, 11 và pilot 12 (Bài 2, 3, 29)
+            Hỗ trợ giải đáp thắc mắc, phân tích bản chất cơ chế sinh học theo nội dung SGK Sinh học 10, 11 và 12 ({LESSONS_12.length}/{TOC_12.length} bài đã mở)
           </p>
         </div>
 
@@ -151,7 +152,7 @@ export const BioBotPage: React.FC = () => {
           {([0, 10, 11, 12] as const).map(g => (
             <button key={g} onClick={() => setGrade(g)} aria-pressed={grade === g}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${grade === g ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-teal-900'}`}>
-              {g === 0 ? 'Cả ba khối' : `Sinh học ${g}${g === 12 ? ' pilot' : ''}`}
+              {g === 0 ? 'Cả ba khối' : `Sinh học ${g}`}
             </button>
           ))}
         </div>

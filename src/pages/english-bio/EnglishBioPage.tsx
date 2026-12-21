@@ -294,7 +294,7 @@ export const EnglishBioPage: React.FC = () => {
             ))}
             {CHAPTERS_12.filter(c => ENGLISH_BIO_TERMS.some(t => t.category === c.key)).map(c => (
               <option key={c.key} value={c.key}>
-                Sinh 12 pilot · {c.titleVi} ({ENGLISH_BIO_TERMS.filter(t => t.category === c.key).length})
+                Sinh 12 · {c.titleVi} ({ENGLISH_BIO_TERMS.filter(t => t.category === c.key).length})
               </option>
             ))}
           </select>
