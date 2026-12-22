@@ -1,7 +1,15 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Ring, Damp, Cyl, Rod, kf } from '../engine';
-import { OrgBall, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { Loft, Strands, V3 } from '../kits/organ';
+import {
+  LabBench, ForearmHandReal, PressingFingers, StethoscopeReal, StopwatchReal,
+  CuffReal, BPMonitorReal, FrogDissectionReal, ScalpelReal, ForcepsReal,
+  DropperReal, SalineBottleReal, StimulatorReal, GloveReal, NerveReal,
+  PulseRing, RoundedSlab,
+} from '../kits/c1b';
+import { Dots } from './b11_shared';
 
+/** Đường điện tim trên giấy: chậm đều lúc nghỉ / nhanh sau vận động */
 const parts: ModelDef['parts'] = [
   { id: 'pulse_count', nameVi: 'Bắt mạch cổ tay đếm nhịp tim', nameEn: 'Counting the pulse', ipa: '/pʌls/', color: '#f43f5e', stages: [0], descVi: 'Ấn ba ngón trỏ, giữa, áp út vào rãnh quay cổ tay, đếm mạch đập trong 1 phút.', descEn: 'Count wrist pulse beats for one minute.' },
   { id: 'rest_exercise', nameVi: 'Nhịp tim nghỉ và sau vận động', nameEn: 'Rest versus exercise', ipa: '/hɑːt reɪt/', color: '#f59e0b', stages: [0], descVi: 'Sau chạy nhanh tại chỗ 2 phút nhịp tim tăng vì cơ cần nhiều O₂ hơn.', descEn: 'Heart rate rises after exercise.' },
@@ -14,152 +22,178 @@ const parts: ModelDef['parts'] = [
   { id: 'safety', nameVi: 'An toàn thực hành', nameEn: 'Lab safety', ipa: '/ˈseɪfti/', color: '#64748b', stages: [2], descVi: 'Cẩn thận dụng cụ mổ sắc nhọn, chỉ dùng điện 6 V, đeo găng, rửa tay, xử lí mẫu vật đúng quy định.', descEn: 'Sharp tools, 6 V only, gloves and hand washing.' },
 ];
 
-/** Tim bo tròn có mạch lớn */
-const Heart: React.FC<{ p?: V3; s?: number; c?: string }> = ({ p = [0, 0, 0], s = 1, c = '#e11d48' }) => (
-  <group position={p} scale={s}>
-    <OrgBall p={[-0.38, 0.28, 0]} r={0.52} c={c} s={[1, 1.05, 0.85]} amp={0.04} />
-    <OrgBall p={[0.38, 0.28, 0]} r={0.52} c={c} s={[1, 1.05, 0.85]} amp={0.04} />
-    <OrgBall p={[0, -0.38, 0.05]} r={0.62} c={c} s={[0.95, 1.25, 0.85]} rot={[0, 0, 0.25]} amp={0.04} />
-    <Tube pts={[[-0.45, 0.7, 0.15], [-0.55, 1.15, 0.2], [-0.25, 1.45, 0.15]]} r={0.15} c="#2563eb" seg={28} />
-    <Tube pts={[[0.3, 0.75, 0.15], [0.55, 1.15, 0.2], [0.85, 1.3, 0.15]]} r={0.16} c="#dc2626" seg={28} />
-    <Tube pts={[[-0.55, 0.45, 0.55], [-0.15, -0.05, 0.68], [0.25, -0.65, 0.6]]} r={0.06} c="#fda4af" seg={32} />
-  </group>
-);
 
-/** Cánh tay bo tròn */
-const Arm: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => (
-  <group position={p} scale={s} rotation={rot}>
-    <Tube pts={[[-1.7, 0, 0], [-0.6, 0.12, 0.05], [0.6, 0.05, 0], [1.55, 0.18, 0.05]]} r={0.42} c="#fbbf24" seg={50} />
-    <OrgBall p={[1.95, 0.22, 0.1]} r={0.5} c="#f59e0b" s={[1.25, 0.75, 0.65]} amp={0.03} />
-    {[-0.28, -0.1, 0.1, 0.28].map((dy, i) => (
-      <Tube key={i} pts={[[2.35, 0.22 + dy, 0.25], [2.8, 0.28 + dy * 1.3, 0.3]]} r={0.09} c="#fbbf24" seg={16} />
-    ))}
-    <Tube pts={[[-1.65, 0.28, 0.38], [-0.5, 0.42, 0.45], [0.7, 0.35, 0.42], [1.5, 0.45, 0.4]]} r={0.09} c="#dc2626" seg={50} />
-  </group>
-);
-
-const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
+const EcgStrip: React.FC<{ p: V3; fast?: boolean; c?: string }> = ({ p, fast, c = '#c0392b' }) => {
+  const pts = React.useMemo<V3[]>(() => {
+    const out: V3[] = [[-0.85, 0, 0.06]];
+    const beats = fast ? 5 : 3;
+    for (let i = 0; i < beats; i++) {
+      const x = -0.85 + (i + 0.5) * (1.7 / beats);
+      out.push([x - 0.09, 0.02, 0.06], [x - 0.03, -0.05, 0.06], [x, fast ? 0.3 : 0.24, 0.06],
+        [x + 0.04, -0.08, 0.06], [x + 0.1, 0.05, 0.06]);
+    }
+    out.push([0.85, 0, 0.06]);
+    return out;
+  }, [fast]);
   return (
-    <group>
-      <Damp exact s={w(0)}>
-        <Part id="pulse_count">
-          <Arm p={[-1.15, -0.35, 0]} s={1.05} />
-          {[-0.32, 0, 0.32].map((dx, i) => (
-            <Tube key={i} pts={[[0.15 + dx, 1.55, 0.55], [0.3 + dx, 0.95, 0.68], [0.42 + dx, 0.42, 0.62]]} r={0.13} c="#f59e0b" seg={24} />
-          ))}
-          <Ring p={[0.42, 0.28, 0.72]} R={0.34} r={0.05} c="#dc2626" />
-          <Flow path={[[-1.9, 0.28, 0.62], [-0.7, 0.42, 0.68], [0.42, 0.45, 0.7]]} n={4} c="#dc2626" r={0.07} speed={0.5} />
-          <Tag show={stage === 0} p={[-1.15, -1.85, 0]} tone="rose">Ba ngón ấn rãnh quay cổ tay</Tag>
-          <group position={[2.85, 1.15, 0.3]}>
-            <Ring R={0.62} r={0.09} c="#334155" />
-            <OrgBall r={0.55} c="#f8fafc" s={[1, 1, 0.35]} amp={0.01} />
-            <Rod a={[0, 0, 0.28]} b={[0, 0.42, 0.28]} r={0.04} c="#dc2626" />
-            <Rod a={[0, 0, 0.28]} b={[0.3, -0.18, 0.28]} r={0.04} c="#334155" />
-          </group>
-          <Tag show={stage === 0} p={[2.85, 0.15, 0]} tone="slate">Đếm trong 1 phút</Tag>
-        </Part>
-        <Part id="rest_exercise">
-          <Heart p={[-3.35, 1.35, 0.25]} s={0.62} />
-          <Tag show={stage === 0} p={[-3.35, 0.05, 0]} tone="sky">Lúc nghỉ: chậm, đều</Tag>
-          <Heart p={[2.95, -1.45, 0.25]} s={0.78} c="#be123c" />
-          <Flow path={[[1.65, -1.0, 0.65], [2.15, -1.25, 0.7], [2.6, -1.35, 0.65]]} n={4} c="#dc2626" r={0.07} speed={0.85} />
-          <Tag show={stage === 0} p={[2.95, -2.75, 0]} tone="rose">Sau vận động 2 phút: nhanh hơn</Tag>
-        </Part>
-      </Damp>
-
-      <Damp exact s={w(1)}>
-        <Part id="blood_pressure">
-          <Arm p={[-1.35, -0.15, 0]} s={1.1} />
-          <Cyl p={[-2.55, 0.0, 0.25]} rt={0.62} rb={0.62} h={1.15} c="#2563eb" rot={[0, 0, Math.PI / 2.15]} />
-          <Ring p={[-2.55, 0.0, 0.85]} R={0.55} r={0.07} c="#1d4ed8" rot={[0, 1.25, 0]} />
-          <Tag show={stage === 1} p={[-2.55, -1.55, 0]} tone="sky">Bọc cao su trên khuỷu tay ~1 cm</Tag>
-          <Tube pts={[[-2.35, 0.55, 0.55], [-1.2, 1.35, 0.6], [0.35, 1.45, 0.55], [1.55, 1.1, 0.5]]} r={0.07} c="#334155" seg={50} />
-          <Heart p={[-3.65, 1.55, 0.2]} s={0.55} />
-          <Rod a={[-3.0, 1.25, 0.5]} b={[-2.55, 0.65, 0.55]} r={0.035} c="#64748b" />
-          <Tag show={stage === 1} p={[-3.35, 2.75, 0]} tone="rose">Tay ngang mức tim</Tag>
-        </Part>
-        <Part id="bp_values">
-          <OrgBall p={[2.75, 0.35, 0]} r={1.05} c="#e0f2fe" s={[1.15, 1.35, 0.55]} amp={0.02} />
-          <OrgBall p={[2.75, 0.85, 0.5]} r={0.62} c="#ffffff" s={[1.25, 0.72, 0.3]} amp={0.01} />
-          <Tag show={stage === 1} p={[2.75, 0.85, 0.85]} tone="sky">Tâm thu / tâm trương</Tag>
-          <Ball p={[2.25, -0.35, 0.62]} r={0.24} c="#22c55e" />
-          <Ball p={[3.25, -0.35, 0.62]} r={0.24} c="#f43f5e" />
-          <Tag show={stage === 1} p={[2.75, -1.65, 0]} tone="slate">Máy tự bơm, xả khí · đo lại sau ~3 phút</Tag>
-          <Tag show={stage === 1} p={[2.75, 2.25, 0]} tone="sky">Huyết áp kế điện tử</Tag>
-        </Part>
-      </Damp>
-
-      <Damp exact s={w(2)}>
-        <OrgBall p={[0, -1.85, -0.25]} r={0.75} c="#d6d3d1" s={[4.6, 0.45, 1.15]} amp={0.02} />
-        <Part id="frog_heart">
-          <OrgBall p={[-0.35, -0.55, 0]} r={1.35} c="#4ade80" s={[1.55, 0.95, 0.75]} amp={0.05} />
-          <OrgBall p={[1.65, -0.25, 0.15]} r={0.68} c="#22c55e" s={[1.05, 0.85, 0.75]} amp={0.04} />
-          <Ball p={[1.85, 0.18, 0.65]} r={0.17} c="#14532d" /><Ball p={[1.9, 0.24, 0.78]} r={0.06} c="#ffffff" />
-          {[[-1.9, -1.25], [-2.35, -0.55], [0.9, -1.35], [1.35, -0.95]].map(([x, y], i) => (
-            <Tube key={i} pts={[[x * 0.55, -0.75, 0.25], [x, y, 0.3], [x * 1.18, y - 0.35, 0.25]]} r={0.17} c="#16a34a" seg={28} />
-          ))}
-          <OrgBall p={[-0.35, -0.35, 0.62]} r={0.78} c="#fecdd3" o={0.92} s={[1.25, 0.95, 0.5]} amp={0.03} />
-          <Heart p={[-0.35, -0.3, 0.85]} s={0.72} />
-          <Tag show={stage === 2} p={[-0.35, -2.75, 0]} tone="emerald">Ếch ghim ngửa · tim giữ ẩm dung dịch sinh lí</Tag>
-        </Part>
-        <Part id="automaticity">
-          <Ring p={[-0.35, -0.25, 1.15]} R={0.95} r={0.055} c="#dc2626" />
-          <Ring p={[-0.35, -0.25, 1.2]} R={1.25} r={0.04} c="#fda4af" />
-          <Flow path={[[-1.55, 0.65, 0.9], [-1.05, 0.35, 1.0], [-0.65, 0.05, 1.05]]} n={3} c="#dc2626" r={0.065} speed={0.7} />
-          <Tag show={stage === 2} p={[-2.85, 1.55, 0]} tone="rose">Nút xoang nhĩ tự phát xung</Tag>
-          <Tag show={stage === 2} p={[1.95, 1.75, 0]} tone="rose">Tách thần kinh trung ương vẫn đập</Tag>
-        </Part>
-        <Part id="safety">
-          <group position={[3.35, -0.75, 0.35]} rotation={[0, 0, -0.5]}>
-            <Rod a={[0, 0.85, 0]} b={[0, -0.35, 0]} r={0.07} c="#94a3b8" />
-            <OrgBall p={[0, -0.75, 0]} r={0.34} c="#f59e0b" s={[0.65, 1.25, 0.55]} amp={0.02} />
-          </group>
-          <Tag show={stage === 2} p={[3.35, -2.25, 0]} tone="slate">Dao mổ sắc · điện 6 V · đeo găng</Tag>
-        </Part>
-      </Damp>
-
-      <Damp exact s={w(3)}>
-        <Part id="frog_heart">
-          <OrgBall p={[-1.15, -1.05, -0.2]} r={1.15} c="#4ade80" s={[1.7, 0.8, 0.75]} amp={0.05} />
-          <Heart p={[-1.15, -0.25, 0.45]} s={0.95} />
-          <Ring p={[-1.15, -0.2, 1.05]} R={1.05} r={0.05} c="#fda4af" />
-          <Tag show={stage === 3} p={[-1.15, -2.55, 0]} tone="emerald">Đếm nhịp tim ếch trước – sau tác động</Tag>
-        </Part>
-        <Part id="nerve_control">
-          <Tube pts={[[1.15, 1.85, 0.4], [0.45, 1.15, 0.55], [-0.25, 0.55, 0.65], [-0.75, 0.15, 0.7]]} r={0.075} c="#facc15" seg={50} />
-          <Tube pts={[[1.45, 1.65, 0.35], [0.75, 0.95, 0.5], [0.05, 0.35, 0.6], [-0.55, -0.05, 0.65]]} r={0.065} c="#0f766e" seg={50} />
-          <OrgBall p={[1.75, 2.05, 0.2]} r={0.55} c="#334155" s={[1.35, 0.8, 0.6]} amp={0.02} />
-          <Ball p={[1.55, 2.05, 0.62]} r={0.13} c="#facc15" /><Ball p={[1.95, 2.05, 0.62]} r={0.13} c="#38bdf8" />
-          <Flow path={[[1.15, 1.8, 0.65], [0.45, 1.15, 0.75], [-0.3, 0.55, 0.8]]} n={4} c="#facc15" r={0.06} speed={0.7} />
-          <Tag show={stage === 3} p={[1.75, 2.95, 0]} tone="amber">Máy kích thích điện 6 V</Tag>
-          <Tag show={stage === 3} p={[0.85, 0.15, 0]} tone="emerald">Đối giao cảm: chậm lại</Tag>
-          <Tag show={stage === 3} p={[0.95, -0.75, 0]} tone="rose">Giao cảm: nhanh hơn</Tag>
-        </Part>
-        <Part id="adrenaline">
-          <group position={[3.15, 0.75, 0.4]} rotation={[0, 0, 0.45]}>
-            <Cyl rt={0.16} rb={0.3} h={1.5} c="#bae6fd" o={0.55} open />
-            <Ball p={[0, 0.92, 0]} r={0.3} c="#f43f5e" s={[1, 0.75, 1]} />
-            <Ball p={[0, -0.95, 0]} r={0.13} c="#fb923c" />
-          </group>
-          <Flow path={[[2.65, 0.05, 0.75], [1.75, -0.25, 0.85], [0.65, -0.35, 0.9], [-0.35, -0.3, 0.95]]} n={5} c="#ea580c" r={0.07} speed={0.65} />
-          <Tag show={stage === 3} p={[3.15, 2.15, 0]} tone="amber">Nhỏ adrenalin 1/50 000</Tag>
-          <Tag show={stage === 3} p={[2.65, -1.65, 0]} tone="rose">Tim đập nhanh, mạnh hơn</Tag>
-        </Part>
-      </Damp>
-
-      <Label id="pulse_count" p={[-1.15, 2.35, 0]} anchor={[0.3, 0.75, 0.7]} />
-      <Label id="rest_exercise" p={[1.15, 2.75, 0]} anchor={[-3.0, 1.75, 0.6]} onlySelected />
-      <Label id="blood_pressure" p={[-1.85, 2.35, 0]} anchor={[-2.5, 0.55, 0.8]} />
-      <Label id="bp_values" p={[2.75, 3.0, 0]} anchor={[2.75, 1.55, 0.7]} onlySelected />
-      <Label id="frog_heart" p={[kf(t, [5.5, 5.5, -0.35, -1.15]), kf(t, [0, 0, 1.65, 1.55]), 0]} anchor={[kf(t, [5.5, 5.5, -0.35, -1.15]), kf(t, [0, 0, 0.55, 0.75]), 0.95]} />
-      <Label id="automaticity" p={[-2.85, 2.55, 0]} anchor={[-1.15, 0.45, 1.0]} onlySelected />
-      <Label id="nerve_control" p={[-0.15, 2.75, 0]} anchor={[0.35, 1.05, 0.7]} />
-      <Label id="adrenaline" p={[3.15, 3.0, 0]} anchor={[3.0, 1.55, 0.7]} onlySelected />
-      <Label id="safety" p={[3.15, 0.65, 0]} anchor={[3.35, -0.35, 0.7]} onlySelected />
+    <group position={p}>
+      <RoundedSlab s={[1.95, 0.62, 0.05]} c="#fdf6ec" rough={0.85} r={0.04} />
+      {/* giấy kẻ ô: lưới ngang + dọc đều nhau */}
+      {[-0.24, -0.16, -0.08, 0, 0.08, 0.16, 0.24].map((y, i) => (
+        <RoundedSlab key={'h' + i} p={[0, y, 0.035]} s={[1.88, i % 2 ? 0.008 : 0.014, 0.012]} c="#e0b8ac" rough={0.85} r={0.004} />
+      ))}
+      {Array.from({ length: 17 }, (_, i) => -0.88 + i * 0.11).map((x, i) => (
+        <RoundedSlab key={'v' + i} p={[x, 0, 0.035]} s={[i % 2 ? 0.008 : 0.014, 0.56, 0.012]} c="#e0b8ac" rough={0.85} r={0.004} />
+      ))}
+      <Loft pts={pts} radii={pts.map(() => 0.018)} c={c} rough={0.45} seg={110} radial={7} seed={fast ? 7 : 5} />
     </group>
   );
 };
+
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
+  const droplets = React.useMemo(
+    () => Array.from({ length: 10 }, (_, i) => ({
+      p: [2.52 + (i % 3) * 0.12, 0.02 - i * 0.09, 0.95] as V3, s: 0.7 + (i % 3) * 0.25,
+    })), []);
+  return (
+    <group>
+      {/* GĐ1: bắt mạch cổ tay + đồng hồ bấm giờ + tim thật + ống nghe */}
+      <Damp exact s={w(0)}>
+        <Part id="pulse_count">
+          <LabBench />
+          <ForearmHandReal p={[-0.68, -1.62, 0.25]} s={1.02} />
+          <PressingFingers p={[1.02, -1.32, 0.42]} s={0.98} />
+          <PulseRing p={[1.08, -1.3, 0.98]} r={0.34} c="#dc2626" speed={1.15} />
+          <Flow path={[[-1.6, -1.28, 0.78], [-0.4, -1.3, 0.84], [0.75, -1.3, 0.9]]}
+            n={4} c="#dc2626" r={0.055} speed={0.62} />
+          <Tag show={stage === 0} p={[0.35, -2.42, 0.6]} tone="rose">Ba ngón ấn rãnh quay cổ tay</Tag>
+          <StopwatchReal p={[3.35, -1.28, 0.55]} s={1.05} rot={[-0.18, -0.22, 0.08]} />
+          <Tag show={stage === 0} p={[3.35, -2.42, 0]} tone="slate">Đếm trong 1 phút</Tag>
+        </Part>
+        <Part id="rest_exercise">
+          {/* tim thật HRA đập + ống nghe trên bàn + điện tim nghỉ/vận động */}
+          <StethoscopeReal p={[-1.55, -1.52, 1.05]} s={0.72} rot={[-1.15, 0, 0.5]} />
+          <RoundedSlab p={[1.95, 1.18, 0.08]} s={[2.7, 2.05, 0.09]} c="#e3ebef" rough={0.55} r={0.08} />
+          <Loft pts={[[1.05, 0.2, 0.02], [1.05, -2.0, 0.02]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
+          <Loft pts={[[2.85, 0.2, 0.02], [2.85, -2.0, 0.02]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
+          <EcgStrip p={[1.55, 1.72, 0.35]} />
+          <Tag show={stage === 0} p={[1.55, 2.28, 0]} tone="sky">Lúc nghỉ: chậm, đều</Tag>
+          <EcgStrip p={[2.35, 0.62, 0.35]} fast />
+          <Tag show={stage === 0} p={[2.35, 1.18, 0]} tone="rose">Sau vận động 2 phút: nhanh hơn</Tag>
+          <Flow path={[[0.75, 0.28, 0.8], [1.35, 0.42, 0.85], [1.95, 0.5, 0.8]]}
+            n={4} c="#dc2626" r={0.055} speed={0.95} />
+        </Part>
+      </Damp>
+
+      {/* GĐ2: đo huyết áp điện tử, bao đo trên khuỷu, tay ngang mức tim */}
+      <Damp exact s={w(1)}>
+        <Part id="blood_pressure">
+          <LabBench />
+          <ForearmHandReal p={[-0.42, -1.5, 0.25]} s={1.02} />
+          <CuffReal p={[-2.32, -1.18, 0.27]} s={1.0} />
+          {/* ống khí từ bao đo tới máy */}
+          <Loft pts={[[-1.7, -1.85, 0.75], [-0.85, -2.05, 0.85], [0.25, -1.98, 0.8], [1.55, -1.72, 0.65], [2.28, -1.35, 0.55]]}
+            radii={[0.06, 0.062, 0.062, 0.058, 0.052]} c="#334155" rough={0.5} seg={72} radial={13} seed={601} />
+          {/* tim thật cùng độ cao với cánh tay + đường mức ngang */}
+          <Strands r={0.018} sag={0.01} c="#d97706" pairs={[
+            [[-3.5, -1.08, 0.8], [0.75, -1.08, 0.8]],
+          ]} />
+          <Tag show={stage === 1} p={[-3.3, -0.55, 0]} tone="rose">Tay ngang mức tim</Tag>
+          <Tag show={stage === 1} p={[-2.32, -2.52, 0.6]} tone="sky">Bọc cao su trên khuỷu tay ~1 cm</Tag>
+          <StethoscopeReal p={[0.55, -1.38, 0.95]} s={0.68} rot={[-1.15, 0, -0.45]} />
+        </Part>
+        <Part id="bp_values">
+          <BPMonitorReal p={[3.05, -0.72, 0.35]} s={1.02} rot={[0, -0.14, 0]} />
+          <Tag show={stage === 1} p={[3.05, 0.02, 0.95]} tone="sky">118 / 76 mmHg</Tag>
+          <Tag show={stage === 1} p={[3.05, -0.52, 0.95]} tone="slate">Tâm thu / tâm trương</Tag>
+          <Tag show={stage === 1} p={[3.05, 1.05, 0]} tone="sky">Huyết áp kế điện tử</Tag>
+          <Tag show={stage === 1} p={[2.35, -2.62, 0]} tone="slate">Máy tự bơm, xả khí · đo lại sau ~3 phút</Tag>
+          <Flow path={[[1.9, -1.55, 0.85], [2.35, -1.3, 0.88], [2.68, -1.05, 0.85]]}
+            n={3} c="#38bdf8" r={0.05} speed={0.6} />
+        </Part>
+      </Damp>
+
+      {/* GĐ3: ếch ghim ngửa mổ lộ tim, tính tự động, an toàn thực hành */}
+      <Damp exact s={w(2)}>
+        <Part id="frog_heart">
+          <LabBench />
+          <FrogDissectionReal p={[-1.25, -1.08, 0.15]} s={1.0} beatSpeed={1} />
+          <PulseRing p={[-1.25, 0.3, 0.85]} r={0.62} c="#dc2626" speed={0.85} />
+          <SalineBottleReal p={[2.95, -1.28, 0.35]} s={0.95} />
+          <RoundedSlab p={[2.05, -2.02, 0.55]} s={[0.85, 0.13, 0.7]} c="#5b7d8c" rough={0.45} metal={0.4} r={0.05} />
+          <Loft pts={[[2.05, -1.98, 0.55], [2.05, 0.72, 0.55], [1.35, 0.78, 0.7]]} radii={[0.04, 0.038, 0.032]} c="#7c8a99" rough={0.3} seg={48} radial={10} />
+          <DropperReal p={[1.28, 0.62, 0.72]} s={0.9} rot={[0, 0, 0.42]} liquidC="#9fd3e8" />
+          <Flow path={[[0.85, 0.02, 0.95], [0.05, 0.14, 0.95], [-0.8, 0.26, 0.9]]}
+            n={4} c="#38bdf8" r={0.05} speed={0.55} />
+          <Tag show={stage === 2} p={[-1.25, -2.72, 0]} tone="emerald">Ếch ghim ngửa · tim giữ ẩm dung dịch sinh lí</Tag>
+        </Part>
+        <Part id="automaticity">
+          {/* đầu dây thần kinh đã cắt: tim vẫn tự đập nhờ nút xoang nhĩ */}
+          <NerveReal pts={[[-0.15, 1.5, 0.6], [-0.68, 0.95, 0.8], [-1.05, 0.52, 0.85]]} r={0.04} />
+          <Arrow a={[0.28, 1.52, 0.65]} b={[-0.22, 1.4, 0.68]} c="#d97706" r={0.04} />
+          <Tag show={stage === 2} p={[0.72, 1.82, 0]} tone="amber">Đã cắt khỏi thần kinh trung ương</Tag>
+          <Tag show={stage === 2} p={[-3.35, 1.72, 0]} tone="rose">Nút xoang nhĩ tự phát xung</Tag>
+          <Flow path={[[-1.6, 0.62, 0.95], [-1.4, 0.34, 0.98], [-1.24, 0.05, 0.92]]}
+            n={3} c="#dc2626" r={0.05} speed={0.75} />
+        </Part>
+        <Part id="safety">
+          <ScalpelReal p={[3.62, -1.72, 0.85]} s={0.85} rot={[-1.35, 0, -0.4]} />
+          <ForcepsReal p={[2.95, -1.78, 0.95]} s={0.82} rot={[-1.35, 0, 0.35]} />
+          <GloveReal p={[3.55, -1.55, 0.15]} s={0.78} rot={[-1.25, 0, -0.25]} />
+          <Tag show={stage === 2} p={[3.3, -2.48, 0.6]} tone="slate">Dao mổ sắc · điện 6 V · đeo găng</Tag>
+        </Part>
+      </Damp>
+
+      {/* GĐ4: kích thích dây thần kinh hỗn hợp + nhỏ adrenalin */}
+      <Damp exact s={w(3)}>
+        <Part id="frog_heart">
+          <LabBench />
+          <FrogDissectionReal p={[-1.85, -1.08, 0.15]} s={1.0} beatSpeed={1.55} beatAmp={0.1} />
+          <PulseRing p={[-1.85, 0.3, 0.85]} r={0.66} c="#ea580c" speed={1.35} />
+          <Tag show={stage === 3} p={[-1.85, -2.72, 0]} tone="emerald">Đếm nhịp tim ếch trước – sau tác động</Tag>
+        </Part>
+        <Part id="nerve_control">
+          <StimulatorReal p={[2.45, -1.32, 0.25]} s={0.95} rot={[0, -0.12, 0]} />
+          <Tag show={stage === 3} p={[2.45, -0.42, 0]} tone="amber">Máy kích thích điện 6 V</Tag>
+          {/* điện cực + dây dẫn tới dây thần kinh hỗn hợp vào tim */}
+          <Loft pts={[[2.3, -1.05, 0.75], [1.35, -0.55, 0.9], [0.35, -0.18, 0.95], [-0.85, -0.05, 0.9]]}
+            radii={[0.035, 0.036, 0.034, 0.03]} c="#c0392b" rough={0.5} seg={64} radial={11} seed={611} />
+          <Loft pts={[[2.62, -1.05, 0.72], [1.7, -0.72, 0.88], [0.7, -0.38, 0.92], [-0.65, -0.22, 0.88]]}
+            radii={[0.035, 0.036, 0.034, 0.03]} c="#1f2a38" rough={0.5} seg={64} radial={11} seed={612} />
+          <NerveReal pts={[[-0.85, 0.32, 0.9], [-1.35, 0.34, 0.92], [-1.7, 0.32, 0.9]]} r={0.048} />
+          <Flow path={[[1.9, -0.82, 0.92], [0.9, -0.25, 0.98], [-0.2, 0.18, 0.96], [-1.35, 0.32, 0.95]]}
+            n={5} c="#facc15" r={0.05} speed={0.8} />
+          <Tag show={stage === 3} p={[0.62, 0.42, 0]} tone="emerald">Đối giao cảm: chậm lại</Tag>
+          <Tag show={stage === 3} p={[0.72, -0.92, 0]} tone="rose">Giao cảm: nhanh hơn</Tag>
+        </Part>
+        <Part id="adrenaline">
+          <RoundedSlab p={[3.85, -2.02, 0.55]} s={[0.8, 0.13, 0.65]} c="#5b7d8c" rough={0.45} metal={0.4} r={0.05} />
+          <Loft pts={[[3.85, -1.98, 0.55], [3.85, 0.95, 0.55], [3.05, 1.0, 0.72]]} radii={[0.04, 0.038, 0.032]} c="#7c8a99" rough={0.3} seg={48} radial={10} />
+          <DropperReal p={[2.98, 0.82, 0.75]} s={0.95} rot={[0, 0, 0.42]} liquidC="#f2a65a" />
+          <Dots items={droplets} r={0.045} c="#f2a65a" o={0.95} />
+          <Flow path={[[2.55, 0.12, 0.95], [1.4, 0.05, 0.95], [0.15, 0.16, 0.92], [-1.3, 0.3, 0.9]]}
+            n={6} c="#ea580c" r={0.055} speed={0.7} />
+          <Tag show={stage === 3} p={[3.3, 1.92, 0]} tone="amber">Nhỏ adrenalin 1/50 000</Tag>
+          <Tag show={stage === 3} p={[2.85, -1.72, 0]} tone="rose">Tim đập nhanh, mạnh hơn</Tag>
+          <SalineBottleReal p={[4.05, -1.5, 0.1]} s={0.78} />
+        </Part>
+      </Damp>
+
+      <Label id="pulse_count" p={[0.35, 2.72, 0]} anchor={[1.05, -0.95, 0.95]} />
+      <Label id="rest_exercise" p={[1.95, 2.72, 0]} anchor={[1.95, 1.9, 0.6]} onlySelected />
+      <Label id="blood_pressure" p={[-1.35, 1.15, 0]} anchor={[-2.32, -0.55, 0.85]} />
+      <Label id="bp_values" p={[3.05, 2.72, 0]} anchor={[3.05, 1.45, 0.7]} onlySelected />
+      <Label id="frog_heart" p={[kf(t, [5.5, 5.5, -1.25, -1.85]), kf(t, [0, 0, 2.05, 2.05]), 0]}
+        anchor={[kf(t, [5.5, 5.5, -1.25, -1.85]), kf(t, [0, 0, 0.05, 0.05]), 0.8]} />
+      <Label id="automaticity" p={[-3.35, 1.55, 0]} anchor={[-1.7, -0.1, 0.9]} onlySelected />
+      <Label id="nerve_control" p={[-0.35, 1.35, 0]} anchor={[-0.2, -0.12, 0.95]} />
+      <Label id="adrenaline" p={[3.3, 2.72, 0]} anchor={[2.95, 1.45, 0.85]} onlySelected />
+      <Label id="safety" p={[3.55, -0.55, 0]} anchor={[3.55, -1.35, 0.7]} onlySelected />
+    </group>
+  );
+};
+
 
 const def: ModelDef = {
   id: 'b11_m11_circulation_lab',

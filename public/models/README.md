@@ -45,4 +45,10 @@ Giữ nguyên tên nút từng bộ phận để gắn nhãn song ngữ.
   Tất cả cùng hệ toạ độ giải phẫu HRA nên đặt chồng là đúng vị trí.
 - Da hiện trong mờ; gan giữ vỏ bao + dây chằng liềm, thận giữ vỏ bao +
   rốn thận, bỏ mạch mắt/võng mạc và chi tiết gan chồng lớp.
-- Kết quả: 442.600 byte (b64 ~598 KB), 59.446 tam giác, 109 nút.
+- Vùng chậu của nút da `VH_M_skin` đã được làm phẳng/nhẵn trực tiếp
+  trong GLB thành hình nhân trung tính kiểu SGK (chiếu mặt trước/sau
+  vùng chậu lên bề mặt trơn + làm mượt Laplacian), áp dụng cho mọi bài
+  dùng `body.glb`. Bài 27 sinh sản không dùng cơ thể trần, chỉ sơ đồ
+  mặt cắt cơ quan kiểu SGK.
+- Kết quả: 471.808 byte (b64 ~615 KB), 59.446 tam giác, 109 nút.
+

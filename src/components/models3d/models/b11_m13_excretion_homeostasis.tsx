@@ -1,6 +1,10 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Ring, Damp, kf } from '../engine';
-import { OrgBall, Mol, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { Mol } from './b11_shared';
+import {
+  UrinaryGLB, NephronReal, GlomerulusBig, PituitaryReal, AdrenalReal,
+  Mass, Tube1, Granules, innerGranules, NEPHRON_FLOW, V3,
+} from '../kits/c1c';
 
 const parts: ModelDef['parts'] = [
   { id: 'kidney', nameVi: 'Thận', nameEn: 'Kidney', ipa: '/ˈkɪdni/', color: '#be123c', stages: [0], descVi: 'Thận lọc máu tạo nước tiểu, điều hoà nước, muối, pH; mỗi thận khoảng một triệu nephron.', descEn: 'Kidneys filter blood and regulate water, salts and pH.' },
@@ -16,170 +20,139 @@ const parts: ModelDef['parts'] = [
   { id: 'glucose_control', nameVi: 'Insulin – glucagon điều hoà glucose', nameEn: 'Insulin and glucagon', ipa: '/ˈɪnsjəlɪn/', color: '#db2777', stages: [3], descVi: 'Insulin hạ glucose máu sau ăn, glucagon nâng glucose máu khi đói.', descEn: 'Insulin lowers, glucagon raises blood glucose.' },
 ];
 
-/** Thận hình hạt đậu bo tròn, cắt mở thấy vùng tuỷ */
-const Kidney: React.FC<{ p?: V3; s?: number; flip?: boolean }> = ({ p = [0, 0, 0], s = 1, flip }) => (
-  <group position={p} scale={[flip ? -s : s, s, s]}>
-    <OrgBall r={1.15} c="#be123c" s={[0.92, 1.35, 0.75]} amp={0.04} />
-    <OrgBall p={[0.18, 0, 0.45]} r={0.88} c="#fb7185" s={[0.78, 1.22, 0.5]} amp={0.04} />
-    {[-0.75, -0.3, 0.18, 0.62].map((y, i) => (
-      <OrgBall key={i} p={[-0.18 + (i % 2) * 0.28, y, 0.78]} r={0.34} c="#881337" s={[0.85, 1.15, 0.45]} rot={[0, 0, i % 2 ? -0.5 : 0.5]} amp={0.03} />
-    ))}
-    <Tube pts={[[0.85, 0.35, 0.35], [1.45, 0.55, 0.4], [2.0, 0.75, 0.35]]} r={0.14} c="#dc2626" seg={28} />
-    <Tube pts={[[0.85, -0.05, 0.35], [1.45, -0.15, 0.4], [2.0, -0.25, 0.35]]} r={0.15} c="#2563eb" seg={28} />
-    <Tube pts={[[0.8, -0.5, 0.3], [1.25, -1.15, 0.35], [1.45, -1.9, 0.3]]} r={0.13} c="#fbbf24" seg={32} />
-  </group>
-);
-
-/** Nephron: MỘT ống liên tục duy nhất —
- *  nang Bowman → ống lượn gần → quai Henle → ống lượn xa → ống góp.
- *  Các đoạn dùng chung đúng điểm nối, hạt dịch lọc chảy suốt ống để thấy liền mạch. */
-const Nephron: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => {
-  const proximal: V3[] = [[-1.3, 0.98, 0.45], [-0.78, 1.22, 0.5], [-0.12, 1.06, 0.45], [0.26, 0.66, 0.5], [-0.14, 0.36, 0.45], [-0.6, 0.25, 0.45]];
-  const henle: V3[] = [[-0.6, 0.25, 0.45], [-0.45, -0.75, 0.5], [-0.3, -1.65, 0.45], [0.05, -1.9, 0.5], [0.3, -1.55, 0.45], [0.45, -0.6, 0.5], [0.6, 0.25, 0.45]];
-  const distal: V3[] = [[0.6, 0.25, 0.45], [1.08, 0.62, 0.5], [1.62, 0.55, 0.45], [1.66, 0.05, 0.5], [1.98, -0.32, 0.45]];
-  const collecting: V3[] = [[1.92, 1.2, 0.38], [1.95, 0.35, 0.42], [1.98, -0.32, 0.45], [2.02, -1.05, 0.4], [2.05, -1.75, 0.36]];
-  return (
-    <group position={p} scale={s}>
-      {/* nang Bowman bao cầu thận, ống lượn gần bắt đầu ngay trong nang */}
-      <OrgBall p={[-1.55, 1.05, 0.22]} r={0.62} c="#bae6fd" o={0.5} amp={0.03} />
-      <Tube pts={[[-1.95, 1.35, 0.55], [-1.55, 1.55, 0.65], [-1.2, 1.25, 0.6], [-1.45, 0.85, 0.65], [-1.9, 0.9, 0.55], [-1.95, 1.35, 0.55]]} r={0.11} c="#dc2626" seg={60} />
-      <Ring p={[-1.55, 1.05, 0.55]} R={0.6} r={0.045} c="#7dd3fc" />
-      {/* ống liên tục: lượn gần → Henle → lượn xa đổ vào ống góp */}
-      <Tube pts={proximal} r={0.17} c="#f59e0b" seg={64} />
-      <Tube pts={henle} r={0.14} c="#38bdf8" seg={76} />
-      <Tube pts={distal} r={0.16} c="#a78bfa" seg={56} />
-      <Tube pts={collecting} r={0.2} c="#d97706" seg={56} />
-      <Ball p={[1.92, 1.2, 0.38]} r={0.2} c="#d97706" />
-      {/* khớp nối bo tròn tại điểm chuyển đoạn, không hở ống */}
-      <Ball p={[-0.6, 0.25, 0.45]} r={0.16} c="#fbbf24" />
-      <Ball p={[0.6, 0.25, 0.45]} r={0.16} c="#7dd3fc" />
-      <Ball p={[1.98, -0.32, 0.45]} r={0.18} c="#d97706" />
-      {/* dịch lọc chảy một mạch suốt ống */}
-      <Flow path={[...proximal, ...henle.slice(1), ...distal.slice(1), [2.0, -1.05, 0.4] as V3, [2.05, -1.7, 0.36] as V3]
-        .map(([x, y, z]) => [x, y, z + 0.2] as V3)}
-        n={9} c="#e0f2fe" r={0.055} speed={0.16} />
-    </group>
-  );
-};
-
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
+  const nephronFlow = (p: V3, s: number): V3[] =>
+    NEPHRON_FLOW.map(([x, y, z]) => [p[0] + x * s, p[1] + y * s, p[2] + z * s] as V3);
   return (
     <group>
       <Damp exact s={w(0)}>
         <Part id="kidney">
-          <Kidney p={[-2.55, 0.25, 0]} s={1.05} />
-          <Kidney p={[0.35, 0.25, -0.35]} s={0.92} flip />
-          <Tag show={stage === 0} p={[-2.55, -2.15, 0]} tone="rose">Động mạch thận · tĩnh mạch thận</Tag>
-          <Tag show={stage === 0} p={[0.35, -2.15, 0]} tone="amber">Ống dẫn nước tiểu</Tag>
+          {/* Hệ tiết niệu thật HRA: hai thận (một bản xoay gương) + niệu quản + bàng quang */}
+          <UrinaryGLB mode="system" scale={10} offset={[-1.95, 0.3, 0]} rotation={[0, 0.18, 0]} />
+          <UrinaryGLB mode="system" scale={10} offset={[-3.0, 0.3, -0.5]} rotation={[0, Math.PI - 0.18, 0]} partOverride="kidney" />
+          <Tag show={stage === 0} p={[-2.45, 1.75, 0]} tone="rose">Động mạch thận · tĩnh mạch thận</Tag>
+          <Tag show={stage === 0} p={[-1.35, -1.15, 0]} tone="amber">Ống dẫn nước tiểu</Tag>
+          <Tag show={stage === 0} p={[-2.45, -2.35, 0]} tone="amber">Bàng quang</Tag>
         </Part>
         <Part id="nephron">
-          <Nephron p={[2.75, 0.15, 0]} s={0.82} />
-          <Tag show={stage === 0} p={[2.75, -2.35, 0]} tone="amber">~1 triệu nephron / thận</Tag>
+          <NephronReal p={[2.3, 0.05, 0]} s={0.88} />
+          <Flow path={nephronFlow([2.3, 0.05, 0], 0.88)} n={8} c="#e0f2fe" r={0.055} speed={0.16} />
+          <Tag show={stage === 0} p={[2.3, -2.55, 0]} tone="amber">~1 triệu nephron / thận</Tag>
         </Part>
         <Part id="homeostasis">
-          <Ring p={[-1.1, 2.35, 0.45]} R={0.62} r={0.055} c="#0f766e" />
-          <Ball p={[-1.1, 2.97, 0.55]} r={0.14} c="#14b8a6" />
-          <Tag show={stage === 0} p={[-1.1, 3.35, 0]} tone="emerald">pH · thẩm thấu · glucose ổn định</Tag>
+          <Tube1 pts={Array.from({ length: 33 }, (_, i) => {
+            const a = (i / 32) * Math.PI * 2;
+            return [-0.15 + Math.cos(a) * 0.5, 2.3 + Math.sin(a) * 0.5, 0.45] as V3;
+          })} r={0.045} c="#0f766e" c2="#14b8a6" seg={72} radial={9} seed={61} />
+          <Mass p={[-0.15, 2.8, 0.55]} r={0.13} c="#14b8a6" c2="#5eead4" seed={62} amp={0.12} />
+          <Tag show={stage === 0} p={[0.95, 2.45, 0]} tone="emerald">pH · thẩm thấu · glucose ổn định</Tag>
         </Part>
       </Damp>
 
       <Damp exact s={w(1)}>
         <Part id="glomerulus">
-          <OrgBall p={[-1.35, 0.25, 0]} r={1.55} c="#bae6fd" o={0.55} s={[1.1, 1.05, 0.75]} amp={0.03} />
-          <Tube pts={[[-2.55, 0.95, 0.65], [-1.85, 1.35, 0.8], [-1.05, 1.1, 0.75], [-0.75, 0.45, 0.85], [-1.25, -0.15, 0.8], [-2.05, -0.35, 0.75], [-2.6, 0.25, 0.7], [-2.55, 0.95, 0.65]]} r={0.2} c="#dc2626" seg={80} />
-          <Tube pts={[[-3.85, 1.55, 0.45], [-3.15, 1.15, 0.6], [-2.6, 0.95, 0.65]]} r={0.24} c="#b91c1c" seg={32} />
-          <Tube pts={[[-0.8, 0.5, 0.7], [-0.15, 0.95, 0.6], [0.45, 1.35, 0.5]]} r={0.2} c="#2563eb" seg={32} />
-          <Ball p={[-1.85, 0.75, 1.0]} r={0.24} c="#f43f5e" s={[1, 1, 0.55]} />
-          <Ball p={[-1.15, 0.15, 1.0]} r={0.24} c="#f43f5e" s={[1, 1, 0.55]} />
-          <Tag show={stage === 1} p={[-3.35, 2.25, 0]} tone="rose">Máu vào áp suất cao</Tag>
-          <Tag show={stage === 1} p={[0.65, 2.05, 0]} tone="sky">Protein, tế bào máu ở lại</Tag>
+          <GlomerulusBig p={[-1.65, 0.1, 0]} s={1.02} />
+          <Tag show={stage === 1} p={[-3.7, 2.2, 0]} tone="rose">Máu vào áp suất cao</Tag>
+          <Tag show={stage === 1} p={[0.55, 2.35, 0]} tone="sky">Protein, tế bào máu ở lại</Tag>
         </Part>
         <Part id="filtrate">
-          {[[-2.2, -0.85], [-1.55, -1.05], [-0.9, -0.8]].map(([x, y], i) => (
-            <Ball key={i} p={[x, y, 0.85]} r={0.13} c={['#38bdf8', '#f59e0b', '#a78bfa'][i]} />
-          ))}
-          <Flow path={[[-1.65, -0.25, 0.9], [-1.45, -0.75, 0.95], [-1.1, -1.15, 0.9], [-0.35, -1.35, 0.85], [0.55, -1.3, 0.8]]} n={5} c="#38bdf8" r={0.07} speed={0.45} />
-          <Tube pts={[[0.35, -1.3, 0.45], [1.25, -1.05, 0.5], [2.05, -1.35, 0.45], [2.9, -1.1, 0.5]]} r={0.24} c="#f59e0b" seg={50} />
-          <Tag show={stage === 1} p={[-0.85, -2.25, 0]} tone="sky">Nước · glucose · ion · urea qua màng lọc</Tag>
+          <Flow path={[[-1.3, -0.7, 0.95], [-0.7, -1.35, 1.0], [0.1, -1.55, 0.95], [0.95, -1.35, 0.9]]} n={5} c="#38bdf8" r={0.07} speed={0.45} />
+          <Granules items={[
+            { p: [-2.3, -1.55, 0.9], s: 1.4, c: '#38bdf8' }, { p: [-1.65, -1.8, 0.9], s: 1.4, c: '#f59e0b' },
+            { p: [-1.0, -1.55, 0.9], s: 1.4, c: '#a78bfa' },
+          ]} r={0.09} />
+          <Tag show={stage === 1} p={[-1.15, -2.6, 0]} tone="sky">Nước · glucose · ion · urea qua màng lọc</Tag>
         </Part>
         <Part id="nephron">
-          <Nephron p={[2.85, 0.75, 0]} s={0.72} />
-          <Tag show={stage === 1} p={[2.85, -2.15, 0]} tone="amber">Dịch lọc vào ống lượn gần</Tag>
+          <NephronReal p={[2.95, 0.6, -0.1]} s={0.68} />
+          <Flow path={nephronFlow([2.95, 0.6, -0.1], 0.68)} n={7} c="#e0f2fe" r={0.05} speed={0.18} />
+          <Tag show={stage === 1} p={[2.95, -1.95, 0]} tone="amber">Dịch lọc vào ống lượn gần</Tag>
         </Part>
       </Damp>
 
       <Damp exact s={w(2)}>
         <Part id="nephron">
-          <Nephron p={[-1.55, 0.15, 0]} s={1.05} />
-          <Tag show={stage === 2} p={[-3.15, 2.05, 0]} tone="amber">Ống lượn gần</Tag>
-          <Tag show={stage === 2} p={[-1.55, -2.65, 0]} tone="sky">Quai Henle</Tag>
-          <Tag show={stage === 2} p={[0.65, 1.85, 0]} tone="sky">Ống lượn xa · ống góp</Tag>
+          <NephronReal p={[-1.75, 0.05, 0]} s={1.0} />
+          <Flow path={nephronFlow([-1.75, 0.05, 0], 1.0)} n={9} c="#e0f2fe" r={0.055} speed={0.16} />
+          <Tag show={stage === 2} p={[-3.6, 2.0, 0]} tone="amber">Ống lượn gần</Tag>
+          <Tag show={stage === 2} p={[-1.75, -2.65, 0]} tone="sky">Quai Henle</Tag>
+          <Tag show={stage === 2} p={[0.55, 2.05, 0]} tone="sky">Ống lượn xa · ống góp</Tag>
         </Part>
         <Part id="reabsorption">
-          <Tube pts={[[-2.45, 1.55, 0.75], [-1.55, 2.15, 0.85], [-0.45, 2.35, 0.8], [0.75, 2.2, 0.75]]} r={0.17} c="#dc2626" seg={50} />
-          <Mol kind="glucose" p={[-2.15, 1.0, 0.95]} s={0.8} />
-          <Flow path={[[-2.1, 0.75, 0.95], [-1.95, 1.35, 1.0], [-1.75, 1.9, 0.95]]} n={3} c="#16a34a" r={0.07} speed={0.45} />
-          <Flow path={[[-1.35, -0.85, 0.9], [-1.15, -0.15, 0.95], [-0.95, 0.65, 0.9], [-0.75, 1.55, 0.9], [-0.55, 2.15, 0.85]]} n={5} c="#38bdf8" r={0.065} speed={0.45} offset={0.25} />
-          <Tag show={stage === 2} p={[-0.35, 2.95, 0]} tone="emerald">Glucose, nước, Na⁺ về máu</Tag>
+          <Tube1 pts={[[-3.3, 1.85, 0.75], [-2.0, 2.3, 0.85], [-0.6, 2.45, 0.8], [0.8, 2.3, 0.75]]}
+            r={0.16} c="#c43a3a" c2="#e85a5a" profile={u => 0.85 + Math.sin(u * Math.PI) * 0.35} seg={56} radial={15} seed={71} />
+          <Mol kind="glucose" p={[-2.5, 1.15, 0.95]} s={0.85} />
+          <Flow path={[[-2.45, 0.85, 0.95], [-2.3, 1.5, 1.0], [-2.1, 2.1, 0.95]]} n={3} c="#16a34a" r={0.065} speed={0.45} />
+          <Flow path={[[-1.9, -1.15, 0.9], [-1.7, -0.3, 0.95], [-1.5, 0.7, 0.9], [-1.25, 1.7, 0.9], [-1.0, 2.25, 0.85]]} n={5} c="#38bdf8" r={0.06} speed={0.45} offset={0.25} />
+          <Tag show={stage === 2} p={[-0.85, 2.95, 0]} tone="emerald">Glucose, nước, Na⁺ về máu</Tag>
         </Part>
         <Part id="secretion">
-          <Flow path={[[1.55, 1.55, 0.85], [1.15, 1.0, 0.9], [0.75, 0.55, 0.85]]} n={3} c="#7c3aed" r={0.07} speed={0.45} />
-          <Ball p={[1.75, 1.75, 0.8]} r={0.15} c="#7c3aed" /><Ball p={[2.05, 1.35, 0.8]} r={0.13} c="#a78bfa" />
-          <Tag show={stage === 2} p={[1.95, 2.45, 0]} tone="sky">H⁺, K⁺, chất độc vào ống thận</Tag>
+          <Flow path={[[1.75, 1.7, 0.85], [1.3, 1.1, 0.9], [0.9, 0.6, 0.85]]} n={3} c="#7c3aed" r={0.065} speed={0.45} />
+          <Granules items={[
+            { p: [1.95, 1.9, 0.8], s: 1.6, c: '#7c3aed' }, { p: [2.3, 1.5, 0.8], s: 1.4, c: '#a78bfa' },
+            { p: [1.6, 2.25, 0.8], s: 1.2, c: '#c4b5fd' },
+          ]} r={0.09} />
+          <Tag show={stage === 2} p={[2.15, 2.65, 0]} tone="sky">H⁺, K⁺, chất độc vào ống thận</Tag>
         </Part>
         <Part id="urine">
-          <Tube pts={[[0.65, -1.55, 0.45], [1.55, -1.85, 0.5], [2.35, -1.65, 0.45]]} r={0.15} c="#fbbf24" seg={40} />
-          <OrgBall p={[3.15, -1.25, 0.25]} r={0.82} c="#fde68a" s={[0.95, 1.15, 0.75]} amp={0.04} />
-          <OrgBall p={[3.15, -1.45, 0.65]} r={0.55} c="#f59e0b" s={[0.9, 1.0, 0.5]} amp={0.03} />
-          <Flow path={[[0.75, -1.5, 0.75], [1.6, -1.8, 0.8], [2.4, -1.6, 0.75]]} n={3} c="#d97706" r={0.065} speed={0.45} />
-          <Tag show={stage === 2} p={[3.15, -2.65, 0]} tone="amber">Bàng quang chứa nước tiểu</Tag>
+          <Tube1 pts={[[0.35, -1.7, 0.45], [1.35, -2.0, 0.5], [2.35, -1.85, 0.45], [2.95, -1.55, 0.42]]}
+            r={0.14} c="#d9a05f" c2="#e8bc7e" profile={u => 0.9 + Math.sin(u * Math.PI) * 0.3} seg={52} radial={14} seed={72} />
+          <UrinaryGLB mode="bladder" scale={27} offset={[3.55, -1.05, 0.1]} rotation={[0, -0.25, 0]} />
+          <Mass p={[3.55, -1.35, 0.62]} r={0.55} c="#f59e0b" c2="#fbbf24" s={[1.05, 0.95, 0.5]} seed={73} amp={0.07} o={0.8} rough={0.3} />
+          <Flow path={[[0.55, -1.6, 0.75], [1.5, -1.9, 0.8], [2.5, -1.75, 0.75], [3.15, -1.45, 0.72]]} n={4} c="#d97706" r={0.06} speed={0.45} />
+          <Tag show={stage === 2} p={[3.55, -2.65, 0]} tone="amber">Bàng quang chứa nước tiểu</Tag>
         </Part>
       </Damp>
 
       <Damp exact s={w(3)}>
         <Part id="adh">
-          <OrgBall p={[-3.05, 1.25, 0.15]} r={0.72} c="#fda4af" s={[1.1, 0.95, 0.8]} amp={0.05} />
-          <OrgBall p={[-3.0, 0.45, 0.45]} r={0.36} c="#e11d48" amp={0.03} />
-          <Flow path={[[-2.75, 0.25, 0.7], [-2.35, -0.35, 0.75], [-2.1, -0.95, 0.7]]} n={3} c="#0284c7" r={0.065} speed={0.45} />
-          <Nephron p={[-1.55, -0.85, 0]} s={0.62} />
-          <Tag show={stage === 3} p={[-3.05, 2.45, 0]} tone="sky">Thiếu nước → ADH tăng</Tag>
-          <Tag show={stage === 3} p={[-2.15, -2.65, 0]} tone="sky">Tái hấp thu nước · nước tiểu ít, đặc</Tag>
+          <PituitaryReal p={[-3.35, 1.25, 0.1]} s={0.95} />
+          <NephronReal p={[-2.35, -1.25, -0.1]} s={0.56} />
+          <Flow path={[[-3.15, 0.15, 0.7], [-2.8, -0.5, 0.75], [-2.6, -1.05, 0.7]]} n={3} c="#0284c7" r={0.06} speed={0.45} />
+          <Tag show={stage === 3} p={[-3.35, 2.65, 0]} tone="sky">Thiếu nước → ADH tăng</Tag>
+          <Tag show={stage === 3} p={[-2.35, -2.75, 0]} tone="sky">Tái hấp thu nước · nước tiểu ít, đặc</Tag>
         </Part>
         <Part id="aldosterone">
-          <OrgBall p={[0.35, 1.05, 0.1]} r={0.62} c="#fdba74" s={[1.35, 0.72, 0.75]} amp={0.04} />
-          <Kidney p={[0.15, -0.95, 0]} s={0.62} />
-          <Flow path={[[0.45, 0.55, 0.65], [0.55, 0.0, 0.7], [0.75, -0.55, 0.65]]} n={3} c="#ea580c" r={0.065} speed={0.45} />
-          <Arrow a={[1.55, -1.55, 0.6]} b={[1.55, -0.75, 0.6]} c="#ea580c" r={0.05} />
-          <Tag show={stage === 3} p={[0.45, 2.15, 0]} tone="amber">Tuyến trên thận tiết aldosterone</Tag>
-          <Tag show={stage === 3} p={[1.15, -2.65, 0]} tone="amber">Giữ Na⁺, nước → huyết áp tăng lại</Tag>
+          <UrinaryGLB mode="kidneyCut" scale={19} offset={[0.35, -0.85, -0.1]} rotation={[0, -0.5, 0]} partOverride="aldosterone" />
+          <AdrenalReal p={[0.3, 0.45, 0.35]} s={0.95} rot={[0, 0.2, -0.12]} />
+          <Flow path={[[0.45, 0.15, 0.7], [0.55, -0.45, 0.75], [0.7, -1.0, 0.7]]} n={3} c="#ea580c" r={0.06} speed={0.45} />
+          <Arrow a={[1.65, -1.85, 0.6]} b={[1.65, -1.0, 0.6]} c="#ea580c" r={0.048} />
+          <Tag show={stage === 3} p={[0.35, 1.65, 0]} tone="amber">Tuyến trên thận tiết aldosterone</Tag>
+          <Tag show={stage === 3} p={[0.85, -2.75, 0]} tone="amber">Giữ Na⁺, nước → huyết áp tăng lại</Tag>
         </Part>
         <Part id="glucose_control">
-          <OrgBall p={[3.0, 1.05, 0.1]} r={0.58} c="#f9a8d4" s={[1.75, 0.62, 0.75]} rot={[0, 0, -0.2]} amp={0.04} />
-          <Mol kind="glucose" p={[2.45, -0.15, 0.7]} s={0.95} />
-          <Mol kind="glucose" p={[3.55, -0.35, 0.7]} s={0.8} />
-          <Flow path={[[2.8, 0.55, 0.7], [2.65, 0.1, 0.75], [2.5, -0.35, 0.72]]} n={3} c="#db2777" r={0.065} speed={0.45} />
-          <Tag show={stage === 3} p={[3.0, 2.15, 0]} tone="rose">Tuỵ: insulin · glucagon</Tag>
-          <Tag show={stage === 3} p={[3.0, -1.55, 0]} tone="rose">Sau ăn insulin hạ glucose</Tag>
-          <Tag show={stage === 3} p={[3.0, -2.35, 0]} tone="amber">Khi đói glucagon nâng glucose</Tag>
+          <UrinaryGLB mode="pancreas" scale={19} offset={[3.15, 1.15, 0]} rotation={[0, -0.2, 0]} />
+          <group position={[3.15, 1.15, 0.72]}>
+            <Granules items={innerGranules(24, 0.6, ['#f9a8d4', '#f472b6', '#fbcfe8'], 82, 0.7, 1.3)} r={0.06} />
+          </group>
+          <Mol kind="glucose" p={[2.55, -0.35, 0.7]} s={0.95} />
+          <Mol kind="glucose" p={[3.75, -0.55, 0.7]} s={0.8} />
+          <Flow path={[[3.0, 0.55, 0.7], [2.8, 0.05, 0.75], [2.62, -0.28, 0.72]]} n={3} c="#db2777" r={0.06} speed={0.45} />
+          <Tag show={stage === 3} p={[3.15, 2.35, 0]} tone="rose">Tuỵ: insulin · glucagon</Tag>
+          <Tag show={stage === 3} p={[3.15, -1.5, 0]} tone="rose">Sau ăn insulin hạ glucose</Tag>
+          <Tag show={stage === 3} p={[3.15, -2.3, 0]} tone="amber">Khi đói glucagon nâng glucose</Tag>
         </Part>
         <Part id="homeostasis">
-          <Ring p={[0.15, 2.85, 0.45]} R={0.45} r={0.05} c="#0f766e" />
-          <Ball p={[0.15, 3.3, 0.55]} r={0.12} c="#14b8a6" />
+          <Tube1 pts={Array.from({ length: 33 }, (_, i) => {
+            const a = (i / 32) * Math.PI * 2;
+            return [0.35 + Math.cos(a) * 0.38, 2.62 + Math.sin(a) * 0.38, 0.45] as V3;
+          })} r={0.04} c="#0f766e" c2="#14b8a6" seg={64} radial={9} seed={83} />
+          <Mass p={[0.35, 3.0, 0.55]} r={0.11} c="#14b8a6" c2="#5eead4" seed={84} amp={0.12} />
         </Part>
       </Damp>
 
-      <Label id="kidney" p={[-1.15, 2.35, 0]} anchor={[-2.2, 1.45, 0.7]} />
-      <Label id="homeostasis" p={[kf(t, [-1.1, 5.5, 5.5, 0.15]), kf(t, [3.0, 0, 0, 3.55]), 0]} anchor={[kf(t, [-1.1, 5.5, 5.5, 0.15]), kf(t, [2.95, 0, 0, 3.3]), 0.6]} onlySelected />
-      <Label id="nephron" p={[kf(t, [2.75, 2.85, -1.55, 5.5]), kf(t, [2.05, 2.55, 2.55, 0]), 0]} anchor={[kf(t, [2.6, 2.7, -2.6, 5.5]), kf(t, [1.35, 1.55, 1.45, 0]), 0.75]} onlySelected />
-      <Label id="glomerulus" p={[-1.35, 2.75, 0]} anchor={[-1.45, 1.35, 0.9]} />
-      <Label id="filtrate" p={[1.45, -2.25, 0]} anchor={[1.35, -1.15, 0.75]} onlySelected />
-      <Label id="reabsorption" p={[-2.55, 2.95, 0]} anchor={[-2.1, 1.55, 0.95]} onlySelected />
-      <Label id="secretion" p={[2.65, 3.0, 0]} anchor={[1.85, 1.85, 0.85]} onlySelected />
-      <Label id="urine" p={[3.15, 0.15, 0]} anchor={[3.15, -0.55, 0.8]} />
-      <Label id="adh" p={[-3.05, 3.05, 0]} anchor={[-3.0, 1.95, 0.7]} onlySelected />
-      <Label id="aldosterone" p={[0.45, 2.95, 0]} anchor={[0.4, 1.55, 0.7]} onlySelected />
-      <Label id="glucose_control" p={[3.0, 2.95, 0]} anchor={[3.0, 1.55, 0.7]} onlySelected />
+      <Label id="kidney" p={[-4.5, 1.15, 0]} anchor={[-3.55, 1.15, 0.6]} />
+      <Label id="homeostasis" p={[kf(t, [-0.15, 5.6, 5.6, 0.35]), kf(t, [3.25, 0, 0, 3.35]), 0]} anchor={[kf(t, [-0.15, 5.6, 5.6, 0.35]), kf(t, [2.8, 0, 0, 3.0]), 0.6]} onlySelected />
+      <Label id="nephron" p={[kf(t, [2.3, 2.95, -1.75, 5.6]), kf(t, [2.5, 2.7, 2.9, 0]), 0]} anchor={[kf(t, [1.55, 2.55, -2.95, 5.6]), kf(t, [1.75, 1.95, 1.85, 0]), 0.75]} onlySelected />
+      <Label id="glomerulus" p={[-1.65, 2.95, 0]} anchor={[-1.75, 1.55, 0.9]} />
+      <Label id="filtrate" p={[1.15, -2.6, 0]} anchor={[0.6, -1.5, 0.85]} onlySelected />
+      <Label id="reabsorption" p={[-3.9, 2.75, 0]} anchor={[-2.6, 2.05, 0.9]} onlySelected />
+      <Label id="secretion" p={[3.35, 3.0, 0]} anchor={[2.05, 2.05, 0.85]} onlySelected />
+      <Label id="urine" p={[4.55, -0.35, 0]} anchor={[3.85, -0.75, 0.8]} />
+      <Label id="adh" p={[-4.5, 2.35, 0]} anchor={[-3.6, 1.95, 0.7]} onlySelected />
+      <Label id="aldosterone" p={[0.35, 2.35, 0]} anchor={[0.35, 1.05, 0.7]} onlySelected />
+      <Label id="glucose_control" p={[3.15, 3.0, 0]} anchor={[3.15, 1.8, 0.7]} onlySelected />
     </group>
   );
 };

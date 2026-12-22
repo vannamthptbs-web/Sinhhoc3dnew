@@ -164,7 +164,7 @@ for (const id of targets) {
 // Kit dùng chung: liệt kê riêng (khối nguyên thủy trong kit phải có audit-allow
 // hoặc là chi tiết nhỏ instanced; báo để rà mắt, không tính vào tổng bài).
 console.log('\nKit dùng chung (rà mắt, cần audit-allow nếu là chi tiết nhỏ hợp lệ):');
-for (const kit of ['plant.tsx', 'micro.tsx', 'organ.tsx', 'animal.tsx', 'nature.tsx']) {
+for (const kit of ['plant.tsx', 'micro.tsx', 'organ.tsx', 'animal.tsx', 'nature.tsx', 'c1a.tsx', 'c1b.tsx', 'c1c.tsx']) {
   const path = join(kitsDir, kit);
   if (!existsSync(path)) { console.log(`- ${kit}: chưa có`); continue; }
   const hits = auditSource(readFileSync(path, 'utf8'), kit);

@@ -425,19 +425,17 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
                 pts={[[s * 0.73, 1.67, 0.08], [s * 1.23, 0.77, 0.07], [s * 1.63, -0.07, 0.07], [s * 1.96, -0.74, 0.07]]} />
               <VesselLoft r={0.029} c="#3f66b0" flare={0.55} taperTo={1.5}
                 pts={[[s * 1.88, -0.66, 0.15], [s * 1.54, 0.01, 0.15], [s * 1.15, 0.86, 0.15], [s * 0.65, 1.61, 0.15]]} />
-              {/* Mạch chân theo trục chi: háng -> gối -> mỏm cắt dưới gối */}
-              <VesselLoft r={0.044} c="#d63a2f" flare={1.4} taperTo={0.62}
-                pts={[[s * 0.34, -0.49, 0.08], [s * 0.4, -1.9, 0.08], [s * 0.43, -2.96, 0.08], [s * 0.44, -3.42, 0.08]]} />
-              <VesselLoft r={0.039} c="#3f66b0" flare={0.62} taperTo={1.45}
-                pts={[[s * 0.53, -3.4, 0.15], [s * 0.52, -2.4, 0.15], [s * 0.24, -0.44, 0.15]]} />
+              {/* Mạch chân nối liền động mạch chủ bụng/tĩnh mạch chủ dưới:
+                  chủ bụng -> chậu chung -> chậu ngoài -> đùi -> dưới gối,
+                  không cụt ngang bẹn */}
+              <VesselLoft r={0.044} c="#d63a2f" flare={1.25} taperTo={0.62}
+                pts={[[s * 0.1, -0.12, 0.08], [s * 0.2, -0.3, 0.08], [s * 0.34, -0.49, 0.08], [s * 0.4, -1.9, 0.08], [s * 0.43, -2.96, 0.08], [s * 0.44, -3.42, 0.08]]} />
+              <VesselLoft r={0.039} c="#3f66b0" flare={0.62} taperTo={1.35}
+                pts={[[s * 0.53, -3.4, 0.15], [s * 0.52, -2.4, 0.15], [s * 0.34, -0.52, 0.15], [s * 0.18, -0.3, 0.15], [s * 0.02, -0.12, 0.15]]} />
               {/* chùm mao mạch gọn trong bàn tay / ở mỏm cắt chân */}
               {[-0.09, 0, 0.09].map((dx, i) => (
                 <VesselLoft key={'h' + i} r={0.016} c="#e08a7d" flare={0.9} taperTo={0.45}
                   pts={[[s * 1.96, -0.74, 0.1], [s * (2.1 + dx), -1.08, 0.11]]} />
-              ))}
-              {[-0.08, 0.01, 0.1].map((dx, i) => (
-                <VesselLoft key={'f' + i} r={0.017} c="#e08a7d" flare={0.9} taperTo={0.5}
-                  pts={[[s * 0.44, -3.42, 0.11], [s * (0.44 + dx), -3.52, 0.16]]} />
               ))}
             </group>
           ))}
@@ -493,7 +491,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       <Label id="atrium" p={[-3.15, 0.75, 0.4]} anchor={[-1.3, 0.72, 0.35]} />
       <Label id="ventricle" p={[3.05, -1.25, 0.4]} anchor={[1.3, -1.3, 0.35]} />
-      <Label id="valve" p={[3.1, 0.3, 0.5]} anchor={[0.42, -0.28, 0.55]} />
+      <Label id="valve" p={[3.1, 0.3, 0.5]} anchor={[-0.55, -0.85, 0.6]} />
       <Label id="aorta" p={[2.0, 2.72, 0]} anchor={[0.42, 2.2, 0.2]} />
       <Label id="pulmonary_vessels" p={[-3.1, 2.68, 0]} anchor={[-0.9, 1.85, 0.3]} onlySelected />
       <Label id="pulmonary_circuit" p={[-3.0, 2.72, 0]} anchor={[-1.12, 1.84, 0.56]} />

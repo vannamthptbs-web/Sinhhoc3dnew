@@ -322,46 +322,63 @@ export interface OrganGLBProps {
 const _cropCache = new Map<string, THREE.BufferGeometry>();
 function croppedGeometry(mesh: THREE.Mesh, cutY: number): THREE.BufferGeometry {
   const src = mesh.geometry as THREE.BufferGeometry;
-  const key = `${src.uuid}|${cutY}`;
+  const key = `${src.uuid}|clip|${cutY}`;
   const hit = _cropCache.get(key);
   if (hit) return hit;
-  const geo = src.clone();
-  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const pos = src.attributes.position as THREE.BufferAttribute;
+  const uv = src.attributes.uv as THREE.BufferAttribute | undefined;
+  const idx = src.index;
   const m = new THREE.Matrix4().compose(mesh.position, mesh.quaternion, mesh.scale);
   const inv = m.clone().invert();
-  const v = new THREE.Vector3();
-  // Thuộc tính vị trí GLB lượng tử hoá normalized (Int16): getX đã
-  // giải lượng tử, ghi lại phải nhân hệ số lượng tử tương ứng
-  const arr = pos.array as unknown as { [i: number]: number };
-  // Meshopt giải mã ra thuộc tính interleaved (stride 4): ghi đỉnh
-  // phải theo stride/offset thật, không theo itemSize
-  const interleaved = pos as unknown as Partial<THREE.InterleavedBufferAttribute>;
-  const stride = interleaved.data?.stride ?? pos.itemSize;
-  const offset = interleaved.offset ?? 0;
-  const quant = pos.normalized
-    ? (pos.array instanceof Int16Array ? 32767
-      : pos.array instanceof Int8Array ? 127
-      : pos.array instanceof Uint16Array ? 65535
-      : pos.array instanceof Uint8Array ? 255 : 1)
-    : 1;
-  for (let i = 0; i < pos.count; i++) {
-    v.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(m);
-    if (v.y >= cutY) continue;
-    v.y = cutY;
-    v.applyMatrix4(inv);
-    if (quant === 1) {
-      pos.setXYZ(i, v.x, v.y, v.z);
-    } else {
-      const base = i * stride + offset;
-      arr[base] = Math.round(THREE.MathUtils.clamp(v.x, -1, 1) * quant);
-      arr[base + 1] = Math.round(THREE.MathUtils.clamp(v.y, -1, 1) * quant);
-      arr[base + 2] = Math.round(THREE.MathUtils.clamp(v.z, -1, 1) * quant);
+  type Vtx = { p: THREE.Vector3; uv: [number, number] };
+  const vertex = (i: number): Vtx => ({
+    p: new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(m),
+    uv: uv ? [uv.getX(i), uv.getY(i)] : [0, 0],
+  });
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const weld = new Map<string, number>();
+  const push = (v: Vtx) => {
+    const local = v.p.clone().applyMatrix4(inv);
+    const key = [local.x, local.y, local.z].map(n => n.toFixed(6)).join(',');
+    let n = weld.get(key);
+    if (n === undefined) {
+      n = positions.length / 3;
+      weld.set(key, n);
+      positions.push(local.x, local.y, local.z);
+      uvs.push(v.uv[0], v.uv[1]);
+    }
+    indices.push(n);
+  };
+  const triCount = Math.floor((idx ? idx.count : pos.count) / 3);
+  for (let t = 0; t < triCount; t++) {
+    let poly = [0, 1, 2].map(k => vertex(idx ? idx.getX(t * 3 + k) : t * 3 + k));
+    // Sutherland–Hodgman với mặt phẳng y = cutY: xén thật từng tam giác,
+    // không ép đỉnh xuống mặt cắt nên không sinh nắp/vòng elip bịt đầu chi.
+    const clipped: Vtx[] = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const aIn = a.p.y >= cutY, bIn = b.p.y >= cutY;
+      if (aIn) clipped.push(a);
+      if (aIn !== bIn) {
+        const u = (cutY - a.p.y) / (b.p.y - a.p.y);
+        clipped.push({
+          p: a.p.clone().lerp(b.p, u),
+          uv: [a.uv[0] + (b.uv[0] - a.uv[0]) * u, a.uv[1] + (b.uv[1] - a.uv[1]) * u],
+        });
+      }
+    }
+    poly = clipped;
+    for (let i = 1; i + 1 < poly.length; i++) {
+      push(poly[0]); push(poly[i]); push(poly[i + 1]);
     }
   }
-  pos.needsUpdate = true;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
   geo.computeVertexNormals();
-  geo.boundingBox = null;
-  geo.boundingSphere = null;
   _cropCache.set(key, geo);
   return geo;
 }
@@ -390,21 +407,34 @@ function boxedGeometry(mesh: THREE.Mesh, box: { min: V3; max: V3 }): THREE.Buffe
     }
     if (cx >= box.min[0] && cx <= box.max[0] && cy >= box.min[1] && cy <= box.max[1] && cz >= box.min[2] && cz <= box.max[2]) keep.push(t);
   }
+  // Hàn đỉnh trùng vị trí rồi mới tính pháp tuyến: lưới cắt (tay thật)
+  // mượt như lưới gốc, không răng cưa từng mặt tam giác.
+  const weld = new Map<string, number>();
+  const remap: number[] = [];
+  const uniq: number[] = [];
+  keep.forEach(t => {
+    for (let k = 0; k < 3; k++) {
+      const i = vi(t, k);
+      const key = `${pos.getX(i).toFixed(5)},${pos.getY(i).toFixed(5)},${pos.getZ(i).toFixed(5)}`;
+      let n = weld.get(key);
+      if (n === undefined) { n = uniq.length; weld.set(key, n); uniq.push(i); }
+      remap.push(n);
+    }
+  });
   const geo = new THREE.BufferGeometry();
   for (const name of Object.keys(src.attributes)) {
+    if (name === 'normal') continue;
     const attr = src.attributes[name] as THREE.BufferAttribute;
-    const out = new Float32Array(keep.length * 3 * attr.itemSize);
-    keep.forEach((t, n) => {
-      for (let k = 0; k < 3; k++) {
-        const i = vi(t, k);
-        for (let c = 0; c < attr.itemSize; c++) {
-          const val = c === 0 ? attr.getX(i) : c === 1 ? attr.getY(i) : c === 2 ? attr.getZ(i) : attr.getW(i);
-          out[(n * 3 + k) * attr.itemSize + c] = val;
-        }
+    const out = new Float32Array(uniq.length * attr.itemSize);
+    uniq.forEach((i, n) => {
+      for (let c = 0; c < attr.itemSize; c++) {
+        const val = c === 0 ? attr.getX(i) : c === 1 ? attr.getY(i) : c === 2 ? attr.getZ(i) : attr.getW(i);
+        out[n * attr.itemSize + c] = val;
       }
     });
     geo.setAttribute(name, new THREE.BufferAttribute(out, attr.itemSize));
   }
+  geo.setIndex(remap);
   geo.computeVertexNormals();
   _boxCache.set(key, geo);
   return geo;
@@ -964,44 +994,56 @@ function heartPart(name: string): OrganPartStyle {
   return { id: 'aorta', c: '#b84a42', rough: 0.4, noiseScale: 150 };
 }
 
+/** Vòng van nhĩ–thất: vành mô mảnh khép kín trong mặt cắt trán */
+const ValveAnnulus: React.FC<{ center: V3; radius: number }> = ({ center, radius }) => {
+  const pts: V3[] = Array.from({ length: 25 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    return [center[0] + Math.cos(a) * radius, center[1] + Math.sin(a) * radius * 0.82, center[2] + Math.sin(a) * radius * 0.08];
+  });
+  return <Loft pts={pts} radii={pts.map(() => 0.00135)} c="#e7d7b8" rough={0.42} seg={72} radial={8} noise={0.015} seed={41} />;
+};
+
 /** Van lá mỏng + dây chằng nối cơ nhú, toạ độ gốc GLB (mét).
-    Tâm vòng van lấy từ lưới van HRA gốc; lá van dựng mỏng thay khối đặc. */
+    Lá van nằm trong mặt cắt trán, mép tự do hướng vào lòng thất;
+    không còn đĩa vàng nằm ngang giữa tâm thất. */
 const HeartValves: React.FC<{ partId?: string }> = ({ partId }) => (
   <Part id={partId ?? 'valve'}>
-    {/* Van ba lá (phải): 3 lá, dây chằng về cơ nhú trước/giữa/sau */}
-    {[0.3, 2.4, 4.5].map((a, i) => (
-      <Leaflet key={'t' + i} center={[-0.0024, 0.462, 0.0466]} axisU={[1, 0, 0.25]} axisV={[0.1, 0.35, 1]}
-        radius={0.0145} angleStart={a} angleEnd={a + 1.95} depth={0.008} />
+    {/* Van ba lá (phải): vòng van ở ranh giới nhĩ–thất, 3 lá mỏng,
+        dây chằng từ mép tự do xuống cơ nhú trước/giữa/sau */}
+    <ValveAnnulus center={[-0.0024, 0.468, 0.0475]} radius={0.016} />
+    {[0.45, 2.55, 4.65].map((a, i) => (
+      <Leaflet key={'t' + i} center={[-0.0024, 0.468, 0.0475]} axisU={[1, 0, 0]} axisV={[0, 1, 0.08]}
+        radius={0.0155} angleStart={a} angleEnd={a + 1.92} depth={0.006} c="#eadfc6" o={0.97} />
     ))}
-    <Strands r={0.00055} sag={0.0012} pairs={[
-      [[-0.012, 0.452, 0.055], [0.014, 0.458, 0.072]],
-      [[0.004, 0.450, 0.058], [0.020, 0.459, 0.073]],
-      [[-0.006, 0.448, 0.040], [0.023, 0.446, 0.054]],
-      [[0.008, 0.452, 0.038], [0.024, 0.447, 0.055]],
-      [[-0.014, 0.456, 0.038], [0.012, 0.436, 0.058]],
-      [[0.002, 0.446, 0.052], [0.013, 0.437, 0.059]],
+    <Strands r={0.00055} sag={0.0008} pairs={[
+      [[-0.012, 0.459, 0.05], [0.016, 0.453, 0.052]],
+      [[-0.002, 0.454, 0.051], [0.019, 0.455, 0.052]],
+      [[0.009, 0.46, 0.05], [0.023, 0.446, 0.052]],
+      [[-0.014, 0.47, 0.05], [0.013, 0.438, 0.052]],
+      [[0.004, 0.455, 0.051], [0.014, 0.439, 0.052]],
+      [[0.011, 0.472, 0.05], [0.022, 0.447, 0.052]],
     ]} />
     {/* Van hai lá (trái): 2 lá lớn, dây chằng về cơ nhú trước–bên/sau–giữa */}
-    {[0.5, 3.6].map((a, i) => (
-      <Leaflet key={'m' + i} center={[0.0261, 0.477, 0.0145]} axisU={[1, 0.1, 0.2]} axisV={[0, 0.4, 1]}
-        radius={0.013} angleStart={a} angleEnd={a + 2.85} depth={0.0085} />
+    <ValveAnnulus center={[0.0261, 0.477, 0.0475]} radius={0.0145} />
+    {[0.35, 3.5].map((a, i) => (
+      <Leaflet key={'m' + i} center={[0.0261, 0.477, 0.0475]} axisU={[1, 0, 0]} axisV={[0, 1, 0.08]}
+        radius={0.014} angleStart={a} angleEnd={a + 2.95} depth={0.006} c="#eadfc6" o={0.97} />
     ))}
-    <Strands r={0.00055} sag={0.0012} pairs={[
-      [[0.018, 0.466, 0.022], [0.046, 0.481, 0.040]],
-      [[0.030, 0.464, 0.026], [0.050, 0.482, 0.042]],
-      [[0.036, 0.468, 0.008], [0.048, 0.480, 0.036]],
-      [[0.016, 0.468, 0.006], [0.044, 0.463, 0.038]],
-      [[0.028, 0.462, 0.012], [0.046, 0.464, 0.040]],
-      [[0.038, 0.472, 0.020], [0.047, 0.462, 0.036]],
+    <Strands r={0.00055} sag={0.0008} pairs={[
+      [[0.017, 0.47, 0.05], [0.044, 0.472, 0.047]],
+      [[0.027, 0.466, 0.051], [0.046, 0.473, 0.047]],
+      [[0.036, 0.47, 0.05], [0.045, 0.464, 0.047]],
+      [[0.018, 0.482, 0.05], [0.044, 0.463, 0.047]],
+      [[0.034, 0.484, 0.05], [0.045, 0.472, 0.047]],
     ]} />
-    {/* Van động mạch chủ + van động mạch phổi: 3 lá bán nguyệt */}
-    {[0, 2.1, 4.2].map((a, i) => (
-      <Leaflet key={'a' + i} center={[0.0089, 0.502, 0.0279]} axisU={[1, 0, 0.15]} axisV={[0, 0.3, 1]}
-        radius={0.009} angleStart={a} angleEnd={a + 1.95} depth={0.005} />
+    {/* Van động mạch chủ + van động mạch phổi: 3 lá bán nguyệt mỏng */}
+    {[0.2, 2.3, 4.4].map((a, i) => (
+      <Leaflet key={'a' + i} center={[0.0089, 0.502, 0.0475]} axisU={[1, 0, 0]} axisV={[0, 1, 0.08]}
+        radius={0.0085} angleStart={a} angleEnd={a + 1.92} depth={0.004} c="#eadfc6" o={0.95} />
     ))}
-    {[0.6, 2.7, 4.8].map((a, i) => (
-      <Leaflet key={'p' + i} center={[0.0179, 0.513, 0.0432]} axisU={[1, 0, 0.1]} axisV={[0, 0.35, 1]}
-        radius={0.009} angleStart={a} angleEnd={a + 1.95} depth={0.005} />
+    {[0.8, 2.9, 5.0].map((a, i) => (
+      <Leaflet key={'p' + i} center={[0.0179, 0.513, 0.0475]} axisU={[1, 0, 0]} axisV={[0, 1, 0.08]}
+        radius={0.0085} angleStart={a} angleEnd={a + 1.92} depth={0.004} c="#e4d8ea" o={0.95} />
     ))}
   </Part>
 );

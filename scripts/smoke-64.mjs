@@ -18,7 +18,7 @@ for (const f of ['src/data/bio11/index.ts', 'src/data/bio12/index.ts']) {
 const topics = [...ids].sort().filter((_, i) => i % total === shard);
 console.log(`shard ${shard}/${total}: ${topics.length} bài`);
 const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader',
-  `--remote-debugging-port=${PORT}`, '--window-size=800,600', 'about:blank'], { stdio: 'ignore' });
+  `--remote-debugging-port=${PORT}`, '--window-size=560,420', 'about:blank'], { stdio: 'ignore' });
 async function getWs() {
   for (let i = 0; i < 60; i++) {
     try { const r = await fetch(`http://127.0.0.1:${PORT}/json/list`);
