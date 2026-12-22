@@ -8,7 +8,6 @@ import {
   PulseRing, RoundedSlab, FrogHeartReal,
 } from '../kits/c1b';
 import { Dots } from './b11_shared';
-import { RealAnimal } from '../kits/animals-real';
 
 /** Đường điện tim trên giấy: chậm đều lúc nghỉ / nhanh sau vận động */
 const parts: ModelDef['parts'] = [
@@ -136,7 +135,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="frog_heart">
           <LabBench />
           <FrogDissectionReal p={[-0.85, -1.08, 0.15]} s={1.0} beatSpeed={1} />
-          <RealAnimal id="frog" size={1.5} position={[1.55, -2.05, 0.95]} rotation={[0, -0.6, 0]} />
           <FrogHeartInset chest={[-0.85, 0.05, 0.55]} beatSpeed={1} />
           <Tag show={stage === 2} p={[-3.82, 2.18, 0]} tone="rose">Ô phóng to: tim ếch 3 ngăn</Tag>
           <PulseRing p={[-0.85, 0.05, 0.65]} r={0.34} c="#dc2626" speed={0.85} />
@@ -170,7 +168,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="frog_heart">
           <LabBench />
           <FrogDissectionReal p={[-0.95, -1.08, 0.15]} s={1.0} beatSpeed={1.55} beatAmp={0.1} />
-          <RealAnimal id="frog" size={1.5} position={[1.45, -2.05, 0.95]} rotation={[0, -0.6, 0]} />
           <FrogHeartInset chest={[-0.95, 0.05, 0.55]} beatSpeed={1.55} beatAmp={0.1} />
           <Tag show={stage === 3} p={[-3.82, 2.18, 0]} tone="rose">Ô phóng to: tim ếch 3 ngăn</Tag>
           <PulseRing p={[-0.95, 0.05, 0.65]} r={0.36} c="#ea580c" speed={1.35} />

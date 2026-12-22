@@ -2,8 +2,8 @@ import React from 'react';
 import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { SpermReal, OvumReal, Granules } from '../kits/c4';
 import { TestisCutReal, FemaleOrgansReal, PlacentaUterusReal } from '../kits/c4b';
-import { EggEmbryoReal } from '../kits/c3-growth';
-import { RealAnimal } from '../kits/animals-real';
+import { EggEmbryoReal, FrogReal } from '../kits/c3-growth';
+import { FishGillReal } from '../kits/c1b';
 import { HypothalamusPituitaryGLB } from '../kits/c1c';
 import { WaterTank } from '../kits/c1b';
 
@@ -53,8 +53,8 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
     <Damp exact s={w(2)}>
       <Part id="external_fert">
         <group position={[-2.45, .25, -.45]} scale={.42}><WaterTank p={[0, 0, 0]} /></group>
-        <RealAnimal id="fish" position={[-2.65, .35, .55]} size={2.4} />
-        <RealAnimal id="frog" position={[-2.35, -1.95, .75]} size={1.5} />
+        <FishGillReal p={[-2.65, .55, .55]} s={.52} />
+        <FrogReal p={[-2.35, -1.55, .75]} s={.62} />
         <Granules p={[-1.25, -1.25, .9]} n={80} spread={[.55, .28, .18]} r={.07} c1="#fef3c7" c2="#f59e0b" seed={278} />
         <SpermReal p={[-3.55, -1.0, .95]} s={.55} rot={[0, 0, -.4]} />
       </Part>

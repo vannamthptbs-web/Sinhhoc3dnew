@@ -2,12 +2,11 @@ import React from 'react';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { AirwayGLB, Loft, VesselLoft, V3 } from '../kits/organ';
 import {
-  SoilBed, WaterTank, WetLeafPad, EarthwormReal, GrasshopperTrachea,
+  SoilBed, WaterTank, WetLeafPad, EarthwormReal, GrasshopperTrachea, FrogSolidReal,
   ExchangeMembraneReal, FishGillReal, CountercurrentInset, AlveoliReal,
   DiaphragmReal, BirdAirSacReal, BrainStemReal,
 } from '../kits/c1b';
 import { Mol, Dots } from './b11_shared';
-import { RealAnimal } from '../kits/animals-real';
 
 const parts: ModelDef['parts'] = [
   { id: 'exchange_surface', nameVi: 'Bề mặt trao đổi khí', nameEn: 'Gas exchange surface', ipa: '/ɡæs ɪksˈtʃeɪndʒ/', color: '#38bdf8', stages: [0], descVi: 'Mỏng, ẩm, diện tích lớn, giàu mao mạch, chênh lệch nồng độ khí giúp khuếch tán nhanh.', descEn: 'Thin, moist, large and rich in capillaries.' },
@@ -45,7 +44,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="tracheal_system">
           <WetLeafPad p={[0.05, -1.78, 0.05]} s={1.25} />
-          <RealAnimal id="grasshopper" size={2.6} position={[0.05, -1.45, 0.25]} rotation={[0, -0.35, 0]} opacity={0.55} />
           <GrasshopperTrachea p={[0.05, -0.28, 0.25]} s={0.92} />
           <Flow path={[[1.45, -0.32, 0.62], [0.75, -0.05, 0.66], [0.0, 0.02, 0.66], [-0.85, -0.02, 0.62], [-1.25, 0.02, 0.58]]}
             n={6} c="#38bdf8" r={0.055} speed={0.5} />
@@ -53,7 +51,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="exchange_surface">
           <WetLeafPad p={[3.0, -1.82, 0]} s={1.05} />
-          <RealAnimal id="frog" size={2.1} position={[3.0, -1.55, 0.2]} rotation={[0, -0.5, 0]} />
+          <FrogSolidReal p={[3.0, -0.82, 0.2]} s={0.92} />
           <ExchangeMembraneReal p={[3.02, 1.02, 0.35]} s={0.82} />
           <Mol kind="o2" p={[2.28, 2.02, 0.85]} s={1.1} />
           <Mol kind="co2" p={[3.78, 2.05, 0.85]} s={1.0} />
@@ -70,7 +68,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <WaterTank />
           <FishGillReal p={[-0.45, 0.32, 0.3]} s={1} />
           <Dots items={bubbles} r={0.045} c="#dff3fa" o={0.75} />
-          <Tag show={stage === 1} p={[-1.9, -2.62, 0]} tone="rose">Cá chẽm · nắp mang một bên mở</Tag>
+          <Tag show={stage === 1} p={[-1.9, -2.62, 0]} tone="rose">Cá Barramundi · nắp mang một bên mở</Tag>
           <Tag show={stage === 1} p={[0.85, -2.62, 0]} tone="rose">Trong khoang: 4 cung mang, tia lược mịn</Tag>
         </Part>
         <Part id="countercurrent">
@@ -133,7 +131,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <SoilBed p={[0, -1.72, -0.35]} />
           {/* chim sẻ b12_bai20 thân bán trong: phổi + túi khí trong thân */}
           <BirdAirSacReal p={[-1.78, 0.05, 0.15]} s={1.02} />
-          <RealAnimal id="finch" size={3.4} position={[-1.78, -1.35, 0.15]} rotation={[0, -0.4, 0]} opacity={0.38} />
           {/* khí một chiều: khí quản -> túi sau -> phổi -> túi trước -> ra */}
           <Flow path={[[-0.35, 0.78, 0.72], [-1.0, 0.35, 0.78], [-1.9, 0.3, 0.8], [-2.75, 0.28, 0.78], [-3.25, 0.02, 0.72]]}
             n={6} c="#0284c7" r={0.06} speed={0.48} />
