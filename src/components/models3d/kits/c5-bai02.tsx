@@ -149,8 +149,8 @@ export const PolypeptideReal: React.FC<{ pts: V3[]; colors: string[] }> = ({ pts
   <group>
     {pts.map((p, i) => (
       <group key={i}>
-        {i > 0 && <Rod a={pts[i - 1]} b={p} r={0.045} c="#bbf7d0" />}
-        <ProteinBlob p={p} r={0.19} c={colors[i % colors.length]} c2="#ffffff" seed={149 + i * 8} amp={0.24} cleft={0.16} />
+        {i > 0 && <Rod a={pts[i - 1]} b={p} r={0.095} c={colors[(i - 1) % colors.length]} />}
+        <ProteinBlob p={p} r={0.215} c={colors[i % colors.length]} c2="#ffffff" seed={149 + i * 8} amp={0.24} cleft={0.16} />
       </group>
     ))}
   </group>

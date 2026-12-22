@@ -141,6 +141,13 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <EnzymeReal kind="primase" s={0.9} />
       </Part>
       <Tag show={stage <= 2} p={[-3.85, 0.05, 0.35]} tone="rose">Mồi RNA</Tag>
+      {stage === 0 && (
+        <InstancedNucleotides items={[-4.05, -3.78, -3.51].map(x => ({
+          p: [x, 0.74, 0.2] as V3,
+          q: quatFromBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1, 0, 0)),
+          c: '#f9a8d4',
+        }))} />
+      )}
 
       {/* Mạch dẫn đầu liên tục */}
       <Part id="mach_dan_dau">
@@ -175,7 +182,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <FreeNucleotide p={[-0.55, -0.62, 0.35]} rot={[0.4, -0.3, 0.7]} c="#fbbf24" s={1.15} />
         </Part>
       )}
-      <Arrow a={[0.9, -0.42, 0.35]} b={[-2.6, -0.42, 0.35]} c="#db2777" r={0.03} />
+      {stage === 3 && <Arrow a={[0.9, -0.42, 0.35]} b={[-2.6, -0.42, 0.35]} c="#db2777" r={0.03} />}
       <Tag show={stage === 2} p={[-0.85, -0.12, 0.35]} tone="rose">Đoạn Okazaki mọc ngược hướng mở chạc</Tag>
 
       {/* Ligase kẹp vết nick giữa hai đoạn ở giai đoạn cuối */}

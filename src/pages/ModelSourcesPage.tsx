@@ -148,6 +148,15 @@ const SOURCES = [
     usedIn: 'Sinh học 11 – Bài 27 Sinh sản ở động vật (tinh hoàn cắt mặt trước, buồng trứng–ống dẫn trứng–tử cung cắt thấy niêm mạc, thai và nhau thai)',
     note: 'Tinh hoàn FMA7211 hàn đỉnh, pháp tuyến mượt, cắt mặt trước và dựng bổ sung ống sinh tinh cuộn, mào tinh, ống dẫn tinh. Tử cung, hai buồng trứng và hai ống dẫn trứng nữ VH_F giữ tên nút gốc, thành trước tử cung trong mờ, nang trứng/thể vàng và niêm mạc dựng bổ sung; gộp một file repro27.glb tải lười. Nguồn nữ: https://cdn.humanatlas.io/hra-releases/v1.2/models/VH_F_Uterus.glb',
   },
+  {
+    name: 'Protein Data Bank — Ribosome 70S (4V51), tRNA Phe (1EHZ), RNA polymerase (2O5I)',
+    author: '4V51: Selmer, M. và cộng sự; 1EHZ: Shi, H. và Moore, P.B.; 2O5I: Vassylyev, D.G. và cộng sự — RCSB Protein Data Bank / wwPDB',
+    license: 'CC0',
+    licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
+    url: 'https://www.rcsb.org/structure/4V51',
+    usedIn: 'Sinh học 12 – Bài 2 Gene, phiên mã và dịch mã (RNA polymerase đang phiên mã, ribosome hai tiểu đơn vị với tRNA ở vị trí A/P/E và mRNA, tRNA tự do hình chữ L)',
+    note: 'Lấy toạ độ nguyên tử thật từ mmCIF (4V51: Structure of the Thermus thermophilus 70S ribosome complexed with mRNA, tRNA and paromomycin; 1EHZ: The crystal structure of yeast phenylalanine tRNA; 2O5I: Crystal structure of the T. thermophilus RNA polymerase elongation complex), dựng mặt Gauss độ phân giải khoảng 5–8 Å bằng marching cubes, tô màu theo tiểu đơn vị/chuỗi, ambient occlusion vào màu đỉnh, giảm lưới và nén meshopt, tải lười. Link từng mục: https://www.rcsb.org/structure/1EHZ và https://www.rcsb.org/structure/2O5I',
+  },
 ];
 
 export const ModelSourcesPage: React.FC = () => (

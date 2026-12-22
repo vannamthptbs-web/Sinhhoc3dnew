@@ -1,9 +1,10 @@
 import React from 'react';
+import * as THREE from 'three';
 import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Bob, kf } from '../engine';
-import {
-  DnaHelixReal, RnaPolymeraseReal, MrnaReal, TrnaReal, RibosomeReal,
-  PolypeptideReal, ReleaseFactorReal, V3,
-} from '../kits/c5-bai02';
+import { MrnaReal, PolypeptideReal, ReleaseFactorReal, V3 } from '../kits/c5-bai02';
+import { InstancedBonds, InstancedNucleotides, type NucItem } from '../kits/c5-bai01';
+import { RibosomePdb, RnaPolymerasePdb, TrnaPdb } from '../kits/pdb';
+import { ProteinBlob } from '../kits/micro';
 
 /**
  * Bài 2 Sinh 12 – Gene, phiên mã và dịch mã (đợt 3, R1–R5):
@@ -28,6 +29,57 @@ const parts: ModelDef['parts'] = [
 
 const AA_COLORS = ['#f59e0b', '#db2777', '#16a34a', '#0284c7', '#7c3aed', '#ea580c', '#0d9488', '#dc2626'];
 
+
+/** DNA xoắn kép dùng lại kiểu bai01: nucleotide instanced (base phiến,
+ *  đường vòng 5 cạnh, phosphate), hai khung lệch góc tạo rãnh lớn/rãnh nhỏ,
+ *  bong bóng tháo xoắn tại vị trí polymerase. */
+const BASE_SEQ2 = 'ATGCGTACGTTAGGCATCGATCGTACGATCGTAGCTAGGCATCGAT';
+const COMP2: Record<string, string> = { A: 'T', T: 'A', G: 'C', C: 'G' };
+const BASE_C2: Record<string, string> = { A: '#38bdf8', T: '#f472b6', G: '#34d399', C: '#fbbf24' };
+const quatBasis2 = (radial: THREE.Vector3, tangent: THREE.Vector3): [number, number, number, number] => {
+  const x = radial.clone().normalize();
+  const y = tangent.clone().sub(x.clone().multiplyScalar(tangent.dot(x))).normalize();
+  const z = new THREE.Vector3().crossVectors(x, y);
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+  return [q.x, q.y, q.z, q.w];
+};
+const DnaBai01: React.FC<{ y: number; openX: number; openAmt: number }> = ({ y, openX, openAmt }) => {
+  const N = 32, DX = 0.27, X0 = -4.2, R = 0.52, OFF = 2.25;
+  const strand = (upper: boolean) => Array.from({ length: N }, (_, i) => {
+    const x = X0 + i * DX;
+    const a = i * 0.6 + (upper ? 0 : OFF);
+    const open = openAmt * Math.exp(-(((x - openX) / 0.85) ** 2));
+    const p: V3 = [x, y + Math.cos(a) * R + (upper ? open * 0.42 : -open * 0.42), Math.sin(a) * R];
+    const q = quatBasis2(new THREE.Vector3(0, Math.cos(a), Math.sin(a)),
+      new THREE.Vector3(1, -Math.sin(a) * 0.31, Math.cos(a) * 0.31));
+    return { p, q, open };
+  });
+  const up = strand(true), lo = strand(false);
+  const comp = BASE_SEQ2.split('').map(b => COMP2[b]).join('');
+  const items: NucItem[] = [
+    ...up.map((pt, i) => ({ p: pt.p, q: pt.q, c: BASE_C2[BASE_SEQ2[i % BASE_SEQ2.length]] })),
+    ...lo.map((pt, i) => ({ p: pt.p, q: pt.q, c: BASE_C2[comp[i % comp.length]] })),
+  ];
+  const bonds = up.map((pt, i) => {
+    const a = i * 0.6;
+    const tip = (ang: number): V3 => [pt.p[0], y + Math.cos(ang) * 0.14, Math.sin(ang) * 0.14];
+    return { a: tip(a), b: tip(a + OFF), o: 1 - pt.open };
+  }).filter(b => b.o > 0.05);
+  const seg = (pts: { p: V3 }[], a: number, b: number, c: string) => {
+    const q = pts.filter(pt => pt.p[0] >= a && pt.p[0] <= b).map(pt => pt.p);
+    return q.length > 1 ? <Tube pts={q} r={0.06} c={c} seg={70} /> : null;
+  };
+  return (
+    <group>
+      <Tube pts={up.map(pt => pt.p)} r={0.055} c="#0369a1" seg={150} />
+      <Tube pts={lo.map(pt => pt.p)} r={0.055} c="#075985" seg={150} />
+      {seg(up, -4.25, -2.45, '#22c55e')}{seg(up, 2.45, 4.25, '#ec4899')}
+      <InstancedNucleotides items={items} />
+      <InstancedBonds items={bonds} />
+    </group>
+  );
+};
+
 /* GĐ1 cấu trúc gene + GĐ2 phiên mã: cùng đoạn DNA biến đổi liên tục */
 const GeneScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
   const bubble = kf(t, [0, 1]);
@@ -40,7 +92,7 @@ const GeneScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
   return (
     <group>
       <Part id="gene">
-        <DnaHelixReal y={0.25} openX={polX} openAmt={bubble} />
+        <DnaBai01 y={0.25} openX={polX} openAmt={bubble} />
       </Part>
       <Part id="promoter"><group /></Part>
       <Part id="coding_region"><group /></Part>
@@ -81,7 +133,7 @@ const GeneScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
 
       <Part id="rna_polymerase">
         <group position={[0, 0, 0.35]} scale={Math.max(0.001, bubble)}>
-          <RnaPolymeraseReal p={[polX, 0.25, 0.1]} />
+          <RnaPolymerasePdb p={[polX, 0.25, 0.1]} />
         </group>
       </Part>
 
@@ -102,8 +154,8 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
   const chainN = [1, 3, 6, 8];
   const rel = kf(t, [0, 0, 0, 1]);
   const chainPos = (i: number): V3 => [
-    rx - 0.55 - i * 0.3 - rel * 0.7,
-    1.85 + i * 0.2 + Math.sin(i * 1.2) * 0.09 + rel * 0.6,
+    rx - 0.15 - i * 0.32 - rel * 0.7,
+    1.5 + i * 0.21 + Math.sin(i * 1.2) * 0.09 + rel * 0.6,
     0.75,
   ];
   const chainPts = AA_COLORS
@@ -122,7 +174,7 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
       {stage === 5 && <Tag p={[3.45, -0.2, 0.3]} tone="rose">UAA kết thúc</Tag>}
 
       <Part id="ribosome">
-        <RibosomeReal p={[rx, 0, 0]} split={rel} />
+        <RibosomePdb p={[rx, 0.15, 0]} split={rel} />
       </Part>
       {(stage === 3 || stage === 4) && (
         <group>
@@ -134,19 +186,11 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
       {stage === 2 && <Tag p={[rx, -2.1, 0.4]} tone="amber">P · tRNA mở đầu (Met)</Tag>}
 
       <Part id="trna">
-        {/* tRNA vị trí P: anticodon xuống codon, đầu CCA mang chuỗi */}
-        <group position={[rx + 0.42, 0.28, 0.55]}><TrnaReal c="#f97316" aa="#f59e0b" s={0.92} /></group>
-        {/* tRNA vị trí A đi vào khi kéo dài */}
-        <group position={[rx + 1.04, kf(t, [2.0, 0.28, 0.28, 1.9]), 0.55]}>
-          <TrnaReal c="#0d9488" aa="#db2777" s={0.92} rotZ={kf(t, [0.35, 0, 0, -0.3])} />
-        </group>
-        {/* tRNA đã nhường amino acid rời qua E */}
-        <group position={[kf(t, [rx - 1.0, rx - 1.7, rx - 1.55, rx - 1.85]), kf(t, [0.7, 0.95, 1.45, 1.8]), 0.4]}
-          scale={Math.max(0.001, kf(t, [0.001, 1, 1, 1]))}>
-          <TrnaReal c="#94a3b8" aa="#cbd5e1" s={0.8} rotZ={-0.5} showAa={false} />
-        </group>
         <Bob amp={0.07} speed={1.1}>
-          <group position={[3.15, 1.55, 0.2]}><TrnaReal c="#0284c7" aa="#16a34a" s={0.78} rotZ={0.25} /></group>
+          <group>
+            <TrnaPdb p={[3.15, 1.55, 0.2]} s={0.95} rotZ={0.25} />
+            <ProteinBlob p={[3.72, 2.42, 0.35]} r={0.2} c="#16a34a" c2="#ffffff" seed={101} amp={0.22} cleft={0.15} />
+          </group>
         </Bob>
       </Part>
 
@@ -157,7 +201,7 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
       </Part>
 
       <Part id="polypeptide">
-        <Tube pts={[[rx + 0.85, 1.15, 0.65], [rx + 0.1, 1.55, 0.75], chainPos(0)]}
+        <Tube pts={[[rx + 0.05, 0.85, 0.65], [rx - 0.05, 1.2, 0.75], chainPos(0)]}
           r={0.055} c="#bbf7d0" o={Math.max(0.001, 1 - rel)} seg={36} />
         <PolypeptideReal pts={chainPts} colors={AA_COLORS} />
       </Part>
