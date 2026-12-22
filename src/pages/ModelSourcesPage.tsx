@@ -1,4 +1,5 @@
 import React from 'react';
+import { REAL_ANIMAL_SOURCES } from '../components/models3d/kits/animals-real';
 
 /** Nguồn mô hình 3D dùng trong BIOGEN (đợt 3): ghi tên, tác giả, giấy phép, link.
  *  Chỉ dùng mô hình đã xác nhận giấy phép mở; không rõ giấy phép thì không dùng. */
@@ -153,9 +154,9 @@ export const ModelSourcesPage: React.FC = () => (
   <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-10">
     <h1 className="text-2xl font-extrabold text-slate-900">Nguồn mô hình 3D</h1>
     <p className="mt-3 text-sm leading-relaxed text-slate-600">
-      Các mô hình cơ quan người trong BIOGEN lấy từ thư viện mô hình tham chiếu mở,
-      giấy phép đã được kiểm tra trước khi dùng. Mô hình còn lại (thực vật, động vật,
-      vi mô) do BIOGEN tự dựng bằng kỹ thuật hình học trong mã nguồn.
+      Các mô hình cơ quan người và động vật thật trong BIOGEN lấy từ thư viện mô hình
+      tham chiếu mở, giấy phép đã được kiểm tra trước khi dùng. Mô hình còn lại
+      (thực vật, vi mô, dụng cụ) do BIOGEN tự dựng bằng kỹ thuật hình học trong mã nguồn.
     </p>
     <div className="mt-6 space-y-4">
       {SOURCES.map(s => (
@@ -171,6 +172,30 @@ export const ModelSourcesPage: React.FC = () => (
             </div>
             <div><dt className="inline font-semibold">Dùng ở: </dt><dd className="inline">{s.usedIn}</dd></div>
             <div><dt className="inline font-semibold">Ghi chú: </dt><dd className="inline">{s.note}</dd></div>
+            <div>
+              <dt className="inline font-semibold">Link gốc: </dt>
+              <dd className="inline break-all">
+                <a className="text-teal-800 underline underline-offset-4" href={s.url} target="_blank" rel="noreferrer">{s.url}</a>
+              </dd>
+            </div>
+          </dl>
+        </article>
+      ))}
+    </div>
+    <h2 className="mt-10 text-xl font-extrabold text-slate-900">Động vật thật</h2>
+    <p className="mt-3 text-sm leading-relaxed text-slate-600">
+      Lấy từ Objaverse (chỉ giấy phép CC BY 4.0 hoặc CC0) và Khronos glTF Sample Assets;
+      đã giảm lưới, nén texture, tải lười khi mở bài. Dùng ở Sinh học 11 Bài 9, 11, 18, 22, 23
+      và các bài sinh thái sau này.
+    </p>
+    <div className="mt-6 space-y-4">
+      {REAL_ANIMAL_SOURCES.map(s => (
+        <article key={s.id} className="rounded-lg border border-slate-300 bg-white p-4 text-sm">
+          <h3 className="font-bold text-slate-900">{s.nameVi} — {s.title}</h3>
+          <dl className="mt-2 space-y-1 text-slate-700">
+            <div><dt className="inline font-semibold">Tác giả: </dt><dd className="inline">{s.author}</dd></div>
+            <div><dt className="inline font-semibold">Giấy phép: </dt><dd className="inline">{s.license}</dd></div>
+            {s.note ? <div><dt className="inline font-semibold">Ghi chú: </dt><dd className="inline">{s.note}</dd></div> : null}
             <div>
               <dt className="inline font-semibold">Link gốc: </dt>
               <dd className="inline break-all">
