@@ -101,3 +101,20 @@ export const TrnaPdb: React.FC<{ p: [number, number, number]; s?: number; rotZ?:
 export const RnaPolymerasePdb: React.FC<{ p: [number, number, number] }> = ({ p }) => (
   <PdbModel file="pdb-rnap.glb.b64" scale={0.016} position={p} rotation={[0.35, 0.75, 0.15]} />
 );
+
+/** Protein ức chế lac đang bám operator (toạ độ thật, dimer; trục x là trục
+ *  DNA, thân protein ở phía +y, gốc toạ độ tại tâm đoạn operator). */
+export const RepressorBoundPdb: React.FC<{ p: [number, number, number] }> = ({ p }) => (
+  <PdbModel file="pdb-repressor-bound.glb.b64" scale={0.017} position={p} />
+);
+
+/** Protein ức chế lac đã gắn chất cảm ứng (vàng trong túi), rời operator. */
+export const RepressorInducedPdb: React.FC<{ p: [number, number, number]; rotZ?: number }> =
+  ({ p, rotZ = 0 }) => (
+    <PdbModel file="pdb-repressor-induced.glb.b64" scale={0.017} position={p} rotation={[0.15, 0.3, rotZ]} />
+  );
+
+/** β-galactosidase thật (tetramer bốn chuỗi màu ngọc khác nhau). */
+export const BetaGalPdb: React.FC<{ p: [number, number, number] }> = ({ p }) => (
+  <PdbModel file="pdb-betagal.glb.b64" scale={0.0105} position={p} rotation={[0.1, -0.4, 0]} />
+);

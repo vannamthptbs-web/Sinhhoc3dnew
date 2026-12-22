@@ -157,6 +157,15 @@ const SOURCES = [
     usedIn: 'Sinh học 12 – Bài 2 Gene, phiên mã và dịch mã (RNA polymerase đang phiên mã, ribosome hai tiểu đơn vị với tRNA ở vị trí A/P/E và mRNA, tRNA tự do hình chữ L)',
     note: 'Lấy toạ độ nguyên tử thật từ mmCIF (4V51: Structure of the Thermus thermophilus 70S ribosome complexed with mRNA, tRNA and paromomycin; 1EHZ: The crystal structure of yeast phenylalanine tRNA; 2O5I: Crystal structure of the T. thermophilus RNA polymerase elongation complex), dựng mặt Gauss độ phân giải khoảng 5–8 Å bằng marching cubes, tô màu theo tiểu đơn vị/chuỗi, ambient occlusion vào màu đỉnh, giảm lưới và nén meshopt, tải lười. Link từng mục: https://www.rcsb.org/structure/1EHZ và https://www.rcsb.org/structure/2O5I',
   },
+  {
+    name: 'Protein Data Bank — Protein ức chế lac bám operator (1LBG), gắn chất cảm ứng (1LBH), β-galactosidase (1DP0), RNA polymerase (2O5I)',
+    author: '1LBG và 1LBH: Lewis, M., Chang, G., Horton, N.C., Kercher, M.A., Pace, H.C., Lu, P.; 1DP0: Juers, D.H., Jacobson, R.H., Wigley, D., Zhang, X.J., Huber, R.E., Tronrud, D.E., Matthews, B.W.; 2O5I: Vassylyev, D.G. và cộng sự — RCSB Protein Data Bank / wwPDB',
+    license: 'CC0',
+    licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
+    url: 'https://www.rcsb.org/structure/1LBG',
+    usedIn: 'Sinh học 12 – Bài 3 Điều hoà biểu hiện gene (operon lac đóng khi protein ức chế bám operator, mở khi chất cảm ứng gắn vào, β-galactosidase phân giải lactose)',
+    note: 'Lấy toạ độ thật từ mmCIF (1LBG: Lactose operon repressor bound to 21-base pair symmetric operator DNA, alpha carbons only — dùng dimer bám operator; 1LBH: Intact lactose operon repressor with gratuitous inducer IPTG — dùng dimer kèm chất cảm ứng trong túi; 1DP0: E. coli beta-galactosidase at 1.7 angstrom — tetramer bốn chuỗi; 2O5I: Crystal structure of the T. thermophilus RNA polymerase elongation complex), dựng mặt Gauss độ phân giải khoảng 5–8 Å bằng marching cubes, tô màu theo chuỗi, ambient occlusion vào màu đỉnh, giảm lưới, nén meshopt, tải lười. Link từng mục: https://www.rcsb.org/structure/1LBH , https://www.rcsb.org/structure/1DP0 và https://www.rcsb.org/structure/2O5I',
+  },
 ];
 
 export const ModelSourcesPage: React.FC = () => (
