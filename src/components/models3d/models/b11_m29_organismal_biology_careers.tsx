@@ -1,6 +1,7 @@
 import React from 'react';
 import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
-import { MicroscopeReal, PetriReal, DnaHelix, BarChartReal, DiagramSheet } from '../kits/c4';
+import { MicroscopeReal, PetriReal, DnaHelix } from '../kits/c4';
+import { WorkRoom, RectChart } from '../kits/c4b';
 import { PlantReal, SoilBlock, GlassFlask, GlassBeaker } from '../kits/plant';
 import { SyringeReal, VaccineVial } from '../kits/c1c';
 import { StethoscopeReal, BPMonitorReal, LabBench, WaterTank } from '../kits/c1b';
@@ -23,65 +24,74 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
   const w = (i: number) => kf(t, [0,1,2,3].map(k => k === i ? 1 : 0));
   return (<group>
     <Damp exact s={w(0)}>
-      <LabBench />
-      <Part id="medicine">
-        <HeartGLB offset={[-2.9, .55, 0]} scale={1.15} beatAmp={.05} />
-        <StethoscopeReal p={[-1.15, .15, .55]} s={.95} />
-        <BPMonitorReal p={[.75, -.55, .35]} s={.95} />
-      </Part>
-      <Part id="lab_tech">
-        <MicroscopeReal p={[2.65, -.35, .3]} s={1.15} />
-        <PetriReal p={[3.7, -1.75, .7]} s={.72} />
-      </Part>
-      <Part id="nutrition"><BarChartReal p={[-3.35, -1.35, .35]} s={.72} vals={[.55, .85, .65, .4]} /></Part>
-      <Label id="medicine" p={[-2.9, 2.65, .9]} anchor={[-2.9, 1.25, .6]} />
-      <Label id="lab_tech" p={[3.15, 2.45, .9]} anchor={[2.75, .75, .6]} />
-      <Label id="nutrition" p={[-3.4, .55, .9]} anchor={[-3.35, -.85, .6]} onlySelected />
+      <WorkRoom kind="clinic">
+        <Part id="medicine">
+          <HeartGLB offset={[-3.05, -.55, .25]} scale={15} beatAmp={.045} />
+          <StethoscopeReal p={[-1.35, -1.25, .85]} s={.72} />
+          <BPMonitorReal p={[.15, -.72, .55]} s={.62} />
+        </Part>
+        <Part id="lab_tech">
+          <MicroscopeReal p={[2.15, -.72, .55]} s={.92} />
+          <PetriReal p={[3.55, -1.42, .9]} s={.58} />
+        </Part>
+        <Part id="nutrition"><RectChart p={[-3.05, 1.55, -1.72]} s={.62} vals={[.55, .85, .65, .4]} labels={['đạm', 'rau', 'quả', 'muối']} /></Part>
+      </WorkRoom>
+      <Label id="medicine" p={[-3.15, .85, .95]} anchor={[-3.05, -.25, .7]} />
+      <Label id="lab_tech" p={[3.15, .95, .95]} anchor={[2.25, -.15, .7]} />
+      <Label id="nutrition" p={[-.75, 2.75, .95]} anchor={[-2.4, 1.75, -.6]} onlySelected />
     </Damp>
     <Damp exact s={w(1)}>
-      <SoilBlock p={[-1.9, -2.8, -.3]} w={5.2} h={1.4} d={1.1} grains={280} />
-      <Part id="agriculture">
-        <PlantReal p={[-3.15, -1.95, 0]} s={.95} soil={false} leaves={8} seed={91} />
-        <PlantReal p={[-1.55, -1.95, .15]} s={.78} soil={false} leaves={6} seed={92} />
-        <PlantReal p={[-.15, -1.95, 0]} s={1.05} soil={false} leaves={9} seed={93} />
-      </Part>
-      <Part id="aquaculture"><WaterTank p={[2.75, -.35, -.55]} /></Part>
-      <Part id="veterinary">
-        <SyringeReal p={[1.15, 1.25, .8]} s={.85} rot={[0, 0, .7]} />
-        <VaccineVial p={[.35, .75, .8]} s={.8} />
-        <Tag p={[2.75, 2.35, .8]} tone="sky">thuỷ sản: nước · oxy · thức ăn</Tag>
-      </Part>
-      <Label id="veterinary" p={[.7, 2.75, .9]} anchor={[.85, 1.35, .8]} />
-      <Label id="agriculture" p={[-2.2, 1.65, .9]} anchor={[-1.7, -.55, .6]} />
-      <Label id="aquaculture" p={[3.55, -2.65, .9]} anchor={[2.9, -1.2, .6]} onlySelected />
+      <WorkRoom kind="farm">
+        <SoilBlock p={[-2.35, -2.18, .55]} w={4.6} h={.85} d={1.25} grains={240} />
+        <Part id="agriculture">
+          <PlantReal p={[-3.65, -1.72, .55]} s={.72} soil={false} leaves={8} seed={91} />
+          <PlantReal p={[-2.35, -1.72, .65]} s={.62} soil={false} leaves={6} seed={92} />
+          <PlantReal p={[-1.05, -1.72, .55]} s={.78} soil={false} leaves={9} seed={93} />
+        </Part>
+        <Part id="aquaculture"><group position={[2.55, -.55, .15]} scale={.36}><WaterTank p={[0, 0, 0]} /></group></Part>
+        <Part id="veterinary">
+          <SyringeReal p={[.65, -.78, .95]} s={.62} rot={[0, 0, .55]} />
+          <VaccineVial p={[.05, -1.12, .95]} s={.58} />
+        </Part>
+      </WorkRoom>
+      <Label id="agriculture" p={[-2.65, .75, .95]} anchor={[-2.35, -.85, .75]} />
+      <Label id="veterinary" p={[.55, .95, .95]} anchor={[.55, -.55, .95]} />
+      <Label id="aquaculture" p={[3.45, 1.15, .95]} anchor={[2.65, -.25, .65]} />
     </Damp>
     <Damp exact s={w(2)}>
-      <LabBench />
-      <Part id="biotechnology">
-        <DnaHelix p={[-2.85, .35, .3]} s={1.05} />
-        <GlassFlask p={[-.85, -.95, .5]} s={1.15} liquidC="#22c55e" />
-        <PetriReal p={[.75, -1.8, .75]} s={.85} />
-        <GlassBeaker p={[1.85, -1.25, .45]} s={.95} />
-      </Part>
-      <Part id="conservation">
-        <PlantReal p={[3.35, -1.95, -.1]} s={1.05} soil={false} leaves={9} seed={97} />
-        <Tag p={[3.3, 1.55, .8]} tone="emerald">bảo tồn đa dạng sinh học</Tag>
-      </Part>
-      <Label id="biotechnology" p={[-2.2, 2.8, .9]} anchor={[-2.2, 1.35, .7]} />
-      <Label id="conservation" p={[3.4, 2.55, .9]} anchor={[3.35, -.4, .6]} />
+      <WorkRoom kind="lab">
+        <Part id="biotechnology">
+          <DnaHelix p={[-3.15, -.35, .45]} s={.82} />
+          <GlassFlask p={[-1.35, -1.18, .75]} s={.9} liquidC="#22c55e" />
+          <PetriReal p={[.15, -1.42, .95]} s={.68} />
+          <GlassBeaker p={[1.35, -1.22, .7]} s={.78} />
+          <MicroscopeReal p={[2.65, -.72, .55]} s={.88} />
+        </Part>
+        <Part id="conservation">
+          <SoilBlock p={[3.85, -2.28, .65]} w={1.35} h={.65} d={1.0} grains={90} />
+          <PlantReal p={[3.85, -1.9, .65]} s={.58} soil={false} leaves={8} seed={97} />
+        </Part>
+      </WorkRoom>
+      <Label id="biotechnology" p={[-2.15, 1.35, .95]} anchor={[-2.2, .25, .75]} />
+      <Label id="conservation" p={[3.65, .75, .95]} anchor={[3.85, -1.15, .8]} />
     </Damp>
     <Damp exact s={w(3)}>
-      <Part id="education_research">
-        <DiagramSheet kind="systems" p={[-2.5, .1, 0]} s={1.05} />
-        <MicroscopeReal p={[.55, -.55, .35]} s={1.05} />
-        <BarChartReal p={[2.75, .75, .15]} s={.95} vals={[.4, .62, .8, .95]} />
-      </Part>
-      <Part id="ethics_orientation">
-        <Tag p={[2.75, -1.35, .8]} tone="amber">đạo đức nghề · an toàn sinh học</Tag>
-        <Tag p={[2.75, -2.05, .8]} tone="sky">chọn nghề theo năng lực + sở thích</Tag>
-      </Part>
-      <Label id="education_research" p={[-2.8, 2.75, .9]} anchor={[-2.5, 1.35, .5]} />
-      <Label id="ethics_orientation" p={[3.35, 2.6, .9]} anchor={[2.85, 1.45, .6]} onlySelected />
+      <WorkRoom kind="class">
+        <Part id="education_research">
+          <RectChart p={[-2.75, 1.55, -1.72]} s={.72} vals={[.4, .62, .8, .95]} labels={['học', 'hỏi', 'làm', 'nghiên cứu']} />
+          <MicroscopeReal p={[-1.65, -.72, .55]} s={.9} />
+          <PetriReal p={[-.15, -1.42, .95]} s={.62} />
+          <PlantReal p={[1.25, -1.58, .65]} s={.62} soil={false} leaves={7} seed={99} />
+          <SoilBlock p={[1.25, -2.25, .65]} w={1.25} h={.6} d={.95} grains={80} />
+        </Part>
+        <Part id="ethics_orientation">
+          <Tag p={[3.05, .55, .9]} tone="amber">trung thực số liệu</Tag>
+          <Tag p={[3.05, -.25, .9]} tone="emerald">an toàn sinh học</Tag>
+          <Tag p={[3.05, -1.05, .9]} tone="sky">chọn nghề theo năng lực + sở thích</Tag>
+        </Part>
+      </WorkRoom>
+      <Label id="education_research" p={[-1.35, 1.25, .95]} anchor={[-1.65, -.1, .75]} />
+      <Label id="ethics_orientation" p={[3.35, 1.55, .95]} anchor={[3.05, .55, .9]} />
     </Damp>
   </group>);
 };

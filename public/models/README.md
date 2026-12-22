@@ -165,3 +165,10 @@ Giữ nguyên tên nút từng bộ phận để gắn nhãn song ngữ.
 - BarramundiFish, Microsoft, Khronos glTF Sample Assets, CC0 1.0:
   https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/BarramundiFish/glTF-Binary/BarramundiFish.glb
   Tách nắp mang một bên mở bản lề; cung mang dựng bổ sung trong khoang.
+
+
+## repro27.glb.b64 — Cơ quan sinh sản Bài 27
+
+- Tinh hoàn FMA7211: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International; STL https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA7211.stl (278 tam giác), đổi trục mm sang mét, hàn đỉnh, pháp tuyến mượt.
+- Tử cung, buồng trứng trái/phải, ống dẫn trứng trái/phải nữ VH_F: HuBMAP Consortium / Human Reference Atlas, CCF 3D Reference Object Library, CC BY 4.0; file VH_F_Uterus.glb, VH_F_Ovary_L.glb, VH_F_Ovary_R.glb, VH_F_Fallopian_Tube_L.glb, VH_F_Fallopian_Tube_R.glb từ https://cdn.humanatlas.io/hra-releases/v1.2/models/ giữ tên nút giải phẫu gốc.
+- Gộp một GLB tải lười khi mở Bài 27; ống sinh tinh, mào tinh, nang trứng, thể vàng, niêm mạc, thai/nhau/dây rốn dựng bổ sung trong kits/c4b.tsx.

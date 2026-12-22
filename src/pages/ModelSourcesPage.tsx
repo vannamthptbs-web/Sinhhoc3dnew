@@ -138,6 +138,15 @@ const SOURCES = [
     usedIn: 'Sinh học 11 – Bài 9 Hô hấp ở động vật (cá mở nắp mang một bên, bốn cung mang)',
     note: 'Mô hình cá thật có texture; tách mảng nắp mang một bên mở quanh bản lề, cung mang và tia mang dựng bổ sung trong khoang mang. Texture đã rút nhỏ, tải lười khi mở bài.',
   },
+  {
+    name: 'FMA7211 tinh hoàn + VH_F_Uterus/Ovary/Fallopian_Tube — Cơ quan sinh sản riêng lẻ',
+    author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International; HuBMAP Consortium / Human Reference Atlas — CCF 3D Reference Object Library',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA7211.stl',
+    usedIn: 'Sinh học 11 – Bài 27 Sinh sản ở động vật (tinh hoàn cắt mặt trước, buồng trứng–ống dẫn trứng–tử cung cắt thấy niêm mạc, thai và nhau thai)',
+    note: 'Tinh hoàn FMA7211 hàn đỉnh, pháp tuyến mượt, cắt mặt trước và dựng bổ sung ống sinh tinh cuộn, mào tinh, ống dẫn tinh. Tử cung, hai buồng trứng và hai ống dẫn trứng nữ VH_F giữ tên nút gốc, thành trước tử cung trong mờ, nang trứng/thể vàng và niêm mạc dựng bổ sung; gộp một file repro27.glb tải lười. Nguồn nữ: https://cdn.humanatlas.io/hra-releases/v1.2/models/VH_F_Uterus.glb',
+  },
 ];
 
 export const ModelSourcesPage: React.FC = () => (
