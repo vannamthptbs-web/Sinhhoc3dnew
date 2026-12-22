@@ -2,7 +2,7 @@ import React from 'react';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { AirwayGLB, Loft, VesselLoft, V3 } from '../kits/organ';
 import {
-  SoilBed, WaterTank, WetLeafPad, EarthwormReal, GrasshopperTrachea, FrogSkinReal,
+  SoilBed, WaterTank, WetLeafPad, EarthwormReal, GrasshopperTrachea, FrogSolidReal,
   ExchangeMembraneReal, FishGillReal, CountercurrentInset, AlveoliReal,
   DiaphragmReal, BirdAirSacReal, BrainStemReal,
 } from '../kits/c1b';
@@ -51,7 +51,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="exchange_surface">
           <WetLeafPad p={[3.0, -1.82, 0]} s={1.05} />
-          <FrogSkinReal p={[3.0, -1.12, 0.2]} s={0.95} />
+          <FrogSolidReal p={[3.0, -0.82, 0.2]} s={0.92} />
           <ExchangeMembraneReal p={[3.02, 1.02, 0.35]} s={0.82} />
           <Mol kind="o2" p={[2.28, 2.02, 0.85]} s={1.1} />
           <Mol kind="co2" p={[3.78, 2.05, 0.85]} s={1.0} />
@@ -66,24 +66,24 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(1)}>
         <Part id="gill">
           <WaterTank />
-          <FishGillReal p={[-0.55, 0.28, 0.35]} s={0.98} />
+          <FishGillReal p={[-0.45, 0.32, 0.3]} s={1} />
           <Dots items={bubbles} r={0.045} c="#dff3fa" o={0.75} />
-          <Tag show={stage === 1} p={[-1.5, -2.62, 0]} tone="rose">Nắp mang một bên mở như cửa</Tag>
-          <Tag show={stage === 1} p={[0.75, -2.62, 0]} tone="rose">Trong: 4 cung mang xếp lớp, tia lược mịn</Tag>
+          <Tag show={stage === 1} p={[-1.9, -2.62, 0]} tone="rose">Cá thật Barramundi · nắp mang một bên mở</Tag>
+          <Tag show={stage === 1} p={[0.85, -2.62, 0]} tone="rose">Trong khoang: 4 cung mang, tia lược mịn</Tag>
         </Part>
         <Part id="countercurrent">
           {/* nước: vào miệng (phải) -> qua 4 cung tia lược -> ra khe
               nắp mang đang mở như cửa (trái, phía người xem) */}
-          <Flow path={[[3.25, 0.52, 0.9], [2.55, 0.42, 0.98], [1.7, 0.5, 1.05], [0.95, 0.62, 1.12], [0.2, 0.88, 1.18]]}
+          <Flow path={[[3.15, 0.42, 0.9], [2.55, 0.36, 0.98], [1.75, 0.42, 1.05], [1.05, 0.55, 1.12], [0.35, 0.85, 1.18]]}
             n={7} c="#38bdf8" r={0.07} speed={0.5} />
           <Arrow a={[3.2, 1.5, 0.8]} b={[1.9, 1.42, 0.8]} c="#0284c7" r={0.045} />
           <Tag show={stage === 1} p={[2.55, 1.95, 0]} tone="sky">← Nước giàu O₂ vào miệng, qua mang</Tag>
           <Mol kind="o2" p={[3.85, 0.35, 0.8]} s={1.2} />
           {/* máu trong tia mang chảy ngược chiều nước: từ gốc cung
               (dưới–trái) lên ngọn tia hướng về dòng nước tới */}
-          <Flow path={[[0.42, -0.42, 1.05], [0.95, 0.05, 1.12], [1.5, 0.62, 1.08]]}
+          <Flow path={[[0.65, -0.35, 1.0], [1.05, 0.08, 1.08], [1.5, 0.58, 1.05]]}
             n={4} c="#dc2626" r={0.055} speed={0.5} offset={0.2} />
-          <Arrow a={[0.55, -0.72, 0.9]} b={[1.45, 0.35, 0.9]} c="#dc2626" r={0.04} />
+          <Arrow a={[0.72, -0.62, 0.9]} b={[1.5, 0.4, 0.9]} c="#dc2626" r={0.04} />
           {/* phiến mang phóng đại dưới cá: máu trái -> phải, ngược dòng nước */}
           <CountercurrentInset p={[2.55, -1.62, 0.55]} s={0.78} />
           <Flow path={[[1.75, -1.28, 0.95], [2.45, -1.22, 0.98], [3.3, -1.28, 0.95]]}
@@ -158,7 +158,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="skin_breathing" p={[-2.85, 1.78, 0]} anchor={[-2.9, 0.15, 0.7]} />
       <Label id="tracheal_system" p={[0.05, 1.95, 0]} anchor={[0.35, 0.28, 0.65]} />
       <Label id="exchange_surface" p={[3.02, 2.72, 0]} anchor={[3.02, 1.72, 0.7]} />
-      <Label id="gill" p={[-0.85, 2.62, 0]} anchor={[0.85, 0.72, 0.9]} />
+      <Label id="gill" p={[-0.85, 2.62, 0]} anchor={[1.05, 0.65, 0.9]} />
       <Label id="countercurrent" p={[2.85, 2.78, 0]} anchor={[2.4, 1.5, 0.85]} onlySelected />
       <Label id="lung" p={[-3.55, 1.72, 0]} anchor={[-2.75, 0.72, 0.55]} />
       <Label id="alveolus" p={[2.85, 2.78, 0]} anchor={[2.85, 1.95, 0.75]} />
@@ -174,7 +174,7 @@ const def: ModelDef = {
   id: 'b11_m09_animal_respiration',
   titleVi: 'Hô hấp ở động vật',
   titleEn: 'Respiration in Animals',
-  source: 'SGK Sinh học 11 KNTT – Bài 9',
+  source: 'SGK Sinh học 11 KNTT – Bài 9 · Cá BarramundiFish: Microsoft, CC0 1.0 Universal (Khronos glTF Sample Assets)',
   parts,
   stages: [
     { titleVi: 'Bề mặt trao đổi khí', titleEn: 'Gas exchange surfaces', descVi: 'Da giun đất, hệ thống ống khí côn trùng và đặc điểm bề mặt trao đổi khí hiệu quả.', descEn: 'Skin, tracheal tubes and efficient exchange surfaces.' },

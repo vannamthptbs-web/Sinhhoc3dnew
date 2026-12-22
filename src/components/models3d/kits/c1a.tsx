@@ -19,8 +19,9 @@
  *
  * GLB thật Bài 8: public/models/c1a-bai08-real.glb.b64 (tải lười, meshopt,
  * pháp tuyến mượt gộp đỉnh). Nửa sọ trái + hàm + 14 răng + lợi + khí quản,
- * thực quản FMA7131, dạ dày FMA7148 cắt cửa sổ, lách FMA7196, cơ hoành
- * FMA13295 từ BodyParts3D: "BodyParts3D, © The Database Center for Life
+ * thực quản FMA7131, dạ dày FMA7148 nguyên dáng chữ J cắt cửa sổ gọn
+ * mặt trước (không dựng cơ hoành FMA13295 — tấm lớn che dạ dày như vải),
+ * lách FMA7196 sau đáy vị, từ BodyParts3D: "BodyParts3D, © The Database Center for Life
  * Science licensed under CC Attribution 4.0 International" (STL qua
  * github.com/Kevin-Mattheus-Moerman/BodyParts3D). Sọ Canis dirus Leidy
  * (USNM V8306) và sọ + hàm hươu đuôi trắng Odocoileus virginianus
@@ -574,7 +575,9 @@ const esoPart = (name: string): OrganPartStyle =>
 const stomachPart = (name: string): OrganPartStyle => {
   if (name === 'stomach') return { id: 'stomach', c: '#c65b63', rough: 0.46, noiseScale: 12 };
   if (name === 'spleen') return { id: 'stomach', c: '#8e4a63', rough: 0.5, noiseScale: 14 };
-  if (name === 'diaphragm') return { id: null, c: '#e0bda4', rough: 0.6, opacity: 0.96, noiseScale: 10 };
+  // Cơ hoành FMA13295: ẩn hẳn — tấm cơ lớn phủ trên/trước dạ dày,
+  // che mất dáng chữ J và cửa sổ cắt (chấm đợt 3: "không tấm vải").
+  if (name === 'diaphragm') return hidePart();
   return hidePart();
 };
 const deerPart = (name: string): OrganPartStyle =>
@@ -676,30 +679,41 @@ export const EsophagusReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = 
 /* Dạ dày chữ J cắt mở: nếp gấp niêm mạc, dưỡng trấp, HCl/pepsin      */
 /* ------------------------------------------------------------------ */
 export const StomachReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => {
-  const rugae = useMemo(() => [-0.34, -0.14, 0.06, 0.26].map((x, i) => ({
-    pts: [[x - 0.08, 0.34, 0.16], [x + 0.05, 0.05, 0.24], [x - 0.03, -0.24, 0.26], [x + 0.14, -0.44, 0.2]] as V3[],
+  const rugae = useMemo(() => [-0.3, -0.11, 0.08, 0.27].map((x, i) => ({
+    pts: [[x - 0.06, 0.3, 0.1], [x + 0.04, 0.04, 0.15], [x - 0.02, -0.22, 0.16], [x + 0.1, -0.4, 0.12]] as V3[],
     seed: 860 + i,
   })), []);
+  // Viền thành dạ dày quanh cửa sổ cắt mặt trước: vòng elip gọn ôm đúng
+  // biên cửa sổ của lưới FMA7148 (x[-0,30;0,49] y[-0,41;0,33]), z bám
+  // mặt trước cong của thành dạ dày — mép cắt rõ độ dày, không rách.
+  const rimPts = useMemo<V3[]>(() => Array.from({ length: 25 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    return [0.1 + Math.cos(a) * 0.4, -0.04 + Math.sin(a) * 0.37,
+      0.42 - Math.abs(Math.sin(a)) * 0.18 + Math.cos(a) * 0.05] as V3;
+  }), []);
   return (
     <group position={p} scale={s} rotation={rot}>
-      {/* dạ dày thật FMA7148 cắt cửa sổ mặt trước + lách FMA7196 sau đáy vị
-          + cơ hoành FMA13295 vòm phía trên (cùng hệ toạ độ BodyParts3D) */}
+      {/* dạ dày thật FMA7148 nguyên dáng chữ J, cửa sổ cắt gọn mặt trước
+          lộ lòng dạ dày + lách FMA7196 sau đáy vị (cùng hệ toạ độ
+          BodyParts3D); cơ hoành ẩn để không thành tấm vải che dạ dày */}
       <OrganGLB url={BAI08_URL} mapPart={stomachPart} center={[0, 0, 0]} scale={1} />
-      {/* nếp niêm mạc (rugae) dọc trong cửa sổ cắt */}
+      <Loft pts={rimPts} radii={rimPts.map(() => 0.038)} c="#a84a52" rough={0.5}
+        seg={96} radial={10} noise={0.02} seed={859} />
+      {/* nếp niêm mạc (rugae) dọc trên thành sau, trong cửa sổ cắt */}
       {rugae.map((r, i) => (
-        <Loft key={i} pts={r.pts} radii={[0.04, 0.055, 0.055, 0.038]} c="#e8a0a6" rough={0.52}
+        <Loft key={i} pts={r.pts} radii={[0.035, 0.05, 0.05, 0.034]} c="#e8a0a6" rough={0.52}
           seg={40} radial={10} noise={0.05} seed={r.seed} />
       ))}
-      {/* dưỡng trấp + mảnh thức ăn ở đáy dạ dày */}
-      <TissueBlob p={[0.02, -0.46, 0.18]} r={0.34} c="#fbbf24" o={0.94} s={[1.35, 0.6, 0.7]} seed={865} rough={0.55} />
-      {[[-0.24, -0.34, 0.4], [0.2, -0.4, 0.42], [0.48, -0.5, 0.34]].map((q, i) => (
+      {/* dưỡng trấp + mảnh thức ăn ở đáy dạ dày, nằm trong lòng */}
+      <TissueBlob p={[0.02, -0.46, 0.1]} r={0.34} c="#fbbf24" o={0.94} s={[1.35, 0.6, 0.7]} seed={865} rough={0.55} />
+      {[[-0.24, -0.34, 0.3], [0.2, -0.4, 0.32], [0.48, -0.5, 0.26]].map((q, i) => (
         <TissueBlob key={i} p={q as V3} r={0.1} c={i % 2 ? '#b45309' : '#65a30d'} seed={866 + i} rough={0.7} />
       ))}
-      {/* HCl + pepsin (hạt enzyme nhỏ trong lòng dạ dày) */}
-      {[[-0.3, 0.24, 0.42], [0.1, 0.36, 0.4], [0.36, 0.02, 0.42], [-0.1, -0.08, 0.46]].map((q, i) => (
+      {/* HCl + pepsin (hạt enzyme nhỏ trong lòng dạ dày, sau mặt cửa sổ) */}
+      {[[-0.28, 0.22, 0.3], [0.1, 0.32, 0.3], [0.34, 0.0, 0.3], [-0.1, -0.08, 0.34]].map((q, i) => (
         <ProteinBlob key={i} p={q as V3} r={0.075} c="#38bdf8" c2="#e0f2fe" seed={870 + i} amp={0.16} cleft={0.12} />
       ))}
-      {[[-0.14, 0.44, 0.38], [0.26, 0.24, 0.44], [0.02, 0.1, 0.48], [0.5, -0.24, 0.38]].map((q, i) => (
+      {[[-0.12, 0.4, 0.28], [0.26, 0.22, 0.32], [0.02, 0.08, 0.36], [0.46, -0.24, 0.28]].map((q, i) => (
         <ProteinBlob key={i} p={q as V3} r={0.08} c="#a855f7" c2="#e9d5ff" seed={875 + i} amp={0.16} cleft={0.2} />
       ))}
     </group>

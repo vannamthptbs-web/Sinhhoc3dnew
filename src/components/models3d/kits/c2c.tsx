@@ -34,8 +34,10 @@ const cardMat = () => (_card ??= new THREE.MeshStandardMaterial({
   map: cardboardTexture(), roughness: 0.94, side: THREE.DoubleSide,
 }));
 let _cardIn: THREE.MeshStandardMaterial | null = null;
+/* Mặt trong hộp: bìa các-tông nâu ấm có vân sợi, chỉ sẫm hơn mặt ngoài
+   một chút — không còn mảng/vệt đen đặc sau cây. */
 const cardInMat = () => (_cardIn ??= new THREE.MeshStandardMaterial({
-  color: '#2b2118', roughness: 0.98, side: THREE.DoubleSide,
+  map: cardboardTexture(), color: '#c9a87c', roughness: 0.96, side: THREE.DoubleSide,
 }));
 
 /**
@@ -48,8 +50,10 @@ export const DarkBoxReal: React.FC<{ p?: V3; w?: number; h?: number; d?: number 
 }) => {
   const t = 0.055; // độ dày bìa
   const slitW = 0.34, slitH = 1.15, slitY = h * 0.68;
+  /* Không castShadow: bóng nóc/thành hộp đổ vệt đen cứng lên cây và
+     lưng hộp; chỉ nhận bóng để hộp vẫn có chiều sâu. */
   const panel = (key: string, pos: V3, size: V3, inner = false) => (
-    <mesh key={key} position={pos} material={inner ? cardInMat() : cardMat()} receiveShadow castShadow>
+    <mesh key={key} position={pos} material={inner ? cardInMat() : cardMat()} receiveShadow>
       <boxGeometry args={size} />
     </mesh>
   );
@@ -63,8 +67,10 @@ export const DarkBoxReal: React.FC<{ p?: V3; w?: number; h?: number; d?: number 
       {/* thành phải có khe sáng: 4 mảnh quanh khe */}
       {panel('r-low', [w / 2, slitY / 2 - slitH / 4, 0], [t, slitY - slitH / 2, d])}
       {panel('r-high', [w / 2, (h + slitY + slitH / 2) / 2, 0], [t, h - slitY - slitH / 2, d])}
-      {panel('r-front', [w / 2, slitY, (d / 2 + slitW / 2) / 2 + slitW / 4], [t, slitH, d / 2 - slitW / 2])}
-      {panel('r-back', [w / 2, slitY, -(d / 2 + slitW / 2) / 2 - slitW / 4], [t, slitH, d / 2 - slitW / 2])}
+      {/* hai mảnh trước/sau khe: tâm đúng giữa mép khe và mép hộp,
+          không thò ra ngoài mặt trước/sau thành vệt bìa thừa */}
+      {panel('r-front', [w / 2, slitY, (d / 2 + slitW / 2) / 2], [t, slitH, d / 2 - slitW / 2])}
+      {panel('r-back', [w / 2, slitY, -(d / 2 + slitW / 2) / 2], [t, slitH, d / 2 - slitW / 2])}
       {/* khung mặt trước cắt mở */}
       {panel('f-top', [0, h - 0.14, d / 2], [w, 0.28, t])}
       {panel('f-bot', [0, 0.14, d / 2], [w, 0.28, t])}
@@ -210,25 +216,68 @@ export const PulvinusSection: React.FC<{ p?: V3; s?: number; turgid?: boolean }>
   );
 };
 
-/** Ngón tay chạm lá: đốt ngón thuôn, móng, vân da nhẹ */
+/**
+ * Ngón tay thật chạm lá: ba đốt ngón rõ khớp (khớp phình, nếp gấp da
+ * hai bên khớp), đầu ngón có đệm thịt, móng hồng có biểu bì (cuticle),
+ * quầng trắng (lunula) và viền đầu móng. Gốc local ở đầu ngón chạm lá,
+ * ngón vươn theo +y, mặt lưng (+z) mang móng.
+ */
 export const FingerTouch: React.FC<{ p?: V3; rotZ?: number; s?: number }> = ({
   p = [0, 0, 0], rotZ = -0.8, s = 1,
-}) => (
-  <group position={p} rotation={[0, 0, rotZ]} scale={s}>
-    <Tube1 pts={[[0, 1.5, 0], [0.03, 0.8, 0], [0, 0.25, 0], [0, 0, 0]]}
-      r={0.21} c="#e8b48f" c2="#f4cdaa" rough={0.55}
-      profile={u => (u < 0.55 ? 1 : 1 - (u - 0.55) * 0.85)} noise={0.012} seed={23} />
-    {/* móng tay */}
-    <Mass p={[0, 0.3, 0.16]} r={0.13} c="#f6ddd2" c2="#fff1e8" s={[0.95, 1.35, 0.4]} seed={29} amp={0.02} rough={0.3} />
-    {/* nếp gấp khớp */}
-    {[0.62, 1.05].map((y, i) => (
-      <Tube1 key={i} pts={[[-0.17, y, 0.13], [0, y - 0.03, 0.19], [0.17, y, 0.13]]}
-        r={0.018} c="#c98f66" c2="#dda87e" rough={0.6} />
-    ))}
-  </group>
-);
+}) => {
+  const skin = '#e8b48f', skin2 = '#f4cdaa';
+  /* profile dọc ngón (u=0 ở gốc xa, u=1 ở đầu ngón): khớp phình tại
+     u≈0,38 và 0,68, thắt nhẹ ở nếp gấp, thuôn tròn về đầu ngón */
+  const profile = (u: number) =>
+    (1.08 - u * 0.42)
+    * (1 + 0.1 * Math.exp(-((u - 0.38) ** 2) / 0.0035)
+         + 0.09 * Math.exp(-((u - 0.68) ** 2) / 0.0035)
+         - 0.06 * Math.exp(-((u - 0.52) ** 2) / 0.0025))
+    * (u > 0.9 ? 1 - (u - 0.9) * 3.2 : 1);
+  return (
+    <group position={p} rotation={[0, 0, rotZ]} scale={s}>
+      {/* thân ngón cong nhẹ, ba đốt */}
+      <Tube1 pts={[[0.1, 1.72, -0.04], [0.05, 1.12, -0.01], [0.01, 0.58, 0.01], [0, 0.14, 0.02], [0, 0, 0.02]]}
+        r={0.205} c={skin} c2={skin2} rough={0.55}
+        profile={profile} seg={64} radial={17} noise={0.01} seed={23} />
+      {/* đệm đầu ngón (mặt bụng) hơi phình, hồng hơn */}
+      <Mass p={[0, 0.1, -0.05]} r={0.155} c="#eda87e" c2="#f7c9a3" s={[0.95, 1.2, 0.8]}
+        seed={24} amp={0.03} rough={0.5} />
+      {/* vân tay: cung mảnh trên đệm đầu ngón */}
+      {[0.05, 0.11, 0.17].map((y, i) => (
+        <Tube1 key={`v${i}`} pts={[[-0.09 + i * 0.015, y, -0.16], [0, y + 0.035, -0.185], [0.09 - i * 0.015, y, -0.16]]}
+          r={0.009} c="#d69a6e" c2="#e8b48f" rough={0.65} seg={20} radial={6} seed={25 + i} />
+      ))}
+      {/* móng tay mặt lưng: phiến cong ôm đầu ngón */}
+      <Mass p={[0, 0.27, 0.145]} r={0.135} c="#f2cfc0" c2="#fbe9df" s={[0.92, 1.32, 0.36]}
+        rot={[0.22, 0, 0]} seed={29} amp={0.015} rough={0.26} />
+      {/* quầng trắng ở gốc móng + biểu bì ôm gốc móng + viền đầu móng */}
+      <Mass p={[0, 0.42, 0.175]} r={0.07} c="#fdf3ec" c2="#ffffff" s={[0.95, 0.62, 0.3]}
+        seed={30} amp={0.02} rough={0.35} />
+      <Tube1 pts={[[-0.115, 0.4, 0.15], [-0.06, 0.475, 0.175], [0.06, 0.475, 0.175], [0.115, 0.4, 0.15]]}
+        r={0.02} c="#d99a72" c2="#eec39e" rough={0.6} seg={28} radial={8} seed={31} />
+      <Tube1 pts={[[-0.105, 0.115, 0.16], [0, 0.075, 0.185], [0.105, 0.115, 0.16]]}
+        r={0.016} c="#fff6ee" c2="#ffffff" rough={0.32} seg={24} radial={7} seed={32} />
+      {/* nếp gấp khớp: hai đường cong ôm mặt lưng tại mỗi khớp */}
+      {[0.62, 1.08].map((y, i) => (
+        <group key={`k${i}`}>
+          {[0, 0.055].map((dy, k) => (
+            <Tube1 key={k} pts={[[-0.175, y + dy, 0.1], [-0.09, y + dy - 0.025, 0.175], [0.09, y + dy - 0.025, 0.175], [0.175, y + dy, 0.1]]}
+              r={0.014} c="#c98f66" c2="#dda87e" rough={0.65} seg={28} radial={7} seed={33 + i * 2 + k} />
+          ))}
+          {/* gờ khớp hai bên */}
+          {[-1, 1].map(side => (
+            <Mass key={side} p={[side * 0.17, y + 0.02, 0.02]} r={0.075} c={skin} c2={skin2}
+              s={[0.7, 1.05, 0.95]} seed={37 + i * 2 + (side > 0 ? 1 : 0)} amp={0.04} rough={0.55} />
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+};
 
-/** Quả cà chua chín trên cuống: vỏ bóng, đài lá xanh, vết rốn quả */
+/** Quả cà chua trên cuống: vỏ NHẴN BÓNG (không gồ, không khía),
+    đài lá xanh, vết rốn quả */
 export const TomatoFruit: React.FC<{ p?: V3; s?: number; ripe?: number }> = ({
   p = [0, 0, 0], s = 1, ripe = 1,
 }) => {
@@ -236,7 +285,11 @@ export const TomatoFruit: React.FC<{ p?: V3; s?: number; ripe?: number }> = ({
   const c2 = ripe > 0.66 ? '#e84a30' : ripe > 0.33 ? '#f5a04e' : '#a5c65e';
   return (
     <group position={p} scale={s}>
-      <Mass r={0.46} c={c} c2={c2} s={[1.08, 0.92, 1]} seed={37} amp={0.035} ridged={0.22} rough={0.32} />
+      {/* amp gần 0 + ridged 0 + rough thấp: mặt quả trơn, bắt sáng bóng */}
+      <Mass r={0.46} c={c} c2={c2} s={[1.08, 0.92, 1]} seed={37} amp={0.006} ridged={0} rough={0.13} />
+      {/* vệt sáng bóng trên vai quả */}
+      <Mass p={[-0.17, 0.2, 0.36]} r={0.1} c="#ffffff" c2="#fff1e8" s={[1.25, 0.75, 0.3]}
+        rot={[0.3, -0.35, 0.5]} seed={38} amp={0.01} o={0.16} rough={0.1} />
       <Tube1 pts={[[0, 0.38, 0], [0.03, 0.62, 0], [0.12, 0.8, 0]]} r={0.045} c="#4d7c2e" c2="#6d9c46" profile={u => 1 - u * 0.3} />
       {[0, 1, 2, 3, 4].map(i => {
         const a = (i / 5) * Math.PI * 2;

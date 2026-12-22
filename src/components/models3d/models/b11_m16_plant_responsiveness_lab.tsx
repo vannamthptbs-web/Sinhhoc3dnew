@@ -170,6 +170,69 @@ const Bench: React.FC = () => (
   </group>
 );
 
+/**
+ * Lá non xanh nõn (xử lí cục bộ trong bài 16, không sửa plant.tsx):
+ * phiến mỏng cong, màu xanh nõn tươi (gốc #69b83e → ngọn #a9e26b),
+ * gân chính sáng, gân bên mờ — tuyệt đối không xám trắng như lá già
+ * (LeafReal variant >= 3 là lá già vàng nhạt nên bài này không dùng).
+ * Trục local như LeafReal: +x từ cuống ra ngọn.
+ */
+const YoungLeaf: React.FC<{
+  p: V3; rot?: V3; s?: number; len?: number; wid?: number;
+  droop?: number; petiole?: number;
+}> = ({ p, rot, s = 1, len = 1.45, wid = 0.72, droop = 0.12, petiole = 0.18 }) => {
+  const blade = geo(`young-leaf-${len}-${wid}-${droop}-${petiole}`, () => {
+    const NU = 30, NV = 14, pos: number[] = [], col: number[] = [], idx: number[] = [];
+    const cBase = new THREE.Color('#5cab36'), cMid = new THREE.Color('#86d94e');
+    const cTip = new THREE.Color('#b5e97a'), cVein = new THREE.Color('#dcf5ae');
+    const centerAt = (u: number): V3 => [
+      petiole + u * len,
+      Math.sin(u * Math.PI) * 0.03 * len,
+      (Math.sin(u * Math.PI * 0.85) * 0.16 - droop * u * u) * len,
+    ];
+    for (let i = 0; i <= NU; i++) {
+      const u = i / NU, c = centerAt(u);
+      const halfW = (wid / 2) * Math.sin(Math.PI * Math.pow(u, 0.82)) ** 0.72;
+      for (let j = 0; j <= NV; j++) {
+        const v = (j / NV) * 2 - 1, av = Math.abs(v);
+        const z = c[2] + 0.16 * len * 0.32 * av ** 1.6 - 0.05 * len * av ** 3;
+        pos.push(c[0] - av * av * 0.06 * len * u, c[1] + v * halfW, z);
+        let cc = cBase.clone().lerp(cMid, Math.min(1, u * 1.6)).lerp(cTip, Math.max(0, u - 0.55) * 1.4);
+        if (av < 0.09) cc = cVein.clone(); // gân chính sáng
+        else if (Math.sin((u * 22 - av * 4) * Math.PI) > 0.86) cc.lerp(cVein, 0.35); // gân bên
+        cc.multiplyScalar(1 - av * 0.12);
+        col.push(cc.r, cc.g, cc.b);
+      }
+    }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+      const a = i * (NV + 1) + j, b = a + NV + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  });
+  const midribPts: V3[] = [0, 0.35, 0.7, 1].map(u => [
+    petiole + u * len,
+    Math.sin(u * Math.PI) * 0.03 * len,
+    (Math.sin(u * Math.PI * 0.85) * 0.16 - droop * u * u) * len - 0.012,
+  ]);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={blade}
+        material={vMat('young-leaf-mat', 0.5, {
+          side: THREE.DoubleSide, sheen: 0.5, sheenColor: new THREE.Color('#c6f09a'),
+          clearcoat: 0.3, clearcoatRoughness: 0.55,
+        })} />
+      <Tube pts={midribPts} r={0.016} c="#a5d66d" seg={28} />
+      <Tube pts={[[-0.06, 0, -0.04], [petiole * 0.45, 0, -0.015], [petiole + 0.04, 0, -0.01]]}
+        r={0.026} c="#7fbf4d" seg={16} />
+    </group>
+  );
+};
+
 /** Cây con thật: chậu đất nung + thân cong theo bend + lá gân thật */
 const PottedSeedling: React.FC<{ p: V3; bend?: number; s?: number; seed?: number }> =
   ({ p, bend = 0, s = 1, seed = 0 }) => {
@@ -187,12 +250,14 @@ const PottedSeedling: React.FC<{ p: V3; bend?: number; s?: number; seed?: number
             geometry={blobGeo(`stem-node-${i}`, [0.082, 0.07, 0.082], seed + i * 3, 0.08, '#527a45', '#6a9a58', 3)}
             material={vMat('stem-node-mat', 0.62)} />
         ))}
-        <LeafReal p={node(0.36)} rot={[0.55, -0.5, 2.62]} s={0.62} len={1.85} wid={0.95} variant={seed} droop={0.34} petiole={0.34} />
-        <LeafReal p={node(0.6)} rot={[0.55, -0.45, 0.5 + bend * 0.35]} s={0.66} len={1.9} wid={0.98} variant={seed + 1} droop={0.3} petiole={0.36} />
-        <LeafReal p={node(0.84)} rot={[0.5, -0.9, 2.35]} s={0.52} len={1.7} wid={0.88} variant={seed + 2} droop={0.24} petiole={0.3} />
-        {/* chồi ngọn: hai lá non khép */}
-        <LeafReal p={top} rot={[0.45, -0.4, 1.05 + bend * 0.5]} s={0.4} len={1.45} wid={0.72} variant={seed + 3} droop={0.1} petiole={0.18} />
-        <LeafReal p={top} rot={[0.45, 0.7, 1.75 + bend * 0.5]} s={0.36} len={1.4} wid={0.7} variant={seed + 4} droop={0.12} petiole={0.16} />
+        {/* variant chỉ 0–2 (lá xanh); variant >= 3 của plant.tsx là lá
+            già vàng xám, tuyệt đối không dùng cho cây con */}
+        <LeafReal p={node(0.36)} rot={[0.55, -0.5, 2.62]} s={0.62} len={1.85} wid={0.95} variant={seed % 3} droop={0.34} petiole={0.34} />
+        <LeafReal p={node(0.6)} rot={[0.55, -0.45, 0.5 + bend * 0.35]} s={0.66} len={1.9} wid={0.98} variant={(seed + 1) % 3} droop={0.3} petiole={0.36} />
+        <YoungLeaf p={node(0.84)} rot={[0.5, -0.9, 2.35]} s={0.52} len={1.7} wid={0.88} droop={0.24} petiole={0.3} />
+        {/* chồi ngọn: hai lá non xanh nõn khép */}
+        <YoungLeaf p={top} rot={[0.45, -0.4, 1.05 + bend * 0.5]} s={0.4} len={1.45} wid={0.72} droop={0.1} petiole={0.18} />
+        <YoungLeaf p={top} rot={[0.45, 0.7, 1.75 + bend * 0.5]} s={0.36} len={1.4} wid={0.7} droop={0.12} petiole={0.16} />
       </group>
     );
   };
@@ -590,34 +655,83 @@ const MimosaLeaf: React.FC<{ base: V3; dir: number; folded?: boolean; s?: number
     );
   };
 
-/** Ngón tay thật chạm lá: loft thuôn, móng, nếp gấp khớp */
-const Finger: React.FC = () => (
-  <group>
-    <mesh geometry={loftGeo('finger',
-      [[1.18, 2.02, 0.85], [0.64, 1.56, 0.78], [0.16, 1.24, 0.68], [-0.24, 1.04, 0.62]],
-      u => 0.27 - u * 0.1 + Math.sin(u * Math.PI * 2.6) * 0.012,
-      (u, a) => new THREE.Color('#d99a68').lerp(new THREE.Color('#eec39e'),
-        0.5 + Math.sin(a) * 0.3 + u * 0.25), 26, 56)}
-      material={vMat('finger-mat', 0.58, { clearcoat: 0.25, sheen: 0.3 })} />
-    {/* đầu ngón tròn + một phần bàn tay ở góc trên */}
-    <mesh position={[-0.27, 1.02, 0.62]} rotation={[0, 0, -0.7]}
-      geometry={blobGeo('fingertip', [0.19, 0.165, 0.165], 12, 0.04, '#e0a878', '#eec39e', 4)}
-      material={vMat('finger-mat', 0.58, { clearcoat: 0.25, sheen: 0.3 })} />
-    <mesh position={[1.32, 2.18, 0.82]} rotation={[0.2, 0.3, -0.65]}
-      geometry={blobGeo('palm-part', [0.52, 0.34, 0.3], 15, 0.05, '#d99a68', '#e8b48c', 4)}
-      material={vMat('finger-mat', 0.58, { clearcoat: 0.25, sheen: 0.3 })} />
-    {/* móng tay */}
-    <mesh position={[-0.12, 1.18, 0.74]} rotation={[0.5, 0.2, -0.75]}
-      geometry={blobGeo('fingernail', [0.16, 0.045, 0.13], 4, 0.03, '#f6d9c8', '#eec3ac', 4)}
-      material={vMat('nail-mat', 0.32, { clearcoat: 0.7 })} />
-    {/* nếp gấp khớp */}
-    {[0.36, 0.62].map((u, i) => {
-      const c: V3 = [1.18 + (-0.24 - 1.18) * u, 2.02 + (1.04 - 2.02) * u + 0.18, 0.85 + (0.62 - 0.85) * u + 0.1];
-      return <Tube key={i} pts={[[c[0] - 0.14, c[1], c[2]], [c[0], c[1] + 0.03, c[2] + 0.05], [c[0] + 0.14, c[1] - 0.02, c[2]]]}
-        r={0.014} c="#c98d5f" seg={20} />;
-    })}
-  </group>
-);
+/**
+ * Bàn tay thật chạm lá trinh nữ: ngón trỏ ba đốt rõ khớp (khớp phình,
+ * nếp gấp da), đệm đầu ngón, móng có biểu bì + quầng trắng + viền đầu
+ * móng; ngón giữa cong phía sau, mu bàn tay dẹt nối cổ tay ở góc trên.
+ */
+const Finger: React.FC = () => {
+  const skinMat = vMat('finger-mat', 0.58, { clearcoat: 0.25, sheen: 0.3 });
+  const skinCol = (u: number, a: number) => new THREE.Color('#d99a68').lerp(
+    new THREE.Color('#eec39e'), 0.5 + Math.sin(a) * 0.3 + u * 0.25);
+  /* profile ngón trỏ (u=0 gốc, u=1 đầu ngón): khớp phình u≈0,4/0,7 */
+  const fingerR = (u: number) =>
+    (0.27 - u * 0.095)
+    * (1 + 0.1 * Math.exp(-((u - 0.4) ** 2) / 0.0035)
+         + 0.09 * Math.exp(-((u - 0.7) ** 2) / 0.0035)
+         - 0.055 * Math.exp(-((u - 0.55) ** 2) / 0.0025));
+  return (
+    <group>
+      {/* mu bàn tay + cổ tay: loft dẹt (scale z) thay khối trứng cũ */}
+      <mesh position={[1.42, 2.24, 0.8]} rotation={[0.15, 0.25, -0.62]} scale={[1, 1, 0.68]}
+        geometry={loftGeo('palm-loft', [[-0.62, 0, 0], [-0.1, 0.06, 0], [0.55, 0.14, 0]],
+          u => 0.3 + Math.sin(u * Math.PI) * 0.14 - u * 0.03, skinCol, 24, 40)}
+        material={skinMat} />
+      {/* gờ khớp ngón tay trên mu bàn tay */}
+      {[[0.98, 2.02], [1.16, 2.16], [1.34, 2.3]].map(([x, y], i) => (
+        <mesh key={i} position={[x, y, 0.98]} rotation={[0, 0, -0.6]}
+          geometry={blobGeo(`knuckle-${i}`, [0.11, 0.09, 0.07], 20 + i, 0.05, '#e0a878', '#eec39e', 3)}
+          material={skinMat} />
+      ))}
+      {/* ngón giữa cong phía sau ngón trỏ */}
+      <mesh geometry={loftGeo('finger-middle',
+        [[1.12, 2.18, 0.52], [0.62, 1.86, 0.5], [0.22, 1.62, 0.52], [0.02, 1.48, 0.54]],
+        u => (0.22 - u * 0.07) * (1 + 0.09 * Math.exp(-((u - 0.45) ** 2) / 0.004)
+          + 0.08 * Math.exp(-((u - 0.75) ** 2) / 0.004)),
+        skinCol, 22, 48)}
+        material={skinMat} />
+      <mesh position={[0.12, 1.56, 0.64]} rotation={[0.45, 0.15, -0.8]}
+        geometry={blobGeo('middle-nail', [0.13, 0.04, 0.105], 6, 0.02, '#f2cfc0', '#fbe9df', 4)}
+        material={vMat('nail-mat', 0.3, { clearcoat: 0.7 })} />
+      {/* ngón trỏ chạm lá */}
+      <mesh geometry={loftGeo('finger',
+        [[1.18, 2.02, 0.85], [0.64, 1.56, 0.78], [0.16, 1.24, 0.68], [-0.24, 1.04, 0.62]],
+        fingerR, skinCol, 26, 60)}
+        material={skinMat} />
+      {/* đệm đầu ngón */}
+      <mesh position={[-0.27, 1.0, 0.58]} rotation={[0, 0, -0.7]}
+        geometry={blobGeo('fingertip', [0.185, 0.16, 0.16], 12, 0.035, '#e8ac7e', '#f4cdaa', 4)}
+        material={skinMat} />
+      {/* móng ngón trỏ + quầng trắng + biểu bì + viền đầu móng */}
+      <mesh position={[-0.1, 1.19, 0.76]} rotation={[0.5, 0.2, -0.75]}
+        geometry={blobGeo('fingernail', [0.165, 0.042, 0.13], 4, 0.015, '#f2cfc0', '#fbe9df', 4)}
+        material={vMat('nail-mat', 0.28, { clearcoat: 0.75 })} />
+      <mesh position={[0.03, 1.27, 0.8]} rotation={[0.5, 0.2, -0.75]}
+        geometry={blobGeo('lunula', [0.07, 0.03, 0.075], 7, 0.02, '#fdf3ec', '#ffffff', 3)}
+        material={vMat('nail-mat', 0.3, { clearcoat: 0.6 })} />
+      <Tube pts={[[0.1, 1.18, 0.72], [0.12, 1.3, 0.8], [0.02, 1.38, 0.82], [-0.08, 1.34, 0.78]]}
+        r={0.018} c="#d99a72" seg={24} />
+      <Tube pts={[[-0.24, 1.08, 0.72], [-0.26, 1.16, 0.8], [-0.18, 1.24, 0.84]]}
+        r={0.015} c="#fff6ee" seg={20} />
+      {/* nếp gấp khớp: hai đường cong tại mỗi khớp ngón trỏ */}
+      {[0.4, 0.7].map((u, i) => {
+        const cx = 1.18 + (-0.24 - 1.18) * u, cy = 2.02 + (1.04 - 2.02) * u;
+        const cz = 0.85 + (0.62 - 0.85) * u;
+        return (
+          <group key={i}>
+            {[0, 0.06].map((d, k) => (
+              <Tube key={k} pts={[
+                [cx - 0.13 + d * 0.7, cy + 0.16 + d * 0.7, cz + 0.08],
+                [cx + d * 0.7, cy + 0.2 + d * 0.7, cz + 0.14],
+                [cx + 0.13 + d * 0.7, cy + 0.13 + d * 0.7, cz + 0.08],
+              ]} r={0.013} c="#c98d5f" seg={24} />
+            ))}
+          </group>
+        );
+      })}
+    </group>
+  );
+};
 
 /** Kéo cắt hộp + bình xịt nước (an toàn thực hành) */
 const Scissors: React.FC<{ p: V3 }> = ({ p }) => (
@@ -734,8 +848,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="shoot_response">
           <Tube pts={[[-0.18, -0.12, 0.58], [0.62, 0.22, 0.58], [1.08, 0.95, 0.58], [1.18, 1.72, 0.58]]}
             r={0.085} c="#3f9142" seg={56} />
-          <LeafReal p={[0.88, 1.74, 0.45]} rot={[0.55, -0.5, 2.62]} s={0.55} len={1.8} wid={0.92} variant={3} droop={0.3} petiole={0.3} />
-          <LeafReal p={[1.42, 1.84, 0.45]} rot={[0.55, -0.5, 0.42]} s={0.58} len={1.85} wid={0.95} variant={4} droop={0.28} petiole={0.32} />
+          <YoungLeaf p={[0.88, 1.74, 0.45]} rot={[0.55, -0.5, 2.62]} s={0.55} len={1.8} wid={0.92} droop={0.3} petiole={0.3} />
+          <YoungLeaf p={[1.42, 1.84, 0.45]} rot={[0.55, -0.5, 0.42]} s={0.58} len={1.85} wid={0.95} droop={0.28} petiole={0.32} />
           <Tag show={stage === 2} p={[2.35, 0.75, 0]} tone="emerald">Thân cong lên ↑</Tag>
         </Part>
         <Part id="root_response">
@@ -762,7 +876,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <RealSeed p={[-3.65, -1.72, 0.45]} s={0.72} rot={[0, 0.4, 0.12]} />
           <Tube pts={[[-3.65, -2.05, 0.5], [-3.68, -2.45, 0.52]]} r={0.045} c="#d6a35c" seg={16} />
           <Tube pts={[[-3.65, -1.35, 0.5], [-3.6, -0.85, 0.52]]} r={0.05} c="#65a30d" seg={16} />
-          <LeafReal p={[-3.6, -0.82, 0.42]} rot={[0, 0.4, 0.65]} s={0.34} len={1.5} wid={0.78} variant={5} droop={0.22} petiole={0.22} />
+          <YoungLeaf p={[-3.6, -0.82, 0.42]} rot={[0, 0.4, 0.65]} s={0.34} len={1.5} wid={0.78} droop={0.22} petiole={0.22} />
           <Tag show={stage === 2} p={[-3.65, 0.15, 0]} tone="slate">Đối chứng đặt thẳng</Tag>
         </Part>
         <Tag show={stage === 2} p={[0.55, -3.15, 0.8]} tone="slate">Sau khoảng 1 ngày: chụp ảnh, ghi hướng mới</Tag>

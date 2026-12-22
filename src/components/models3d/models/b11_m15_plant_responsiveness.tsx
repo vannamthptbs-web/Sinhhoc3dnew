@@ -97,12 +97,30 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 1} p={[-0.35, -3.25, 0]} tone="slate">Thân: kích thích kéo dài · Rễ: ức chế</Tag>
         </Part>
         <Part id="hydrotropism">
-          {/* túi nước + khoáng trong đất bên phải, rễ vươn tới */}
-          <Mass p={[3.0, -2.15, 0.3]} r={0.62} c="#38bdf8" c2="#bae6fd" s={[1.5, 0.72, 0.7]} seed={21} amp={0.04} o={0.8} rough={0.15} />
-          <Tube pts={[[-0.15, -1.0, 0.42], [0.95, -1.55, 0.45], [2.05, -2.0, 0.45]]} r={0.055} c="#c9a15e" seg={56} />
-          <Tube pts={[[0.55, -1.32, 0.45], [1.35, -1.15, 0.45], [2.2, -1.55, 0.45]]} r={0.04} c="#d9b878" seg={48} />
-          <Flow path={[[2.85, -1.95, 0.62], [1.9, -1.7, 0.62], [0.95, -1.35, 0.6]]} n={3} c="#38bdf8" r={0.06} speed={0.45} />
-          <Tag show={stage === 1} p={[3.0, -1.05, 0]} tone="sky">Nguồn nước · khoáng: rễ hướng tới</Tag>
+          {/* vùng ĐẤT ẨM SẪM màu trong khối đất bên phải (thay khối
+              "trứng xanh" cũ): cụm đất nâu đen gồ ghề, giọt nước đọng,
+              rễ vươn tới vùng ẩm giàu khoáng */}
+          {[
+            { p: [2.55, -2.3, 0.34] as [number, number, number], r: 0.42, s: [1.35, 0.78, 0.55] as [number, number, number], seed: 21 },
+            { p: [3.15, -2.05, 0.36] as [number, number, number], r: 0.46, s: [1.3, 0.85, 0.55] as [number, number, number], seed: 22 },
+            { p: [3.6, -2.45, 0.34] as [number, number, number], r: 0.38, s: [1.25, 0.8, 0.55] as [number, number, number], seed: 23 },
+            { p: [3.05, -2.62, 0.36] as [number, number, number], r: 0.4, s: [1.45, 0.7, 0.55] as [number, number, number], seed: 24 },
+            { p: [2.8, -1.78, 0.33] as [number, number, number], r: 0.3, s: [1.3, 0.72, 0.5] as [number, number, number], seed: 25 },
+          ].map((m, i) => (
+            <Mass key={i} p={m.p} r={m.r} c="#2e1f12" c2="#4c3520" s={m.s}
+              seed={m.seed} amp={0.24} ridged={0.35} rough={0.96} />
+          ))}
+          {/* giọt nước + hạt khoáng sáng trong đất ẩm */}
+          {[[2.7, -2.05], [3.25, -2.35], [3.55, -2.0], [3.0, -2.55], [2.5, -2.5]].map(([x, y], i) => (
+            <Ball key={`d${i}`} p={[x, y, 0.62]} r={0.055} c="#7dd3fc" />
+          ))}
+          {[[2.9, -2.2], [3.4, -2.55], [3.15, -1.9]].map(([x, y], i) => (
+            <Ball key={`m${i}`} p={[x, y, 0.62]} r={0.045} c="#fbbf24" />
+          ))}
+          <Tube pts={[[-0.15, -1.0, 0.42], [0.95, -1.55, 0.45], [2.05, -2.0, 0.48], [2.6, -2.2, 0.5]]} r={0.055} c="#c9a15e" seg={56} />
+          <Tube pts={[[0.55, -1.32, 0.45], [1.35, -1.15, 0.45], [2.2, -1.55, 0.48], [2.75, -1.85, 0.5]]} r={0.04} c="#d9b878" seg={48} />
+          <Flow path={[[2.85, -1.95, 0.68], [1.9, -1.7, 0.66], [0.95, -1.35, 0.62]]} n={3} c="#38bdf8" r={0.06} speed={0.45} />
+          <Tag show={stage === 1} p={[3.05, -1.05, 0]} tone="sky">Đất ẩm giàu khoáng: rễ hướng tới</Tag>
         </Part>
       </Damp>
 

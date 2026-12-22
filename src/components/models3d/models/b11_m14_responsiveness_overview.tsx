@@ -2,10 +2,11 @@ import React from 'react';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import {
   EyeGLB, EarReal, ReceptorSkin, PhototropismPlant, NeuronReal,
-  MuscleReal, RbcCluster, SunBeam, SoundWaves, Mass, Tube1,
-  Granules, innerGranules, surfaceGranules, V3,
+  MuscleReal, RbcCluster, SoundWaves, Mass, Tube1,
+  Granules, innerGranules, V3,
 } from '../kits/c1c';
-import { BrainGLB, SpinalGLB, HydraReal, FlatwormReal, HumanTubeReal, HypodermisFat } from '../kits/c2a';
+import { SunGlow } from '../kits/nature';
+import { BrainGLB, SpinalGLB, HydraReal, FlatwormReal, HumanTubeReal, HypodermisFat, HandWithdraw } from '../kits/c2a';
 import { EndocrineReal, EarOuterReal } from '../kits/c2r4';
 
 const parts: ModelDef['parts'] = [
@@ -30,7 +31,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 0: kích thích và thụ thể */}
       <Damp exact s={w(0)}>
         <Part id="stimulus">
-          <SunBeam p={[-3.95, 2.15, 0]} target={[-1.75, 1.15, 0.2]} s={0.95} />
+          <SunGlow p={[-3.95, 2.2, 0]} scale={0.82} target={[-1.75, 1.15, 0.2]} />
           <Mass p={[-3.9, -0.45, 0.35]} r={0.42} c="#f97316" c2="#fdba74" seed={91} amp={0.14} rough={0.4} />
           <Mass p={[-3.9, -0.45, 0.68]} r={0.24} c="#fde68a" c2="#fef3c7" seed={92} amp={0.12} />
           {[-0.25, 0, 0.25].map((dx, i) => (
@@ -114,16 +115,20 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 2} p={[-1.9, -2.6, 0]} tone="rose">Tuỷ sống HRA</Tag>
         </Part>
         <Part id="decision">
-          <Mass p={[2.85, 1.65, 0.45]} r={0.34} c="#7c3aed" c2="#a78bfa" seed={121} amp={0.13} />
-          <Mass p={[3.65, 0.65, 0.45]} r={0.27} c="#a78bfa" c2="#c4b5fd" seed={122} amp={0.13} />
-          <Mass p={[2.85, -0.4, 0.45]} r={0.27} c="#c4b5fd" c2="#ddd6fe" seed={123} amp={0.13} />
-          <group position={[2.85, 1.65, 0.5]}>
-            <Granules items={surfaceGranules(24, 0.34, '#ddd6fe', 125, 0.7, 1.3, 0.7)} r={0.05} />
-          </group>
-          <Arrow a={[1.7, 1.15, 0.5]} b={[2.45, 1.5, 0.5]} c="#7c3aed" r={0.042} />
-          <Arrow a={[1.8, 0.55, 0.5]} b={[3.25, 0.62, 0.5]} c="#7c3aed" r={0.042} />
-          <Arrow a={[1.7, -0.05, 0.5]} b={[2.45, -0.32, 0.5]} c="#7c3aed" r={0.042} />
-          <Tag show={stage === 2} p={[3.25, 2.5, 0]} tone="slate">Chọn đáp ứng phù hợp</Tag>
+          {/* Ba lựa chọn đáp ứng cụ thể thay 3 cầu tím trừu tượng:
+              cơ co, tuyến tiết dịch, bàn tay rụt khỏi vật nóng */}
+          <MuscleReal p={[2.95, 1.72, 0.35]} s={0.27} rot={[0, 0, 1.45]} />
+          <EndocrineReal p={[2.95, 0.62, 0.35]} s={0.42} partId="decision" />
+          <HandWithdraw p={[3.05, -0.42, 0.35]} s={0.62} />
+          <Arrow a={[1.7, 1.15, 0.5]} b={[2.3, 1.58, 0.5]} c="#7c3aed" r={0.042} />
+          <Arrow a={[1.8, 0.55, 0.5]} b={[2.35, 0.62, 0.5]} c="#7c3aed" r={0.042} />
+          <Arrow a={[1.7, -0.05, 0.5]} b={[2.15, -0.3, 0.5]} c="#7c3aed" r={0.042} />
+          {/* mũi tên rụt tay: tay rút ra xa vật nóng */}
+          <Arrow a={[3.35, 0.02, 0.65]} b={[4.05, 0.32, 0.65]} c="#ea580c" r={0.04} />
+          <Tag show={stage === 2} p={[3.25, 2.55, 0]} tone="slate">Chọn đáp ứng phù hợp</Tag>
+          <Tag show={stage === 2} p={[4.05, 1.72, 0]} tone="rose">Cơ co</Tag>
+          <Tag show={stage === 2} p={[4.05, 0.62, 0]} tone="rose">Tuyến tiết</Tag>
+          <Tag show={stage === 2} p={[4.05, -0.72, 0]} tone="amber">Rụt tay</Tag>
         </Part>
         <Part id="feedback">
           <Tube1 pts={[[2.85, -1.15, 0.45], [1.2, -2.05, 0.5], [-0.8, -2.25, 0.5], [-2.3, -1.7, 0.45]]}
@@ -134,28 +139,32 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
       </Damp>
 
-      {/* Cảnh 3: đáp ứng */}
+      {/* Cảnh 3: đáp ứng — trên: cây + cơ quan đáp ứng;
+          dưới: thuỷ tức / giun dẹp / người ngang hàng cùng một hàng,
+          cùng đường đáy, kích thước thị giác tương đương */}
       <Damp exact s={w(3)}>
-        <SunBeam p={[-4.15, 2.35, 0]} target={[-3.15, 1.05, 0.2]} s={0.9} />
+        <SunGlow p={[-4.15, 2.5, 0]} scale={0.72} target={[-3.35, 1.35, 0.2]} />
         <Part id="plant_response">
-          <PhototropismPlant p={[-3.0, -0.55, -0.1]} s={0.92} bend={1} />
-          <Arrow a={[-2.25, -0.15, 0.5]} b={[-3.0, 0.75, 0.5]} c="#22c55e" r={0.042} />
-          <Tag show={stage === 3} p={[-2.85, 0.65, 0]} tone="emerald">Cây chậm · hướng động</Tag>
+          <PhototropismPlant p={[-3.25, 0.85, -0.1]} s={0.55} bend={1} />
+          <Arrow a={[-2.45, 1.05, 0.5]} b={[-3.15, 1.75, 0.5]} c="#22c55e" r={0.042} />
+          <Tag show={stage === 3} p={[-2.55, 2.45, 0]} tone="emerald">Cây chậm · hướng động</Tag>
         </Part>
         <Part id="effector">
-          <MuscleReal p={[0.05, 0.05, 0]} s={0.92} />
-          <Arrow a={[0.85, -0.55, 0.55]} b={[0.85, 0.45, 0.55]} c="#e11d48" r={0.042} />
-          <Tag show={stage === 3} p={[0.05, -2.5, 0]} tone="rose">Cơ co · tuyến tiết dịch</Tag>
+          <MuscleReal p={[0.15, 1.32, 0]} s={0.4} />
+          <Arrow a={[0.85, 0.85, 0.55]} b={[0.85, 1.75, 0.55]} c="#e11d48" r={0.042} />
+          <EndocrineReal p={[2.15, 1.32, 0.1]} s={0.55} partId="effector" />
+          <Tag show={stage === 3} p={[1.15, 0.18, 0]} tone="rose">Cơ co · tuyến tiết dịch</Tag>
         </Part>
         <Part id="animal_response">
-          <HumanTubeReal p={[3.15, 0.15, 0]} s={0.78} partOverride="animal_response" />
-          <Flow path={[[1.15, -2.15, 0.45], [2.1, -2.25, 0.5], [3.15, -2.2, 0.45], [4.25, -2.1, 0.4]]} n={5} c="#ea580c" r={0.06} speed={0.6} />
-          <Tag show={stage === 3} p={[3.15, 2.15, 0]} tone="amber">Người · thần kinh ống (não–tuỷ)</Tag>
-          <HydraReal p={[-3.7, -1.95, 0.85]} s={0.5} />
-          <FlatwormReal p={[-1.55, -2.15, 0.85]} s={0.5} rot={[0, 0, 1.25]} />
-          <Tag show={stage === 3} p={[-4.35, -0.85, 0]} tone="emerald">Thuỷ tức · lưới</Tag>
-          <Tag show={stage === 3} p={[-1.55, -1.05, 0]} tone="amber">Giun dẹp · chuỗi hạch</Tag>
-          
+          {/* đường đáy chung của hàng ngang */}
+          <Tube1 pts={[[-4.35, -2.8, 0.35], [0, -2.8, 0.35], [4.35, -2.8, 0.35]]}
+            r={0.028} c="#94a3b8" c2="#cbd5e1" seg={40} radial={8} seed={131} />
+          <HydraReal p={[-2.9, -1.72, 0.3]} s={0.82} />
+          <FlatwormReal p={[0, -1.68, 0.3]} s={0.95} rot={[0, 0, 1.35]} />
+          <HumanTubeReal p={[2.9, -1.78, 0]} s={0.66} partOverride="animal_response" />
+          <Tag show={stage === 3} p={[-2.9, -3.12, 0]} tone="emerald">Thuỷ tức · lưới</Tag>
+          <Tag show={stage === 3} p={[0, -3.12, 0]} tone="amber">Giun dẹp · chuỗi hạch</Tag>
+          <Tag show={stage === 3} p={[2.9, -3.12, 0]} tone="amber">Người · thần kinh ống</Tag>
         </Part>
       </Damp>
 
@@ -166,11 +175,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="hormone_signal" p={[-4.5, 0.75, 0]} anchor={[-3.9, 0.25, 0.5]} />
       <Label id="plant_signal" p={[-3.9, -3.05, 0]} anchor={[-3.15, -2.3, 0.4]} onlySelected />
       <Label id="processing" p={[0, 2.85, 0]} anchor={[0, 2.0, 0.6]} />
-      <Label id="decision" p={[4.45, -1.35, 0]} anchor={[3.6, 0.35, 0.55]} onlySelected />
+      <Label id="decision" p={[4.45, -1.35, 0]} anchor={[3.1, 0.35, 0.55]} onlySelected />
       <Label id="feedback" p={[-3.35, -2.85, 0]} anchor={[-2.45, -1.65, 0.55]} onlySelected />
-      <Label id="effector" p={[0.05, 2.75, 0]} anchor={[0.05, 1.95, 0.5]} />
-      <Label id="plant_response" p={[-3.65, 2.9, 0]} anchor={[-3.85, 1.35, 0.45]} onlySelected />
-      <Label id="animal_response" p={[3.35, 2.6, 0]} anchor={[3.25, 0.75, 0.5]} onlySelected />
+      <Label id="effector" p={[1.15, 3.05, 0]} anchor={[1.15, 2.1, 0.5]} />
+      <Label id="plant_response" p={[-3.65, 2.95, 0]} anchor={[-3.7, 1.7, 0.45]} onlySelected />
+      <Label id="animal_response" p={[3.35, 0.35, 0]} anchor={[2.9, -0.55, 0.5]} onlySelected />
     </group>
   );
 };

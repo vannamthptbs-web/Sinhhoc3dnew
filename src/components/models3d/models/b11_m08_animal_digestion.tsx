@@ -65,7 +65,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 1} p={[-0.95, 1.28, 0]} tone="rose">Thực quản nhu động</Tag>
         </Part>
         <Part id="stomach">
-          <StomachReal p={[1.45, -0.35, 0]} s={1.3} />
+          <StomachReal p={[1.45, -0.3, 0]} s={1.42} />
           {/* đoạn đầu ruột non nhận dưỡng trấp (part small_intestine chỉ ở GĐ3) */}
           <GutCoil p={[3.35, -1.28, -0.18]} s={0.5} c="#fdba74" long={false} />
           <Arrow a={[2.55, -1.0, 0.55]} b={[3.05, -1.12, 0.55]} c="#ea580c" r={0.045} />

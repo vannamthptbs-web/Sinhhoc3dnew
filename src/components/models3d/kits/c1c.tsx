@@ -368,7 +368,7 @@ function urinaryStyle(name: string, mode: string): OrganPartStyle {
   }
   if (isPancreas) return hide();
   if (mode === 'bladder') {
-    if (isBladder) return { id: 'urine', c: n.includes('neck') ? '#c46a5e' : n.includes('trigone') ? '#e0a184' : n.includes('orifice') ? '#b85c4c' : '#d98a7a', rough: 0.44, noiseScale: 40 };
+    if (isBladder) return { id: 'urine', c: n.includes('neck') ? '#c46a5e' : n.includes('trigone') ? '#e8ac8c' : n.includes('orifice') ? '#b85c4c' : '#e59a7d', rough: 0.4, noiseScale: 40 };
     return hide(); // niệu quản dài ẩn ở chế độ bàng quang, ống dẫn dựng riêng
   }
   if (mode === 'kidney') {

@@ -10,14 +10,20 @@
  * đoạn preload — chuyển giai đoạn không tạo/upload lại.
  * Phổi/khí quản và tim người dùng GLB HRA CC BY 4.0 qua kits/organ
  * (airway.glb.b64, heart.glb.b64 — nguồn ở public/models/README.md).
+ * Cá GĐ2 bài 9: BarramundiFish thật (Microsoft, CC0 1.0 Universal,
+ * Khronos glTF Sample Assets) — public/models/c1b-barramundi.glb.b64
+ * (texture rút 1024/512, bỏ metallic-roughness/AO, 308 KB trước
+ * base64); nắp mang một bên tách đúng mảng lưới của cá, mở quanh bản
+ * lề trước lộ 4 cung mang dựng trong khoang mang.
  * GĐ4: chim sẻ b12_bai20 (kit animal) thân bán trong thấy phổi/túi khí;
  * não Allen (brain.glb.b64, HRA CC BY 4.0) + hành não BodyParts3D
  * FMA62004 (medulla.glb.b64): "BodyParts3D, © The Database Center for
  * Life Science licensed under CC Attribution 4.0 International".
  */
-import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Loft, Membrane, TissueBlob, VesselLoft, Strands, tissueMaterial, OrganGLB, OrganPartStyle, V3 } from './organ';
 import { FinchReal, FINCH_PLUMAGES } from './animal';
 import { BrainGLB } from './c2a';
@@ -404,6 +410,80 @@ export const FrogSkinReal: React.FC<{ p?: V3; s?: number; flip?: boolean }> = ({
 );
 
 /* ------------------------------------------------------------------ */
+/* Ếch liền khối kiểu bài 10 (b11_m10): MỘT lưới loft thân–đầu dựng   */
+/* thẳng ngồi xổm, không nghiêng/nát mảng; da ẩm loang đốm, bụng sáng */
+/* ôm thân, mao mạch sát da bụng–sườn, chân gấp hai bên. Dùng bài 9   */
+/* GĐ1 (FrogSkinReal cũ giữ nguyên cho bài 23).                        */
+/* ------------------------------------------------------------------ */
+
+export const FrogSolidReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
+  <group position={p} scale={s}>
+    {/* thân + đầu một khối loft liền (tỉ lệ ếch bài 10), đầu rộng trên cùng */}
+    <Loft pts={[[0, -0.82, 0], [0, -0.42, 0.02], [0, 0.02, 0.02], [0, 0.42, 0], [0, 0.72, -0.03]]}
+      radii={[[0.3, 0.42], [0.48, 0.66], [0.5, 0.68], [0.42, 0.6], [0.26, 0.42]]}
+      c="#6f9a52" rough={0.26} seg={56} radial={30} noise={0.045} seed={121}
+      pattern="frog" clearcoat={0.95} />
+    {/* bụng sáng ôm mặt trước thân, không tách mảng rời */}
+    <Membrane origin={[0, -0.62, 0.4]} axisU={[1, 0, 0]} axisV={[0, 1, -0.12]}
+      width={0.78} length={0.95} taper={0.25} curl={0.16} c="#e9e4c4" o={0.92} seed={122} clearcoat={0.85} />
+    {/* gờ lưng hai bên (dorsolateral fold) chạy liền đầu–hông */}
+    {[-1, 1].map(sd => (
+      <Loft key={'fold' + sd} pts={[[sd * 0.34, 0.66, 0.3], [sd * 0.52, 0.18, 0.34], [sd * 0.5, -0.4, 0.3], [sd * 0.36, -0.78, 0.22]]}
+        radii={[0.035, 0.045, 0.045, 0.03]} c="#c9dd9e" rough={0.3} seg={44} radial={10}
+        noise={0.03} seed={160 + sd} clearcoat={0.9} />
+    ))}
+    {/* lưới mao mạch đỏ–xanh sát dưới da bụng/sườn: hô hấp qua da */}
+    {[0, 1, 2].map(i => (
+      <group key={'cap' + i}>
+        <VesselLoft r={0.015} c="#d64541" flare={0.85}
+          pts={[[-0.34 + i * 0.34, -0.52, 0.52], [-0.26 + i * 0.34, -0.08, 0.58], [-0.36 + i * 0.34, 0.3, 0.5]]} />
+        <VesselLoft r={0.012} c="#7d94c4" flare={0.85}
+          pts={[[-0.18 + i * 0.34, -0.54, 0.53], [-0.1 + i * 0.34, -0.1, 0.59], [-0.2 + i * 0.34, 0.28, 0.51]]} />
+      </group>
+    ))}
+    {/* mắt lồi mống vàng + đồng tử ngang + màng nhĩ + lỗ mũi + miệng rộng */}
+    {[-1, 1].map(sd => (
+      <group key={'eye' + sd}>
+        <TissueBlob p={[sd * 0.3, 0.74, 0.16]} r={0.145} s={[1, 0.92, 0.9]} c="#c9a44a" seed={123 + sd} rough={0.24} />
+        <TissueBlob p={[sd * 0.3, 0.76, 0.28]} r={0.064} s={[1.25, 0.55, 0.5]} c="#241f18" seed={125 + sd} rough={0.2} />
+        <DiscLathe p={[sd * 0.52, 0.5, 0.3]} rot={[0, 0, Math.PI / 2]}
+          profile={[[0.02, 0], [0.11, 0.012], [0.14, 0.04], [0.11, 0.06]]}
+          c="#87a860" rough={0.4} tissue />
+        <TissueBlob p={[sd * 0.13, 0.62, 0.34]} r={0.028} s={[1, 0.7, 0.5]} c="#4a5d34" seed={127 + sd} />
+      </group>
+    ))}
+    <Loft pts={[[-0.38, 0.5, 0.3], [0, 0.44, 0.4], [0.38, 0.5, 0.3]]}
+      radii={[0.02, 0.024, 0.02]} c="#4a5d34" seg={28} radial={8} />
+    {/* chân sau gấp đùi to–ống–bàn ngón dài hai bên; chân trước chống */}
+    {[-1, 1].map(sd => (
+      <group key={'leg' + sd}>
+        <Loft pts={[[sd * 0.5, -0.52, 0.08], [sd * 0.92, -0.28, 0.22], [sd * 1.0, -0.62, 0.28]]}
+          radii={[[0.17, 0.2], [0.19, 0.22], [0.09, 0.11]]} c="#648c48" rough={0.28}
+          seg={40} radial={16} noise={0.04} seed={130 + sd} pattern="frog" clearcoat={0.95} />
+        <Loft pts={[[sd * 1.0, -0.62, 0.28], [sd * 0.88, -0.98, 0.34]]}
+          radii={[0.085, 0.055]} c="#6f9a52" rough={0.28} seg={24} radial={12}
+          noise={0.03} seed={132 + sd} pattern="frog" clearcoat={0.95} />
+        {[-0.16, -0.05, 0.07, 0.18].map((dx, i) => (
+          <Loft key={i} pts={[[sd * 0.88, -0.98, 0.36], [sd * (0.88 + dx), -1.12, 0.52]]}
+            radii={[0.028, 0.014]} c="#7fa85e" rough={0.3} seg={14} radial={8} clearcoat={0.9} />
+        ))}
+        <Loft pts={[[sd * 0.48, -0.05, 0.3], [sd * 0.62, -0.55, 0.4], [sd * 0.6, -0.98, 0.46]]}
+          radii={[0.075, 0.058, 0.04]} c="#648c48" rough={0.28} seg={36} radial={12}
+          noise={0.03} seed={134 + sd} pattern="frog" clearcoat={0.95} />
+        {[-0.09, 0, 0.09].map((dx, i) => (
+          <Loft key={'toe' + i} pts={[[sd * 0.6, -0.98, 0.48], [sd * (0.6 + dx), -1.1, 0.62]]}
+            radii={[0.022, 0.011]} c="#7fa85e" rough={0.3} seg={12} radial={8} clearcoat={0.9} />
+        ))}
+      </group>
+    ))}
+    {/* giọt nước trên da ẩm */}
+    {[[-0.28, 0.86, 0.2], [0.34, 0.34, 0.48], [-0.44, -0.18, 0.44]].map((q, i) => (
+      <TissueBlob key={'wet' + i} p={q as V3} r={0.055} s={[1, 0.45, 1]} c="#d9eef5" o={0.72} seed={156 + i} rough={0.08} />
+    ))}
+  </group>
+);
+
+/* ------------------------------------------------------------------ */
 /* Bề mặt trao đổi khí phóng đại: màng mỏng + lưới mao mạch            */
 /* ------------------------------------------------------------------ */
 
@@ -473,7 +553,7 @@ function filamentGeometry(): THREE.BufferGeometry {
 /* 4 cung mang xếp lớp trước→sau, lớp sau lùi sâu hơn (z nhỏ dần) để
    đọc được từng cung; mỗi cung 2 hàng tia mang mịn chĩa ra sau như
    răng lược, ngọn tia hướng về khe nắp mang (đường nước ra). */
-export const GILL_ARCH_X = [1.78, 1.5, 1.22, 0.94];
+export const GILL_ARCH_X = [2.02, 1.74, 1.46, 1.18];
 const GillFilaments: React.FC = () => {
   const ref = useRef<THREE.InstancedMesh>(null);
   const items = useMemo(() => {
@@ -481,17 +561,17 @@ const GillFilaments: React.FC = () => {
     const q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
     for (let arch = 0; arch < 4; arch++) {
       const ax = GILL_ARCH_X[arch];
-      const az = 0.52 - arch * 0.055;
+      const az = 0.34 - arch * 0.06;
       for (let row = 0; row < 2; row++) {
         for (let i = 0; i < 27; i++) {
           const u = i / 26;
-          const y = 0.88 - u * 1.66;
+          const y = 0.78 - u * 1.56;
           const bow = Math.sin(u * Math.PI) * 0.14;
-          v.set(ax - bow + row * 0.05, y, az + row * 0.07);
+          v.set(ax - bow + row * 0.04, y, az + row * 0.045);
           // tia lược: chĩa ra sau, hơi xoè lên/xuống theo vị trí trên cung
           e.set(0, -0.28 - row * 0.18, Math.PI - 0.34 + u * 0.68);
           q.setFromEuler(e);
-          const len = 0.62 + Math.sin(u * Math.PI) * 0.34;
+          const len = 0.5 + Math.sin(u * Math.PI) * 0.26;
           sc.set(len, 0.62, 0.62);
           const m = new THREE.Matrix4().compose(v.clone(), q.clone(), sc.clone());
           // cung trước đỏ tươi, cung sau sẫm dần theo lớp sâu
@@ -516,95 +596,155 @@ const GillFilaments: React.FC = () => {
   return <instancedMesh ref={ref} args={[filamentGeometry(), mat, items.length]} frustumCulled={false} castShadow />;
 };
 
-/** Cá đầu hướng +x: đầu liền thân một lưới loft vảy, MỘT BÊN nắp mang
-    mở như cửa quanh bản lề đứng sau mắt, bên kia đóng; trong khoang
-    4 cung mang xếp lớp tia lược mịn. */
-export const FishGillReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
-  <group position={p} scale={s}>
-    {/* ĐẦU LIỀN THÂN: một lưới duy nhất cuống đuôi→thân→má→mõm, profile
-        thu dần không bậc/ngắt, vảy shader phủ liên tục qua đầu–thân */}
-    <Loft pts={[[-3.1, 0.1, 0], [-2.3, 0.26, 0], [-1.2, 0.36, 0], [0, 0.38, 0], [1.1, 0.34, 0], [1.95, 0.28, 0], [2.6, 0.2, 0], [3.08, 0.13, 0]]}
-      radii={[[0.1, 0.3], [0.23, 0.68], [0.31, 0.95], [0.34, 1.04], [0.33, 1.0], [0.3, 0.9], [0.24, 0.68], [0.13, 0.38]]}
-      c="#5d8a7e" o={0.98} rough={0.3} seg={96} radial={30} noise={0.024} seed={191}
-      clearcoat={0.55} />
-    {/* bụng sáng ôm theo cùng profile, không cắt ngang đầu */}
-    <Membrane origin={[-2.35, -0.5, 0.17]} axisU={[0, 1, 0.12]} axisV={[1, 0.04, -0.03]}
-      width={0.8} length={4.1} taper={0.5} curl={0.15} c="#e8e2cc" o={0.55} rough={0.42} seed={192} />
-    {/* đường bên chạy liền từ sau nắp mang tới cuống đuôi */}
-    <Loft pts={[[-2.95, 0.2, 0.2], [-1.4, 0.4, 0.32], [0.2, 0.42, 0.35], [0.78, 0.4, 0.33]]}
-      radii={[0.016, 0.021, 0.021, 0.017]} c="#41655a" rough={0.45} seg={56} radial={8} />
-    {/* vây đuôi chẻ hai thuỳ + vây lưng/bụng/ngực có tia vây */}
-    <Membrane origin={[-3.05, 0.42, 0]} axisU={[0, 1, 0]} axisV={[-1, 0.42, 0]}
-      width={0.95} length={0.95} taper={0.3} curl={0.06} c="#cf7a5c" o={0.8} rough={0.45} seed={214} />
-    <Membrane origin={[-3.05, -0.22, 0]} axisU={[0, 1, 0]} axisV={[-1, -0.42, 0]}
-      width={0.95} length={0.95} taper={0.3} curl={0.06} c="#c97a5e" o={0.8} rough={0.45} seed={215} />
-    <Membrane origin={[-0.75, 1.2, 0]} axisU={[1, 0, 0]} axisV={[0.3, 1, 0]}
-      width={1.9} length={0.42} taper={0.55} curl={0.05} c="#c97a5e" o={0.72} rough={0.45} seed={216} />
-    <Membrane origin={[0.72, -0.66, 0.34]} axisU={[0, 1, 0.35]} axisV={[-0.6, -0.85, 0.4]}
-      width={0.52} length={0.68} taper={0.6} curl={0.08} c="#e0a078" o={0.78} rough={0.45} seed={217} />
-    <Membrane origin={[-1.15, -0.72, 0.12]} axisU={[1, 0, 0.2]} axisV={[-0.35, -1, 0.15]}
-      width={0.8} length={0.5} taper={0.6} curl={0.06} c="#d98d68" o={0.72} rough={0.45} seed={218} />
-    {[0.55, 0.3, 0.05, -0.2].map((dy, i) => (
-      <Loft key={'ray' + i} pts={[[-3.1, 0.1, 0.04], [-3.85, 0.1 + dy * 1.7, 0.05]]}
-        radii={[0.02, 0.008]} c="#a85f45" rough={0.5} seg={18} radial={7} />
-    ))}
-    {/* mắt + miệng mở hút nước + lỗ mũi, gắn trên cùng lưới đầu */}
-    <TissueBlob p={[2.48, 0.5, 0.27]} r={0.15} s={[0.9, 1, 0.6]} c="#c9a44a" seed={220} rough={0.22} />
-    <TissueBlob p={[2.52, 0.5, 0.39]} r={0.085} s={[0.85, 1, 0.55]} c="#241f18" seed={221} rough={0.16} />
-    <DiscLathe p={[3.1, 0.06, 0.08]} rot={[0, 0, -Math.PI / 2.15]}
-      profile={[[0.02, 0], [0.14, 0.05], [0.2, 0.14], [0.16, 0.22]]} c="#8a5a52" rough={0.42} tissue />
-    <TissueBlob p={[2.84, 0.58, 0.22]} r={0.035} s={[1, 0.7, 0.7]} c="#41655a" seed={222} />
-    {/* nắp mang BÊN XA đóng kín ôm sườn (chỉ một bên mở) */}
-    <Membrane origin={[2.0, 0.05, -0.3]} axisU={[0, 1, 0.08]} axisV={[-1, -0.04, -0.1]}
-      width={1.78} length={1.28} taper={0.3} curl={0.14} c="#4f7d70" o={0.97} rough={0.34} seed={230} />
-    {/* KHOANG MANG bên gần: nền tối lõm sau bản lề, 4 cung xếp lớp */}
-    <Membrane origin={[1.32, -0.88, 0.24]} axisU={[1, 0, 0.06]} axisV={[0, 1, 0.04]}
-      width={1.55} length={1.92} taper={0.12} curl={0.1} c="#54262b" o={0.97} rough={0.58} seed={224} />
-    {GILL_ARCH_X.map((ax, arch) => {
-      const az = 0.52 - arch * 0.055;
-      return (
-        <group key={'arch' + arch}>
-          {/* cung mang cong chữ C, lớp sau lùi sâu + sẫm dần */}
-          <Loft pts={[[ax, 0.98, az - 0.08], [ax - 0.17, 0.34, az], [ax - 0.17, -0.34, az], [ax, -0.9, az - 0.08]]}
-            radii={[0.04, 0.052, 0.052, 0.04]} c={arch % 2 ? '#93302f' : '#a83a34'}
-            rough={0.42} seg={48} radial={12} noise={0.03} seed={226 + arch} />
-          {/* gai mang (gill rakers) mịn hướng vào họng, phía trước cung */}
-          {[0.66, 0.4, 0.14, -0.12, -0.38, -0.62].map((y, j) => (
-            <Loft key={j} pts={[[ax + 0.03, y, az - 0.02], [ax + 0.26, y - 0.05, az - 0.05]]}
-              radii={[0.016, 0.006]} c="#d9c8b8" rough={0.55} seg={12} radial={7} />
-          ))}
+/* Cá thật BarramundiFish (Microsoft, CC0 1.0 Universal, Khronos glTF
+   Sample Assets): một lưới liền có texture vảy/mắt/vây. Toạ độ gốc sau
+   xoay nút: đầu +z, lưng +y, bề dày x; mặt gần người xem khi quay đầu
+   sang +x là phía x âm. Mảng nắp mang phía gần (elip quanh z=0,165,
+   y=0,13) được tách đúng từ lưới cá thành cánh nắp, mở quanh bản lề
+   đứng phía trước (z=0,238) lộ khoang mang; phía xa đóng nguyên.
+   Hình học/vật liệu cache cấp module, tải lười một lần. */
+interface BarramundiParts {
+  body: THREE.BufferGeometry;
+  flap: THREE.BufferGeometry;
+  material: THREE.Material;
+}
+let _barramundi: Promise<BarramundiParts> | null = null;
+function loadBarramundi(): Promise<BarramundiParts> {
+  if (!_barramundi) {
+    const url = `${import.meta.env.BASE_URL}models/c1b-barramundi.glb.b64`;
+    _barramundi = fetch(url)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+      .then(b64 => {
+        const bin = atob(b64.replace(/\s/g, ''));
+        const buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        return new GLTFLoader().parseAsync(buf.buffer, '');
+      })
+      .then(gltf => {
+        gltf.scene.updateMatrixWorld(true);
+        let mesh: THREE.Mesh | null = null;
+        gltf.scene.traverse(o => { if ((o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+        if (!mesh) throw new Error('BarramundiFish: không có lưới');
+        const src = (mesh as THREE.Mesh).geometry.clone();
+        src.applyMatrix4((mesh as THREE.Mesh).matrixWorld);
+        const pos = src.attributes.position as THREE.BufferAttribute;
+        const idx = src.index;
+        const triCount = Math.floor((idx ? idx.count : pos.count) / 3);
+        const vi = (t: number, k: number) => (idx ? idx.getX(t * 3 + k) : t * 3 + k);
+        const bodyTris: number[] = [], flapTris: number[] = [];
+        for (let t = 0; t < triCount; t++) {
+          let cx = 0, cy = 0, cz = 0;
+          for (let k = 0; k < 3; k++) {
+            const i = vi(t, k);
+            cx += pos.getX(i) / 3; cy += pos.getY(i) / 3; cz += pos.getZ(i) / 3;
+          }
+          const inOperculum = cx < -0.012 &&
+            ((cz - 0.165) / 0.078) ** 2 + ((cy - 0.13) / 0.098) ** 2 < 1;
+          (inOperculum ? flapTris : bodyTris).push(t);
+        }
+        const build = (tris: number[], hinge?: V3) => {
+          const geo = new THREE.BufferGeometry();
+          for (const name of Object.keys(src.attributes)) {
+            const attr = src.attributes[name] as THREE.BufferAttribute;
+            const out = new Float32Array(tris.length * 3 * attr.itemSize);
+            tris.forEach((t, n) => {
+              for (let k = 0; k < 3; k++) {
+                const i = vi(t, k);
+                for (let c = 0; c < attr.itemSize; c++) {
+                  let v = c === 0 ? attr.getX(i) : c === 1 ? attr.getY(i) : c === 2 ? attr.getZ(i) : attr.getW(i);
+                  if (hinge && name === 'position') v -= hinge[c];
+                  out[(n * 3 + k) * attr.itemSize + c] = v;
+                }
+              }
+            });
+            geo.setAttribute(name, new THREE.BufferAttribute(out, attr.itemSize));
+          }
+          geo.computeBoundingSphere();
+          return geo;
+        };
+        const material = ((mesh as THREE.Mesh).material as THREE.MeshStandardMaterial).clone();
+        material.side = THREE.DoubleSide;
+        material.roughness = 0.42;
+        material.metalness = 0;
+        return {
+          body: build(bodyTris),
+          flap: build(flapTris, [-0.028, 0.13, 0.238]),
+          material,
+        };
+      });
+    _barramundi.catch(() => { _barramundi = null; });
+  }
+  return _barramundi;
+}
+
+const BarramundiGLB: React.FC = () => {
+  const [parts, setParts] = useState<BarramundiParts | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadBarramundi().then(v => alive && setParts(v))
+      .catch(err => console.warn('[c1b] Không tải được BarramundiFish', err));
+    return () => { alive = false; };
+  }, []);
+  if (!parts) return null;
+  return (
+    <group position={[0, -1.32, 0]}>
+      {/* quay đầu cá +z gốc sang +x cảnh; phóng 9,2: dài ~5,9, cao ~2,6 */}
+      <group rotation={[0, Math.PI / 2, 0]} scale={9.2}>
+        <mesh geometry={parts.body} material={parts.material} castShadow receiveShadow />
+        {/* nắp mang MỘT BÊN mở quanh bản lề đứng phía trước, mép tự do
+            phía sau vung ra phía người xem; bên xa đóng nguyên trên thân */}
+        <group position={[-0.028, 0.13, 0.238]} rotation={[0, 1.25, 0]}>
+          <mesh geometry={parts.flap} material={parts.material} castShadow receiveShadow />
         </group>
-      );
-    })}
-    <GillFilaments />
-    {/* động mạch bụng xanh đưa máu nghèo O2 tới mang từ dưới,
-        động mạch lưng đỏ đưa máu giàu O2 rời mang về thân */}
-    <VesselLoft pts={[[2.0, -0.98, 0.34], [1.45, -0.82, 0.44], [0.95, -0.74, 0.42]]} r={0.055} c="#4a6db3" flare={1.1} />
-    {/* NẮP MANG MỞ NHƯ CỬA: bản lề đứng tại x=2.02 sau mắt, tấm nắp
-        quay quanh trục đứng, mép tự do vung ra phía người xem để lộ
-        trọn 4 cung; vành mép + gân nắp + khớp bản lề trên/dưới */}
-    <group position={[2.02, 0.06, 0.3]} rotation={[0, 1.28, 0]}>
-      <Membrane origin={[0, 0, 0]} axisU={[0, 1, 0.05]} axisV={[-1, -0.03, 0.06]}
-        width={1.86} length={1.34} taper={0.34} curl={0.16} bend={0.1}
-        c="#527f71" o={0.97} rough={0.32} seed={232} clearcoat={0.5} />
-      <Membrane origin={[-0.04, 0, -0.045]} axisU={[0, 1, 0.05]} axisV={[-1, -0.03, 0.06]}
-        width={1.72} length={1.24} taper={0.36} curl={0.14} bend={0.1}
-        c="#c8a294" o={0.9} rough={0.48} seed={233} />
-      {/* vành mép tự do của cánh cửa */}
-      <Loft pts={[[-1.3, 0.62, 0.1], [-1.38, 0.05, 0.14], [-1.3, -0.58, 0.1]]}
-        radii={[0.032, 0.04, 0.032]} c="#41655a" rough={0.38} seg={40} radial={9} />
-      {/* gân toả trên mặt nắp mang */}
-      {[0.55, 0.18, -0.2, -0.55].map((y, i) => (
-        <Loft key={'rib' + i} pts={[[-0.06, y * 0.4, 0.09], [-0.65, y * 0.85, 0.13], [-1.24, y, 0.11]]}
-          radii={[0.018, 0.015, 0.01]} c="#41655a" rough={0.42} seg={32} radial={7} />
+      </group>
+    </group>
+  );
+};
+
+/** Cá Barramundi thật đầu hướng +x, nắp mang một bên mở lộ 4 cung mang
+    xếp lớp trong khoang mang (tia lược mịn, gai mang); không vòng cổ đỏ
+    ngoài thân — cung/tia nằm hẳn trong khoang, chỉ thấy qua cửa mở. */
+export const FishGillReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => {
+  const rimPts = useMemo<V3[]>(() => Array.from({ length: 25 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    return [1.52 + Math.cos(a) * 0.72, -0.12 + Math.sin(a) * 0.9,
+      0.44 - Math.abs(Math.sin(a)) * 0.2] as V3;
+  }), []);
+  return (
+    <group position={p} scale={s}>
+      <BarramundiGLB />
+      {/* khoang mang tối lõm sau cửa mở, ôm đúng vùng nắp mang */}
+      <Membrane origin={[1.52, -0.94, 0.0]} axisU={[1, 0, 0.04]} axisV={[0, 1, 0.02]}
+        width={1.42} length={1.86} taper={0.1} curl={0.1} c="#4a2027" o={0.97} rough={0.58} seed={224} />
+      {GILL_ARCH_X.map((ax, arch) => {
+        const az = 0.34 - arch * 0.06;
+        return (
+          <group key={'arch' + arch}>
+            {/* cung mang cong chữ C, lớp sau lùi sâu + sẫm dần */}
+            <Loft pts={[[ax, 0.86, az - 0.06], [ax - 0.15, 0.3, az], [ax - 0.15, -0.34, az], [ax, -0.86, az - 0.06]]}
+              radii={[0.036, 0.048, 0.048, 0.036]} c={arch % 2 ? '#93302f' : '#a83a34'}
+              rough={0.42} seg={48} radial={12} noise={0.03} seed={226 + arch} />
+            {/* gai mang (gill rakers) mịn hướng vào họng, phía trước cung */}
+            {[0.6, 0.36, 0.12, -0.12, -0.36, -0.58].map((y, j) => (
+              <Loft key={j} pts={[[ax + 0.03, y, az - 0.02], [ax + 0.24, y - 0.05, az - 0.05]]}
+                radii={[0.014, 0.006]} c="#d9c8b8" rough={0.55} seg={12} radial={7} />
+            ))}
+          </group>
+        );
+      })}
+      <GillFilaments />
+      {/* động mạch bụng xanh đưa máu nghèo O2 tới mang từ dưới, trong khoang */}
+      <VesselLoft pts={[[2.05, -0.95, 0.26], [1.6, -0.82, 0.32], [1.2, -0.78, 0.28]]} r={0.05} c="#4a6db3" flare={1.1} />
+      {/* viền mép cắt quanh cửa nắp mang, bám mặt thân cá */}
+      <Loft pts={rimPts} radii={rimPts.map(() => 0.04)} c="#7d8b84" rough={0.4}
+        seg={96} radial={10} noise={0.02} seed={231} />
+      {/* khớp bản lề nắp mang trên/dưới */}
+      {[0.72, -0.62].map((y, i) => (
+        <TissueBlob key={'hinge' + i} p={[2.19, y, 0.3]} r={0.07} s={[0.8, 1.15, 0.8]} c="#5d7268" seed={235 + i} rough={0.4} />
       ))}
     </group>
-    {/* khớp bản lề nắp mang */}
-    {[0.78, -0.66].map((y, i) => (
-      <TissueBlob key={'hinge' + i} p={[2.02, y, 0.32]} r={0.075} s={[0.8, 1.15, 0.8]} c="#41655a" seed={235 + i} rough={0.4} />
-    ))}
-  </group>
-);
+  );
+};
 
 /** Phiến mang phóng đại: lá mỏng song song, máu chảy ngược dòng nước */
 export const CountercurrentInset: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
@@ -1141,21 +1281,34 @@ export const FrogDissectionReal: React.FC<{
     {/* khay mổ kim loại + lớp sáp/cork + gờ khay */}
     <RoundedSlab p={[0, -0.32, -0.1]} s={[4.3, 0.22, 2.9]} c="#aebcc8" rough={0.3} metal={0.85} r={0.14} />
     <RoundedSlab p={[0, -0.18, -0.05]} s={[3.95, 0.16, 2.55]} c="#8a6f4d" rough={0.9} r={0.1} />
-    <group position={[0, 0.52, -0.18]} rotation={[-1.02, 0, 0]}>
-    {/* thân ếch ngửa: bụng sáng, đầu + mắt + miệng, da ẩm bóng */}
-    <Loft pts={[[0, -1.25, 0.05], [0, -0.55, 0.12], [0, 0.25, 0.14], [0, 0.85, 0.1], [0, 1.28, 0.02]]}
-      radii={[[0.42, 0.5], [0.62, 0.72], [0.64, 0.74], [0.52, 0.62], [0.32, 0.42]]}
-      c="#7fa85e" rough={0.28} seg={64} radial={28} noise={0.04} seed={431} />
+    {/* khay nghiêng về phía người xem vừa đủ: đầu ếch ở đầu xa khay
+        vẫn cao, gần và đọc rõ (trước nghiêng sâu, đầu lùi mất sau nhãn) */}
+    <group position={[0, 0.35, 0.02]} rotation={[-0.75, 0, 0]}>
+    {/* thân ếch ngửa một lưới liền tới hết đầu: bụng sáng, đầu rộng
+        riêng đoạn cuối (mắt/màng nhĩ/mũi/miệng), da ẩm bóng */}
+    <Loft pts={[[0, -1.25, 0.05], [0, -0.55, 0.12], [0, 0.25, 0.14], [0, 0.85, 0.1], [0, 1.24, 0.06], [0, 1.52, 0.05], [0, 1.7, 0.0]]}
+      radii={[[0.42, 0.5], [0.62, 0.72], [0.64, 0.74], [0.52, 0.62], [0.4, 0.52], [0.34, 0.46], [0.2, 0.3]]}
+      c="#7fa85e" rough={0.28} seg={72} radial={28} noise={0.04} seed={431} pattern="frog" clearcoat={0.9} />
     <Membrane origin={[0, -1.05, 0.62]} axisU={[1, 0, 0]} axisV={[0, 1, -0.08]}
       width={0.95} length={1.7} taper={0.35} curl={0.2} c="#efe9c8" o={0.96} rough={0.38} seed={432} />
     {[-1, 1].map(sd => (
       <group key={'eye' + sd}>
-        <TissueBlob p={[sd * 0.34, 1.3, 0.3]} r={0.16} s={[1, 0.95, 0.9]} c="#c9a44a" seed={434 + sd} rough={0.22} />
-        <TissueBlob p={[sd * 0.34, 1.32, 0.44]} r={0.07} s={[1.25, 0.55, 0.5]} c="#241f18" seed={436 + sd} rough={0.18} />
+        {/* mắt lồi trên đầu + đồng tử ngang + màng nhĩ sau mắt + lỗ mũi */}
+        <TissueBlob p={[sd * 0.3, 1.54, 0.32]} r={0.17} s={[1, 0.95, 0.9]} c="#c9a44a" seed={434 + sd} rough={0.22} />
+        <TissueBlob p={[sd * 0.3, 1.56, 0.47]} r={0.075} s={[1.25, 0.55, 0.5]} c="#241f18" seed={436 + sd} rough={0.18} />
+        <DiscLathe p={[sd * 0.46, 1.34, 0.26]} rot={[0, 0, Math.PI / 2]}
+          profile={[[0.02, 0], [0.12, 0.012], [0.15, 0.04], [0.12, 0.06]]}
+          c="#87a860" rough={0.4} tissue />
+        <TissueBlob p={[sd * 0.14, 1.64, 0.3]} r={0.032} s={[1, 0.7, 0.6]} c="#3c5a2c" seed={438 + sd} />
+        {/* gờ lưng chạy từ sau mắt xuống hông, nối đầu với thân */}
+        <Loft pts={[[sd * 0.38, 1.42, 0.3], [sd * 0.56, 0.7, 0.36], [sd * 0.58, -0.1, 0.34], [sd * 0.44, -0.85, 0.26]]}
+          radii={[0.032, 0.042, 0.042, 0.03]} c="#c9dd9e" rough={0.32} seg={48} radial={10}
+          noise={0.03} seed={439 + sd} clearcoat={0.85} />
       </group>
     ))}
-    <Loft pts={[[-0.4, 1.08, 0.42], [0, 1.0, 0.52], [0.4, 1.08, 0.42]]}
-      radii={[0.02, 0.024, 0.02]} c="#4a5d34" seg={32} radial={8} />
+    {/* miệng rộng vòng quanh đầu, dưới mắt */}
+    <Loft pts={[[-0.42, 1.36, 0.34], [-0.2, 1.28, 0.48], [0, 1.26, 0.52], [0.2, 1.28, 0.48], [0.42, 1.36, 0.34]]}
+      radii={[0.02, 0.024, 0.024, 0.024, 0.02]} c="#4a5d34" seg={40} radial={8} />
     {/* chi duỗi ghim cố định: đùi–ống–bàn ngón, ghim đầu thuỷ tinh */}
     {[-1, 1].map(sd => (
       <group key={'limb' + sd}>

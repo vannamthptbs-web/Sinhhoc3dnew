@@ -128,10 +128,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
             n={5} c="#38bdf8" r={0.06} speed={0.55} />
         </Part>
         <Part id="centre">
-          <SpinalCross p={[0.15, 0.05, 0]} s={1.02} />
+          <SpinalCross p={[0.15, 0.05, 0]} s={1.02} motorTarget={[3.12, -0.24, 0.18]} />
         </Part>
         <Part id="motor">
-          <Flow path={[[1.6, -1.0, 0.55], [2.35, -0.65, 0.6], [3.05, -0.35, 0.6]]}
+          <Flow path={[[0.62, -0.42, 0.72], [1.55, -1.0, 0.62], [2.45, -0.58, 0.62], [3.3, -0.2, 0.58]]}
             n={5} c="#f87171" r={0.06} speed={0.55} offset={0.35} />
         </Part>
         <Part id="effector">

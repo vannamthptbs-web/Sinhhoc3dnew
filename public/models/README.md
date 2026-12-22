@@ -72,7 +72,7 @@ Giữ nguyên tên nút từng bộ phận để gắn nhãn song ngữ.
   spinal 105.928 byte, 8.162 tam giác. Giữ tên nút vùng não Allen và
   đoạn tuỷ; cùng hệ toạ độ HRA nên chồng khít não–tuỷ.
 
-## pituitary.glb — Vùng dưới đồi + tuyến yên (b11_bai22)
+## pituitary.glb — Vùng dưới đồi + tuyến yên (b11_bai13 GĐ4, b11_bai22)
 
 - Nguồn: BodyParts3D, © The Database Center for Life Science licensed
   under CC Attribution 4.0 International. File STL `FMA62008nsn`
@@ -102,7 +102,7 @@ Giữ nguyên tên nút từng bộ phận để gắn nhãn song ngữ.
   (VH_M_Eye_L, CC BY 4.0); tai trong/ốc tai không có lưới mở tương ứng
   nên giữ sơ đồ thủ công kèm tai ngoài thật.
 
-## c1c-endocrine.glb.b64 — Tuyến trên thận, tuyến yên, vùng dưới đồi (b11_bai13)
+## c1c-endocrine.glb.b64 — Tuyến trên thận (b11_bai13 GĐ4)
 
 - Nguồn: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 - Lưới gốc BodyParts3D 4.0 `isa_BP3D_4.0_obj_99.zip`, đối chiếu
@@ -115,7 +115,9 @@ Giữ nguyên tên nút từng bộ phận để gắn nhãn song ngữ.
   trái trong cảnh bài 13 GĐ4.
 - Kết quả: GLB 184.892 byte (b64 246.524 byte), 7.536 tam giác, 4 nút
   `FMA15629_right_adrenal_gland`, `FMA13889_pituitary_gland`,
-  `FMA62008_hypothalamus_a/b`.
+  `FMA62008_hypothalamus_a/b`. Bài 13 chỉ dùng nút tuyến trên thận
+  FMA15629 của file này; vùng dưới đồi + tuyến yên bài 13 dùng
+  `pituitary.glb` (FMA62008nsn + FMA13889) ở mục trên.
 
 ## medulla.glb — Hành não BodyParts3D FMA62004 (b11_bai09 GĐ4)
 
@@ -157,3 +159,9 @@ Giữ nguyên tên nút từng bộ phận để gắn nhãn song ngữ.
 - Xử lý: gộp đỉnh (weld) → giảm lưới meshoptimizer theo từng nút →
   pháp tuyến mượt → lượng tử hoá + meshopt (glTF Transform 4.5.1).
   Một file tải lười khi mở Bài 8, mọi giai đoạn dùng chung cache.
+
+## c1b-barramundi.glb.b64 — Cá chẽm Bài 9
+
+- BarramundiFish, Microsoft, Khronos glTF Sample Assets, CC0 1.0:
+  https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/BarramundiFish/glTF-Binary/BarramundiFish.glb
+  Tách nắp mang một bên mở bản lề; cung mang dựng bổ sung trong khoang.

@@ -330,57 +330,113 @@ const CellSlab: React.FC<{ p: V3; w: number; h: number; seed: number; chloro: nu
     </group>
   );
 
-/** Nòng nọc: thân liền khối loang đốm, đuôi vây mỏng có cơ dọc, chân sau. */
+/** Thân nòng nọc MỘT lưới liền từ mõm–đầu–bụng–cơ đuôi–chóp đuôi.
+ *  Chưa có mô hình thật Objaverse CC BY/CC0 xác minh nhanh được, nên bản
+ *  này là mô hình dựng liền khối: bụng sáng, lưng loang đốm sẫm rõ bằng
+ *  màu đỉnh, không ghép thân/bụng/đuôi thành các khối rời. */
+function tadpoleBodyGeometry() {
+  return geo('b19-tadpole-one-piece', () => {
+    // [x, tâm y, bán kính dọc, bán kính ngang]
+    const profile: [number, number, number, number][] = [
+      [-0.98, -0.02, 0.035, 0.045], [-0.9, 0.0, 0.28, 0.27],
+      [-0.68, 0.05, 0.46, 0.4], [-0.35, 0.02, 0.55, 0.46],
+      [0.02, -0.02, 0.52, 0.43], [0.34, -0.01, 0.4, 0.33],
+      [0.68, 0.01, 0.27, 0.2], [1.08, 0.03, 0.19, 0.13],
+      [1.48, 0.01, 0.135, 0.085], [1.82, -0.02, 0.08, 0.045],
+      [2.04, -0.04, 0.018, 0.014],
+    ];
+    const at = (u: number) => {
+      const x = u * (profile.length - 1);
+      const i = Math.min(profile.length - 2, Math.floor(x));
+      const f = x - i, e = f * f * (3 - 2 * f);
+      return profile[i].map((v, k) => v + (profile[i + 1][k] - v) * e) as [number, number, number, number];
+    };
+    const segs = 84, radial = 30;
+    const pos: number[] = [], col: number[] = [], idx: number[] = [];
+    const dorsal = new THREE.Color('#587a38'), flank = new THREE.Color('#7fa653');
+    const belly = new THREE.Color('#d6dfae'), spot = new THREE.Color('#2e4c22');
+    const paleSpot = new THREE.Color('#b7c985');
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const [cx, cy, ry, rz] = at(u);
+      for (let j = 0; j <= radial; j++) {
+        const a = (j / radial) * Math.PI * 2;
+        const sy = Math.sin(a), cz = Math.cos(a);
+        // mặt lưng hơi dẹt, bụng phình tròn; gợn da nhẹ theo chiều dài
+        const squash = sy > 0 ? 0.92 : 1.08;
+        const wob = 1 + noise3(cx * 5.2, sy * 2.1, cz * 2.1) * 0.018;
+        const x = cx, y = cy + sy * ry * squash * wob, z = cz * rz * wob;
+        pos.push(x, y, z);
+        let c = sy < -0.18
+          ? flank.clone().lerp(belly, Math.min(1, (-sy - 0.18) / 0.62))
+          : flank.clone().lerp(dorsal, Math.min(1, Math.max(0, sy) / 0.72));
+        // đốm loang lớn + chấm nhỏ, rõ nhất ở lưng/sườn và cơ đuôi
+        const mottle = noise3(cx * 3.4 + 8, sy * 2.6, cz * 2.6)
+          + noise3(cx * 7.5, sy * 5.2 + 3, cz * 5.2) * 0.42;
+        if (sy > -0.55 && mottle > 0.34) c.lerp(spot, Math.min(0.88, (mottle - 0.34) * 1.55));
+        else if (sy > -0.35 && mottle < -0.52) c.lerp(paleSpot, Math.min(0.55, (-mottle - 0.52) * 0.9));
+        // vệt bên sẫm chạy dọc thân vào đuôi
+        if (Math.abs(sy - 0.08) < 0.13 && Math.abs(cz) > 0.72) c.lerp(spot, 0.34);
+        col.push(c.r, c.g, c.b);
+      }
+    }
+    for (let i = 0; i < segs; i++) for (let j = 0; j < radial; j++) {
+      const a = i * (radial + 1) + j, b = a + radial + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  });
+}
+
 const Tadpole: React.FC<{ p: V3; s?: number; rot?: V3 }> = ({ p, s = 1, rot }) => (
   <group position={p} scale={s} rotation={rot}>
-    {/* vây đuôi mỏng trong mờ, mép lượn sóng */}
-    <mesh geometry={extrude('b19-tad-fin', [
-      [0.32, 0.3], [0.95, 0.42], [1.55, 0.34], [1.95, 0.1], [2.02, -0.12],
-      [1.6, -0.36], [0.95, -0.44], [0.32, -0.3],
+    {/* vây đuôi mỏng trong mờ, gốc vây chìm vào thân liền khối */}
+    <mesh geometry={extrude('b19-tad-fin-one-piece', [
+      [-0.08, 0.34], [0.42, 0.5], [0.98, 0.5], [1.5, 0.38], [1.9, 0.16],
+      [2.08, -0.08], [1.86, -0.3], [1.42, -0.46], [0.92, -0.52],
+      [0.38, -0.48], [-0.08, -0.34],
     ], 0.045)}
       material={mat('b19-fin', () => phys({
-        color: '#7fae62', transparent: true, opacity: 0.68, roughness: 0.35,
-        clearcoat: 0.6, side: THREE.DoubleSide, depthWrite: false,
+        color: '#8db56d', transparent: true, opacity: 0.58, roughness: 0.34,
+        clearcoat: 0.65, side: THREE.DoubleSide, depthWrite: false,
       }))} />
-    {/* cơ đuôi dọc giữa vây */}
-    <mesh geometry={loft('b19-tad-tail', [[0.25, 0.02, 0], [0.95, 0.05, 0], [1.55, 0, 0], [1.98, -0.04, 0]],
-      u => 0.2 * (1 - u * 0.8) + 0.014, '#4c6b30', '#74954e', 14, 40)}
-      material={vMat('b19-tad-skin', 0.42, { clearcoat: 0.55, clearcoatRoughness: 0.35 })} />
-    {/* thân–đầu một khối, bụng phình, loang đốm sẫm */}
-    <mesh geometry={blob('b19-tad-body', [0.74, 0.5, 0.44], 33, '#6d8f45', '#3f5c2a', 0.05)}
-      position={[-0.18, 0.02, 0]} material={vMat('b19-tad-skin', 0.42, { clearcoat: 0.55, clearcoatRoughness: 0.35 })} />
-    <mesh geometry={blob('b19-tad-belly', [0.42, 0.34, 0.36], 41, '#c9d6a4', '#a9bd7e', 0.05)}
-      position={[-0.3, -0.28, 0.08]} material={vMat('b19-tad-belly', 0.5, { clearcoat: 0.4 })} />
-    {/* mắt lồi bóng + điểm sáng, lỗ mũi, miệng nhỏ */}
+    {/* thân–đầu–bụng–cơ đuôi là một geometry duy nhất, loang đốm rõ */}
+    <mesh geometry={tadpoleBodyGeometry()}
+      material={vMat('b19-tadpole-one-piece', 0.38, { clearcoat: 0.62, clearcoatRoughness: 0.32 })} />
+    {/* mắt lồi bóng cắm sâu vào đầu + điểm sáng, miệng nhỏ */}
     {[-1, 1].map(side => (
-      <group key={side} position={[-0.62, 0.3, side * 0.3]}>
+      <group key={side} position={[-0.66, 0.31, side * 0.29]}>
         <mesh geometry={blob('b19-tad-eye', [0.13, 0.13, 0.11], 5, '#2c2118', '#57402a', 0.03)}
           material={vMat('b19-eye', 0.16, { clearcoat: 1, clearcoatRoughness: 0.1 })} />
         <mesh geometry={blob('b19-tad-glint', [0.035, 0.035, 0.02], 6, '#ffffff', '#e8f2ff', 0.02)}
           position={[-0.07, 0.06, side * 0.07]} material={vMat('b19-glint', 0.2)} />
       </group>
     ))}
-    <Tube pts={[[-0.78, -0.16, 0.16], [-0.84, -0.24, 0], [-0.78, -0.16, -0.16]]} r={0.02} c="#33491f" seg={20} />
-    {/* chân sau đã mọc: đùi, cẳng, bàn ngón dài */}
+    <Tube pts={[[-0.82, -0.15, 0.15], [-0.9, -0.23, 0], [-0.82, -0.15, -0.15]]} r={0.02} c="#33491f" seg={20} />
+    {/* chân sau đã mọc, gốc đùi chìm trong thân: đùi, cẳng, bàn ngón dài */}
     {[-1, 1].map(side => (
       <group key={side}>
         <mesh geometry={loft(`b19-tad-leg-${side}`,
-          [[0.22, -0.3, side * 0.3], [0.55, -0.52, side * 0.44], [0.38, -0.78, side * 0.5], [0.62, -0.92, side * 0.54]],
-          u => 0.085 * (1 - u * 0.55), '#5d7d3c', '#7d9c54', 12, 32)}
-          material={vMat('b19-tad-skin', 0.42, { clearcoat: 0.55, clearcoatRoughness: 0.35 })} />
+          [[0.12, -0.28, side * 0.28], [0.5, -0.52, side * 0.44], [0.36, -0.78, side * 0.5], [0.62, -0.92, side * 0.54]],
+          u => 0.09 * (1 - u * 0.55), '#5d7d3c', '#7d9c54', 12, 32)}
+          material={vMat('b19-tad-leg', 0.42, { clearcoat: 0.55, clearcoatRoughness: 0.35 })} />
         {[0, 1, 2, 3].map(k => (
           <mesh key={k} geometry={loft(`b19-tad-toe-${side}-${k}`,
             [[0.62, -0.92, side * 0.54], [0.82 + k * 0.03, -1.0 - Math.abs(k - 1.5) * 0.03, side * (0.5 + k * 0.055)]],
             u => 0.026 * (1 - u * 0.6), '#6d8f45', '#93b268', 8, 14)}
-            material={vMat('b19-tad-skin', 0.42, { clearcoat: 0.55, clearcoatRoughness: 0.35 })} />
+            material={vMat('b19-tad-leg', 0.42, { clearcoat: 0.55, clearcoatRoughness: 0.35 })} />
         ))}
       </group>
     ))}
-    {/* mảnh đuôi đang tiêu biến tách ra */}
+    {/* dấu tiêu biến bám trên chóp đuôi, không tách mảnh rời khỏi cơ thể */}
     {[0, 1, 2].map(i => (
-      <mesh key={i} geometry={blob(`b19-tad-frag-${i}`, [0.11 - i * 0.025, 0.08 - i * 0.018, 0.07], 50 + i, '#c2703d', '#e09a52', 0.16)}
-        position={[1.72 + i * 0.34, -0.62 - i * 0.16, 0.18]} rotation={[i, i * 2, 0]}
-        material={vMat('b19-frag', 0.65)} />
+      <mesh key={i} geometry={blob(`b19-tad-apoptosis-${i}`, [0.09 - i * 0.018, 0.055 - i * 0.01, 0.035], 50 + i, '#c2703d', '#e09a52', 0.14)}
+        position={[1.58 + i * 0.2, -0.08 - i * 0.035, 0.075]} rotation={[i, i * 2, 0]}
+        material={vMat('b19-frag', 0.62)} />
     ))}
   </group>
 );
@@ -454,7 +510,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(1)}>
         <Part id="meristem">
           <ShootApex p={[-3.15, 0.15, 0]} s={1.12} />
-          <Tag show={stage === 1} p={[-3.15, -2.55, 0]} tone="emerald">Đỉnh chồi: tế bào nhỏ, nhân to, phân chia liên tục</Tag>
+          <Tag show={stage === 1} p={[-3.15, -2.95, 0]} tone="emerald">Đỉnh chồi: tế bào nhỏ, nhân to, phân chia liên tục</Tag>
         </Part>
         <Part id="cell_division">
           {/* dãy tế bào: nhỏ ở trên (mới phân chia) dài dần xuống dưới (kéo dài) */}
@@ -463,7 +519,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <CellSlab p={[-1.15, -0.12, 0]} w={0.86} h={1.1} seed={203} chloro={16} vac={0.95} />
           <CellSlab p={[-1.15, -1.5, 0]} w={0.9} h={1.42} seed={204} chloro={20} vac={1.05} />
           <Arrow a={[-0.48, 1.72, 0.4]} b={[-0.48, -1.5, 0.4]} c="#0284c7" r={0.04} />
-          <Tag show={stage === 1} p={[-1.15, 2.62, 0]} tone="sky">Phân chia → kéo dài: cây dài ra</Tag>
+          <Tag show={stage === 1} p={[-1.15, -2.58, 0]} tone="sky">Phân chia → kéo dài: cây dài ra</Tag>
         </Part>
         <Part id="differentiation">
           <XylemVessel p={[0.55, 0.95, 0]} s={0.92} />
@@ -478,11 +534,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
               u => 0.02 * (1 - u * 0.65), '#f6e7c1', '#e8d5a8', 7, 14)}
               material={vMat('b19-roothair', 0.6)} />
           ))}
-          <Tag show={stage === 1} p={[0.62, 2.62, 0]} tone="slate">Cùng gene → mạch gỗ, lá, lông hút</Tag>
+          <Tag show={stage === 1} p={[0.62, -2.95, 0]} tone="slate">Cùng gene → mạch gỗ, lá, lông hút</Tag>
         </Part>
         <Part id="cell_death">
           <Tadpole p={[2.45, 0.35, 0]} s={0.92} rot={[0, -0.38, -0.06]} />
-          <Tag show={stage === 1} p={[3.15, -1.95, 0]} tone="amber">Chân mọc, đuôi nòng nọc tiêu biến</Tag>
+          <Tag show={stage === 1} p={[3.15, -2.18, 0]} tone="amber">Chân mọc, đuôi nòng nọc tiêu biến</Tag>
         </Part>
       </Damp>
 
@@ -570,10 +626,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       <Label id="growth" p={[-1.85, 3.05, 0.4]} anchor={[-0.3, 1.35, 0.55]} />
       <Label id="development" p={[2.9, 3.05, 0.4]} anchor={[2.75, 1.55, 0.6]} onlySelected />
-      <Label id="meristem" p={[-3.15, 2.75, 0.4]} anchor={[-3.15, 1.15, 0.45]} />
-      <Label id="cell_division" p={[-1.15, 3.05, 0.4]} anchor={[-1.15, 1.72, 0.45]} />
-      <Label id="differentiation" p={[0.62, 3.05, 0.4]} anchor={[0.55, 1.35, 0.45]} />
-      <Label id="cell_death" p={[3.3, 2.35, 0.4]} anchor={[3.6, 0.15, 0.5]} />
+      <Label id="meristem" p={[-3.25, 2.48, 0.4]} anchor={[-3.15, 1.15, 0.45]} />
+      <Label id="cell_division" p={[-1.15, 3.12, 0.4]} anchor={[-1.15, 1.98, 0.45]} />
+      <Label id="differentiation" p={[0.62, 2.48, 0.4]} anchor={[0.55, 1.72, 0.45]} />
+      <Label id="cell_death" p={[3.25, 3.0, 0.4]} anchor={[3.05, 0.62, 0.5]} />
       <Label id="life_cycle" p={[0, 2.75, 0.4]} anchor={[-0.95, 0.75, 0.55]} />
       <Label id="hormone_gene" p={[-3.1, 2.85, 0.4]} anchor={[-3.35, 1.85, 0.6]} />
       <Label id="environment" p={[3.55, 0.85, 0.4]} anchor={[3.3, -0.5, 0.6]} />

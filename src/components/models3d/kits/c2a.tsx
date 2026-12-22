@@ -206,6 +206,85 @@ export const HumanTubeReal: React.FC<{ p?: V3; s?: number; partOverride?: string
   </group>
 );
 
+/* ------------------------------------------------------------------ */
+/* Bàn tay rụt khỏi vật nóng (phản xạ): cổ tay–bàn tay–4 ngón cong    */
+/* có khớp, móng; ngón cái đối diện; hơi nóng dưới đầu ngón.          */
+/* Trục local: đầu ngón hướng -x (về vật nóng), cổ tay ở +x.          */
+/* ------------------------------------------------------------------ */
+export const HandWithdraw: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => {
+  const skin = '#e8b48f', skin2 = '#f4cdaa';
+  // 4 ngón: gốc ở mép bàn tay, cong dần xuống khi rụt lại
+  const fingers: { y: number; len: number; r: number; curl: number }[] = [
+    { y: 0.34, len: 0.78, r: 0.085, curl: 0.3 },
+    { y: 0.13, len: 0.88, r: 0.09, curl: 0.36 },
+    { y: -0.09, len: 0.8, r: 0.085, curl: 0.4 },
+    { y: -0.29, len: 0.62, r: 0.075, curl: 0.44 },
+  ];
+  const jointBump = (u: number) =>
+    (1 - u * 0.38) * (1
+      + 0.13 * Math.exp(-((u - 0.36) ** 2) / 0.004)
+      + 0.11 * Math.exp(-((u - 0.66) ** 2) / 0.004)
+      - 0.07 * Math.exp(-((u - 0.5) ** 2) / 0.003));
+  return (
+    <group position={p} scale={s} rotation={rot}>
+      {/* cẳng tay + cổ tay thuôn, tay áo ở đầu xa */}
+      <Tube1 pts={[[1.3, 0.62, -0.04], [0.88, 0.42, -0.02], [0.5, 0.24, 0]]}
+        r={0.27} c={skin} c2={skin2} rough={0.55}
+        profile={u => 1.12 - u * 0.34} seg={40} radial={16} noise={0.012} seed={901} />
+      <Tube1 pts={[[1.42, 0.68, -0.05], [1.18, 0.56, -0.04]]}
+        r={0.31} c="#2f6f8f" c2="#3d86a8" rough={0.8}
+        profile={u => 1.05 - u * 0.1} seg={20} radial={16} noise={0.02} seed={902} />
+      {/* bàn tay dẹt + mô cái (thenar) phình ở gốc ngón cái */}
+      <Mass p={[0.18, 0.05, 0]} r={0.44} c={skin} c2={skin2} s={[1.2, 1.02, 0.46]}
+        seed={903} amp={0.045} rough={0.55} />
+      <Mass p={[0.02, -0.3, 0.08]} r={0.24} c={skin} c2={skin2} s={[1.25, 0.9, 0.55]}
+        rot={[0, 0, -0.5]} seed={904} amp={0.05} rough={0.55} />
+      {/* đốt ngón tay cong, khớp phình, móng ở mặt lưng đầu ngón */}
+      {fingers.map((f, i) => {
+        const bx = -0.22, tipX = bx - f.len, tipY = f.y - f.curl;
+        return (
+          <group key={i}>
+            <Tube1 pts={[
+              [bx + 0.12, f.y + 0.04, 0.02],
+              [bx - f.len * 0.34, f.y + 0.02, 0.03],
+              [bx - f.len * 0.66, f.y - f.curl * 0.42, 0.04],
+              [tipX, tipY, 0.05],
+            ]} r={f.r} c={skin} c2={skin2} rough={0.55} profile={jointBump}
+              seg={48} radial={13} noise={0.01} seed={910 + i} />
+            {/* nếp gấp khớp trên mặt lưng */}
+            {[0.36, 0.66].map((u, k) => {
+              const jx = bx - f.len * u, jy = f.y - f.curl * u * u + 0.03;
+              return (
+                <Tube1 key={k} pts={[[jx, jy - f.r * 0.85, f.r * 0.72], [jx - 0.02, jy, f.r * 0.98], [jx, jy + f.r * 0.85, f.r * 0.72]]}
+                  r={0.013} c="#c98f66" c2="#dda87e" rough={0.65} seg={16} radial={7} seed={920 + i * 2 + k} />
+              );
+            })}
+            {/* móng: phiến dẹt hồng nhạt, viền đầu móng sáng */}
+            <Mass p={[tipX + 0.1, tipY + 0.09, 0.1]} r={f.r * 0.92} c="#f2cfc0" c2="#fbe9df"
+              s={[1.35, 0.95, 0.38]} rot={[0.25, 0, -0.55]} seed={930 + i} amp={0.02} rough={0.28} />
+          </group>
+        );
+      })}
+      {/* ngón cái đối diện, cong vào lòng bàn tay */}
+      <Tube1 pts={[[0.08, -0.38, 0.1], [-0.34, -0.58, 0.14], [-0.66, -0.5, 0.16]]}
+        r={0.1} c={skin} c2={skin2} rough={0.55} profile={jointBump}
+        seg={40} radial={13} noise={0.01} seed={940} />
+      <Mass p={[-0.58, -0.42, 0.22]} r={0.085} c="#f2cfc0" c2="#fbe9df"
+        s={[1.3, 0.95, 0.38]} rot={[0.3, 0, 0.35]} seed={941} amp={0.02} rough={0.28} />
+      {/* vật nóng dưới đầu ngón + vệt hơi nóng bốc lên */}
+      <Mass p={[-1.12, -0.78, 0]} r={0.3} c="#ea580c" c2="#fbbf24" s={[1.25, 0.72, 0.8]}
+        seed={950} amp={0.16} rough={0.4} />
+      <Mass p={[-1.12, -0.62, 0.12]} r={0.17} c="#fde68a" c2="#fef3c7" s={[1.1, 0.85, 0.7]}
+        seed={951} amp={0.14} rough={0.35} />
+      {[-0.16, 0.05].map((dx, i) => (
+        <Tube1 key={i} pts={[[-1.12 + dx, -0.42, 0.18], [-1.2 + dx, -0.12, 0.2], [-1.08 + dx, 0.16, 0.18]]}
+          r={0.026} c="#f97316" c2="#fdba74" profile={u => 0.6 + Math.sin(u * Math.PI) * 0.6}
+          seg={32} radial={8} seed={952 + i} />
+      ))}
+    </group>
+  );
+};
+
 /** Màng da bổ sung hạ bì mỡ dưới khối da thụ thể (biểu bì/bì đã có) */
 export const HypodermisFat: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>

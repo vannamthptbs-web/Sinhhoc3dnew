@@ -40,13 +40,13 @@ const SOURCES = [
     note: 'Giữ tên nút giải phẫu gốc (cortex, renal column, renal pyramid a–i, renal papilla a–i, bể thận, đài thận, niệu quản, bàng quang); gộp một file, giảm lưới, tự làm vật liệu mô; nephron và cầu thận dựng bổ sung.',
   },
   {
-    name: 'FMA15629 + FMA13889 + FMA62008 — Tuyến trên thận phải, tuyến yên, vùng dưới đồi (BodyParts3D 4.0)',
+    name: 'FMA15629 — Tuyến trên thận phải (BodyParts3D 4.0)',
     author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
     license: 'CC BY 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',
-    usedIn: 'Sinh học 11 – Bài 13 Bài tiết và cân bằng nội môi (tuyến trên thận úp cực thận tiết aldosterone; vùng dưới đồi và tuyến yên tiết ADH)',
-    note: 'Lưới gốc isa_BP3D_4.0_obj_99.zip: FMA15629 right adrenal gland (FJ3130), FMA13889 pituitary gland (FJ1796), FMA62008 hypothalamus (FJ1760 + FJ1808), đối chiếu isa_element_parts.txt. Đã đổi trục toạ độ, mm sang m, căn tâm từng tuyến, tính lại pháp tuyến mượt, tự làm vật liệu mô; tuyến trên thận phải lật gương khi đặt lên cực thận trái trong cảnh.',
+    usedIn: 'Sinh học 11 – Bài 13 Bài tiết và cân bằng nội môi (tuyến trên thận úp cực trên thận tiết aldosterone)',
+    note: 'Lưới gốc isa_BP3D_4.0_obj_99.zip: FMA15629 right adrenal gland (FJ3130), đối chiếu isa_element_parts.txt. Đã đổi trục toạ độ, mm sang m, căn tâm tuyến, tính lại pháp tuyến mượt, tự làm vật liệu mô; tuyến trên thận phải lật gương khi đặt lên cực thận trái trong cảnh. Vùng dưới đồi và tuyến yên bài 13 dùng bản FMA62008nsn + FMA13889 ở mục dưới.',
   },
   {
     name: 'VH_M_Liver + VH_M_Gallbladder + VH_M_Pancreas + VH_M_Small_Intestine + SBU_M_Intestine_Large — Hệ tiêu hoá (Visible Human Male)',
@@ -99,7 +99,7 @@ const SOURCES = [
     license: 'CC BY 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA13889.stl',
-    usedIn: 'Sinh học 11 – Bài 22 Sinh trưởng và phát triển ở động vật (tuyến yên tiết GH)',
+    usedIn: 'Sinh học 11 – Bài 13 Bài tiết và cân bằng nội môi (vùng dưới đồi và tuyến yên tiết ADH); Bài 22 Sinh trưởng và phát triển ở động vật (tuyến yên tiết GH)',
     note: 'Hai file STL cùng hệ toạ độ BodyParts3D nên ghép khớp vị trí; hàn đỉnh, tính lại pháp tuyến mượt, đóng gói GLB tải lười, tự làm vật liệu mô. Phôi gà, gà, châu chấu, sâu–nhộng–bướm, nòng nọc–ếch và xương dài do BIOGEN tự dựng.',
   },
   {
@@ -128,6 +128,15 @@ const SOURCES = [
     url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',
     usedIn: 'Sinh học 11 – Bài 9 Hô hấp ở động vật (hành não chứa trung khu hô hấp, đặt dưới não Allen)',
     note: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Lấy hai nửa hành não FJ1769 + FJ1831 (cùng Representation ID BP5693, Concept ID FMA62004) từ gói isa_BP3D_4.0_obj_99, gộp hàn đỉnh thành một lưới 12.096 tam giác, đổi trục mm sang mét, tự làm vật liệu mô hổ phách phát sáng; không sửa hình dạng gốc.',
+  },
+  {
+    name: 'BarramundiFish — Cá chẽm (Lates calcarifer)',
+    author: 'Microsoft — Khronos glTF Sample Assets',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    url: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/BarramundiFish/glTF-Binary/BarramundiFish.glb',
+    usedIn: 'Sinh học 11 – Bài 9 Hô hấp ở động vật (cá mở nắp mang một bên, bốn cung mang)',
+    note: 'Mô hình cá thật có texture; tách mảng nắp mang một bên mở quanh bản lề, cung mang và tia mang dựng bổ sung trong khoang mang. Texture đã rút nhỏ, tải lười khi mở bài.',
   },
 ];
 

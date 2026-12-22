@@ -57,7 +57,7 @@ const FrogHeartInset: React.FC<{ chest: V3; beatSpeed?: number; beatAmp?: number
   <group>
     <RoundedSlab p={[-3.82, 0.72, 0.05]} s={[1.86, 2.42, 0.09]} c="#e3ebef" rough={0.55} r={0.09} />
     <RoundedSlab p={[-3.82, 0.72, 0.11]} s={[1.68, 2.24, 0.05]} c="#f4f8f3" rough={0.7} r={0.07} />
-    <FrogHeartReal p={[-3.82, 0.78, 0.42]} s={1.02} beatSpeed={beatSpeed} beatAmp={beatAmp} />
+    <FrogHeartReal p={[-3.82, 0.68, 0.42]} s={0.92} beatSpeed={beatSpeed} beatAmp={beatAmp} />
     {/* đường nối mảnh từ ô phóng to tới tim thật trong lồng ngực */}
     <Loft pts={[[-2.88, 0.62, 0.55], [-2.3, 0.45, 0.7], chest]}
       radii={[0.016, 0.014, 0.012]} c="#64748b" rough={0.5} seg={36} radial={7} seed={621} />
@@ -90,13 +90,13 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="rest_exercise">
           {/* tim thật HRA đập + ống nghe trên bàn + điện tim nghỉ/vận động */}
           <StethoscopeReal p={[-1.55, -1.52, 1.05]} s={0.72} rot={[-1.15, 0, 0.5]} />
-          <RoundedSlab p={[1.35, 1.5, 0.08]} s={[2.7, 2.05, 0.09]} c="#e3ebef" rough={0.55} r={0.08} />
-          <Loft pts={[[0.45, 0.52, 0.02], [0.45, -2.0, 0.02]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
-          <Loft pts={[[2.25, 0.52, 0.02], [2.25, -2.0, 0.02]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
-          <EcgStrip p={[0.95, 2.02, 0.35]} />
-          <Tag show={stage === 0} p={[0.95, 2.58, 0]} tone="sky">Lúc nghỉ: chậm, đều</Tag>
-          <EcgStrip p={[1.75, 1.0, 0.35]} fast />
-          <Tag show={stage === 0} p={[1.75, 1.56, 0]} tone="rose">Sau vận động 2 phút: nhanh hơn</Tag>
+          <RoundedSlab p={[0.95, 1.22, 0.08]} s={[2.7, 2.05, 0.09]} c="#e3ebef" rough={0.55} r={0.08} />
+          <Loft pts={[[0.05, 0.52, 0.02], [0.05, -2.0, 0.02]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
+          <Loft pts={[[1.85, 0.52, 0.02], [1.85, -2.0, 0.02]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
+          <EcgStrip p={[0.55, 1.74, 0.35]} />
+          <Tag show={stage === 0} p={[0.55, 2.3, 0]} tone="sky">Lúc nghỉ: chậm, đều</Tag>
+          <EcgStrip p={[1.35, 0.72, 0.35]} fast />
+          <Tag show={stage === 0} p={[1.35, 1.28, 0]} tone="rose">Sau vận động 2 phút: nhanh hơn</Tag>
           <Flow path={[[0.75, 0.28, 0.8], [1.35, 0.42, 0.85], [1.95, 0.5, 0.8]]}
             n={4} c="#dc2626" r={0.055} speed={0.95} />
         </Part>
@@ -121,8 +121,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="bp_values">
           <BPMonitorReal p={[3.05, -0.72, 0.35]} s={1.02} rot={[0, -0.14, 0]} />
-          <Tag show={stage === 1} p={[3.05, 0.02, 0.95]} tone="sky">118 / 76 mmHg</Tag>
-          <Tag show={stage === 1} p={[3.05, -0.52, 0.95]} tone="slate">Tâm thu / tâm trương</Tag>
+          <Tag show={stage === 1} p={[3.05, 0.68, 0.95]} tone="sky">118 / 76 mmHg</Tag>
+          <Tag show={stage === 1} p={[1.5, -0.35, 0.95]} tone="slate">Tâm thu / tâm trương</Tag>
           <Tag show={stage === 1} p={[3.05, 1.05, 0]} tone="sky">Huyết áp kế điện tử</Tag>
           <Tag show={stage === 1} p={[2.35, -2.62, 0]} tone="slate">Máy tự bơm, xả khí · đo lại sau ~3 phút</Tag>
           <Flow path={[[1.9, -1.55, 0.85], [2.35, -1.3, 0.88], [2.68, -1.05, 0.85]]}
@@ -135,16 +135,16 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="frog_heart">
           <LabBench />
           <FrogDissectionReal p={[-0.85, -1.08, 0.15]} s={1.0} beatSpeed={1} />
-          <FrogHeartInset chest={[-0.85, 0.18, 0.85]} beatSpeed={1} />
+          <FrogHeartInset chest={[-0.85, 0.05, 0.55]} beatSpeed={1} />
           <Tag show={stage === 2} p={[-3.82, 2.18, 0]} tone="rose">Ô phóng to: tim ếch 3 ngăn</Tag>
-          <PulseRing p={[-0.85, 0.18, 0.9]} r={0.34} c="#dc2626" speed={0.85} />
+          <PulseRing p={[-0.85, 0.05, 0.65]} r={0.34} c="#dc2626" speed={0.85} />
           <SalineBottleReal p={[2.95, -1.28, 0.35]} s={0.95} />
           <RoundedSlab p={[2.05, -2.02, 0.55]} s={[0.85, 0.13, 0.7]} c="#5b7d8c" rough={0.45} metal={0.4} r={0.05} />
           <Loft pts={[[2.05, -1.98, 0.55], [2.05, 0.72, 0.55], [1.35, 0.78, 0.7]]} radii={[0.04, 0.038, 0.032]} c="#7c8a99" rough={0.3} seg={48} radial={10} />
           <DropperReal p={[1.28, 0.62, 0.72]} s={0.9} rot={[0, 0, 0.42]} liquidC="#9fd3e8" />
           <Flow path={[[0.85, 0.02, 0.95], [0.05, 0.1, 0.95], [-0.65, 0.16, 0.9]]}
             n={4} c="#38bdf8" r={0.05} speed={0.55} />
-          <Tag show={stage === 2} p={[-0.85, -2.72, 0]} tone="emerald">Ếch ghim ngửa · tim nhỏ trong lồng ngực, giữ ẩm dung dịch sinh lí</Tag>
+          <Tag show={stage === 2} p={[-0.85, -2.72, 0]} tone="emerald">Ếch ghim ngửa đủ đầu · tim trong lồng ngực, giữ ẩm dung dịch sinh lí</Tag>
         </Part>
         <Part id="automaticity">
           {/* đầu dây thần kinh đã cắt: tim vẫn tự đập nhờ nút xoang nhĩ */}
@@ -168,9 +168,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="frog_heart">
           <LabBench />
           <FrogDissectionReal p={[-0.95, -1.08, 0.15]} s={1.0} beatSpeed={1.55} beatAmp={0.1} />
-          <FrogHeartInset chest={[-0.95, 0.18, 0.85]} beatSpeed={1.55} beatAmp={0.1} />
+          <FrogHeartInset chest={[-0.95, 0.05, 0.55]} beatSpeed={1.55} beatAmp={0.1} />
           <Tag show={stage === 3} p={[-3.82, 2.18, 0]} tone="rose">Ô phóng to: tim ếch 3 ngăn</Tag>
-          <PulseRing p={[-0.95, 0.18, 0.9]} r={0.36} c="#ea580c" speed={1.35} />
+          <PulseRing p={[-0.95, 0.05, 0.65]} r={0.36} c="#ea580c" speed={1.35} />
           <Tag show={stage === 3} p={[-0.95, -2.72, 0]} tone="emerald">Đếm nhịp tim ếch trước – sau tác động</Tag>
         </Part>
         <Part id="nerve_control">

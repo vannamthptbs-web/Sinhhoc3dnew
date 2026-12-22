@@ -300,8 +300,42 @@ export const SkinBlock: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s =
   </group>
 );
 
-/** Tuỷ sống cắt ngang: chất trắng, chất xám hình H, rễ lưng/bụng, hạch */
-export const SpinalCross: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
+let _grayMatterGeo: THREE.BufferGeometry | null = null;
+/** Chất xám là MỘT khối đùn liền hình H (không ghép các khối rời):
+ *  sừng sau hẹp, cầu nối giữa và sừng trước rộng thuộc cùng một lưới. */
+function grayMatterGeometry() {
+  if (_grayMatterGeo) return _grayMatterGeo;
+  const outline: [number, number][] = [
+    [-0.5, 0.8], [-0.31, 0.74], [-0.25, 0.4], [-0.2, 0.17],
+    [0.2, 0.17], [0.25, 0.4], [0.31, 0.74], [0.5, 0.8],
+    [0.47, 0.42], [0.57, -0.16], [0.62, -0.6], [0.43, -0.78],
+    [0.2, -0.68], [0.18, -0.17], [-0.18, -0.17], [-0.2, -0.68],
+    [-0.43, -0.78], [-0.62, -0.6], [-0.57, -0.16], [-0.47, 0.42],
+  ];
+  const shape = new THREE.Shape();
+  outline.forEach(([x, y], i) => (i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y)));
+  shape.closePath();
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.16, bevelEnabled: true, bevelThickness: 0.045,
+    bevelSize: 0.04, bevelSegments: 3, curveSegments: 8,
+  });
+  g.translate(0, 0, 0.43);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    // gợn mô rất nhẹ trên mặt cắt, không phá đường bao H liền khối
+    pos.setZ(i, z + 0.012 * Math.sin(x * 9.1 + y * 5.3) * Math.sin(y * 7.7 - x * 3.2));
+  }
+  g.computeVertexNormals();
+  _grayMatterGeo = g;
+  return g;
+}
+
+/** Tuỷ sống cắt ngang: chất trắng, chất xám hình H, rễ lưng/bụng, hạch.
+ *  motorTarget là điểm cuối trong hệ toạ độ cục bộ; dùng để nối thẳng
+ *  rễ bụng/dây li tâm vào cơ ở bài 17, không để đứt quãng giữa cảnh. */
+export const SpinalCross: React.FC<{ p?: V3; s?: number; motorTarget?: V3 }> =
+  ({ p = [0, 0, 0], s = 1, motorTarget = [2.35, -0.3, 0.18] }) => (
   <group position={p} scale={s}>
     {/* chất trắng */}
     <Loft pts={[[0, 0, -0.42], [0, 0, 0], [0, 0, 0.42]]} radii={[[1.02, 0.88], [1.08, 0.94], [1.02, 0.88]]}
@@ -309,14 +343,11 @@ export const SpinalCross: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s
     {/* rãnh giữa sau + khe giữa trước */}
     <Loft pts={[[0, 0.92, 0.3], [0, 0.45, 0.44], [0, 0.12, 0.46]]} radii={[0.045, 0.055, 0.04]}
       c="#cbb894" rough={0.6} seg={20} radial={8} noise={0.05} seed={112} />
-    {/* chất xám hình chữ H: sừng sau (trên) nhỏ, sừng trước (dưới) to */}
-    {[[-1, 1], [1, 1]].map(([sx], i) => (
-      <group key={i}>
-        <TissueBlob p={[sx * 0.34, 0.38, 0.52]} r={0.34} c="#c97b8a" s={[0.62, 1.35, 0.42]} rot={[0, 0, sx * -0.32]} seed={113 + i} />
-        <TissueBlob p={[sx * 0.38, -0.34, 0.52]} r={0.4} c="#b95f74" s={[0.85, 1.15, 0.42]} rot={[0, 0, sx * 0.28]} seed={115 + i} />
-      </group>
-    ))}
-    <TissueBlob p={[0, 0.02, 0.54]} r={0.22} c="#c97b8a" s={[1.7, 0.62, 0.4]} seed={117} />
+    {/* chất xám H: một mesh duy nhất, sừng sau nhỏ và sừng trước to */}
+    <mesh geometry={grayMatterGeometry()} castShadow receiveShadow>
+      <meshPhysicalMaterial color="#c26a7d" roughness={0.58} clearcoat={0.18}
+        clearcoatRoughness={0.55} sheen={0.35} sheenColor="#e8a7b4" />
+    </mesh>
     {/* ống trung tâm */}
     <Loft pts={[[0, 0.02, 0.42], [0, 0.02, 0.66]]} radii={[0.055, 0.055]} c="#7a4a56" rough={0.5} seg={8} radial={12} noise={0.03} seed={118} />
     {/* neuron trung gian trong chất xám */}
@@ -333,14 +364,23 @@ export const SpinalCross: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s
     {[[-1.55, 1.5], [-1.38, 1.34], [-1.28, 1.52]].map(([x, y], i) => (
       <TissueBlob key={i} p={[x, y, 0.42]} r={0.1} c="#0284c7" seed={123 + i} />
     ))}
-    {/* rễ bụng (dưới, vận động) */}
-    <Strands pairs={Array.from({ length: 6 }, (_, i) => [[0.55 + i * 0.04, -0.62, 0.25], [1.35, -1.15 - i * 0.04, 0.2]] as [V3, V3])}
-      r={0.024} c="#f87171" sag={0.03} />
-    {/* dây thần kinh sống hỗn hợp hai phía */}
+    {/* Rễ bụng + dây li tâm: vỏ dây và từng bó sợi đỏ chạy LIÊN TỤC
+        từ sừng trước, qua rễ bụng, tới tận điểm cắm vào cơ. */}
+    <Loft pts={[[0.48, -0.52, 0.08], [1.02, -0.9, 0.08], [1.48, -1.08, 0.1],
+      [2.05, -0.72, 0.12], [2.55, -0.46, 0.14], motorTarget]}
+      radii={[0.1, 0.13, 0.15, 0.15, 0.13, 0.11]}
+      c="#e8d9ae" rough={0.52} seg={64} radial={16} noise={0.05} seed={127} ridge={[0.05, 10]} />
+    {[-0.075, -0.025, 0.025, 0.075].map((dy, i) => (
+      <Loft key={i} pts={[[0.42, -0.46 + dy, 0.3], [0.98, -0.86 + dy, 0.28],
+        [1.46, -1.04 + dy, 0.27], [2.04, -0.68 + dy, 0.27],
+        [2.54, -0.43 + dy, 0.26], [motorTarget[0], motorTarget[1] + dy, motorTarget[2] + 0.08]]}
+        radii={[0.032, 0.038, 0.042, 0.042, 0.038, 0.032]}
+        c={i % 2 ? '#ef4444' : '#dc2626'} rough={0.44} seg={64} radial={10}
+        noise={0.04} seed={128 + i} />
+    ))}
+    {/* dây thần kinh sống phía cảm giác */}
     <Loft pts={[[-1.55, 1.3, 0.15], [-2.05, 0.75, 0.12], [-2.35, 0.1, 0.1]]} radii={[0.13, 0.15, 0.13]}
       c="#e8d9ae" rough={0.52} seg={32} radial={14} noise={0.06} seed={126} ridge={[0.05, 8]} />
-    <Loft pts={[[1.45, -1.05, 0.15], [2.0, -0.7, 0.12], [2.35, -0.3, 0.1]]} radii={[0.13, 0.15, 0.13]}
-      c="#e8d9ae" rough={0.52} seg={32} radial={14} noise={0.06} seed={127} ridge={[0.05, 8]} />
   </group>
 );
 
