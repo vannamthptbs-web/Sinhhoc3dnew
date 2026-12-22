@@ -154,18 +154,21 @@ const Earthworm: React.FC = () => {
   const ventral: V3[] = spine.map(([x, y, z]) => [x, y - 0.11, z + 0.1] as V3);
   return (
     <group position={[2.35, -0.12, 0]}>
-      {/* thân phân đốt rõ từng đốt (gợn sâu), nâu hồng ẩm bóng,
-          vỏ hơi trong thấy mạch kín bên trong */}
+      {/* thân phân đốt nhẵn ẩm bóng: gợn đốt nông (0,03) + mẫu đốt
+          shader sẫm nhẹ ở ranh giới, clearcoat cao như da ướt —
+          không gợn sâu khô; vỏ hơi trong thấy mạch kín bên trong */}
       <Loft pts={spine}
         radii={[[0.09, 0.1], [0.18, 0.2], [0.205, 0.225], [0.205, 0.225], [0.19, 0.21], [0.16, 0.18], [0.125, 0.14], [0.055, 0.065]]}
-        c="#a96a5c" o={0.62} rough={0.27} seg={130} radial={24} noise={0.018} seed={71} ridge={[0.085, 42]} />
+        c="#a96a5c" o={0.78} rough={0.2} seg={130} radial={24} noise={0.01} seed={71}
+        ridge={[0.03, 42]} pattern="worm" clearcoat={1} />
       {/* thùy đầu (prostomium) + miệng ở đầu trước */}
       <TissueBlob p={[-1.66, 0.56, 0.02]} r={0.085} s={[1.15, 0.8, 0.85]} c="#b57a68" seed={74} rough={0.3} />
       {/* đai sinh dục (clitellum): yên trơn dày, sáng hơn, ôm sát thân
-          gần đầu, không gợn đốt như phần thân còn lại */}
-      <Loft pts={[[-1.26, 0.8, 0.03], [-1.0, 0.92, 0.05], [-0.74, 0.9, 0.07]]}
-        radii={[[0.235, 0.255], [0.25, 0.27], [0.235, 0.255]]}
-        c="#cf9a72" o={0.94} rough={0.34} seg={28} radial={24} noise={0.012} seed={72} />
+          ở khoảng 1/4 chiều dài thân tính từ đầu (đốt ~32–37/120,
+          tâm đai tại ~1,23/4,92 đơn vị cung), không gợn đốt */}
+      <Loft pts={[[-0.64, 0.9, 0.07], [-0.36, 0.86, 0.08], [-0.08, 0.73, 0.07]]}
+        radii={[[0.235, 0.255], [0.252, 0.272], [0.235, 0.255]]}
+        c="#cf9a72" o={0.96} rough={0.24} seg={28} radial={24} noise={0.008} seed={72} clearcoat={0.95} />
       {/* ống tiêu hoá giữa thân */}
       <Loft pts={spine} radii={[0.045, 0.09, 0.1, 0.1, 0.09, 0.078, 0.06, 0.026]}
         c="#9a7a4e" rough={0.58} seg={90} radial={16} noise={0.04} seed={73} ridge={[0.04, 30]} />
@@ -232,70 +235,85 @@ const CutChamber: React.FC<{
 
 const Fish: React.FC = () => (
   <group position={[-2.82, -0.3, 0]} scale={1.1}>
-    {/* thân cá một lưới loft dẹt bên, vảy loang noise */}
+    {/* thân cá một lưới loft dẹt bên, mẫu vảy thủ tục: hàng vảy lệch
+        nhau, mép vảy sẫm + pháp tuyến gồ ghề, lưng sẫm xanh loang
+        xuống bụng sáng kem, bóng ướt clearcoat */}
     <Loft
       pts={[[-1.08, 0.58, 0], [-0.72, 0.64, 0], [-0.1, 0.62, 0], [0.52, 0.55, 0], [0.98, 0.48, 0], [1.18, 0.46, 0]]}
-      radii={[[0.09, 0.2], [0.17, 0.4], [0.19, 0.46], [0.15, 0.36], [0.07, 0.17], [0.035, 0.09]]}
-      c="#6f9a92" o={0.96} rough={0.34} seg={72} radial={26} noise={0.03} seed={91} ridge={[0.018, 16]}
+      radii={[[0.09, 0.2], [0.17, 0.48], [0.19, 0.5], [0.15, 0.4], [0.07, 0.17], [0.035, 0.09]]}
+      c="#6f9a92" o={0.98} rough={0.3} seg={80} radial={30} noise={0.02} seed={91}
+      pattern="scales" clearcoat={0.9}
     />
-    {/* bụng sáng */}
-    <Membrane origin={[-0.55, 0.3, 0.12]} axisU={[0, 1, 0]} axisV={[1, 0.06, -0.05]}
-      width={0.42} length={1.45} taper={0.55} curl={0.1} c="#e8e2cc" o={0.8} seed={92} />
-    {/* vây đuôi / vây lưng / vây ngực dạng màng có gân */}
+    {/* vây đuôi / vây lưng / vây ngực dạng màng có gân; vây ngực lùi
+        sau cửa sổ tim, không che khoang tim */}
     <Membrane origin={[1.14, 0.46, 0]} axisU={[0, 1, 0]} axisV={[1, 0.02, 0]}
-      width={0.92} length={0.52} taper={0.18} curl={0.05} c="#cf7a5c" o={0.78} seed={93} />
-    <Membrane origin={[-0.15, 1.02, 0]} axisU={[1, 0, 0]} axisV={[0.25, 1, 0]}
-      width={0.85} length={0.34} taper={0.5} curl={0.04} c="#c97a5e" o={0.66} seed={94} />
-    <Membrane origin={[-0.52, 0.34, 0.16]} axisU={[0, 1, 0.3]} axisV={[-0.55, -0.8, 0.35]}
-      width={0.34} length={0.42} taper={0.55} curl={0.06} c="#e0a078" o={0.7} seed={95} />
+      width={0.92} length={0.52} taper={0.18} curl={0.05} c="#cf7a5c" o={0.78} seed={93} clearcoat={0.6} />
+    <Membrane origin={[-0.15, 1.06, 0]} axisU={[1, 0, 0]} axisV={[0.25, 1, 0]}
+      width={0.85} length={0.34} taper={0.5} curl={0.04} c="#c97a5e" o={0.66} seed={94} clearcoat={0.6} />
+    <Membrane origin={[-0.08, 0.4, 0.17]} axisU={[0, 1, 0.3]} axisV={[0.55, -0.75, 0.35]}
+      width={0.32} length={0.4} taper={0.55} curl={0.06} c="#e0a078" o={0.62} seed={95} clearcoat={0.6} />
     {/* mắt + miệng */}
-    <TissueBlob p={[-0.9, 0.74, 0.14]} r={0.075} s={[0.85, 1, 0.55]} c="#2f2a24" seed={96} rough={0.25} />
+    <TissueBlob p={[-0.9, 0.74, 0.14]} r={0.075} s={[0.85, 1, 0.55]} c="#2f2a24" seed={96} rough={0.18} />
     <Loft pts={[[-1.1, 0.5, 0.1], [-1.02, 0.44, 0.13], [-0.92, 0.44, 0.14]]}
       radii={[0.018, 0.016, 0.014]} c="#5d7a72" seg={16} radial={8} />
-    {/* mang lộ rõ: 4 cung mang, mỗi cung hai hàng lá mang đỏ tươi
-        (sợi mang + lá mang) — nơi máu nhận O₂ */}
+    {/* mang lộ rõ phía trước–trên: 4 cung mang, mỗi cung hai hàng lá
+        mang đỏ tươi (sợi mang + lá mang) — nơi máu nhận O₂ */}
     {[0, 1, 2, 3].map(i => (
       <group key={i}>
-        <Loft pts={[[-0.68 + i * 0.1, 0.98, 0.13], [-0.74 + i * 0.1, 0.62, 0.19], [-0.66 + i * 0.1, 0.3, 0.14]]}
+        <Loft pts={[[-0.76 + i * 0.09, 1.0, 0.13], [-0.82 + i * 0.09, 0.66, 0.19], [-0.74 + i * 0.09, 0.36, 0.14]]}
           radii={[0.028, 0.036, 0.028]} c="#a83a34" seg={32} radial={10} noise={0.03} seed={100 + i} />
-        <Membrane origin={[-0.7 + i * 0.1, 0.94, 0.11]} axisU={[0, 0, 1]} axisV={[-0.1, -1, 0.08]}
-          width={0.22} length={0.6} taper={0.25} curl={0.05} c="#c0392b" o={0.92} seed={110 + i} />
-        {[0.86, 0.72, 0.58, 0.44].map((y, j) => (
-          <Loft key={j} pts={[[-0.72 + i * 0.1, y, 0.2], [-0.6 + i * 0.1, y - 0.07, 0.24]]}
+        <Membrane origin={[-0.78 + i * 0.09, 0.96, 0.11]} axisU={[0, 0, 1]} axisV={[-0.1, -1, 0.08]}
+          width={0.22} length={0.56} taper={0.25} curl={0.05} c="#c0392b" o={0.92} seed={110 + i} clearcoat={0.7} />
+        {[0.88, 0.75, 0.62, 0.49].map((y, j) => (
+          <Loft key={j} pts={[[-0.8 + i * 0.09, y, 0.2], [-0.68 + i * 0.09, y - 0.07, 0.24]]}
             radii={[0.013, 0.008]} c="#d64541" seg={12} radial={7} />
         ))}
       </group>
     ))}
     {/* nắp mang mở lật ra sau–trên, không che lá mang */}
-    <Membrane origin={[-0.42, 1.02, -0.06]} axisU={[0, 0, 1]} axisV={[0.62, -0.62, 0.06]}
-      width={0.36} length={0.6} taper={0.35} curl={0.14} c="#6f9a90" o={0.5} seed={97} />
-    {/* tim 2 ngăn cắt mở lớn dưới mang: xoang tĩnh mạch mỏng sau,
-        tâm nhĩ trên, tâm thất dưới thành dày, van giữa hai ngăn.
+    <Membrane origin={[-0.44, 1.04, -0.06]} axisU={[0, 0, 1]} axisV={[0.62, -0.62, 0.06]}
+      width={0.36} length={0.6} taper={0.35} curl={0.14} c="#6f9a90" o={0.45} seed={97} clearcoat={0.7} />
+    {/* Cửa sổ cắt thân ở khoang tim: tim nằm TRONG khoang tim ngay
+        sau–dưới mang (không treo ngoài bụng) — nền khoang lõm sẫm
+        màu phủ lên sườn thân, viền mép cắt thịt/cơ bao quanh, tim
+        2 ngăn cắt mở lùi sâu trong cửa sổ */}
+    <TissueBlob p={[-0.4, 0.32, 0.13]} r={0.34} s={[1.05, 1.18, 0.34]} c="#5e2f2c" seed={117} rough={0.58} />
+    <Loft
+      pts={[
+        [-0.4, 0.72, 0.2], [-0.13, 0.62, 0.21], [-0.05, 0.32, 0.21], [-0.14, 0.02, 0.2],
+        [-0.4, -0.08, 0.19], [-0.66, 0.02, 0.2], [-0.75, 0.32, 0.21], [-0.67, 0.62, 0.21],
+        [-0.4, 0.72, 0.2],
+      ]}
+      radii={[0.032, 0.036, 0.038, 0.036, 0.032, 0.036, 0.038, 0.036, 0.032]}
+      c="#c98a76" rough={0.42} seg={72} radial={12} noise={0.03} seed={118} clearcoat={0.7}
+    />
+    {/* tim 2 ngăn trong khoang: xoang tĩnh mạch mỏng phía sau, tâm
+        nhĩ trên, tâm thất dưới thành dày, van giữa hai ngăn.
         Cả tim chỉ một màu máu nghèo O₂ (xanh) */}
-    <TissueBlob p={[-0.42, 0.14, 0.14]} r={0.13} s={[1.1, 0.75, 0.7]} c="#7d90b8" seed={115} rough={0.5} />
-    <CutChamber p={[-0.64, 0.06, 0.2]} h={0.4} r={0.21} c="#7183ad" rimC="#3d548c" seed={98} />
-    <CutChamber p={[-0.62, -0.42, 0.2]} h={0.5} r={0.24} c="#5f74a8" rimC="#31467c" seed={99} />
+    <TissueBlob p={[-0.16, 0.46, 0.17]} r={0.11} s={[1.1, 0.75, 0.65]} c="#7d90b8" seed={115} rough={0.45} />
+    <CutChamber p={[-0.4, 0.46, 0.2]} h={0.36} r={0.185} c="#7183ad" rimC="#3d548c" seed={98} />
+    <CutChamber p={[-0.4, 0.1, 0.2]} h={0.44} r={0.21} c="#5f74a8" rimC="#31467c" seed={99} />
     {[0.4, 2.5, 4.6].map((a, i) => (
-      <Leaflet key={i} center={[-0.63, -0.15, 0.22]} axisU={[1, 0, 0]} axisV={[0, 0.25, 1]}
-        radius={0.15} angleStart={a} angleEnd={a + 1.9} depth={0.1} />
+      <Leaflet key={i} center={[-0.4, 0.27, 0.22]} axisU={[1, 0, 0]} axisV={[0, 0.25, 1]}
+        radius={0.13} angleStart={a} angleEnd={a + 1.9} depth={0.09} />
     ))}
-    {/* bóng động mạch (bulbus arteriosus): bầu cơ nhạt màu ngay
-        trước tâm thất, nối động mạch bụng lên mang */}
-    <Loft pts={[[-0.8, -0.34, 0.18], [-0.82, -0.1, 0.2], [-0.8, 0.12, 0.18]]}
-      radii={[0.08, 0.11, 0.065]} c="#cbb59a" rough={0.48} seg={32} radial={16} noise={0.03} seed={116} />
-    <VesselLoft pts={[[-0.68, -0.36, 0.2], [-0.78, -0.32, 0.18]]} r={0.055} c="#5f74a8" flare={1.1} />
+    {/* bóng động mạch (bulbus arteriosus): bầu cơ nhạt màu phía
+        trước tâm thất trong khoang, nối động mạch bụng lên mang */}
+    <Loft pts={[[-0.62, 0.06, 0.18], [-0.64, 0.28, 0.2], [-0.62, 0.46, 0.18]]}
+      radii={[0.07, 0.095, 0.055]} c="#cbb59a" rough={0.44} seg={32} radial={16} noise={0.03} seed={116} clearcoat={0.6} />
+    <VesselLoft pts={[[-0.5, 0.12, 0.2], [-0.6, 0.12, 0.19]]} r={0.05} c="#5f74a8" flare={1.1} />
     {/* mạch: thất -> bóng -> mang (xanh nghèo O₂), mang -> cơ thể
-        (đỏ giàu O₂, chỉ sau mang), cơ thể -> nhĩ (xanh) */}
-    <VesselLoft pts={[[-0.8, 0.1, 0.18], [-0.74, 0.3, 0.18]]} r={0.05} c="#4a6db3" flare={1.15} />
-    <VesselLoft pts={[[-0.48, 0.9, 0.14], [0.1, 0.92, 0.12], [0.72, 0.76, 0.09], [1.05, 0.56, 0.06]]} r={0.042} c="#c0453e" taperTo={0.5} />
-    <VesselLoft pts={[[0.72, 0.32, 0.07], [0.05, 0.26, 0.09], [-0.44, 0.16, 0.12]]} r={0.038} c="#4a6db3" taperTo={1.1} />
+        (đỏ giàu O₂, chỉ sau mang), cơ thể -> xoang/nhĩ (xanh) */}
+    <VesselLoft pts={[[-0.62, 0.44, 0.18], [-0.66, 0.58, 0.18]]} r={0.045} c="#4a6db3" flare={1.15} />
+    <VesselLoft pts={[[-0.5, 0.92, 0.14], [0.1, 0.92, 0.12], [0.72, 0.76, 0.09], [1.05, 0.56, 0.06]]} r={0.042} c="#c0453e" taperTo={0.5} />
+    <VesselLoft pts={[[0.72, 0.32, 0.07], [0.05, 0.34, 0.09], [-0.14, 0.46, 0.13]]} r={0.038} c="#4a6db3" taperTo={1.1} />
     {[0.0, 0.42].map((x, i) => (
       <VesselLoft key={i} r={0.02} c="#d9776f" flare={0.9}
-        pts={[[x, 0.88, 0.13], [x + 0.08, 0.55, 0.15], [x + 0.02, 0.24, 0.14]]} />
+        pts={[[x, 0.88, 0.13], [x + 0.08, 0.55, 0.15], [x + 0.02, 0.26, 0.14]]} />
     ))}
-    <Flow path={[[-0.62, -0.38, 0.4], [-0.66, -0.02, 0.42], [-0.68, 0.32, 0.38]]} n={3} c="#60a5fa" r={0.05} speed={0.6} />
+    <Flow path={[[-0.4, 0.1, 0.42], [-0.46, 0.4, 0.44], [-0.6, 0.6, 0.4]]} n={3} c="#60a5fa" r={0.048} speed={0.6} />
     <Flow path={[[-0.42, 0.92, 0.26], [0.25, 0.9, 0.24], [0.85, 0.72, 0.2]]} n={4} c="#f87171" r={0.048} speed={0.6} offset={0.3} />
-    <Flow path={[[0.6, 0.22, 0.26], [0.0, 0.15, 0.28], [-0.46, 0.1, 0.3]]} n={3} c="#60a5fa" r={0.048} speed={0.6} offset={0.55} />
+    <Flow path={[[0.6, 0.24, 0.26], [0.0, 0.34, 0.28], [-0.18, 0.44, 0.32]]} n={3} c="#60a5fa" r={0.048} speed={0.6} offset={0.55} />
   </group>
 );
 
@@ -303,15 +321,17 @@ const Frog: React.FC = () => (
   <group position={[0, -0.42, 0]}>
     {/* phổi thật HRA thu nhỏ phía sau vai */}
     <AirwayGLB scale={4.2} offset={[0, 0.85, -0.72]} partOverride="amphibian" />
-    {/* thân ếch một lưới loft, đầu rộng, da loang */}
+    {/* thân ếch một lưới loft, đầu rộng, da ẩm loang đốm: mẫu shader
+        đốm ô-liu + hạt gồ ghề pháp tuyến, clearcoat cao như da ướt */}
     <Loft
       pts={[[0, -0.82, 0], [0, -0.42, 0.02], [0, 0.02, 0.02], [0, 0.42, 0], [0, 0.72, -0.03]]}
       radii={[[0.3, 0.42], [0.48, 0.66], [0.5, 0.68], [0.42, 0.6], [0.26, 0.42]]}
-      c="#6f9a52" rough={0.42} seg={56} radial={28} noise={0.045} seed={121}
+      c="#6f9a52" rough={0.26} seg={56} radial={30} noise={0.045} seed={121}
+      pattern="frog" clearcoat={0.95}
     />
     {/* bụng sáng */}
     <Membrane origin={[0, -0.62, 0.42]} axisU={[1, 0, 0]} axisV={[0, 1, -0.12]}
-      width={0.78} length={0.95} taper={0.25} curl={0.16} c="#e9e4c4" o={0.92} seed={122} />
+      width={0.78} length={0.95} taper={0.25} curl={0.16} c="#e9e4c4" o={0.92} seed={122} clearcoat={0.85} />
     {/* mắt lồi trên đầu + lỗ mũi */}
     {[-1, 1].map(s => (
       <group key={s}>
@@ -327,18 +347,18 @@ const Frog: React.FC = () => (
     {[-1, 1].map(s => (
       <group key={'leg' + s}>
         <Loft pts={[[s * 0.5, -0.52, 0.08], [s * 0.92, -0.28, 0.22], [s * 1.0, -0.62, 0.28]]}
-          radii={[[0.17, 0.2], [0.19, 0.22], [0.09, 0.11]]} c="#648c48" seg={40} radial={16} noise={0.04} seed={130 + s} />
+          radii={[[0.17, 0.2], [0.19, 0.22], [0.09, 0.11]]} c="#648c48" rough={0.28} seg={40} radial={16} noise={0.04} seed={130 + s} pattern="frog" clearcoat={0.95} />
         <Loft pts={[[s * 1.0, -0.62, 0.28], [s * 0.88, -0.98, 0.34]]}
-          radii={[0.085, 0.055]} c="#6f9a52" seg={24} radial={12} noise={0.03} seed={132 + s} />
+          radii={[0.085, 0.055]} c="#6f9a52" rough={0.28} seg={24} radial={12} noise={0.03} seed={132 + s} pattern="frog" clearcoat={0.95} />
         {[-0.16, -0.05, 0.07, 0.18].map((dx, i) => (
           <Loft key={i} pts={[[s * 0.88, -0.98, 0.36], [s * (0.88 + dx), -1.12, 0.52]]}
-            radii={[0.028, 0.014]} c="#7fa85e" seg={14} radial={8} />
+            radii={[0.028, 0.014]} c="#7fa85e" rough={0.3} seg={14} radial={8} clearcoat={0.9} />
         ))}
         <Loft pts={[[s * 0.48, -0.05, 0.3], [s * 0.62, -0.55, 0.4], [s * 0.6, -0.98, 0.46]]}
-          radii={[0.075, 0.058, 0.04]} c="#648c48" seg={36} radial={12} noise={0.03} seed={134 + s} />
+          radii={[0.075, 0.058, 0.04]} c="#648c48" rough={0.28} seg={36} radial={12} noise={0.03} seed={134 + s} pattern="frog" clearcoat={0.95} />
         {[-0.09, 0, 0.09].map((dx, i) => (
           <Loft key={'toe' + i} pts={[[s * 0.6, -0.98, 0.48], [s * (0.6 + dx), -1.1, 0.62]]}
-            radii={[0.022, 0.011]} c="#7fa85e" seg={12} radial={8} />
+            radii={[0.022, 0.011]} c="#7fa85e" rough={0.3} seg={12} radial={8} clearcoat={0.9} />
         ))}
       </group>
     ))}
@@ -386,49 +406,54 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Tag show={stage === 0} p={[0, -3.12, 0]} tone="slate">Nhĩ → Thất → Động mạch (van giữ một chiều)</Tag>
       </DampScene>
 
-      {/* Cảnh 1: bóng người trong mờ, phổi–tim–mạch thật đúng vị trí giải phẫu */}
+      {/* Cảnh 1: thân trên phóng to lấp khung (đầu–ngực–bụng), chân
+          cắt dưới gối (cropBelowY = -0,58 m giải phẫu); phổi–tim–hệ
+          mạch HRA thật + gan/ruột/thận đúng vị trí, phổi hơi trong
+          để không che tim/mạch phổi. Tỉ lệ 4,7 (cũ 3,35), dịch
+          xuống 0,8: đầu y≈3,5, mặt cắt chân y≈-3,5; mạch chi/dòng
+          máu bổ sung đã đổi toạ độ theo cùng tỉ lệ khung mới. */}
       <DampScene s={w(1)}>
-        <BodyGLB />
-        <AirwayGLB />
+        <BodyGLB scale={4.7} offset={[0, -0.8, 0]} cropBelowY={-0.58} />
+        <AirwayGLB scale={4.7} offset={[0, -0.8, 0]} center={[0, 0, 0]} opacityScale={0.84} />
         {/* mạch chi: hệ mạch HRA chỉ tới thân, bổ sung mạch tay/chân + mao mạch */}
         <Part id="systemic_circuit">
           {[-1, 1].map(s => (
             <group key={s}>
               {/* Mạch tay theo đúng trục chi: vai -> khuỷu -> cổ tay,
-                  nằm giữa lòng chi (z nhỏ), gốc loe, ngọn thuôn vào
-                  bàn tay — không xuyên da, không chĩa ra ngoài */}
-              <VesselLoft r={0.024} c="#b84a42" flare={1.45} taperTo={0.5}
-                pts={[[s * 0.52, 1.76, 0.06], [s * 0.88, 1.12, 0.05], [s * 1.16, 0.52, 0.05], [s * 1.4, 0.04, 0.05]]} />
-              <VesselLoft r={0.021} c="#6276a8" flare={0.55} taperTo={1.5}
-                pts={[[s * 1.34, 0.1, 0.11], [s * 1.1, 0.58, 0.11], [s * 0.82, 1.18, 0.11], [s * 0.46, 1.72, 0.11]]} />
-              {/* Mạch chân theo trục chi: háng -> gối -> cổ chân */}
-              <VesselLoft r={0.032} c="#b84a42" flare={1.4} taperTo={0.5}
-                pts={[[s * 0.24, 0.22, 0.06], [s * 0.29, -1.2, 0.06], [s * 0.32, -2.58, 0.06]]} />
-              <VesselLoft r={0.028} c="#6276a8" flare={0.55} taperTo={1.45}
-                pts={[[s * 0.39, -2.52, 0.11], [s * 0.37, -1.18, 0.11], [s * 0.17, 0.26, 0.11]]} />
-              {/* chùm mao mạch gọn trong bàn tay / bàn chân */}
-              {[-0.07, 0, 0.07].map((dx, i) => (
-                <VesselLoft key={'h' + i} r={0.012} c="#d9776f" flare={0.9} taperTo={0.45}
-                  pts={[[s * 1.4, 0.04, 0.07], [s * (1.5 + dx), -0.2, 0.08]]} />
+                  nằm giữa lòng chi, gốc loe, ngọn thuôn vào bàn tay */}
+              <VesselLoft r={0.033} c="#d63a2f" flare={1.45} taperTo={0.5}
+                pts={[[s * 0.73, 1.67, 0.08], [s * 1.23, 0.77, 0.07], [s * 1.63, -0.07, 0.07], [s * 1.96, -0.74, 0.07]]} />
+              <VesselLoft r={0.029} c="#3f66b0" flare={0.55} taperTo={1.5}
+                pts={[[s * 1.88, -0.66, 0.15], [s * 1.54, 0.01, 0.15], [s * 1.15, 0.86, 0.15], [s * 0.65, 1.61, 0.15]]} />
+              {/* Mạch chân theo trục chi: háng -> gối -> mỏm cắt dưới gối */}
+              <VesselLoft r={0.044} c="#d63a2f" flare={1.4} taperTo={0.62}
+                pts={[[s * 0.34, -0.49, 0.08], [s * 0.4, -1.9, 0.08], [s * 0.43, -2.96, 0.08], [s * 0.44, -3.42, 0.08]]} />
+              <VesselLoft r={0.039} c="#3f66b0" flare={0.62} taperTo={1.45}
+                pts={[[s * 0.53, -3.4, 0.15], [s * 0.52, -2.4, 0.15], [s * 0.24, -0.44, 0.15]]} />
+              {/* chùm mao mạch gọn trong bàn tay / ở mỏm cắt chân */}
+              {[-0.09, 0, 0.09].map((dx, i) => (
+                <VesselLoft key={'h' + i} r={0.016} c="#e08a7d" flare={0.9} taperTo={0.45}
+                  pts={[[s * 1.96, -0.74, 0.1], [s * (2.1 + dx), -1.08, 0.11]]} />
               ))}
-              {[-0.06, 0.01, 0.08].map((dx, i) => (
-                <VesselLoft key={'f' + i} r={0.013} c="#d9776f" flare={0.9} taperTo={0.45}
-                  pts={[[s * 0.32, -2.58, 0.08], [s * (0.32 + dx), -2.82, 0.2]]} />
+              {[-0.08, 0.01, 0.1].map((dx, i) => (
+                <VesselLoft key={'f' + i} r={0.017} c="#e08a7d" flare={0.9} taperTo={0.5}
+                  pts={[[s * 0.44, -3.42, 0.11], [s * (0.44 + dx), -3.52, 0.16]]} />
               ))}
             </group>
           ))}
         </Part>
         {/* dòng vòng nhỏ: tim -> phổi (xanh), phổi -> tim (đỏ) */}
-        <Flow path={[[0.05, 1.68, 0.42], [-0.55, 1.86, 0.4], [-0.95, 1.8, 0.36]]} n={3} c="#93c5fd" r={0.055} speed={0.55} />
-        <Flow path={[[0.12, 1.72, 0.42], [0.62, 1.9, 0.4], [0.98, 1.82, 0.36]]} n={3} c="#93c5fd" r={0.055} speed={0.55} offset={0.25} />
-        <Flow path={[[-0.85, 1.52, 0.4], [-0.4, 1.58, 0.44], [0.02, 1.6, 0.44]]} n={3} c="#fca5a5" r={0.055} speed={0.55} offset={0.45} />
-        <Flow path={[[0.9, 1.55, 0.4], [0.45, 1.6, 0.44], [0.08, 1.62, 0.44]]} n={3} c="#fca5a5" r={0.055} speed={0.55} offset={0.65} />
-        {/* dòng vòng lớn: động mạch chủ xuống nuôi cơ thể, tĩnh mạch chủ về tim */}
-        <Flow path={[[0.05, 1.95, 0.42], [0.08, 1.1, 0.44], [0.12, 0.25, 0.42], [0.3, -0.9, 0.36], [0.36, -2.4, 0.3]]} n={6} c="#f87171" r={0.06} speed={0.5} />
-        <Flow path={[[0.44, -2.5, 0.34], [0.42, -1.1, 0.38], [0.16, 0.3, 0.44], [-0.08, 1.25, 0.44], [-0.05, 1.66, 0.44]]} n={6} c="#60a5fa" r={0.06} speed={0.5} offset={0.4} />
-        <Flow path={[[0.54, 1.74, 0.18], [0.9, 1.1, 0.17], [1.18, 0.5, 0.17], [1.4, 0.06, 0.17]]} n={3} c="#f87171" r={0.042} speed={0.5} offset={0.2} />
-        <Tag show={stage === 1} p={[0, -3.38, 0]} tone="amber">Cơ thể · Body</Tag>
-        {stage === 1 && <Tag p={[1.86, 2.2, 0.6]} tone="slate">Tim · Heart</Tag>}
+        <Flow path={[[0.07, 1.56, 0.59], [-0.77, 1.81, 0.56], [-1.33, 1.73, 0.5]]} n={3} c="#93c5fd" r={0.07} speed={0.55} />
+        <Flow path={[[0.17, 1.61, 0.59], [0.87, 1.87, 0.56], [1.37, 1.75, 0.5]]} n={3} c="#93c5fd" r={0.07} speed={0.55} offset={0.25} />
+        <Flow path={[[-1.19, 1.33, 0.56], [-0.56, 1.42, 0.62], [0.03, 1.44, 0.62]]} n={3} c="#fca5a5" r={0.07} speed={0.55} offset={0.45} />
+        <Flow path={[[1.26, 1.37, 0.56], [0.63, 1.44, 0.62], [0.11, 1.47, 0.62]]} n={3} c="#fca5a5" r={0.07} speed={0.55} offset={0.65} />
+        {/* dòng vòng lớn: động mạch chủ xuống nuôi cơ thể tới mỏm chân,
+            tĩnh mạch chủ đưa máu về tim */}
+        <Flow path={[[0.07, 1.94, 0.59], [0.11, 0.74, 0.62], [0.17, -0.45, 0.59], [0.42, -2.0, 0.5], [0.46, -3.35, 0.42]]} n={6} c="#f87171" r={0.078} speed={0.5} />
+        <Flow path={[[0.56, -3.35, 0.48], [0.54, -1.8, 0.53], [0.22, -0.38, 0.62], [-0.11, 0.95, 0.62], [-0.07, 1.53, 0.62]]} n={6} c="#60a5fa" r={0.078} speed={0.5} offset={0.4} />
+        <Flow path={[[0.76, 1.64, 0.25], [1.26, 0.74, 0.24], [1.66, -0.1, 0.24], [1.96, -0.72, 0.24]]} n={3} c="#f87171" r={0.055} speed={0.5} offset={0.2} />
+        <Tag show={stage === 1} p={[2.45, -3.3, 0]} tone="amber">Cơ thể · Body</Tag>
+        {stage === 1 && <Tag p={[2.15, 2.05, 0.6]} tone="slate">Tim · Heart</Tag>}
       </DampScene>
 
       {/* Cảnh 2: hệ hở châu chấu / hệ kín giun đất */}
@@ -471,9 +496,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="valve" p={[3.1, 0.3, 0.5]} anchor={[0.42, -0.28, 0.55]} />
       <Label id="aorta" p={[2.0, 2.72, 0]} anchor={[0.42, 2.2, 0.2]} />
       <Label id="pulmonary_vessels" p={[-3.1, 2.68, 0]} anchor={[-0.9, 1.85, 0.3]} onlySelected />
-      <Label id="pulmonary_circuit" p={[-3.0, 2.62, 0]} anchor={[-0.8, 1.88, 0.4]} />
-      <Label id="systemic_circuit" p={[3.05, 0.55, 0.4]} anchor={[0.18, 0.62, 0.35]} />
-      <Label id="lungs" p={[-3.1, 1.5, 0]} anchor={[-0.78, 1.72, 0.3]} onlySelected />
+      <Label id="pulmonary_circuit" p={[-3.0, 2.72, 0]} anchor={[-1.12, 1.84, 0.56]} />
+      <Label id="systemic_circuit" p={[3.05, 0.55, 0.4]} anchor={[0.25, 0.07, 0.49]} />
+      <Label id="lungs" p={[-3.1, 1.5, 0]} anchor={[-1.09, 1.61, 0.42]} onlySelected />
       <Label id="open_system" p={[-2.35, 2.28, 0]} anchor={[-2.35, 0.62, 0.35]} />
       <Label id="closed_system" p={[2.35, 2.28, 0]} anchor={[2.35, 0.85, 0.35]} />
       <Label id="single" p={[-2.8, 2.42, 0]} anchor={[-3.3, 0.45, 0.3]} />

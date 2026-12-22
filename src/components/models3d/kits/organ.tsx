@@ -58,6 +58,11 @@ export interface TissueOpts {
   noiseScale?: number;
   /** Phát sáng nền nhẹ (mặc định 0,05) */
   emissive?: number;
+  /** Mẫu bề mặt thủ tục trong shader: hàng vảy cá (loang lưng–bụng),
+      da ếch ẩm loang đốm gồ ghề, đốt giun nhẵn bóng */
+  pattern?: 'scales' | 'frog' | 'worm';
+  /** Lớp bóng ẩm bề mặt (mặc định 0,55; da ẩm/vảy ướt ~0,9–1) */
+  clearcoat?: number;
 }
 
 const _tissueCache = new Map<string, THREE.MeshPhysicalMaterial>();
@@ -69,7 +74,9 @@ export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
   const noiseScale = opts.noiseScale ?? 90;
   const opacity = opts.opacity ?? 1;
   const emissive = opts.emissive ?? 0.045;
-  const key = [opts.c, rough, stripe.toFixed(2), noiseScale, opacity, emissive].join('|');
+  const pattern = opts.pattern === 'scales' ? 1 : opts.pattern === 'frog' ? 2 : opts.pattern === 'worm' ? 3 : 0;
+  const clearcoat = opts.clearcoat ?? 0.55;
+  const key = [opts.c, rough, stripe.toFixed(2), noiseScale, opacity, emissive, pattern, clearcoat].join('|');
   const hit = _tissueCache.get(key);
   if (hit) return hit;
 
@@ -78,7 +85,7 @@ export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
     color: col,
     roughness: rough,
     metalness: 0,
-    clearcoat: 0.55,
+    clearcoat,
     clearcoatRoughness: 0.4,
     sheen: 0.5,
     sheenRoughness: 0.62,
@@ -91,12 +98,16 @@ export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
     emissiveIntensity: emissive,
     transparent: opacity < 1,
     opacity,
+    // Không dùng blending cộng màu cho mô/mạch (chùm sáng cộng màu làm
+    // cháy hình trên nền sáng): luôn trộn thường, alpha theo opacity
+    blending: THREE.NormalBlending,
     depthWrite: opacity >= 0.92,
     side: THREE.DoubleSide,
   });
   mat.onBeforeCompile = shader => {
     shader.uniforms.uOrganNoiseScale = { value: noiseScale };
     shader.uniforms.uOrganStripe = { value: stripe };
+    shader.uniforms.uOrganPattern = { value: pattern };
     shader.vertexShader =
       'varying vec3 vOrganPos;\nvarying vec2 vOrganUv;\n' +
       shader.vertexShader.replace(
@@ -108,6 +119,7 @@ export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
        varying vec2 vOrganUv;
        uniform float uOrganNoiseScale;
        uniform float uOrganStripe;
+       uniform float uOrganPattern;
        float organHash(vec3 p) {
          p = fract(p * 0.3183099 + vec3(0.1, 0.17, 0.13));
          p *= 17.0;
@@ -138,15 +150,58 @@ export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
            if (uOrganStripe > 0.0) {
              diffuseColor.rgb *= 0.95 + 0.05 * sin(vOrganUv.x * uOrganStripe);
            }
-           if (!gl_FrontFacing) diffuseColor.rgb *= vec3(0.8, 0.7, 0.7);`,
+           if (!gl_FrontFacing) diffuseColor.rgb *= vec3(0.8, 0.7, 0.7);
+           // Mẫu bề mặt thủ tục (vảy cá / da ếch / đốt giun): màu +
+           // gradient chiều cao cho pháp tuyến ở normal_fragment_maps
+           vec2 organPatGrad = vec2(0.0);
+           if (uOrganPattern > 0.5 && uOrganPattern < 1.5) {
+             // Hàng vảy lệch nhau nửa vảy mỗi hàng; mép vảy tối,
+             // giữa vảy bắt sáng; lưng sẫm xanh, bụng sáng kem
+             vec2 sp = vec2(vOrganUv.x * 7.0, vOrganUv.y * 26.0);
+             sp.x += mod(floor(sp.y), 2.0) * 0.5;
+             vec2 cell = fract(sp) - 0.5;
+             float sd = length(vec2(cell.x * 1.15, cell.y * 1.5));
+             float edge = smoothstep(0.3, 0.5, sd);
+             float grad = smoothstep(0.12, 0.95, vOrganPos.y);
+             diffuseColor.rgb *= mix(vec3(1.6, 1.52, 1.3), vec3(0.5, 0.74, 0.8), grad);
+             diffuseColor.rgb *= mix(1.14, 0.58, edge);
+             organPatGrad = cell * (0.25 + 0.75 * edge);
+           } else if (uOrganPattern > 1.5 && uOrganPattern < 2.5) {
+             // Da ếch: đốm loang ô-liu sẫm trên nền xanh, hạt mịn
+             // gồ ghề; mặt lưng (z âm) sẫm hơn mặt bụng
+             float spot = organFbm(vOrganPos * 5.2 + 3.7);
+             float blotch = smoothstep(0.5, 0.63, spot);
+             diffuseColor.rgb *= mix(vec3(1.06, 1.04, 0.94), vec3(0.4, 0.48, 0.28), blotch);
+             diffuseColor.rgb *= mix(0.82, 1.1, smoothstep(-0.35, 0.4, vOrganPos.z));
+             float bumpN = organNoise(vOrganPos * 24.0);
+             diffuseColor.rgb *= 0.9 + 0.2 * bumpN;
+             organPatGrad = vec2(
+               organNoise(vOrganPos * 24.0 + vec3(0.18, 0.0, 0.0)) - bumpN,
+               organNoise(vOrganPos * 24.0 + vec3(0.0, 0.18, 0.0)) - bumpN) * 1.6;
+           } else if (uOrganPattern > 2.5) {
+             // Đốt giun: rãnh đốt nông, chỉ sẫm nhẹ ở ranh giới đốt,
+             // bề mặt nhẵn ẩm (bóng do clearcoat, không gợn sâu khô)
+             float segF = fract(vOrganUv.x * 3.89 + 0.25);
+             float groove = smoothstep(0.0, 0.16, segF) * (1.0 - smoothstep(0.84, 1.0, segF));
+             diffuseColor.rgb *= 0.9 + 0.12 * groove;
+             diffuseColor.rgb *= 0.96 + 0.07 * organNoise(vOrganPos * 16.0);
+             organPatGrad = vec2((groove - 0.5) * 0.22, 0.0);
+           }`,
         )
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
            roughnessFactor = clamp(roughnessFactor + (organN - 0.5) * 0.18, 0.08, 1.0);`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+           // Gồ ghề thủ tục của vảy/da/đốt: nghiêng pháp tuyến theo
+           // gradient mẫu (xấp xỉ không gian nhìn, biên độ nhỏ)
+           normal = normalize(normal + vec3(organPatGrad, 0.0) * 0.38);`,
         );
   };
-  mat.customProgramCacheKey = () => 'organ-tissue-v2';
+  mat.customProgramCacheKey = () => 'organ-tissue-v3';
   _tissueCache.set(key, mat);
   return mat;
 }
@@ -222,6 +277,8 @@ export interface OrganPartStyle {
   rough?: number;
   opacity?: number;
   noiseScale?: number;
+  /** Phát sáng nền (mạch đỏ/xanh rõ nét hơn trên bóng trong mờ) */
+  emissive?: number;
   /** Ẩn hẳn mesh: mảnh mạch bị mặt cắt phẳng chặt cụt (vành), thay bằng
       mạch loft loe nối liền dựng tay trong HeartDetails */
   hide?: boolean;
@@ -246,10 +303,116 @@ export interface OrganGLBProps {
   /** Gộp mọi mesh bấm được vào một part id (vd tim thú ở GĐ4 dùng id 'double'
       thay cho atrium/ventricle của GĐ1, vì part theo giai đoạn) */
   partOverride?: string;
+  /** Cắt bỏ phần hình học dưới cao độ này (toạ độ gốc GLB, mét):
+      đỉnh dưới mặt cắt được ép về mặt cắt trên bản sao hình học
+      (cache dùng chung mọi bản giai đoạn preload), hộp bao co lại
+      đúng phần còn hiện để camera tự fit không bị chân dài kéo xa.
+      Dùng cho GĐ2: phóng thân trên, cắt chân dưới gối. */
+  cropBelowY?: number;
+  /** Chỉ giữ tam giác có tâm nằm trong hộp này (toạ độ gốc GLB, mét):
+      cắt cẳng tay/bàn tay thật từ body.glb cho bài 11. Cache dùng chung. */
+  cropBox?: { min: V3; max: V3 };
+  /** Nhân độ mờ mọi bộ phận (vd phổi GĐ2 hơi trong để không che tim) */
+  opacityScale?: number;
+}
+
+/* Bản sao hình học đã cắt dưới mặt phẳng y = cutY (toạ độ gốc GLB).
+   Cache theo uuid hình học gốc + mặt cắt: các bản giai đoạn preload
+   dùng chung một bản sao, không tạo hình học mới khi chuyển cảnh. */
+const _cropCache = new Map<string, THREE.BufferGeometry>();
+function croppedGeometry(mesh: THREE.Mesh, cutY: number): THREE.BufferGeometry {
+  const src = mesh.geometry as THREE.BufferGeometry;
+  const key = `${src.uuid}|${cutY}`;
+  const hit = _cropCache.get(key);
+  if (hit) return hit;
+  const geo = src.clone();
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const m = new THREE.Matrix4().compose(mesh.position, mesh.quaternion, mesh.scale);
+  const inv = m.clone().invert();
+  const v = new THREE.Vector3();
+  // Thuộc tính vị trí GLB lượng tử hoá normalized (Int16): getX đã
+  // giải lượng tử, ghi lại phải nhân hệ số lượng tử tương ứng
+  const arr = pos.array as unknown as { [i: number]: number };
+  // Meshopt giải mã ra thuộc tính interleaved (stride 4): ghi đỉnh
+  // phải theo stride/offset thật, không theo itemSize
+  const interleaved = pos as unknown as Partial<THREE.InterleavedBufferAttribute>;
+  const stride = interleaved.data?.stride ?? pos.itemSize;
+  const offset = interleaved.offset ?? 0;
+  const quant = pos.normalized
+    ? (pos.array instanceof Int16Array ? 32767
+      : pos.array instanceof Int8Array ? 127
+      : pos.array instanceof Uint16Array ? 65535
+      : pos.array instanceof Uint8Array ? 255 : 1)
+    : 1;
+  for (let i = 0; i < pos.count; i++) {
+    v.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(m);
+    if (v.y >= cutY) continue;
+    v.y = cutY;
+    v.applyMatrix4(inv);
+    if (quant === 1) {
+      pos.setXYZ(i, v.x, v.y, v.z);
+    } else {
+      const base = i * stride + offset;
+      arr[base] = Math.round(THREE.MathUtils.clamp(v.x, -1, 1) * quant);
+      arr[base + 1] = Math.round(THREE.MathUtils.clamp(v.y, -1, 1) * quant);
+      arr[base + 2] = Math.round(THREE.MathUtils.clamp(v.z, -1, 1) * quant);
+    }
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  geo.boundingBox = null;
+  geo.boundingSphere = null;
+  _cropCache.set(key, geo);
+  return geo;
+}
+
+/* Hình học chỉ gồm tam giác có tâm trong hộp cắt (toạ độ gốc GLB).
+   Thuộc tính sao chép dạng float đã giải lượng tử; cache theo hộp. */
+const _boxCache = new Map<string, THREE.BufferGeometry>();
+function boxedGeometry(mesh: THREE.Mesh, box: { min: V3; max: V3 }): THREE.BufferGeometry {
+  const src = mesh.geometry as THREE.BufferGeometry;
+  const key = `${src.uuid}|box|${box.min.join(',')}|${box.max.join(',')}`;
+  const hit = _boxCache.get(key);
+  if (hit) return hit;
+  const pos = src.attributes.position as THREE.BufferAttribute;
+  const m = new THREE.Matrix4().compose(mesh.position, mesh.quaternion, mesh.scale);
+  const idx = src.index;
+  const triCount = Math.floor((idx ? idx.count : pos.count) / 3);
+  const vi = (t: number, k: number) => (idx ? idx.getX(t * 3 + k) : t * 3 + k);
+  const v = new THREE.Vector3();
+  const keep: number[] = [];
+  for (let t = 0; t < triCount; t++) {
+    let cx = 0, cy = 0, cz = 0;
+    for (let k = 0; k < 3; k++) {
+      const i = vi(t, k);
+      v.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(m);
+      cx += v.x / 3; cy += v.y / 3; cz += v.z / 3;
+    }
+    if (cx >= box.min[0] && cx <= box.max[0] && cy >= box.min[1] && cy <= box.max[1] && cz >= box.min[2] && cz <= box.max[2]) keep.push(t);
+  }
+  const geo = new THREE.BufferGeometry();
+  for (const name of Object.keys(src.attributes)) {
+    const attr = src.attributes[name] as THREE.BufferAttribute;
+    const out = new Float32Array(keep.length * 3 * attr.itemSize);
+    keep.forEach((t, n) => {
+      for (let k = 0; k < 3; k++) {
+        const i = vi(t, k);
+        for (let c = 0; c < attr.itemSize; c++) {
+          const val = c === 0 ? attr.getX(i) : c === 1 ? attr.getY(i) : c === 2 ? attr.getZ(i) : attr.getW(i);
+          out[(n * 3 + k) * attr.itemSize + c] = val;
+        }
+      }
+    });
+    geo.setAttribute(name, new THREE.BufferAttribute(out, attr.itemSize));
+  }
+  geo.computeVertexNormals();
+  _boxCache.set(key, geo);
+  return geo;
 }
 
 export const OrganGLB: React.FC<OrganGLBProps> = ({
   url, mapPart, center, scale, offset = [0, 0, 0], rotation = [0, 0, 0], beatAmp = 0, children, partOverride,
+  cropBelowY, cropBox, opacityScale = 1,
 }) => {
   const scene = useOrganScene(url);
   const rootRef = useRef<THREE.Group>(null);
@@ -272,10 +435,19 @@ export const OrganGLB: React.FC<OrganGLBProps> = ({
       if (style.hide) continue;
       const m = new THREE.Matrix4().multiplyMatrices(invRoot, mesh.matrixWorld);
       m.decompose(mesh.position, mesh.quaternion, mesh.scale);
+      if (cropBelowY !== undefined) {
+        const geo = mesh.geometry as THREE.BufferGeometry;
+        if (!geo.boundingBox) geo.computeBoundingBox();
+        const bb = geo.boundingBox!.clone().applyMatrix4(m);
+        if (bb.min.y < cropBelowY) mesh.geometry = croppedGeometry(mesh, cropBelowY);
+      }
+      if (cropBox) { mesh.geometry = boxedGeometry(mesh, cropBox); mesh.frustumCulled = false; }
+      const opacity = (style.opacity ?? 1) * opacityScale;
       mesh.material = tissueMaterial({
-        c: style.c, rough: style.rough, opacity: style.opacity, noiseScale: style.noiseScale,
+        c: style.c, rough: style.rough, opacity, noiseScale: style.noiseScale,
+        emissive: style.emissive,
       });
-      const ghost = (style.opacity ?? 1) < 0.55;
+      const ghost = opacity < 0.55;
       mesh.castShadow = !ghost;
       mesh.receiveShadow = !ghost;
       if (ghost) mesh.renderOrder = 6;
@@ -373,6 +545,10 @@ export interface LoftProps {
   rimC?: string;
   /** Vân vòng mạch máu */
   stripe?: number;
+  /** Mẫu bề mặt thủ tục: vảy cá / da ếch / đốt giun */
+  pattern?: 'scales' | 'frog' | 'worm';
+  /** Lớp bóng ẩm bề mặt */
+  clearcoat?: number;
 }
 
 function loftGeometry(p: LoftProps): { body: THREE.BufferGeometry; rims: THREE.BufferGeometry[] } {
@@ -503,6 +679,7 @@ export const Loft: React.FC<LoftProps> = props => {
   const mat = tissueMaterial({
     c: props.c, rough: props.rough ?? 0.46, opacity: props.o ?? 1,
     stripe: props.stripe ?? 0, noiseScale: 2.6,
+    pattern: props.pattern, clearcoat: props.clearcoat,
   });
   const rimMat = tissueMaterial({ c: props.rimC ?? props.c, rough: 0.6, noiseScale: 2.6 });
   return (
@@ -532,8 +709,9 @@ export const Membrane: React.FC<{
   /** Độ uốn dọc chiều dài */
   bend?: number;
   seed?: number;
+  clearcoat?: number;
 }> = props => {
-  const key = 'membrane|' + JSON.stringify(props);
+  const key = 'membrane|' + JSON.stringify([props.origin, props.axisU, props.axisV, props.width, props.length, props.taper, props.curl, props.bend, props.seed]);
   const geo = cachedGeo(key, () => {
     const U = new THREE.Vector3(...props.axisU).normalize();
     const V = new THREE.Vector3(...props.axisV).normalize();
@@ -569,7 +747,7 @@ export const Membrane: React.FC<{
     g.computeVertexNormals();
     return g;
   });
-  const mat = tissueMaterial({ c: props.c, rough: props.rough ?? 0.5, opacity: props.o ?? 1, noiseScale: 3.2 });
+  const mat = tissueMaterial({ c: props.c, rough: props.rough ?? 0.5, opacity: props.o ?? 1, noiseScale: 3.2, clearcoat: props.clearcoat });
   return <mesh geometry={geo} material={mat} castShadow={(props.o ?? 1) > 0.55} receiveShadow />;
 };
 
@@ -900,22 +1078,26 @@ export const HeartGLB: React.FC<{ scale?: number; offset?: V3; rotation?: V3; be
 
 function bodyPart(name: string): OrganPartStyle {
   const n = name.toLowerCase();
-  if (n.includes('skin')) return { id: null, c: '#e6bd97', rough: 0.38, opacity: 0.15, noiseScale: 6 };
-  if (n.includes('liver') || n.includes('falciform')) return { id: 'systemic_circuit', c: '#7c3a34', rough: 0.42, noiseScale: 26 };
+  if (n.includes('skin')) return { id: null, c: '#e6bd97', rough: 0.38, opacity: 0.12, noiseScale: 6 };
+  if (n.includes('liver') || n.includes('falciform')) return { id: 'systemic_circuit', c: '#8a3b32', rough: 0.4, opacity: 0.94, noiseScale: 26 };
   if (n.includes('ileum') || n.includes('jejunum') || n.includes('duodenum'))
-    return { id: 'systemic_circuit', c: '#c98a76', rough: 0.48, noiseScale: 30 };
+    return { id: 'systemic_circuit', c: '#d29a7e', rough: 0.46, opacity: 0.92, noiseScale: 30 };
   if (n.includes('kidney') || n.includes('hilum_of_kidney'))
-    return { id: 'systemic_circuit', c: '#93504e', rough: 0.44, noiseScale: 40 };
+    return { id: 'systemic_circuit', c: '#a34a52', rough: 0.42, opacity: 0.98, noiseScale: 40, emissive: 0.07 };
   if (n.includes('atrium') || n.includes('ventricle') || n.includes('septum'))
-    return { id: null, c: '#a83e36', rough: 0.44, noiseScale: 60 };
+    return { id: null, c: '#b03a32', rough: 0.42, noiseScale: 60 };
+  // Hệ mạch HRA thật: động mạch đỏ tươi, tĩnh mạch xanh rõ —
+  // ngoại lệ mạch phổi (động mạch phổi xanh nghèo O₂, tĩnh mạch
+  // phổi đỏ giàu O₂) giữ đúng sinh lí, phát sáng nhẹ để nổi trên
+  // bóng da trong mờ mà không cháy màu
   if (n.includes('pulmonary_trunk') || n.includes('pulmonary_artery'))
-    return { id: 'pulmonary_circuit', c: '#7183ad', rough: 0.4, noiseScale: 60 };
+    return { id: 'pulmonary_circuit', c: '#4a6db3', rough: 0.38, noiseScale: 60, emissive: 0.14 };
   if (n.includes('pulmonary_vein'))
-    return { id: 'pulmonary_circuit', c: '#b05146', rough: 0.4, noiseScale: 60 };
+    return { id: 'pulmonary_circuit', c: '#c9402f', rough: 0.38, noiseScale: 60, emissive: 0.14 };
   if (n.includes('vein') || n.includes('vena_cava'))
-    return { id: 'systemic_circuit', c: '#6276a8', rough: 0.42, noiseScale: 60 };
+    return { id: 'systemic_circuit', c: '#3f66b0', rough: 0.4, noiseScale: 60, emissive: 0.13 };
   // Động mạch hệ thống + vành
-  return { id: 'systemic_circuit', c: '#b84a42', rough: 0.4, noiseScale: 60 };
+  return { id: 'systemic_circuit', c: '#d63a2f', rough: 0.38, noiseScale: 60, emissive: 0.13 };
 }
 
 function airwayPart(name: string): OrganPartStyle {
@@ -931,28 +1113,41 @@ function airwayPart(name: string): OrganPartStyle {
 /** Tỉ lệ bóng người GĐ2: cao 1,83 m × 3,35 ≈ 6,1 đơn vị cảnh */
 export const BODY_SCALE = 3.35;
 
-/** Bóng người trong mờ + hệ mạch thật + gan/ruột/thận/tim đúng vị trí giải phẫu */
-export const BodyGLB: React.FC = () => (
+/** Bóng người trong mờ + hệ mạch thật + gan/ruột/thận/tim đúng vị trí giải phẫu.
+    scale/offset/cropBelowY: phóng thân trên lấp khung + cắt chân dưới
+    gối (GĐ2 bài 10) mà vẫn giữ nguyên hệ toạ độ giải phẫu HRA. */
+export const BodyGLB: React.FC<{ scale?: number; offset?: V3; cropBelowY?: number }> = ({
+  scale = BODY_SCALE, offset = [0, 0, 0], cropBelowY,
+}) => (
   <OrganGLB
     url={`${import.meta.env.BASE_URL}models/body.glb.b64`}
     mapPart={bodyPart}
     center={[0, 0, 0]}
-    scale={BODY_SCALE}
+    scale={scale}
+    offset={offset}
+    cropBelowY={cropBelowY}
   />
 );
 
 /** Phổi + khí quản thật; GĐ2 chồng đúng toạ độ cơ thể, GĐ4 thu nhỏ riêng */
-export const AirwayGLB: React.FC<{ scale?: number; offset?: V3; rotation?: V3; partOverride?: string }> = ({
-  scale = BODY_SCALE, offset = [0, 0, 0], rotation = [0, 0, 0], partOverride,
+export const AirwayGLB: React.FC<{
+  scale?: number; offset?: V3; rotation?: V3; partOverride?: string;
+  /** Tâm hộp bao ghi đè: truyền [0,0,0] khi phóng theo thân người
+      (cùng hệ toạ độ HRA với BodyGLB) thay vì căn tâm phổi riêng */
+  center?: V3;
+  opacityScale?: number;
+}> = ({
+  scale = BODY_SCALE, offset = [0, 0, 0], rotation = [0, 0, 0], partOverride, center, opacityScale,
 }) => (
   <OrganGLB
     url={`${import.meta.env.BASE_URL}models/airway.glb.b64`}
     mapPart={airwayPart}
-    center={scale === BODY_SCALE ? [0, 0, 0] : [0.0047, 0.52, 0.0026]}
+    center={center ?? (scale === BODY_SCALE ? [0, 0, 0] : [0.0047, 0.52, 0.0026])}
     scale={scale}
     offset={offset}
     rotation={rotation}
     partOverride={partOverride}
+    opacityScale={opacityScale}
   />
 );
 

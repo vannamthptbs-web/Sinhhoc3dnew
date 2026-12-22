@@ -102,8 +102,7 @@ function organicGeo(
 /** Ống loft thuôn dọc đường cong (thân, sợi nhị, rễ mầm, thân sâu…) */
 function loftGeo(pts: V3[], radius: (u: number) => number, radial = 9, segs = 28): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q)));
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
-  const beamCol = new THREE.Color('#FFE9A8');
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   const p = new THREE.Vector3(), tan = new THREE.Vector3();
   let normal = new THREE.Vector3(0, 0, 1);
   for (let i = 0; i <= segs; i++) {
@@ -129,7 +128,6 @@ function loftGeo(pts: V3[], radius: (u: number) => number, radial = 9, segs = 28
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); // RGBA itemSize 4
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -179,8 +177,7 @@ const M4 = (p: V3, rot: V3 = [0, 0, 0], s: V3 = [1, 1, 1]) =>
 function petalGeo(key: string, len: number, wid: number, curl: number, cup: number): THREE.BufferGeometry {
   return geo(key, () => {
     const NU = 26, NV = 14;
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
-  const beamCol = new THREE.Color('#FFE9A8');
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
     for (let i = 0; i <= NU; i++) {
       const u = i / NU;
       const halfW = (wid / 2) * Math.sin(Math.PI * Math.pow(u, 0.78)) ** 0.8 * (1 + 0.03 * Math.sin(u * 30));
@@ -211,8 +208,7 @@ function petalGeo(key: string, len: number, wid: number, curl: number, cup: numb
 function discGeo(key: string, r: number, wobble = 0.012): THREE.BufferGeometry {
   return geo(key, () => {
     const NR = 10, NS = 40;
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
-  const beamCol = new THREE.Color('#FFE9A8');
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
     for (let i = 0; i <= NR; i++) {
       const rr = (i / NR) * r;
       for (let j = 0; j <= NS; j++) {
@@ -887,8 +883,7 @@ export const FloodWater: React.FC<NatureProps & { w?: number; d?: number }> = ({
 }) => {
   const surf = useMemo(() => geo(`flood|${w}|${d}`, () => {
     const NX = 44, NZ = 20;
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
-  const beamCol = new THREE.Color('#FFE9A8');
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
     for (let i = 0; i <= NX; i++) for (let j = 0; j <= NZ; j++) {
       const x = (i / NX - 0.5) * w, z = (j / NZ - 0.5) * d;
       const edge = Math.max(Math.abs(x) / (w / 2), Math.abs(z) / (d / 2));
@@ -975,8 +970,7 @@ export const WovenMat: React.FC<NatureProps & { w?: number; d?: number }> = ({
 }) => {
   const surf = useMemo(() => geo(`woven|${w}|${d}`, () => {
     const NX = 36, NZ = 18;
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
-  const beamCol = new THREE.Color('#FFE9A8');
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
     for (let i = 0; i <= NX; i++) for (let j = 0; j <= NZ; j++) {
       const x = (i / NX - 0.5) * w, z = (j / NZ - 0.5) * d;
       const y = 0.05 * Math.pow(Math.abs(x) / (w / 2), 3) + 0.012 * Math.sin(x * 26) * Math.sin(z * 26);
