@@ -27,17 +27,17 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(0)}>
         <Part id="barrier">
           <SkinBarrier p={[-3.25, -0.25, -0.15]} s={0.92} />
-          <BacteriumReal p={[-4.05, 2.05, 0.55]} s={0.5} rot={[0, 0, -0.5]} seed={7} />
-          <BacteriumReal p={[-2.4, 2.3, 0.5]} s={0.42} rot={[0, 0, 2.6]} c="#93b355" seed={8} />
+          <BacteriumReal p={[-4.05, 2.05, 0.55]} s={0.5} rot={[0, 0, -0.5]} seed={7} flagellaWave />
+          <BacteriumReal p={[-2.4, 2.3, 0.5]} s={0.42} rot={[0, 0, 2.6]} c="#93b355" seed={8} flagellaWave />
           <Arrow a={[-3.75, 1.72, 0.7]} b={[-3.35, 1.45, 0.7]} c="#dc2626" r={0.04} />
           <Tube1 pts={[[-3.55, 1.28, 0.78], [-3.3, 1.52, 0.8], [-3.05, 1.28, 0.78], [-3.3, 1.05, 0.8], [-3.55, 1.28, 0.78]]}
             r={0.035} c="#dc2626" seg={48} radial={8} seed={12} />
           <Tag show={stage === 0} p={[-3.25, -2.55, 0]} tone="amber">Da, niêm mạc chặn mầm bệnh</Tag>
         </Part>
         <Part id="phagocyte">
-          <CellReal kind="macrophage" p={[-0.55, 0.3, 0]} s={1.02} seed={21} reach={[1, -0.12, 0.25]} />
-          <BacteriumReal p={[1.35, 0.05, 0.55]} s={0.72} rot={[0, -0.35, 0.25]} seed={22} />
-          <CellReal kind="neutrophil" p={[-1.15, -1.65, 0.25]} s={0.58} seed={23} reach={[0.8, 0.5, 0.2]} />
+          <CellReal kind="macrophage" p={[-0.55, 0.3, 0]} s={1.02} seed={21} reach={[1, -0.12, 0.25]} engulf />
+          <BacteriumReal p={[1.35, 0.05, 0.55]} s={0.72} rot={[0, -0.35, 0.25]} seed={22} flagellaWave />
+          <CellReal kind="neutrophil" p={[-1.15, -1.65, 0.25]} s={0.58} seed={23} reach={[0.8, 0.5, 0.2]} engulf />
           <Tag show={stage === 0} p={[0.35, -2.35, 0]} tone="sky">Đại thực bào nuốt vi khuẩn</Tag>
         </Part>
         <Part id="inflammation">
