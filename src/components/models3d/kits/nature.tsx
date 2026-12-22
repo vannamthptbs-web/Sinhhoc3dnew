@@ -268,7 +268,9 @@ const beamGeo = () => geo('sun-beam', () => {
   for (let i = 0; i <= NR; i++) {
     const u = i / NR; // 0 ở mặt trời, 1 ở đích; trục +y dài 1, bán kính nở 0.3 -> 1
     const r = 0.3 + u * 0.85;
-    const bright = (1 - u) ** 1.7 * 0.34;
+    // Cộng sáng (additive): đen ở cuối = trong suốt, không bao giờ thành mặt đen.
+    // Độ sáng đỉnh cao để bù opacity vật liệu thấp (xem sun-beam-mat).
+    const bright = (1 - u) ** 1.55 * 0.95;
     for (let j = 0; j <= NS; j++) {
       const a = (j / NS) * Math.PI * 2;
       pos.push(Math.cos(a) * r, u, Math.sin(a) * r);
@@ -303,26 +305,41 @@ export const SunGlow: React.FC<NatureProps & { target?: V3; photons?: boolean }>
   return (
     <group>
       {beam && (
-        <mesh geometry={beamGeo()} position={beam.from} quaternion={beam.quat}
-          scale={[sc * 1.15, beam.len, sc * 1.15]} raycast={() => null}
-          material={mat('sun-beam-mat', () => new THREE.MeshBasicMaterial({
-            vertexColors: true, transparent: true, blending: THREE.AdditiveBlending,
-            depthWrite: false, side: THREE.DoubleSide, fog: false,
-          }))} />
+        <>
+          {/* Chùm nắng: additive thật + depthWrite tắt + gradient màu đỉnh tắt
+              dần về đích. opacity 0.42 (< 0.55) là bắt buộc: Shadowify của
+              engine bật castShadow cho mesh opacity > 0.55, trước đây beam
+              opacity 1 nên đổ bóng hình nón ĐEN xuống cảnh. */}
+          <mesh geometry={beamGeo()} position={beam.from} quaternion={beam.quat}
+            scale={[sc * 1.15, beam.len, sc * 1.15]} raycast={() => null} renderOrder={18}
+            material={mat('sun-beam-mat', () => new THREE.MeshBasicMaterial({
+              vertexColors: true, transparent: true, opacity: 0.42,
+              blending: THREE.AdditiveBlending, depthWrite: false,
+              side: THREE.DoubleSide, fog: false, toneMapped: false,
+            }))} />
+          {/* lõi tia trong hẹp + sáng hơn: chùm có thể tích, mép ngoài tan dần */}
+          <mesh geometry={beamGeo()} position={beam.from} quaternion={beam.quat}
+            scale={[sc * 0.55, beam.len, sc * 0.55]} raycast={() => null} renderOrder={19}
+            material={mat('sun-beam-core-mat', () => new THREE.MeshBasicMaterial({
+              vertexColors: true, transparent: true, opacity: 0.5,
+              blending: THREE.AdditiveBlending, depthWrite: false,
+              side: THREE.DoubleSide, fog: false, toneMapped: false,
+            }))} />
+        </>
       )}
       <group position={p} rotation={rot} scale={sc}>
-        <sprite scale={[2.9, 2.9, 1]} raycast={() => null}
+        <sprite scale={[2.9, 2.9, 1]} raycast={() => null} renderOrder={17}
           material={mat('sun-halo-mat', () => new THREE.SpriteMaterial({
-            map: sunHaloTex(), transparent: true, depthWrite: false,
-            blending: THREE.AdditiveBlending, fog: false,
+            map: sunHaloTex(), transparent: true, opacity: 0.9, depthWrite: false,
+            blending: THREE.AdditiveBlending, fog: false, toneMapped: false,
           })) as THREE.SpriteMaterial} />
         <mesh geometry={sunCoreGeo()} material={mat('sun-core-mat', () => new THREE.MeshBasicMaterial({
           vertexColors: true, fog: false,
         }))} />
-        <sprite scale={[1.25, 1.25, 1]} raycast={() => null}
+        <sprite scale={[1.25, 1.25, 1]} raycast={() => null} renderOrder={20}
           material={mat('sun-inner-mat', () => new THREE.SpriteMaterial({
             map: sunHaloTex(), transparent: true, opacity: 0.85, depthWrite: false,
-            blending: THREE.AdditiveBlending, fog: false,
+            blending: THREE.AdditiveBlending, depthTest: false, fog: false, toneMapped: false,
           })) as THREE.SpriteMaterial} />
       </group>
       {target && photons && [-0.45, 0, 0.45].map((dx, i) => (

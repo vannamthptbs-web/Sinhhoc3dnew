@@ -5,7 +5,7 @@ import { SunGlow, MoonCrater } from '../kits/nature';
 import {
   LeafReal, EpidermisPatch, MicroscopeField, SlideGlass, GlassFlask, GlassJar,
   PaperSheet, PigmentBand, GlassBeaker, PotReal, StemReal, LeafStain,
-  PondweedShoot, FunnelGlass, GasCollectTube, FlameReal, DarkCover,
+  PondweedShoot, FunnelGlass, GasCollectTube, FlameReal, DarkCover, HalfCoveredLeaf,
 } from '../kits/plant';
 
 const parts: ModelDef['parts'] = [
@@ -37,7 +37,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="chloroplast_view">
           <MicroscopeField p={[1.75, 0.25, 0.05]} r={1.55} c="#ecfdf5" />
-          <EpidermisPatch p={[1.75, 0.25, 0.24]} w={3.0} h={3.0} seed={57} roundR={1.55}
+          <EpidermisPatch p={[1.75, 0.25, 0.16]} w={3.0} h={3.0} seed={57} roundR={1.55}
             chloroplasts tintA="#cdeec9" tintB="#b7e3b0" />
           <Tag show={stage === 0} p={[1.75, -2.05, 0]} tone="emerald">Trường kính hiển vi · vật kính 40×</Tag>
         </Part>
@@ -72,13 +72,12 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 2: tinh bột trong quang hợp */}
       <Damp exact s={w(2)}>
-        <SunGlow p={[-3.6, 2.35, 0]} scale={1} />
-        <Flow path={[[-3.25, 2.15, 0.3], [-2.75, 1.75, 0.35], [-2.35, 1.4, 0.35]]} n={3} c="#fbbf24" r={0.05} speed={0.5} />
+        <SunGlow p={[-3.6, 2.35, 0]} scale={0.9} target={[-1.55, 1.35, 0.3]} />
         <Part id="covered_leaf">
           <PotReal p={[-2.15, -1.75, -0.1]} s={1.15} />
           <StemReal p={[-2.15, -1.25, 0]} h={1.5} r={0.07} nodes={2} />
-          <LeafReal p={[-2.85, 0.55, 0.25]} rot={[-0.45, 0.1, 0.32]} s={1.25} len={2.0} wid={1.25} variant={0} droop={0.24} />
-          <PaperSheet p={[-2.62, 0.95, 0.62]} rot={[-0.2, 0.05, 0.3]} w={0.95} h={1.05} c="#1e293b" curve={0.1} seed={95} />
+          {/* giấy đen kẹp đúng nửa dưới của lá; nửa trên xanh nhận nắng */}
+          <HalfCoveredLeaf p={[-2.2, 0.35, 0.25]} rot={[-0.4, 0.05, 0.55]} s={0.98} mode="covered" />
           <LeafReal p={[-2.05, 0.15, 0.1]} rot={[0.1, 2.8, 0.7]} s={0.8} len={1.8} wid={1.0} variant={2} droop={0.3} />
           <Tag show={stage === 2} p={[-2.35, -2.85, 0]} tone="slate">Để tối 2 ngày · bịt giấy đen · nắng 4–6 giờ</Tag>
         </Part>
@@ -86,13 +85,14 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Tag show={stage === 2} p={[-0.05, 1.35, 0]} tone="slate">Đun cồn cách thuỷ · rửa nước ấm</Tag>
         <Part id="starch_test">
           <GlassBeaker p={[1.95, -1.35, 0]} liquidC="#7c3aed" s={1.35} />
-          <LeafReal p={[1.05, 0.75, 0.35]} rot={[-0.45, 0.05, 0.28]} s={1.25} len={2.0} wid={1.25} variant={3} droop={0.22} />
-          <LeafStain p={[1.85, 1.02, 0.62]} rot={[-0.25, 0, 0.25]} s={1.05} c="#3730a3" />
+          {/* cùng một lá sau tẩy diệp lục + iodine: nửa được sáng xanh tím,
+              nửa bị che vàng nhạt không đổi màu, ranh giới thẳng ở gân chính */}
+          <HalfCoveredLeaf p={[0.85, 0.35, 0.35]} rot={[-0.4, 0.05, 0.55]} s={0.98} mode="stained" />
           <Flow path={[[3.35, 2.15, 0.55], [3.05, 1.65, 0.6], [2.8, 1.25, 0.6]]} n={3} c="#7c3aed" r={0.06} speed={0.5} />
           <Ball p={[3.5, 2.35, 0.5]} r={0.16} c="#7c3aed" />
           <Tag show={stage === 2} p={[3.35, 2.8, 0]} tone="slate">Iodine</Tag>
-          <Tag show={stage === 2} p={[1.35, -0.15, 0]} tone="slate">Phần bị che: không đổi màu</Tag>
-          <Tag show={stage === 2} p={[2.75, -2.75, 0]} tone="slate">Phần được sáng: xanh tím = có tinh bột</Tag>
+          <Tag show={stage === 2} p={[0.95, -0.32, 0]} tone="slate">Phần bị che: không đổi màu</Tag>
+          <Tag show={stage === 2} p={[2.6, -2.75, 0]} tone="slate">Phần được sáng: xanh tím = có tinh bột</Tag>
         </Part>
       </Damp>
 
@@ -131,17 +131,17 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
       </Damp>
 
-      <Label id="leaf_sample" p={[-2.85, 1.65, 0]} anchor={[-2.9, 0.15, 0.4]} />
-      <Label id="chloroplast_view" p={[1.75, 2.35, 0]} anchor={[1.75, 1.75, 0.5]} />
+      <Label id="leaf_sample" p={[-3.35, 1.9, 0]} anchor={[-3.4, 0.4, 0.4]} />
+      <Label id="chloroplast_view" p={[1.75, 2.45, 0]} anchor={[2.25, 1.72, 0.35]} />
       <Label id="pigment_extract" p={[-2.85, 1.55, 0]} anchor={[-2.85, 0.45, 0.5]} />
       <Label id="chromatography" p={[0.75, 2.65, 0]} anchor={[0.75, 1.85, 0.4]} />
-      <Label id="pigment_bands" p={[2.8, -1.95, 0]} anchor={[1.15, -0.6, 0.55]} onlySelected />
-      <Label id="covered_leaf" p={[-2.15, 2.55, 0]} anchor={[-2.55, 1.35, 0.5]} />
-      <Label id="starch_test" p={[1.95, 2.65, 0]} anchor={[2.5, 1.35, 0.6]} />
-      <Label id="pondweed" p={[-3.35, -0.55, 0]} anchor={[-2.45, -1.15, 0.6]} onlySelected />
-      <Label id="oxygen_bubbles" p={[-2.15, 2.55, 0]} anchor={[-2.15, 1.65, 0.6]} />
-      <Label id="glowing_splint" p={[0.35, 1.55, 0]} anchor={[-1.55, 1.45, 0.6]} onlySelected />
-      <Label id="dark_control" p={[2.55, 2.55, 0]} anchor={[2.55, 1.65, 0.6]} />
+      <Label id="pigment_bands" p={[3.35, -2.25, 0]} anchor={[1.2, -0.95, 0.55]} onlySelected />
+      <Label id="covered_leaf" p={[-0.55, 2.65, 0]} anchor={[-0.9, 0.85, 0.55]} />
+      <Label id="starch_test" p={[2.15, 2.65, 0]} anchor={[1.9, 1.35, 0.6]} />
+      <Label id="pondweed" p={[-3.7, -0.35, 0]} anchor={[-2.85, -1.25, 0.6]} onlySelected />
+      <Label id="oxygen_bubbles" p={[-2.15, 2.6, 0]} anchor={[-2.15, 1.72, 0.6]} />
+      <Label id="glowing_splint" p={[-0.1, 2.1, 0]} anchor={[-1.62, 1.44, 0.6]} onlySelected />
+      <Label id="dark_control" p={[2.55, 2.6, 0]} anchor={[2.9, 1.72, 0.6]} />
     </group>
   );
 };

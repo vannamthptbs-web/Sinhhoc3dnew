@@ -9,6 +9,34 @@ import { FoodItem, RealSeed, RealFlower, SunGlow } from '../kits/nature';
 /* Đợt 4: chim sẻ Galápagos thật (kit animal), cây/đất kit thực vật,
  * thức ăn thật FoodItem, đảo núi lửa; bỏ trứng/bi/cây lá trứng. */
 
+/* Thức ăn tỉ lệ thật so với chim/mỏ (chim s≈0,5: mỏ to dài ≈0,25):
+ * hạt cứng Ø≈0,08–0,10 (≈1/3 mỏ to), hạt nhỏ li ti Ø≈0,05–0,08 rải nhiều
+ * hạt trên mặt đất, sâu dài ≈0,27 (≈ chiều dài mỏ). p[1] = mặt đất/đá. */
+const hash01 = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+type ScatterProps = { p: V3; n?: number; seed?: number; rx?: number; rz?: number };
+const SmallFood: React.FC<ScatterProps & { kind: 'seed' | 'grain'; scale?: number }> =
+  ({ p, n = 12, seed = 1, rx = 0.4, rz = 0.09, kind, scale = 0.085 }) => (<>
+    {Array.from({ length: n }, (_, i) => {
+      const h = (k: number) => hash01(seed * 97 + i * 13 + k * 7);
+      const sc = scale * (0.8 + h(3) * 0.45);
+      return <FoodItem key={i} kind={kind} scale={sc}
+        p={[p[0] + (h(1) - 0.5) * 2 * rx, p[1] + (kind === 'seed' ? 0.26 : 0.17) * sc, p[2] + (h(2) - 0.5) * 2 * rz]}
+        rot={kind === 'seed' ? [(h(4) - 0.5) * 0.5, h(5) * 0.8, 1.15 + h(6) * 0.7] : [1.25 + h(4) * 0.5, 0, h(5) * 3.1]} />;
+    })}
+  </>);
+const HardNuts: React.FC<ScatterProps> = ({ p, n = 6, seed = 1, rx = 0.32, rz = 0.09 }) => (<>
+  {Array.from({ length: n }, (_, i) => {
+    const h = (k: number) => hash01(seed * 131 + i * 17 + k * 11);
+    const sc = 0.13 + h(3) * 0.045;
+    return <FoodItem key={i} kind="nut" scale={sc}
+      p={[p[0] + (h(1) - 0.5) * 2 * rx, p[1] + 0.30 * sc, p[2] + (h(2) - 0.5) * 2 * rz]}
+      rot={[(h(4) - 0.5) * 0.9, h(5) * 3.1, (h(6) - 0.5) * 0.9]} />;
+  })}
+</>);
+const WormFood: React.FC<{ p: V3; scale?: number; rotY?: number }> = ({ p, scale = 0.25, rotY = 0 }) => (
+  <FoodItem kind="worm" p={[p[0], p[1] + 0.035, p[2]]} scale={scale} rot={[0, rotY, 0.05]} />
+);
+
 /** Cây nhỏ Galápagos: thân/cành vỏ vân + lá thật + hoa + hạt treo */
 const Tree: React.FC<{ p: V3; s?: number; seed?: number }> = ({ p, s = 1, seed = 1 }) => (
   <group position={p} scale={s}>
@@ -19,9 +47,10 @@ const Tree: React.FC<{ p: V3; s?: number; seed?: number }> = ({ p, s = 1, seed =
     {[[-0.85, 1.85, 0.15, 2.5], [0.85, 1.92, 0.15, 0.55], [0.05, 2.32, 0.15, 1.35], [-0.35, 2.05, -0.1, 2.0], [0.45, 2.12, -0.1, 0.95]].map(([x, y, z, rz], i) => (
       <LeafReal key={i} p={[x, y, z]} rot={[0.15, (i + seed) * 0.9, rz]} s={0.42} len={1.7} wid={0.85} variant={(i + seed) % 3} droop={0.3} />
     ))}
-    <RealFlower p={[-0.55, 1.62, 0.28]} scale={0.34} rot={[0.4, 0, 0.3]} stem={false} />
-    <RealSeed p={[0.62, 1.45, 0.25]} scale={0.42} rot={[0.2, 0, 2.8]} />
-    <RealSeed p={[-0.2, 1.95, 0.25]} scale={0.36} rot={[0, 0.5, 3.0]} />
+    <RealFlower p={[-0.55, 1.62, 0.28]} scale={0.22} rot={[0.4, 0, 0.3]} stem={false} />
+    <RealSeed p={[0.62, 1.45, 0.25]} scale={0.10} rot={[0.2, 0, 2.8]} />
+    <RealSeed p={[-0.2, 1.95, 0.25]} scale={0.09} rot={[0, 0.5, 3.0]} />
+    <RealSeed p={[0.3, 1.72, 0.28]} scale={0.08} rot={[0.3, 0.2, 2.6]} />
   </group>
 );
 
@@ -42,19 +71,17 @@ const Island: React.FC<{ p: V3; food: 'grain' | 'seed' | 'nut'; seed?: number }>
     <SoilBlock p={[0, -0.62, 0.05]} w={2.1} h={0.55} d={0.85} seed={seed * 7 + 3} grains={130} />
     <Tree p={[-0.55, -0.28, -0.25]} s={0.62} seed={seed} />
     {food === 'grain' && (<>
-      <FoodItem kind="grain" p={[0.45, -0.18, 0.35]} scale={0.42} rot={[1.35, 0, 0.7]} />
-      <FoodItem kind="grain" p={[0.72, -0.20, 0.28]} scale={0.38} rot={[1.5, 0, -0.5]} />
-      <FoodItem kind="worm" p={[0.15, -0.16, 0.42]} scale={0.42} rot={[0, 0, 0.15]} />
+      <SmallFood kind="grain" p={[0.55, -0.35, 0.32]} n={16} seed={seed * 3 + 1} rx={0.38} scale={0.075} />
+      <SmallFood kind="seed" p={[0.5, -0.35, 0.38]} n={6} seed={seed * 5 + 2} rx={0.34} scale={0.07} />
+      <WormFood p={[0.08, -0.35, 0.4]} rotY={0.4} />
     </>)}
     {food === 'seed' && (<>
-      <FoodItem kind="seed" p={[0.48, -0.16, 0.35]} scale={0.55} rot={[0.3, 0, 1.2]} />
-      <FoodItem kind="seed" p={[0.78, -0.20, 0.26]} scale={0.48} rot={[0, 0.6, 2.2]} />
-      <FoodItem kind="grain" p={[0.18, -0.18, 0.42]} scale={0.4} rot={[1.4, 0, 0.4]} />
+      <SmallFood kind="seed" p={[0.55, -0.35, 0.32]} n={16} seed={seed * 3 + 2} rx={0.38} scale={0.11} />
+      <SmallFood kind="grain" p={[0.5, -0.35, 0.38]} n={6} seed={seed * 5 + 3} rx={0.34} scale={0.07} />
     </>)}
     {food === 'nut' && (<>
-      <FoodItem kind="nut" p={[0.48, -0.12, 0.35]} scale={0.85} rot={[0.2, 0, 0.5]} />
-      <FoodItem kind="nut" p={[0.85, -0.18, 0.24]} scale={0.7} rot={[0, 0.7, -0.4]} />
-      <FoodItem kind="seed" p={[0.14, -0.18, 0.42]} scale={0.5} rot={[0, 0, 1.8]} />
+      <HardNuts p={[0.55, -0.35, 0.32]} n={8} seed={seed * 3 + 3} rx={0.36} />
+      <SmallFood kind="seed" p={[0.5, -0.35, 0.4]} n={6} seed={seed * 5 + 4} rx={0.34} scale={0.075} />
     </>)}
   </group>
 );
@@ -95,19 +122,19 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <VolcanicRock p={[2.55, -1.38, 0.15]} s={0.85} seed={8} />
         <Part id="dau_tranh">
           {/* hàng trên đậu cành */}
-          <FinchReal p={[-2.7, 1.20, -0.30]} s={0.44} beak="small" plumage={FINCH_PLUMAGES.nau} gripR={0.20} />
-          <FinchReal p={[-0.7, 1.27, -0.28]} s={0.44} beak="medium" plumage={FINCH_PLUMAGES.xam} gripR={0.20} />
-          <FinchReal p={[1.35, 1.19, -0.28]} s={0.44} beak="large" plumage={FINCH_PLUMAGES.den} gripR={0.20} flip />
+          <FinchReal p={[-2.7, 1.16, -0.30]} s={0.44} beak="small" plumage={FINCH_PLUMAGES.nau} gripR={0.20} />
+          <FinchReal p={[-0.7, 1.22, -0.28]} s={0.44} beak="medium" plumage={FINCH_PLUMAGES.xam} gripR={0.20} />
+          <FinchReal p={[1.35, 1.15, -0.28]} s={0.44} beak="large" plumage={FINCH_PLUMAGES.den} gripR={0.20} flip />
           {/* hàng dưới đứng đất/đá quanh thức ăn ít */}
           <FinchReal p={[-2.55, -1.16, 0.25]} s={0.46} beak="medium" plumage={FINCH_PLUMAGES.nauDo} pose="ground" />
           <FinchReal p={[-1.15, -1.18, 0.35]} s={0.44} beak="small" plumage={FINCH_PLUMAGES.oLiu} pose="ground" tilt={-0.06} />
           <FinchReal p={[0.55, -1.16, 0.30]} s={0.46} beak="large" plumage={FINCH_PLUMAGES.cat} pose="ground" flip />
           <FinchReal p={[2.55, -0.62, 0.28]} s={0.44} beak="medium" plumage={FINCH_PLUMAGES.nau} pose="rock" flip />
-          {/* thức ăn giới hạn: ít hạt cứng, hạt nhỏ, sâu */}
-          <FoodItem kind="nut" p={[-0.25, -1.48, 0.55]} scale={0.8} rot={[0.2, 0, 0.6]} />
-          <FoodItem kind="seed" p={[0.05, -1.52, 0.62]} scale={0.5} rot={[0, 0.4, 1.4]} />
-          <FoodItem kind="grain" p={[-0.55, -1.54, 0.60]} scale={0.4} rot={[1.45, 0, 0.5]} />
-          <FoodItem kind="worm" p={[0.38, -1.50, 0.58]} scale={0.45} rot={[0, 0, -0.1]} />
+          {/* thức ăn giới hạn: một cụm nhỏ hạt cứng/hạt li ti/sâu trên mặt đất */}
+          <HardNuts p={[-0.28, -1.63, 0.34]} n={5} seed={21} rx={0.26} />
+          <SmallFood kind="seed" p={[-0.2, -1.63, 0.4]} n={10} seed={22} rx={0.34} scale={0.08} />
+          <SmallFood kind="grain" p={[-0.32, -1.63, 0.28]} n={8} seed={23} rx={0.3} scale={0.07} />
+          <WormFood p={[0.24, -1.63, 0.38]} rotY={-0.3} />
         </Part>
         <Tag show={stage === 1} p={[0, 2.35, 0.4]} tone="rose">Sinh nhiều con hơn số sống sót</Tag>
         <Tag show={stage === 1} p={[0, -2.65, 0.4]} tone="amber">Cạnh tranh thức ăn giới hạn</Tag>
@@ -121,23 +148,24 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <VolcanicRock p={[2.9, -1.42, 0.2]} s={0.8} seed={13} />
         <SunGlow p={[3.55, 1.95, -0.2]} scale={0.55} />
         <Part id="cltn">
-          <FinchReal p={[-3.2, 1.06, -0.22]} s={0.48} beak="small" plumage={FINCH_PLUMAGES.xam} gripR={0.20} />
+          <FinchReal p={[-3.2, 1.02, -0.22]} s={0.48} beak="small" plumage={FINCH_PLUMAGES.xam} gripR={0.20} />
           <FinchReal p={[-1.6, 1.14, -0.20]} s={0.52} beak="medium" plumage={FINCH_PLUMAGES.nau} gripR={0.19} />
-          <FinchReal p={[0.1, 1.12, -0.20]} s={0.57} beak="large" plumage={FINCH_PLUMAGES.den} gripR={0.17} />
+          <FinchReal p={[0.1, 1.18, -0.20]} s={0.57} beak="large" plumage={FINCH_PLUMAGES.den} gripR={0.17} />
           {[-2.9, -1.45, 0, 1.45, 2.9].map((x, i) => (
             <FinchReal key={i} p={[x, i === 0 || i === 4 ? -0.62 : -1.14, 0.28]} s={0.48} beak="large"
               plumage={FINCH_PLUMAGES.den} pose={i === 0 || i === 4 ? 'rock' : 'ground'} flip={i > 2} />
           ))}
-          {/* hạt cứng dồi dào cho mỏ to */}
-          <FoodItem kind="nut" p={[-0.75, -1.48, 0.62]} scale={0.9} rot={[0.2, 0, 0.5]} />
-          <FoodItem kind="nut" p={[0.75, -1.50, 0.62]} scale={0.85} rot={[0, 0.6, -0.4]} />
-          <FoodItem kind="nut" p={[0, -1.44, 0.70]} scale={0.95} rot={[0.3, 0.2, 1.1]} />
-          <FoodItem kind="seed" p={[-2.1, -1.54, 0.60]} scale={0.5} rot={[0, 0, 1.6]} />
-          <FoodItem kind="worm" p={[2.1, -1.52, 0.60]} scale={0.45} rot={[0, 0, 0.1]} />
+          {/* hạt cứng dồi dào cho mỏ to: ba cụm nhiều hạt nhỏ trước hàng chim */}
+          <HardNuts p={[-0.75, -1.63, 0.36]} n={7} seed={31} rx={0.34} />
+          <HardNuts p={[0, -1.63, 0.4]} n={7} seed={32} rx={0.34} />
+          <HardNuts p={[0.75, -1.63, 0.36]} n={7} seed={33} rx={0.34} />
+          <SmallFood kind="seed" p={[-2.1, -1.63, 0.38]} n={12} seed={34} rx={0.4} scale={0.08} />
+          <SmallFood kind="grain" p={[2.05, -1.63, 0.3]} n={10} seed={35} rx={0.36} scale={0.07} />
+          <WormFood p={[2.15, -1.63, 0.42]} rotY={0.25} />
         </Part>
         <Arrow a={[0, 0.05, 0.4]} b={[0, -0.45, 0.4]} c="#16a34a" />
         <Tag show={stage === 2} p={[-1.55, 2.5, 0.4]} tone="slate">Mỏ không hợp thức ăn: bị đào thải</Tag>
-        <Tag show={stage === 2} p={[0, -2.5, 0.4]} tone="emerald">Mỏ thích nghi: sinh sản nhiều, tích luỹ</Tag>
+        <Tag show={stage === 2} p={[0, -2.72, 0.4]} tone="emerald">Mỏ thích nghi: sinh sản nhiều, tích luỹ</Tag>
       </group>
       {/* GĐ4: phân li — tổ tiên sẻ chung, ba đảo núi lửa có cây */}
       <group scale={w(3)} position={[0, 0.15, 0]} visible={w(3) > 0.02}>
@@ -149,25 +177,26 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tube pts={[[0, -1.55, -0.3], [-1.7, -0.35, -0.3], [-3.05, 0.55, -0.25]]} r={0.035} c="#db2777" seg={36} />
           <Tube pts={[[0, -1.55, -0.3], [0, -0.4, -0.3], [0, 0.72, -0.25]]} r={0.035} c="#db2777" seg={36} />
           <Tube pts={[[0, -1.55, -0.3], [1.7, -0.35, -0.3], [3.05, 0.55, -0.25]]} r={0.035} c="#db2777" seg={36} />
-          <FinchReal p={[-3.35, 1.64, 0.18]} s={0.52} beak="small" plumage={FINCH_PLUMAGES.nau} pose="ground" />
-          <FinchReal p={[-0.15, 1.87, 0.18]} s={0.54} beak="medium" plumage={FINCH_PLUMAGES.xam} pose="ground" />
-          <FinchReal p={[3.05, 1.64, 0.18]} s={0.52} beak="large" plumage={FINCH_PLUMAGES.den} pose="ground" flip />
+          <FinchReal p={[-3.35, 1.64, 0.18]} s={0.52} beak="small" plumage={FINCH_PLUMAGES.nau} pose="rock" />
+          <FinchReal p={[-0.15, 1.87, 0.18]} s={0.54} beak="medium" plumage={FINCH_PLUMAGES.xam} pose="rock" />
+          <FinchReal p={[3.05, 1.64, 0.18]} s={0.52} beak="large" plumage={FINCH_PLUMAGES.den} pose="rock" flip />
           {/* tổ tiên chung: một con sẻ tổ tiên đứng trên đá núi lửa */}
           <VolcanicRock p={[0, -2.32, 0]} s={1.05} seed={17} />
           <Tree p={[-1.15, -2.55, -0.45]} s={0.62} seed={9} />
           <FinchReal p={[0, -1.36, 0.22]} s={0.58} beak="medium" plumage={FINCH_PLUMAGES.nauDo} pose="rock" />
-          <FoodItem kind="seed" p={[0.72, -2.02, 0.45]} scale={0.55} rot={[0, 0.3, 1.3]} />
-          <FoodItem kind="worm" p={[-0.72, -2.0, 0.45]} scale={0.45} rot={[0, 0, 0.12]} />
+          <SmallFood kind="seed" p={[0.56, -2.0, 0.38]} n={8} seed={41} rx={0.17} rz={0.06} scale={0.08} />
+          <HardNuts p={[0.5, -2.02, 0.3]} n={3} seed={42} rx={0.14} rz={0.05} />
+          <WormFood p={[-0.58, -2.0, 0.4]} rotY={0.3} />
         </Part>
         <Tag show={stage === 3} p={[-3.2, 3.0, 0.4]} tone="sky">Đảo A: hạt nhỏ</Tag>
         <Tag show={stage === 3} p={[0, 3.2, 0.4]} tone="emerald">Đảo B: hạt vừa</Tag>
         <Tag show={stage === 3} p={[3.2, 3.0, 0.4]} tone="rose">Đảo C: hạt cứng, mỏ to</Tag>
         <Tag show={stage === 3} p={[0, -3.25, 0.4]} tone="amber">Tổ tiên chung – tiến hoá phân nhánh</Tag>
       </group>
-      <Label id="bien_di" p={[3.8, 1.15, 0.4]} anchor={[3.7, -0.25, 0.4]} />
-      <Label id="dau_tranh" p={[-3.85, -2.2, 0.4]} anchor={[-3.45, -1.8, 0.4]} onlySelected />
-      <Label id="cltn" p={[3.8, -1.8, 0.4]} anchor={[2.9, -1.2, 0.4]} onlySelected />
-      <Label id="phan_li" p={[-3.85, -2.5, 0.4]} anchor={[-2.6, -1.7, 0.4]} onlySelected />
+      <Label id="bien_di" p={[3.6, 1.1, 0.4]} anchor={[3.62, -0.34, 0.4]} />
+      <Label id="dau_tranh" p={[-3.85, -2.2, 0.4]} anchor={[-2.72, -1.02, 0.4]} onlySelected />
+      <Label id="cltn" p={[3.8, -1.9, 0.4]} anchor={[2.95, -0.82, 0.4]} onlySelected />
+      <Label id="phan_li" p={[-3.85, -2.5, 0.4]} anchor={[-3.05, 0.5, 0.4]} onlySelected />
     </group>
   );
 };

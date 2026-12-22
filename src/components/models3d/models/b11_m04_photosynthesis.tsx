@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Arrow, Spin, Damp, kf } from '../engine';
+import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { CutShell, Mol, Dots, seeded, V3 } from './b11_shared';
-import { LeafReal, StomaReal, StemReal } from '../kits/plant';
+import { LeafReal, StomaReal, CactusReal } from '../kits/plant';
 import { ProteinBlob, AtpSynthaseReal } from '../kits/micro';
 import { SunGlow, MoonCrater, RealFlower } from '../kits/nature';
 
@@ -109,7 +109,7 @@ const LeafScene: React.FC = () => (
 );
 
 /** Lục lạp cắt mở: màng kép + grana thật + lamellae + stroma/ribosome/DNA/tinh bột */
-const Chloroplast: React.FC<{ calvin?: boolean }> = ({ calvin }) => {
+const Chloroplast: React.FC = () => {
   const grana = useMemo(() => [
     { p: [-1.3, -0.1, 0.05] as V3, n: 7, r: 0.37 },
     { p: [-0.5, 0.25, -0.15] as V3, n: 6, r: 0.32 },
@@ -153,25 +153,6 @@ const Chloroplast: React.FC<{ calvin?: boolean }> = ({ calvin }) => {
           return <Tube key={i} pts={[g.p, [(g.p[0] + nx.p[0]) / 2, (g.p[1] + nx.p[1]) / 2 + 0.16, (g.p[2] + nx.p[2]) / 2], nx.p]} r={0.045} c="#22c55e" seg={20} />;
         })}
       </Part>
-      {calvin && (
-        <Part id="calvin">
-          <group position={[0.15, -0.55, 1.05]}>
-            <Spin speed={-0.75}>
-              <Tube pts={Array.from({ length: 30 }, (_, i) => {
-                const a = (i / 29) * Math.PI * 2;
-                return [Math.cos(a) * 0.42, Math.sin(a) * 0.42, Math.sin(a * 3) * 0.03] as V3;
-              })} r={0.042} c="#059669" closed seg={72} />
-              {Array.from({ length: 6 }).map((_, i) => {
-                const a = (i / 6) * Math.PI * 2;
-                return <ProteinBlob key={i} p={[Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0.05]} r={0.095}
-                  c={i % 2 ? '#059669' : '#34d399'} c2="#a7f3d0" s={[1.15, 0.9, 0.85]} rot={[0, 0, a]} seed={410 + i * 3} amp={0.2} cleft={0.32} />;
-              })}
-            </Spin>
-            {/* Rubisco ở tâm chu trình */}
-            <ProteinBlob r={0.15} c="#d97706" c2="#fbbf24" s={[1.1, 0.95, 0.9]} seed={7} amp={0.18} cleft={0.3} />
-          </group>
-        </Part>
-      )}
     </group>
   );
 };
@@ -266,22 +247,78 @@ const Cell: React.FC<{ p: V3; c: string; n?: number; s?: number; seed?: number }
   </group>
 );
 
-/** Xương rồng CAM: thân kit thực vật + tay + gai + hoa thật */
+/** Chu trình Calvin khép kín: RuBP -> APG -> G3P -> tái sinh RuBP.
+ *  Ba cung nối liền giữa ba nút, mũi tên tiếp tuyến chỉ chiều chu trình,
+ *  hạt chảy vòng quanh; CO2 vào đúng nút RuBP (Rubisco ở tâm). */
+const CALVIN_R = 1.0;
+const calvinPt = (deg: number): V3 => {
+  const a = (deg * Math.PI) / 180;
+  return [Math.cos(a) * CALVIN_R, Math.sin(a) * CALVIN_R, 0];
+};
+const calvinArc = (fromDeg: number, toDeg: number): V3[] =>
+  Array.from({ length: 25 }, (_, i) => calvinPt(fromDeg + ((toDeg - fromDeg) * i) / 24));
+const CalvinCycle: React.FC = () => {
+  const nodes: { deg: number; c: string; c2: string; r: number; seed: number }[] = [
+    { deg: 100, c: '#059669', c2: '#a7f3d0', r: 0.19, seed: 411 },  // RuBP
+    { deg: 5, c: '#0891b2', c2: '#a5f3fc', r: 0.17, seed: 412 },    // APG
+    { deg: -115, c: '#d97706', c2: '#fde68a', r: 0.17, seed: 413 }, // G3P
+  ];
+  const arcs: { from: number; to: number; c: string }[] = [
+    { from: 88, to: 17, c: '#059669' },    // cố định CO2: RuBP -> APG
+    { from: -7, to: -103, c: '#0d9488' },  // khử bằng ATP/NADPH: APG -> G3P
+    { from: -127, to: -260, c: '#65a30d' },// tái sinh: G3P -> RuBP (khép vòng)
+  ];
+  return (
+    <group>
+      {arcs.map((arc, i) => (
+        <Tube key={i} pts={calvinArc(arc.from, arc.to)} r={0.048} c={arc.c} seg={40} />
+      ))}
+      {/* mũi tên chu trình ở giữa mỗi cung, hướng tiếp tuyến theo chiều quay */}
+      {arcs.map((arc, i) => {
+        const mid = (arc.from + arc.to) / 2;
+        const a = (mid * Math.PI) / 180;
+        const c = calvinPt(mid);
+        const tan: V3 = [Math.sin(a), -Math.cos(a), 0]; // chiều kim đồng hồ
+        return (
+          <Arrow key={`a${i}`}
+            a={[c[0] - tan[0] * 0.17, c[1] - tan[1] * 0.17, 0.02]}
+            b={[c[0] + tan[0] * 0.17, c[1] + tan[1] * 0.17, 0.02]}
+            c={arc.c} r={0.05} />
+        );
+      })}
+      {/* hạt chảy vòng quanh chu trình theo đúng chiều */}
+      <Flow path={Array.from({ length: 25 }, (_, i) => calvinPt(100 - (i / 24) * 360))}
+        n={6} c="#34d399" r={0.055} speed={0.16} />
+      {nodes.map((nd, i) => (
+        <group key={i}>
+          <ProteinBlob p={calvinPt(nd.deg)} r={nd.r} c={nd.c} c2={nd.c2}
+            s={[1.15, 0.92, 0.85]} rot={[0, 0, (nd.deg * Math.PI) / 180]}
+            seed={nd.seed} amp={0.2} cleft={0.32} />
+          <ProteinBlob p={[calvinPt(nd.deg)[0] * 1.14, calvinPt(nd.deg)[1] * 1.14, 0.08]}
+            r={0.07} c={nd.c2} c2="#ffffff" seed={nd.seed + 20} amp={0.16} cleft={0.2} />
+        </group>
+      ))}
+      {/* Rubisco ở tâm chu trình */}
+      <ProteinBlob r={0.21} c="#b45309" c2="#fbbf24" s={[1.1, 0.95, 0.9]} seed={7} amp={0.18} cleft={0.3} />
+      <Tag p={[-0.42, 1.32, 0.1]} tone="emerald">RuBP</Tag>
+      <Tag p={[1.42, 0.12, 0.1]} tone="sky">APG</Tag>
+      <Tag p={[-0.85, -1.28, 0.1]} tone="amber">G3P</Tag>
+      <Tag p={[-1.5, -0.1, 0.1]} tone="emerald">Tái sinh RuBP</Tag>
+      <Tag p={[0, -0.42, 0.15]} tone="slate">Rubisco</Tag>
+    </group>
+  );
+};
+
+/** Xương rồng CAM: thân mọng có múi/gai/areole (kit), hoa thật trên đỉnh + tay */
 const Cactus: React.FC = () => (
   <group>
-    <StemReal p={[0, -1.15, 0]} h={2.3} r={0.34} nodes={5} lean={0.02} />
-    <StemReal p={[0.52, -0.35, 0]} rot={[0, 0, -0.5]} h={1.05} r={0.20} nodes={3} lean={0.05} />
-    <StemReal p={[-0.50, -0.62, 0]} rot={[0, 0, 0.55]} h={0.85} r={0.18} nodes={3} lean={0.05} />
-    {Array.from({ length: 22 }).map((_, i) => {
-      const y = -0.95 + (i % 8) * 0.27;
-      const side = i % 2 ? 1 : -1;
-      return <Tube key={i} pts={[[side * 0.30, y, 0.16], [side * 0.44, y + 0.07, 0.24]]} r={0.014} c="#fef3c7" seg={6} />;
-    })}
-    <RealFlower p={[0.05, 1.28, 0.18]} scale={0.5} rot={[0.5, 0, 0.2]} stem={false} />
-    <StomaReal p={[0.30, 0.15, 0.36]} rot={[0, 0.3, 0.2]} s={0.20} open={1} />
+    <ProteinBlob p={[0, -1.28, -0.05]} r={0.55} c="#8a6a44" c2="#c2ab84"
+      s={[1.5, 0.32, 1]} seed={913} amp={0.14} cleft={0.05} />
+    <CactusReal p={[0, -1.25, 0]} />
+    <RealFlower p={[0.05, 1.1, 0.2]} scale={0.52} rot={[0.5, 0, 0.2]} stem={false} />
+    <RealFlower p={[0.72, 0.58, 0.16]} scale={0.34} rot={[0.45, 0.3, -0.3]} stem={false} c="#fbbf24" c2="#fef3c7" />
   </group>
 );
-
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
@@ -311,16 +348,24 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 2: Calvin trong chất nền */}
       <Damp exact s={w(2)}>
-        <group position={[-0.35, 0.3, 0]} scale={1.18}><Chloroplast calvin /></group>
+        <group position={[-0.35, 0.3, 0]} scale={1.18}><Chloroplast /></group>
+        <Part id="calvin">
+          <group position={[-0.55, -0.5, 1.25]}><CalvinCycle /></group>
+        </Part>
         <Part id="atp_nadph">
           <Mol kind="atp" p={[-2.95, -1.35, 0.6]} s={1.6} />
-          <Mol kind="nadph" p={[-2.2, -1.75, 0.6]} s={1.6} />
-          <Flow path={[[-2.6, -1.25, 0.6], [-1.6, -0.95, 0.8], [-0.75, -0.65, 1.0]]} n={3} c="#fbbf24" r={0.065} speed={0.45} />
+          <Mol kind="nadph" p={[-2.2, -1.85, 0.6]} s={1.6} />
+          {/* ATP + NADPH cấp cho cung khử APG -> G3P */}
+          <Flow path={[[-2.6, -1.3, 0.7], [-1.35, -1.75, 1.0], [-0.15, -1.42, 1.25]]} n={3} c="#fbbf24" r={0.065} speed={0.45} />
+          <Flow path={[[-1.95, -1.9, 0.7], [-1.0, -2.0, 1.0], [0.05, -1.55, 1.25]]} n={3} c="#a78bfa" r={0.065} speed={0.45} offset={0.4} />
         </Part>
-        <Flow path={[[2.85, 1.55, 0.5], [2.1, 1.0, 0.7], [1.35, 0.45, 0.9]]} n={3} c="#64748b" r={0.07} speed={0.4} />
+        {/* CO2 vào đúng nút RuBP ở đỉnh chu trình */}
+        <Flow path={[[2.85, 1.55, 0.6], [1.5, 1.15, 0.95], [0.1, 0.72, 1.2], [-0.62, 0.52, 1.25]]} n={4} c="#64748b" r={0.07} speed={0.4} />
+        <Arrow a={[0.35, 0.85, 1.15]} b={[-0.5, 0.58, 1.25]} c="#64748b" r={0.045} />
         <Mol kind="co2" p={[3.05, 1.7, 0.5]} s={1.5} />
         <Mol kind="glucose" p={[2.55, -1.5, 0.6]} s={1.9} />
-        <Flow path={[[0.55, -0.75, 1.05], [1.45, -1.15, 0.85], [2.2, -1.45, 0.65]]} n={3} c="#fbbf24" r={0.07} speed={0.4} offset={0.3} />
+        {/* G3P ra tạo glucose */}
+        <Flow path={[[-0.9, -1.45, 1.2], [0.7, -1.75, 0.9], [2.15, -1.55, 0.65]]} n={3} c="#fbbf24" r={0.07} speed={0.4} offset={0.3} />
         <Tag show={stage === 2} p={[2.55, -2.25, 0]} tone="amber">Glucose → tinh bột</Tag>
       </Damp>
 
@@ -344,24 +389,30 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 3} p={[0.05, -1.7, 0]} tone="amber">C4 · cố định 2 lần</Tag>
         </Part>
         <Part id="cam">
-          <group position={[2.8, -0.15, 0]}><Cactus /></group>
-          <MoonCrater p={[3.85, 1.78, -0.1]} scale={0.95} rot={[0.4, 0.3, 0]} />
-          <Tag show={stage === 3} p={[3.8, 1.05, 0]} tone="slate">Đêm: mở khí khổng</Tag>
-          <Tag show={stage === 3} p={[2.8, -1.7, 0]} tone="emerald">CAM · tiết kiệm nước</Tag>
+          <group position={[2.45, -0.15, 0]}><Cactus /></group>
+          <MoonCrater p={[3.85, 1.85, -0.1]} scale={0.8} rot={[0.4, 0.3, 0]} />
+          {/* đêm: khí khổng mở (khe hở rõ) */}
+          <StomaReal p={[3.8, 0.95, 0.45]} s={0.16} open={1} />
+          <Tag show={stage === 3} p={[3.75, 1.38, 0]} tone="slate">Đêm: mở khí khổng</Tag>
+          <SunGlow p={[3.9, -0.15, 0]} scale={0.34} photons={false} />
+          {/* ngày: khí khổng đóng khít */}
+          <StomaReal p={[3.8, -0.95, 0.45]} s={0.16} open={0} />
+          <Tag show={stage === 3} p={[3.75, -1.42, 0]} tone="amber">Ngày: đóng khí khổng</Tag>
+          <Tag show={stage === 3} p={[2.45, -1.78, 0]} tone="emerald">CAM · tiết kiệm nước</Tag>
         </Part>
       </Damp>
 
-      <Label id="leaf" p={[-1.7, 2.25, 0]} anchor={[-1.95, 1.35, 0.3]} />
+      <Label id="leaf" p={[-1.55, 2.4, 0]} anchor={[-1.85, 1.45, 0.3]} />
       <Label id="chloroplast" p={[kf(t, [2.2, 5.5, 1.6, 5.5]), kf(t, [1.95, 1.95, 2.05, 1.95]), 0]} anchor={[kf(t, [2.6, 5.5, 1.3, 5.5]), kf(t, [1.05, 1.05, 1.35, 1.05]), 0.3]} />
       <Label id="sunlight" p={[-3.35, 3.15, 0]} anchor={[-3.35, 2.6, 0]} onlySelected />
-      <Label id="thylakoid" onlySelected={stage !== 1} p={[kf(t, [3.15, -2.85, -3.15, 5.5]), kf(t, [-0.95, 1.15, -0.95, 0]), 0.4]} anchor={[kf(t, [2.45, -1.7, -1.85, 5.5]), kf(t, [-0.35, 0.75, -0.35, 0]), 0.4]} />
+      <Label id="thylakoid" onlySelected={stage !== 1} p={[kf(t, [3.3, -3.35, -3.35, 5.5]), kf(t, [-0.95, 0.5, -0.95, 0]), 0.4]} anchor={[kf(t, [2.45, -1.75, -1.85, 5.5]), kf(t, [-0.35, 0.55, -0.35, 0]), 0.4]} />
       <Label id="photolysis" p={[-2.75, -1.85, 0.5]} anchor={[-1.35, -1.5, 0.5]} />
       <Label id="atp_nadph" p={[kf(t, [5.5, 2.7, -3.15, 5.5]), kf(t, [0, 0.55, -0.55, 0]), 0.5]} anchor={[kf(t, [5.5, 1.85, -2.7, 5.5]), kf(t, [0, 0.55, -1.15, 0]), 0.5]} />
-      <Label id="stroma" p={[2.95, 0.35, 0.6]} anchor={[1.75, 0.55, 0.6]} onlySelected />
-      <Label id="calvin" p={[-0.2, -2.15, 1.0]} anchor={[-0.2, -0.95, 1.05]} />
+      <Label id="stroma" p={[3.35, 0.3, 0.6]} anchor={[1.9, 0.6, 0.6]} onlySelected />
+      <Label id="calvin" p={[-0.55, -2.55, 1.2]} anchor={[-0.8, -1.6, 1.25]} />
       <Label id="c3" p={[-2.75, 1.95, 0]} anchor={[-2.75, 1.2, 0.3]} />
-      <Label id="c4" p={[0.05, 2.25, 0]} anchor={[0.05, 1.15, 0.3]} />
-      <Label id="cam" p={[2.8, 1.95, 0]} anchor={[2.8, 1.15, 0.3]} />
+      <Label id="c4" p={[0.05, 2.4, 0]} anchor={[0.05, 1.25, 0.3]} />
+      <Label id="cam" p={[2.45, 2.05, 0]} anchor={[2.5, 1.15, 0.3]} />
       {stage === 0 && <Tag p={[-3.75, -2.05, 0]} tone="slate">CO₂ vào</Tag>}
       {stage === 0 && <Tag p={[0.35, 2.55, 0]} tone="sky">O₂ ra</Tag>}
     </group>

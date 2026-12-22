@@ -1133,6 +1133,8 @@ const glassMat = () => sharedMat('lab-glass', () => phys({
 const liquidMat = (c: string, o = 0.62) => sharedMat(`liquid-${c}-${o}`, () => phys({
   color: c, transparent: true, opacity: o, roughness: 0.15, clearcoat: 0.7,
   clearcoatRoughness: 0.2, side: THREE.DoubleSide,
+  // depthWrite tắt: mặt trước dung dịch không che rễ/vật ngâm bên trong
+  depthWrite: false,
 }));
 const chloroMatShared = () => sharedMat('chloroplast', () => phys({
   color: '#1b8a2e', roughness: 0.5, clearcoat: 0.3, emissive: '#14532d', emissiveIntensity: 0.25,
@@ -1302,22 +1304,34 @@ export const EpidermisPatch: React.FC<EpidermisPatchProps> = ({
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
       const cx = -w / 2 + (i + 0.5) * cw + (j % 2 ? cw * 0.22 : -cw * 0.1) + (rnd() - 0.5) * 0.05;
       const cy = -h / 2 + (j + 0.5) * ch + (rnd() - 0.5) * 0.05;
-      if (roundR && Math.hypot(cx, cy) > roundR - 0.18) continue;
-      if (stomata.some(st => Math.hypot(cx - st.x, cy - st.y) < 0.34 * (st.s ?? 1))) continue;
-      const g = wavyCellGeo(cw * 1.12, ch * 1.14, 0.13, seed * 100 + i * 17 + j * 31, 0.34);
-      g.applyMatrix4(new THREE.Matrix4().compose(
-        new THREE.Vector3(cx, cy, 0),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, (rnd() - 0.5) * 0.5)),
+      if (roundR && Math.hypot(cx, cy) > roundR - 0.02) continue;
+      if (stomata.some(st => Math.hypot(cx - st.x, cy - st.y) < 0.3 * (st.s ?? 1))) continue;
+      const cellRot = (rnd() - 0.5) * 0.5;
+      const tiltX = (rnd() - 0.5) * 0.14, tiltY = (rnd() - 0.5) * 0.14;
+      const zOff = (rnd() - 0.5) * 0.05;
+      // lớp thành tế bào sẫm lót dưới, to hơn ô một chút -> viền răng cưa rõ,
+      // không còn mảng đĩa phẳng một màu
+      const wall = wavyCellGeo(cw * 1.2, ch * 1.22, 0.1, seed * 100 + i * 17 + j * 31, 0.36);
+      wall.applyMatrix4(new THREE.Matrix4().compose(
+        new THREE.Vector3(cx, cy, zOff - 0.05),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, tiltY, cellRot)),
         new THREE.Vector3(1, 1, 1),
       ));
-      geos.push({ geo: g, tint: new THREE.Color((i + j) % 2 ? tintA : tintB).multiplyScalar(0.92 + rnd() * 0.16) });
+      geos.push({ geo: wall, tint: new THREE.Color('#2e6b30').multiplyScalar(0.85 + rnd() * 0.3) });
+      const g = wavyCellGeo(cw * 1.1, ch * 1.12, 0.16, seed * 100 + i * 17 + j * 31, 0.34);
+      g.applyMatrix4(new THREE.Matrix4().compose(
+        new THREE.Vector3(cx, cy, zOff),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, tiltY, cellRot)),
+        new THREE.Vector3(1, 1, 1),
+      ));
+      geos.push({ geo: g, tint: new THREE.Color((i + j) % 2 ? tintA : tintB).multiplyScalar(0.88 + rnd() * 0.24) });
       if (chloroplasts) {
-        const n = 5 + Math.floor(rnd() * 3);
+        const n = 7 + Math.floor(rnd() * 4);
         for (let k = 0; k < n; k++) {
           chloros.push(composeMtx(
             [cx + (rnd() - 0.5) * cw * 0.72, cy + (rnd() - 0.5) * ch * 0.66, 0.1],
             new THREE.Vector3((rnd() - 0.5) * 0.6, 1, (rnd() - 0.5) * 0.6),
-            [0.055, 0.085, 0.032], rnd() * Math.PI,
+            [0.07, 0.11, 0.042], rnd() * Math.PI,
           ));
         }
         if (rnd() > 0.45) nuclei.push(composeMtx(
@@ -1578,9 +1592,9 @@ export const GlassTube: React.FC<{
   ], 40), [waterY]);
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={liquid} material={liquidMat(waterC, 0.6)} />
-      {oil && <mesh geometry={oilGeo} material={liquidMat('#f59e0b', 0.92)} />}
-      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={liquid} renderOrder={2} material={liquidMat(waterC, 0.6)} />
+      {oil && <mesh geometry={oilGeo} renderOrder={2} material={liquidMat('#f59e0b', 0.92)} />}
+      <mesh geometry={glass} renderOrder={4} material={glassMat()} />
       <mesh geometry={annulusGeo(0.445, 0.42, 0.045, 44)} position={[0, markY, 0]}>
         <M c="#dc2626" r={0.5} e={0.15} />
       </mesh>
@@ -1604,9 +1618,9 @@ export const GasCollectTube: React.FC<{ p?: V3; rot?: V3; s?: number; gasFrac?: 
   ], 36), [surfY]);
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={liquid} material={liquidMat('#38bdf8', 0.5)} />
-      <mesh geometry={gas} material={liquidMat('#e0f2fe', 0.85)} />
-      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={liquid} renderOrder={2} material={liquidMat('#38bdf8', 0.5)} />
+      <mesh geometry={gas} renderOrder={2} material={liquidMat('#e0f2fe', 0.85)} />
+      <mesh geometry={glass} renderOrder={4} material={glassMat()} />
     </group>
   );
 };
@@ -1634,8 +1648,8 @@ export const GlassBeaker: React.FC<{
   }, []);
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={liquid} material={liquidMat(liquidC, 0.58)} />
-      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={liquid} renderOrder={2} material={liquidMat(liquidC, 0.58)} />
+      <mesh geometry={glass} renderOrder={4} material={glassMat()} />
       <mesh geometry={ticks}><M c="#e2e8f0" r={0.5} /></mesh>
     </group>
   );
@@ -1654,8 +1668,8 @@ export const GlassFlask: React.FC<{ p?: V3; rot?: V3; s?: number; liquidC?: stri
   ], 44), []);
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={liquid} material={liquidMat(liquidC, 0.78)} />
-      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={liquid} renderOrder={2} material={liquidMat(liquidC, 0.78)} />
+      <mesh geometry={glass} renderOrder={4} material={glassMat()} />
     </group>
   );
 };
@@ -1675,8 +1689,8 @@ export const GlassJar: React.FC<{ p?: V3; rot?: V3; s?: number; solventC?: strin
   ], 52), []);
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={solvent} material={liquidMat(solventC, 0.65)} />
-      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={solvent} renderOrder={2} material={liquidMat(solventC, 0.65)} />
+      <mesh geometry={glass} renderOrder={4} material={glassMat()} />
       <mesh geometry={lid}><M c="#0f766e" r={0.45} /></mesh>
     </group>
   );
@@ -1704,8 +1718,18 @@ export const HydroTank: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 
   ], 48), []);
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={liquid} material={liquidMat('#38bdf8', 0.5)} />
-      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={liquid} renderOrder={2} material={liquidMat('#38bdf8', 0.5)} />
+      <mesh geometry={glass} renderOrder={4} material={glassMat()} />
+      {/* nắp bể có lỗ ở giữa cho thân cây xuyên qua */}
+      <mesh geometry={discGeo(1.04, 0.03, 52)} position={[0, 0.86, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <M c="#0f766e" r={0.55} />
+      </mesh>
+      <mesh geometry={discGeo(0.17, 0.02, 28)} position={[0, 0.885, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <meshBasicMaterial color="#082f2e" />
+      </mesh>
+      <mesh geometry={annulusGeo(1.1, 1.0, 0.09, 52)} position={[0, 0.86, 0]}>
+        <M c="#115e59" r={0.5} />
+      </mesh>
     </group>
   );
 };
@@ -1777,27 +1801,57 @@ export const StemCutDisc: React.FC<{ p?: V3; rot?: V3; s?: number; dyeC?: string
   );
 };
 
-/** Trường kính hiển vi tròn: nền sáng, vành kim loại, vòng tối mép */
+/** Trường kính hiển vi tròn: nền gradient sáng tâm–tối mép, vành kim loại,
+ *  vòng vignette tối phía trước che mép mảng tế bào (không đĩa phẳng) */
 export const MicroscopeField: React.FC<{ p?: V3; rot?: V3; s?: number; r?: number; c?: string }> = ({
   p = [0, 0, 0], rot, s = 1, r = 1.1, c = '#eef7e6',
-}) => (
-  <group position={p} rotation={rot} scale={s}>
-    <mesh geometry={discGeo(r, 0.03, 56)} material={sharedMat(`micro-field-${c}`, () => phys({ color: c, roughness: 0.9 }))} />
-    <mesh geometry={annulusGeo(r + 0.09, r - 0.02, 0.14, 56)} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.03]}>
-      <M c="#0f766e" r={0.4} />
-    </mesh>
-  </group>
-);
+}) => {
+  const fieldTex = canvasTex(`micro-field-tex-${c}`, 256, (ctx, S) => {
+    const g = ctx.createRadialGradient(S / 2, S / 2, S * 0.05, S / 2, S / 2, S / 2);
+    g.addColorStop(0, '#fbfff4');
+    g.addColorStop(0.55, c);
+    g.addColorStop(0.82, '#b9cfa4');
+    g.addColorStop(0.95, '#44543c');
+    g.addColorStop(1, '#101a10');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, S, S);
+  });
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={discGeo(r, 0.05, 64)}
+        material={sharedMat(`micro-field-${c}`, () => phys({ map: fieldTex, roughness: 0.9 }))} />
+      {/* vòng tối chuyển tiếp + vignette cứng ở mép, nằm trước mảng tế bào */}
+      <mesh geometry={annulusGeo(r - 0.1, r - 0.34, 0.05, 64)} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.16]} renderOrder={5}>
+        <meshBasicMaterial color="#16281a" transparent opacity={0.38} depthWrite={false} />
+      </mesh>
+      <mesh geometry={annulusGeo(r + 0.04, r - 0.14, 0.07, 64)} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.2]} renderOrder={6}>
+        <meshBasicMaterial color="#0a140c" />
+      </mesh>
+      {/* vành kim loại của trường kính */}
+      <mesh geometry={annulusGeo(r + 0.13, r - 0.01, 0.34, 64)} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.06]}>
+        <M c="#134e4a" r={0.35} />
+      </mesh>
+      <mesh geometry={annulusGeo(r + 0.16, r + 0.1, 0.16, 64)} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.04]}>
+        <M c="#0f766e" r={0.3} />
+      </mesh>
+    </group>
+  );
+};
 
 /** Cây con: thân loft cong, rễ chùm loft phân nhánh, lá thật (tuỳ chọn ngắt lá) */
 export const SeedlingReal: React.FC<{
   p?: V3; rot?: V3; s?: number; leaves?: boolean; rootLen?: number; seed?: number;
-}> = ({ p = [0, 0, 0], rot, s = 1, leaves = true, rootLen = 0.85, seed = 17 }) => {
-  const { stem, roots } = useMemo(() => {
+  /** 1 = rễ xoè tự do; nhỏ hơn = nén chùm rễ trong ống nghiệm hẹp */
+  rootSpread?: number;
+}> = ({ p = [0, 0, 0], rot, s = 1, leaves = true, rootLen = 0.85, seed = 17, rootSpread = 1 }) => {
+  const { stem, roots, hairMats } = useMemo(() => {
     const rnd = seeded(seed * 613 + 3);
     const stem = loftGeometry([[0, -rootLen * 0.55, 0], [0.04, 0.15, 0], [0.01, 0.72, 0], [0, 1.05, 0]],
       u => lerp(0.055, 0.03, u), { radial: 12, segs: 36 });
-    const rootGeos: THREE.BufferGeometry[] = [];
+    const rootGeos: { geo: THREE.BufferGeometry; color: (u: number) => THREE.Color }[] = [];
+    const rootPts: V3[][] = [];
+    const rootBase = new THREE.Color('#9a6b35');
+    const rootTip = new THREE.Color('#f6e7c1');
     const grow = (start: V3, dir: THREE.Vector3, len: number, r0: number, dep: number) => {
       const pts: V3[] = [start];
       const cur = new THREE.Vector3(...start);
@@ -1807,24 +1861,51 @@ export const SeedlingReal: React.FC<{
         cur.addScaledVector(d, len / 5);
         pts.push(cur.toArray() as V3);
       }
-      rootGeos.push(loftGeometry(pts, u => lerp(r0, r0 * 0.3, u), { radial: 7, segs: 22 }));
+      rootPts.push(pts);
+      rootGeos.push({
+        geo: loftGeometry(pts, u => lerp(r0, r0 * 0.28, u), { radial: 8, segs: 24 }),
+        color: (u: number) => rootBase.clone().lerp(rootTip, clamp01(u * 0.9 + dep * 0.15)),
+      });
       if (dep >= 2) return;
       for (let k = 0; k < 2; k++) {
         const base = pts[2 + Math.floor(rnd() * 3)];
-        grow(base, new THREE.Vector3((rnd() - 0.5) * 1.6, -0.8, (rnd() - 0.5) * 0.7),
+        grow(base, new THREE.Vector3((rnd() - 0.5) * 1.6 * rootSpread, -0.8, (rnd() - 0.5) * 0.7 * rootSpread),
           len * 0.55, r0 * 0.55, dep + 1);
       }
     };
-    for (let i = 0; i < 5; i++) {
-      const f = i / 4 - 0.5;
-      grow([f * 0.05, -rootLen * 0.5, 0], new THREE.Vector3(f * 1.5, -1, (rnd() - 0.5) * 0.5),
-        rootLen * (0.85 + rnd() * 0.3), 0.03, 0);
+    for (let i = 0; i < 7; i++) {
+      const f = i / 6 - 0.5;
+      grow([f * 0.06, -rootLen * 0.5, 0],
+        new THREE.Vector3(f * 1.5 * rootSpread, -1, (rnd() - 0.5) * 0.5 * rootSpread),
+        rootLen * (0.85 + rnd() * 0.3), 0.036, 0);
     }
-    return { stem, roots: mergeGeos(rootGeos.map(geo => ({ geo }))) };
-  }, [rootLen, seed]);
+    // lông hút mịn bám dọc rễ con: chùm rễ đọc rõ trong dung dịch/sương
+    const hairMats: THREE.Matrix4[] = [];
+    for (let i = 0; i < 300 && rootPts.length; i++) {
+      const pts = rootPts[Math.floor(rnd() * rootPts.length)];
+      const base = pts[1 + Math.floor(rnd() * (pts.length - 1))];
+      const dir = new THREE.Vector3((rnd() - 0.5) * 1.6, -0.25 - rnd() * 0.5, 0.5 + rnd() * 0.7);
+      hairMats.push(composeMtx(base, dir, [1, 0.07 + rnd() * 0.1, 1]));
+    }
+    return { stem, roots: mergeGeos(rootGeos), hairMats };
+  }, [rootLen, seed, rootSpread]);
+  const hairGeo = useMemo(
+    () => loftGeometry([[0, 0, 0], [0.01, 0.5, 0], [0.025, 1, 0]], u => lerp(0.0045, 0.0014, u), { radial: 5, segs: 6 }),
+    [],
+  );
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={roots}><M c="#d9b878" r={0.8} /></mesh>
+      <mesh geometry={roots}
+        material={sharedMat('seedling-root', () => phys({
+          vertexColors: true, roughness: 0.72,
+          sheen: 0.5, sheenColor: new THREE.Color('#f6e7c1'),
+        }))} />
+      <Instances
+        geo={hairGeo}
+        mat={sharedMat('seedling-root-hair', () => phys({
+          color: '#fdf3d0', roughness: 0.55, transparent: true, opacity: 0.9,
+        }))}
+        mats={hairMats} />
       <mesh geometry={stem}><M c="#4c9a45" r={0.6} /></mesh>
       {leaves && (
         <>
@@ -2005,12 +2086,12 @@ export const MistCloud: React.FC<{ p?: V3; rot?: V3; s?: number; seed?: number }
 }) => {
   const mats = useMemo(() => {
     const rnd = seeded(seed * 977 + 5);
-    return Array.from({ length: 260 }, () => {
+    return Array.from({ length: 520 }, () => {
       const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd());
-      const gs = 0.016 + rnd() * 0.04;
+      const gs = 0.009 + rnd() * 0.024;
       return composeMtx(
-        [Math.cos(a) * rr * 0.95, (rnd() - 0.5) * 1.5, Math.sin(a) * rr * 0.42 + 0.18],
-        new THREE.Vector3(0, 1, 0), [gs, gs * 1.35, gs], rnd() * 3,
+        [Math.cos(a) * rr * 0.82, (rnd() - 0.5) * 1.7, Math.sin(a) * rr * 0.4 + 0.16],
+        new THREE.Vector3(0, 1, 0), [gs, gs * 1.4, gs], rnd() * 3,
       );
     });
   }, [seed]);
@@ -2018,7 +2099,8 @@ export const MistCloud: React.FC<{ p?: V3; rot?: V3; s?: number; seed?: number }
     <group position={p} rotation={rot} scale={s}>
       <Instances geo={sharedBlob(0.03, 3, 1)}
         mat={sharedMat('mist-drop', () => phys({
-          color: '#a7f3ea', transparent: true, opacity: 0.55, roughness: 0.1, clearcoat: 1,
+          color: '#cffafe', transparent: true, opacity: 0.5, roughness: 0.08, clearcoat: 1,
+          emissive: '#67e8f9', emissiveIntensity: 0.22, depthWrite: false,
         }))}
         mats={mats} />
     </group>
@@ -2078,5 +2160,353 @@ export const LeafStain: React.FC<{ p?: V3; rot?: V3; s?: number; c?: string }> =
       <meshPhysicalMaterial color={c} roughness={0.6} transparent opacity={0.94}
         sheen={0.35} sheenColor={new THREE.Color(c)} />
     </mesh>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* HalfCoveredLeaf – lá thí nghiệm tinh bột: đúng một nửa (một phía   */
+/* gân chính) bị giấy đen che hai mặt / không đổi màu iodine; nửa còn  */
+/* lại sáng xanh / xanh tím iodine. mode 'covered' | 'stained'.       */
+/* Trục local như LeafReal: +x cuống->ngọn, +y nửa được sáng.         */
+/* ------------------------------------------------------------------ */
+function halfLeafTexture(mode: 'covered' | 'stained') {
+  return canvasTex(`half-leaf-${mode}`, 512, (ctx, S) => {
+    const rnd = seeded(mode === 'covered' ? 611 : 612);
+    // canvas nửa trên (y<S/2) = phía +y của phiến (uv v>0.5, flipY)
+    if (mode === 'covered') {
+      const g = ctx.createLinearGradient(0, 0, S, 0);
+      g.addColorStop(0, '#388e3c'); g.addColorStop(0.55, '#2e7d32'); g.addColorStop(1, '#27682c');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 700; i++) {
+        const x = rnd() * S, y = rnd() * S, r = 6 + rnd() * 38;
+        const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, rnd() > 0.5 ? 'rgba(190,230,140,0.12)' : 'rgba(10,50,16,0.13)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      drawVeins(ctx, S, '#a9d67e', 1, 0.85);
+    } else {
+      // nửa được sáng: xanh tím iodine đậm; nửa bị che: vàng nhạt đã tẩy diệp lục
+      const gTop = ctx.createLinearGradient(0, 0, S, S / 2);
+      gTop.addColorStop(0, '#4338ca'); gTop.addColorStop(0.55, '#312e81'); gTop.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = gTop; ctx.fillRect(0, 0, S, S / 2);
+      const gBot = ctx.createLinearGradient(0, S / 2, S, S);
+      gBot.addColorStop(0, '#f2e9c8'); gBot.addColorStop(1, '#e3d5a8');
+      ctx.fillStyle = gBot; ctx.fillRect(0, S / 2, S, S / 2);
+      for (let i = 0; i < 900; i++) {
+        const x = rnd() * S, top = rnd() > 0.5;
+        const y = top ? rnd() * S / 2 : S / 2 + rnd() * S / 2;
+        ctx.fillStyle = top
+          ? (rnd() > 0.5 ? 'rgba(129,140,248,0.20)' : 'rgba(15,10,60,0.25)')
+          : (rnd() > 0.5 ? 'rgba(255,252,235,0.35)' : 'rgba(180,155,95,0.22)');
+        ctx.beginPath(); ctx.arc(x, y, 1.5 + rnd() * 5, 0, Math.PI * 2); ctx.fill();
+      }
+      drawVeins(ctx, S, 'rgba(199,210,254,0.75)', 1, 0.8);
+      // ranh giới thẳng đúng gân chính: sáng/tối tương phản rõ
+      ctx.fillStyle = '#171233';
+      ctx.fillRect(0, S / 2 - 2, S, 4);
+    }
+  });
+}
+export const HalfCoveredLeaf: React.FC<{
+  p?: V3; rot?: V3; s?: number; mode: 'covered' | 'stained';
+}> = ({ p = [0, 0, 0], rot, s = 1, mode }) => {
+  const len = 2.0, wid = 1.3, petiole = 0.42, droop = 0.2;
+  const { blade, midrib, stalk, paper } = useMemo(() => {
+    const NU = 44, NV = 22;
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const center: V3[] = [];
+    const centerAt = (u: number): V3 => [
+      petiole + u * len,
+      Math.sin(u * Math.PI) * 0.03 * len,
+      (Math.sin(u * Math.PI * 0.85) * 0.16 - droop * u * u) * len,
+    ];
+    const halfWAt = (u: number) =>
+      (wid / 2) * Math.sin(Math.PI * Math.pow(u, 0.82)) ** 0.72 * (1 + 0.028 * Math.sin(u * 46));
+    for (let i = 0; i <= NU; i++) {
+      const u = i / NU;
+      const c = centerAt(u);
+      if (i % 4 === 0 || i === NU) center.push([c[0], c[1], c[2] - 0.012]);
+      const halfW = halfWAt(u);
+      for (let j = 0; j <= NV; j++) {
+        const v = (j / NV) * 2 - 1;
+        const av = Math.abs(v);
+        const z = c[2] + 0.14 * len * 0.32 * av ** 1.6 - 0.05 * len * av ** 3
+          + 0.02 * len * Math.sin(u * 34 + v * 2.2) * av ** 3;
+        pos.push(c[0] - av * av * 0.06 * len * u, c[1] + v * halfW, z);
+        uv.push(u, (v + 1) / 2);
+      }
+    }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+      const a = i * (NV + 1) + j, b = a + NV + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    const blade = new THREE.BufferGeometry();
+    blade.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    blade.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    blade.setIndex(idx);
+    blade.computeVertexNormals();
+    const midrib = loftGeometry(center, u => 0.022 * (1 - u) + 0.004, { radial: 8, segs: 36 });
+    const stalk = loftGeometry(
+      [[-0.06, 0, -0.05], [petiole * 0.45, 0, -0.02], [petiole + 0.05, 0, centerAt(0)[2] - 0.01]],
+      u => 0.032 * (1 - u * 0.45), { radial: 9, segs: 20 },
+    );
+    // giấy đen: đúng nửa phiến phía -y, mép thẳng dọc gân chính, ôm cong theo lá
+    const shape = new THREE.Shape();
+    const NP = 30;
+    for (let i = 0; i <= NP; i++) {
+      const u = 0.02 + (i / NP) * 0.96;
+      const c = centerAt(u);
+      const x = c[0], y = c[1] - halfWAt(u) * 1.02;
+      i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y);
+    }
+    for (let i = NP; i >= 0; i--) {
+      const u = 0.02 + (i / NP) * 0.96;
+      const c = centerAt(u);
+      shape.lineTo(c[0], c[1] + 0.012);
+    }
+    shape.closePath();
+    const paper = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.01,
+      bevelSegments: 1, curveSegments: 4,
+    });
+    const pp = paper.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pp.count; i++) {
+      const x = pp.getX(i), y = pp.getY(i);
+      const u = clamp01((x - petiole) / len);
+      const c = centerAt(u);
+      const av = clamp01(Math.abs(y - c[1]) / Math.max(0.05, halfWAt(u)));
+      pp.setZ(i, pp.getZ(i) + c[2] + 0.045 * len * av ** 1.6);
+    }
+    paper.computeVertexNormals();
+    return { blade, midrib, stalk, paper };
+  }, []);
+  const bladeMat = sharedMat(`half-leaf-mat-${mode}`, () => phys({
+    map: halfLeafTexture(mode), roughness: mode === 'stained' ? 0.62 : 0.52,
+    clearcoat: 0.3, clearcoatRoughness: 0.5, side: THREE.DoubleSide,
+    sheen: 0.4, sheenColor: new THREE.Color(mode === 'stained' ? '#818cf8' : '#9ccc65'),
+  }));
+  const paperMat = sharedMat('black-paper', () => phys({
+    color: '#141a24', roughness: 0.95, side: THREE.DoubleSide,
+  }));
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={blade} material={bladeMat} />
+      <mesh geometry={midrib}><M c={mode === 'stained' ? '#8a7a4a' : '#7cb342'} r={0.6} /></mesh>
+      <mesh geometry={stalk}><M c={mode === 'stained' ? '#a08c58' : '#558b2f'} r={0.62} /></mesh>
+      {mode === 'covered' && (
+        <>
+          {/* giấy đen kẹp hai mặt đúng nửa lá bị che */}
+          <mesh geometry={paper} position={[0, 0, 0.045]} material={paperMat} />
+          <mesh geometry={paper} position={[0, 0, -0.075]} material={paperMat} />
+          {/* kẹp giữ giấy ở mép gân chính */}
+          {[0.75, 1.45, 2.05].map((x, i) => (
+            <mesh key={i} position={[x, 0.02, 0.16 - i * 0.07]} geometry={sharedBlob(0.03, 3, 2)}
+              scale={[0.07, 0.045, 0.1]}>
+              <M c="#94a3b8" r={0.35} />
+            </mesh>
+          ))}
+        </>
+      )}
+    </group>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* CactusReal – xương rồng mọng nước: thân có múi dọc, areole + gai   */
+/* chùm thật, hai tay có múi. Gốc ở đáy thân, cao ~2.3.               */
+/* ------------------------------------------------------------------ */
+function cactusProfile(u: number) {
+  const bulge = 0.84 + 0.16 * Math.sin(Math.PI * Math.min(1, u * 1.12)) ** 0.7;
+  const dome = u > 0.8 ? Math.sqrt(Math.max(0.02, 1 - ((u - 0.8) / 0.2) ** 2 * 0.92)) : 1;
+  return bulge * dome;
+}
+function ribbedCactusGeo(r: number, h: number, ribs: number): THREE.BufferGeometry {
+  const NY = 30, NS = ribs * 8;
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const crest = new THREE.Color('#45a854');
+  const groove = new THREE.Color('#1d6631');
+  const top = new THREE.Color('#6fbf5e');
+  for (let i = 0; i <= NY; i++) {
+    const u = i / NY;
+    const y = (u - 0.5) * h;
+    const baseR = r * cactusProfile(u);
+    for (let j = 0; j <= NS; j++) {
+      const th = (j / NS) * Math.PI * 2;
+      const ribF = Math.cos(th * ribs);
+      const rr = baseR * (1 + 0.09 * ribF + 0.018 * Math.cos(th * ribs * 2 + 1));
+      pos.push(Math.cos(th) * rr, y, Math.sin(th) * rr);
+      const c = groove.clone().lerp(crest, 0.5 + ribF * 0.5).lerp(top, Math.max(0, u - 0.75) * 1.2);
+      col.push(c.r, c.g, c.b);
+    }
+  }
+  for (let i = 0; i < NY; i++) for (let j = 0; j < NS; j++) {
+    const a = i * (NS + 1) + j, b = a + NS + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+export const CactusReal: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const { body, armL, armR, areoles, spines, elbowR, elbowL, spineGeo } = useMemo(() => {
+    const rnd = seeded(2027);
+    const body = ribbedCactusGeo(0.36, 2.3, 10);
+    const armR = ribbedCactusGeo(0.2, 1.05, 8);
+    const armL = ribbedCactusGeo(0.18, 0.9, 8);
+    const areoles: THREE.Matrix4[] = [];
+    const spines: THREE.Matrix4[] = [];
+    // areole + chùm gai dọc đỉnh múi, biến đổi theo từng thân/tay
+    const collect = (r: number, h: number, ribs: number, mtx: THREE.Matrix4) => {
+      for (let k = 0; k < ribs; k++) {
+        const th = (k / ribs) * Math.PI * 2;
+        for (let i = 0; i < 7; i++) {
+          const u = 0.14 + i * 0.115;
+          const rr = r * cactusProfile(u) * 1.09;
+          const local = new THREE.Vector3(Math.cos(th) * rr, (u - 0.5) * h, Math.sin(th) * rr);
+          const world = local.clone().applyMatrix4(mtx);
+          const out = new THREE.Vector3(Math.cos(th), 0.12, Math.sin(th))
+            .transformDirection(mtx);
+          areoles.push(composeMtx(world.toArray() as V3, out, [0.038, 0.03, 0.038]));
+          for (let q = 0; q < 3; q++) {
+            const dir = out.clone();
+            dir.x += (rnd() - 0.5) * 0.55;
+            dir.y += (rnd() - 0.2) * 0.55;
+            dir.z += (rnd() - 0.5) * 0.55;
+            spines.push(composeMtx(world.toArray() as V3, dir, [1, 0.15 + rnd() * 0.1, 1]));
+          }
+        }
+      }
+    };
+    const mBody = new THREE.Matrix4().makeTranslation(0, 1.15, 0);
+    const mArmR = new THREE.Matrix4().compose(
+      new THREE.Vector3(0.55, 1.05, 0),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -0.28)),
+      new THREE.Vector3(1, 1, 1),
+    );
+    const mArmL = new THREE.Matrix4().compose(
+      new THREE.Vector3(-0.52, 0.82, 0),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.32)),
+      new THREE.Vector3(1, 1, 1),
+    );
+    collect(0.36, 2.3, 10, mBody);
+    collect(0.2, 1.05, 8, mArmR);
+    collect(0.18, 0.9, 8, mArmL);
+    const elbowR = loftGeometry([[0.3, 0.72, 0], [0.52, 0.78, 0], [0.6, 0.95, 0]],
+      u => 0.17 - u * 0.02, { radial: 14, segs: 20 });
+    const elbowL = loftGeometry([[-0.3, 0.55, 0], [-0.5, 0.6, 0], [-0.57, 0.75, 0]],
+      u => 0.15 - u * 0.02, { radial: 14, segs: 20 });
+    const spineGeo = loftGeometry([[0, 0, 0], [0.008, 0.55, 0], [0.02, 1, 0]],
+      u => lerp(0.013, 0.0018, u), { radial: 6, segs: 8 });
+    return { body, armL, armR, areoles, spines, elbowR, elbowL, spineGeo };
+  }, []);
+  const skinMat = sharedMat('cactus-skin', () => phys({
+    vertexColors: true, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.45,
+    sheen: 0.4, sheenColor: new THREE.Color('#a5d6a7'),
+  }));
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={body} position={[0, 1.15, 0]} material={skinMat} />
+      {/* khuỷu tay nối thân chính -> tay có múi vươn lên */}
+      <mesh geometry={elbowR} material={skinMat} />
+      <mesh geometry={elbowL} material={skinMat} />
+      <mesh geometry={armR} position={[0.55, 1.05, 0]} rotation={[0, 0, -0.28]} material={skinMat} />
+      <mesh geometry={armL} position={[-0.52, 0.82, 0]} rotation={[0, 0, 0.32]} material={skinMat} />
+      <Instances geo={sharedBlob(0.06, 3, 2)}
+        mat={sharedMat('cactus-areole', () => phys({ color: '#fef3c7', roughness: 0.9 }))}
+        mats={areoles} />
+      <Instances
+        geo={spineGeo}
+        mat={sharedMat('cactus-spine', () => phys({
+          color: '#fde68a', roughness: 0.45, emissive: '#92400e', emissiveIntensity: 0.12,
+        }))}
+        mats={spines} />
+    </group>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* AeroChamber – buồng khí canh kín: thành kính, nắp có lỗ trồng,     */
+/* vòng ống + vòi phun sương vào trong, sàn thoát, bể chứa tách rời  */
+/* phía dưới (rễ treo trong buồng, không chạm nước bể).               */
+/* Local: miệng buồng y~0.9, sàn y~-0.95, bể chứa y -1.6..-1.2.       */
+/* ------------------------------------------------------------------ */
+export const AeroChamber: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const glass = useMemo(() => latheGeo([
+    [0.001, -0.95], [0.78, -0.95], [0.97, -0.86], [1.02, -0.55], [1.02, 0.62],
+    [0.98, 0.82], [0.9, 0.9],
+  ], 52), []);
+  const reservoir = useMemo(() => latheGeo([
+    [0.001, -1.62], [0.72, -1.62], [0.88, -1.52], [0.9, -1.28], [0.86, -1.2],
+  ], 48), []);
+  const resLiquid = useMemo(() => latheGeo([
+    [0.001, -1.58], [0.7, -1.58], [0.84, -1.5], [0.85, -1.36], [0.001, -1.34],
+  ], 44), []);
+  const sprayGeo = useMemo(() => loftGeometry(
+    [[0, 0, 0], [0, 0.45, 0], [0, 0.9, 0]],
+    u => 0.03 + u * 0.38, { radial: 20, segs: 12 },
+  ), []);
+  const nozzleGeo = useMemo(() => latheGeo([[0.055, -0.1], [0.07, 0], [0.035, 0.09], [0.02, 0.13]], 18), []);
+  const pipeGeo = useMemo(() => loftGeometry(
+    [[0.82, -1.35, -0.3], [1.08, -0.7, -0.32], [1.06, 0.1, -0.3], [0.9, 0.34, -0.1]],
+    () => 0.038, { radial: 10, segs: 28 },
+  ), []);
+  const nozzles: { p: V3; rot: V3 }[] = [
+    { p: [-0.88, 0.32, 0.25], rot: [0.5, 0, -1.95] },
+    { p: [0.88, 0.32, 0.25], rot: [0.5, 0, 1.95] },
+    { p: [-0.88, -0.42, 0.25], rot: [0.35, 0, -1.75] },
+    { p: [0.88, -0.42, 0.25], rot: [0.35, 0, 1.75] },
+  ];
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      {/* bể chứa dung dịch tách rời dưới buồng */}
+      <mesh geometry={resLiquid} renderOrder={2} material={liquidMat('#0d9488', 0.72)} />
+      <mesh geometry={reservoir} renderOrder={4} material={glassMat()} />
+      <mesh geometry={annulusGeo(0.92, 0.84, 0.07, 48)} position={[0, -1.22, 0]}>
+        <M c="#115e59" r={0.5} />
+      </mesh>
+      {/* ống bơm từ bể lên vòng vòi phun */}
+      <mesh geometry={pipeGeo}>
+        <M c="#0d9488" r={0.45} />
+      </mesh>
+      <mesh geometry={annulusGeo(0.94, 0.88, 0.055, 52)} position={[0, 0.34, 0]}>
+        <M c="#0d9488" r={0.45} />
+      </mesh>
+      {/* sàn buồng: rễ treo trên sàn, nước thừa thoát xuống bể */}
+      <mesh geometry={discGeo(0.99, 0.02, 52)} position={[0, -0.93, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <meshPhysicalMaterial color="#134e4a" roughness={0.6} transparent opacity={0.88} />
+      </mesh>
+      {/* thành kính buồng kín + nắp có lỗ trồng cây */}
+      <mesh geometry={glass} renderOrder={4} material={glassMat()} />
+      <mesh geometry={discGeo(0.94, 0.05, 52)} position={[0, 0.9, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <M c="#0f766e" r={0.55} />
+      </mesh>
+      <mesh geometry={discGeo(0.18, 0.02, 28)} position={[0, 0.93, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <meshBasicMaterial color="#082f2e" />
+      </mesh>
+      <mesh geometry={annulusGeo(1.06, 0.98, 0.1, 52)} position={[0, 0.88, 0]}>
+        <M c="#115e59" r={0.5} />
+      </mesh>
+      <mesh geometry={annulusGeo(1.06, 0.98, 0.1, 52)} position={[0, -0.92, 0]}>
+        <M c="#115e59" r={0.5} />
+      </mesh>
+      {/* vòi phun + nón sương additive mờ hướng vào rễ */}
+      {nozzles.map((nz, i) => (
+        <group key={i} position={nz.p} rotation={nz.rot}>
+          <mesh geometry={nozzleGeo}>
+            <M c="#134e4a" r={0.4} />
+          </mesh>
+          <mesh geometry={sprayGeo} position={[0, 0.1, 0]} renderOrder={6} raycast={() => null}>
+            <meshBasicMaterial color="#99f6e4" transparent opacity={0.13}
+              blending={THREE.AdditiveBlending} depthWrite={false}
+              side={THREE.DoubleSide} fog={false} />
+          </mesh>
+        </group>
+      ))}
+    </group>
   );
 };

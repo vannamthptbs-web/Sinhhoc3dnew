@@ -1,9 +1,9 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Flow, Tag, Arrow, Damp, Rod, kf } from '../engine';
+import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, Rod, kf } from '../engine';
 import { RealFlower } from '../kits/nature';
 import {
   GlassTube, GlassBeaker, SeedlingReal, StemReal, StemCutDisc, LeafReal,
-  PaperSheet, EpidermisPatch, MicroscopeField, HydroTank, MistCloud,
+  PaperSheet, EpidermisPatch, MicroscopeField, HydroTank, MistCloud, AeroChamber,
 } from '../kits/plant';
 
 const parts: ModelDef['parts'] = [
@@ -29,12 +29,12 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(0)}>
         <Part id="tube_leaf">
           <GlassTube p={[-2.55, -0.55, 0]} waterY={-0.75} oil />
-          <SeedlingReal p={[-2.55, 0.95, 0.1]} leaves rootLen={1.5} />
+          <SeedlingReal p={[-2.55, 0.95, 0.1]} leaves rootLen={1.8} rootSpread={0.3} />
           <Tag show={stage === 0} p={[-2.55, -2.5, 0]} tone="emerald">Mực nước giảm nhiều nhất</Tag>
         </Part>
         <Part id="tube_noleaf">
           <GlassTube p={[0, -0.55, 0]} waterY={-0.1} oil />
-          <SeedlingReal p={[0, 0.95, 0.1]} leaves={false} rootLen={1.5} seed={29} />
+          <SeedlingReal p={[0, 0.95, 0.1]} leaves={false} rootLen={1.8} rootSpread={0.3} seed={29} />
           <Tag show={stage === 0} p={[0, -2.5, 0]} tone="amber">Giảm ít hơn</Tag>
         </Part>
         <Part id="control_tube">
@@ -42,12 +42,12 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 0} p={[2.55, -2.5, 0]} tone="slate">Đối chứng: không đổi</Tag>
         </Part>
         <Part id="oil_layer">
-          <Arrow a={[-3.55, 0.35, 0.4]} b={[-2.95, -0.55, 0.4]} c="#f59e0b" r={0.04} />
+          <Arrow a={[-3.55, 0.35, 0.4]} b={[-2.92, -1.18, 0.4]} c="#f59e0b" r={0.04} />
           <Tag show={stage === 0} p={[-3.55, 0.85, 0]} tone="amber">Giọt dầu ngăn bay hơi</Tag>
         </Part>
         <Tag show={stage === 0} p={[1.55, 0.95, 0]} tone="rose">Vạch mực nước ban đầu</Tag>
         <Flow path={[[-2.05, 2.15, 0.45], [-1.8, 2.6, 0.45], [-1.6, 2.95, 0.4]]} n={3} c="#38bdf8" r={0.06} speed={0.5} />
-        <Tag show={stage === 0} p={[-1.35, 2.35, 0]} tone="sky">Thoát hơi nước qua lá</Tag>
+        <Tag show={stage === 0} p={[-1.1, 2.8, 0]} tone="sky">Thoát hơi nước qua lá</Tag>
       </Damp>
 
       {/* Cảnh 1: vận chuyển nước ở thân – hoa đổi màu */}
@@ -99,7 +99,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="stomata_view">
           <MicroscopeField p={[2.35, 0.35, 0.1]} r={1.12} />
-          <EpidermisPatch p={[2.35, 0.35, 0.28]} w={2.15} h={2.15} seed={33} roundR={1.12}
+          <EpidermisPatch p={[2.35, 0.35, 0.2]} w={2.15} h={2.15} seed={33} roundR={1.12}
             stomata={[
               { x: -0.45, y: 0.42, open: 1, rot: 0.5, s: 0.9 },
               { x: 0.48, y: 0.3, open: 1, rot: -0.7, s: 0.9 },
@@ -114,39 +114,39 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(3)}>
         <Part id="hydroponics">
           <HydroTank p={[-2.1, -1.15, 0]} />
-          <SeedlingReal p={[-2.1, 0.15, 0.15]} leaves rootLen={1.15} seed={41} />
+          <SeedlingReal p={[-2.1, 0.32, 0.15]} leaves rootLen={1.35} rootSpread={0.72} seed={41} />
           {[-0.45, -0.15, 0.18, 0.45].map((dx, i) => (
             <Flow key={i} path={[[-2.1 + dx, -1.85, 0.55], [-2.05 + dx, -1.25, 0.6], [-2.12 + dx, -0.7, 0.55]]} n={3} c="#e0f2fe" r={0.055} speed={0.55} offset={i * 0.25} />
           ))}
           <Tag show={stage === 3} p={[-2.1, -2.6, 0]} tone="sky">Dung dịch dinh dưỡng · sục khí O₂</Tag>
         </Part>
         <Part id="aeroponics">
-          <SeedlingReal p={[2.1, 0.55, 0.15]} leaves rootLen={1.3} seed={43} />
-          <MistCloud p={[2.1, -0.55, 0.1]} s={1.15} />
-          {[-0.75, -0.35, 0.05, 0.45, 0.8].map((dx, i) => (
-            <Flow key={i} path={[[2.1 + dx * 1.5, -1.75, 0.55], [2.1 + dx, -1.0, 0.6], [2.1 + dx * 0.55, -0.35, 0.55]]} n={3} c="#5eead4" r={0.05} speed={0.6} offset={i * 0.18} />
+          {/* buồng khí canh kín: nắp có lỗ trồng, vòi phun sương, bể chứa tách
+              rời phía dưới — rễ treo trong buồng, không chạm nước bể */}
+          <AeroChamber p={[2.1, -0.55, 0]} />
+          <SeedlingReal p={[2.1, 0.62, 0.15]} leaves rootLen={1.25} rootSpread={0.8} seed={43} />
+          <MistCloud p={[2.1, -0.72, 0.1]} s={1.05} />
+          {[-1, 1].map((side, i) => (
+            <Flow key={i} path={[[2.1 + side * 0.82, -0.28, 0.5], [2.1 + side * 0.42, -0.62, 0.55], [2.1 + side * 0.12, -0.95, 0.5]]}
+              n={3} c="#5eead4" r={0.045} speed={0.6} offset={i * 0.35} />
           ))}
-          <Rod a={[1.15, -2.25, 0.5]} b={[1.15, -1.95, 0.5]} r={0.05} c="#0d9488" />
-          <Ball p={[1.15, -1.9, 0.5]} r={0.13} c="#0d9488" />
-          <Rod a={[3.05, -2.25, 0.5]} b={[3.05, -1.95, 0.5]} r={0.05} c="#0d9488" />
-          <Ball p={[3.05, -1.9, 0.5]} r={0.13} c="#0d9488" />
           <Tag show={stage === 3} p={[2.1, -2.6, 0]} tone="emerald">Phun sương dinh dưỡng vào rễ</Tag>
         </Part>
         <Tag show={stage === 3} p={[0, 2.75, 0]} tone="amber">Tưới đủ lượng · đúng lúc · tránh ngập úng</Tag>
       </Damp>
 
-      <Label id="tube_leaf" p={[-2.55, 3.0, 0]} anchor={[-2.55, 2.15, 0.3]} />
+      <Label id="tube_leaf" p={[-3.15, 3.05, 0]} anchor={[-2.75, 2.05, 0.3]} />
       <Label id="tube_noleaf" p={[0.15, 2.15, 0]} anchor={[0, 1.6, 0.3]} />
       <Label id="control_tube" p={[2.55, 1.85, 0]} anchor={[2.55, 0.85, 0.3]} />
-      <Label id="oil_layer" p={[-3.45, 1.55, 0]} anchor={[-2.85, -0.6, 0.4]} onlySelected />
+      <Label id="oil_layer" p={[-3.75, -0.35, 0]} anchor={[-2.92, -1.24, 0.45]} onlySelected />
       <Label id="dye_flower" p={[-2.65, 2.85, 0]} anchor={[-2.65, 1.75, 0.4]} />
-      <Label id="xylem_dots" p={[2.9, 2.85, 0]} anchor={[1.35, 2.35, 0.6]} />
-      <Label id="control_flower" p={[2.85, 1.35, 0]} anchor={[2.75, 1.55, 0.4]} onlySelected />
+      <Label id="xylem_dots" p={[2.95, 2.9, 0]} anchor={[1.32, 2.42, 0.6]} />
+      <Label id="control_flower" p={[3.55, 1.15, 0]} anchor={[2.9, 1.5, 0.4]} onlySelected />
       <Label id="cobalt_paper" p={[-2.35, 2.75, 0]} anchor={[-2.15, 1.05, 0.6]} />
-      <Label id="leaf_surfaces" p={[-3.15, -1.15, 0]} anchor={[-2.6, -0.35, 0.4]} onlySelected />
-      <Label id="stomata_view" p={[2.35, 2.15, 0]} anchor={[2.35, 1.35, 0.5]} />
-      <Label id="hydroponics" p={[-2.1, 2.85, 0]} anchor={[-2.1, 1.95, 0.4]} />
-      <Label id="aeroponics" p={[2.1, 2.85, 0]} anchor={[2.1, 2.15, 0.4]} />
+      <Label id="leaf_surfaces" p={[-3.7, -1.7, 0]} anchor={[-3.25, -0.75, 0.4]} onlySelected />
+      <Label id="stomata_view" p={[2.35, 2.2, 0]} anchor={[2.7, 1.42, 0.35]} />
+      <Label id="hydroponics" p={[-2.75, 2.9, 0]} anchor={[-2.35, 2.0, 0.4]} />
+      <Label id="aeroponics" p={[2.75, 2.9, 0]} anchor={[2.35, 2.2, 0.4]} />
     </group>
   );
 };

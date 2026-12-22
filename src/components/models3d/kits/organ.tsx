@@ -222,6 +222,9 @@ export interface OrganPartStyle {
   rough?: number;
   opacity?: number;
   noiseScale?: number;
+  /** Ẩn hẳn mesh: mảnh mạch bị mặt cắt phẳng chặt cụt (vành), thay bằng
+      mạch loft loe nối liền dựng tay trong HeartDetails */
+  hide?: boolean;
 }
 
 export interface OrganGLBProps {
@@ -266,6 +269,7 @@ export const OrganGLB: React.FC<OrganGLBProps> = ({
     });
     for (const mesh of meshes) {
       const style = mapPart(mesh.name);
+      if (style.hide) continue;
       const m = new THREE.Matrix4().multiplyMatrices(invRoot, mesh.matrixWorld);
       m.decompose(mesh.position, mesh.quaternion, mesh.scale);
       mesh.material = tissueMaterial({
@@ -472,7 +476,7 @@ function loftGeometry(p: LoftProps): { body: THREE.BufferGeometry; rims: THREE.B
     for (const j of [0, radial]) {
       const edge = ringPts.map(ring => ring[j]);
       const rimCurve = new THREE.CatmullRomCurve3(edge);
-      const rimR = Math.max(0.012, radiusAt(0.5)[0] * 0.09);
+      const rimR = Math.max(0.014, radiusAt(0.5)[0] * 0.14);
       rims.push(new THREE.TubeGeometry(rimCurve, seg, rimR, 8, false));
     }
   }
@@ -697,21 +701,29 @@ export const Lumen: React.FC<{
         uvs.push(i / na, j / (profile.length - 1));
       }
     });
+    // Hai nhóm vật liệu: 2 dải ngoài = vành thành mạch sáng màu,
+    // các dải trong = lòng mạch lõm tối — đầu cắt hở, không phải đĩa đặc
+    const bandIndex: number[][] = profile.slice(0, -1).map(() => []);
     for (let j = 0; j < profile.length - 1; j++) for (let i = 0; i < na; i++) {
       const a = j * (na + 1) + i, b = a + 1, c2 = a + na + 1, d = c2 + 1;
-      index.push(a, b, c2, b, d, c2);
+      bandIndex[j].push(a, b, c2, b, d, c2);
     }
+    bandIndex.forEach(band => index.push(...band));
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     g.setIndex(index);
+    let offset = 0;
+    bandIndex.forEach((band, j) => {
+      g.addGroup(offset, band.length, j < 2 ? 0 : 1);
+      offset += band.length;
+    });
     g.computeVertexNormals();
     return g;
   });
-  const mat = tissueMaterial({ c: props.lumenC, rough: 0.58, noiseScale: 18 });
-  const rimMat = tissueMaterial({ c: props.wallC, rough: 0.5, noiseScale: 18 });
-  void rimMat;
-  return <mesh geometry={geo} material={mat} castShadow={false} receiveShadow />;
+  const wallMat = tissueMaterial({ c: props.wallC, rough: 0.5, noiseScale: 18 });
+  const lumenMat = tissueMaterial({ c: props.lumenC, rough: 0.62, noiseScale: 18 });
+  return <mesh geometry={geo} material={[wallMat, lumenMat]} castShadow={false} receiveShadow />;
 };
 
 /** Dây chằng van tim / sợi mảnh: nhiều sợi loft thuôn nối hai điểm, võng nhẹ */
@@ -742,6 +754,18 @@ export const Strands: React.FC<{
 function heartPart(name: string): OrganPartStyle {
   const n = name.toLowerCase();
   const cap = n.endsWith('_cap');
+  // Mảnh vành bị mặt cắt trán chặt thành đoạn cụt ngắn trên mặt cắt
+  // (LAD, nhánh chéo ngắn, tĩnh mạch tim lớn, thân vành trái, tĩnh mạch
+  // sau thất trái): ẩn, thay bằng mạch vành loft loe–thuôn trong
+  // HeartDetails chạy dọc rãnh tới mỏm, không để ống cụt trên mặt cắt.
+  if (
+    n === 'vh_m_left_anterior_descending_artery' ||
+    n.includes('diagonal_branch_of_anterior_descending') ||
+    n.includes('great_cardiac_vein') ||
+    n === 'vh_m_left_coronary_artery' ||
+    n.includes('posterior_vein_of_left_ventricle') ||
+    n === 'vh_m_descending_aorta_a'
+  ) return { id: null, c: '#c05a4a', hide: true };
   if (n.includes('papillary')) return { id: 'ventricle', c: '#8f443c', rough: 0.5, noiseScale: 160 };
   if (n.includes('right_cardiac_atrium')) return { id: 'atrium', c: cap ? '#b9786c' : '#7e4f58', rough: cap ? 0.66 : 0.46, noiseScale: 130 };
   if (n.includes('left_cardiac_atrium')) return { id: 'atrium', c: cap ? '#c47a62' : '#96463c', rough: cap ? 0.66 : 0.46, noiseScale: 130 };
@@ -804,37 +828,45 @@ const HeartValves: React.FC<{ partId?: string }> = ({ partId }) => (
   </Part>
 );
 
-/** Đầu mạch cắt hở thấy lòng mạch + mỡ mặt ngoài quanh rãnh nhĩ–thất */
+/** Đầu mạch cắt hở thấy lòng mạch + vành loe nối liền + vệt mỡ mỏng dọc rãnh */
 const HeartDetails: React.FC<{ partId?: string }> = ({ partId }) => (
   <group>
     <Part id={partId ?? 'aorta'}>
-      <Lumen center={[-0.0088, 0.578, 0.0231]} normal={[-0.25, 1, 0.05]} radius={0.0042} wallC="#b84a42" lumenC="#5e1f1c" />
-      <Lumen center={[0.0113, 0.583, 0.0185]} normal={[0.15, 1, -0.1]} radius={0.0028} wallC="#b84a42" lumenC="#5e1f1c" />
-      <Lumen center={[0.0169, 0.584, 0.0044]} normal={[0.3, 1, -0.15]} radius={0.0034} wallC="#b84a42" lumenC="#5e1f1c" />
-      <Lumen center={[0.0132, 0.4025, -0.0231]} normal={[0, -1, -0.12]} radius={0.0082} wallC="#b84a42" lumenC="#5e1f1c" />
+      {/* Ba nhánh cung động mạch chủ: vành thành
+          sáng, lòng lõm tối, cỡ khớp miệng cắt thật của GLB */}
+      <Lumen center={[-0.0088, 0.579, 0.0231]} normal={[-0.25, 1, 0.05]} radius={0.0054} wallC="#d99a86" lumenC="#5e1f1c" />
+      <Lumen center={[0.0113, 0.584, 0.0185]} normal={[0.15, 1, -0.1]} radius={0.0037} wallC="#d99a86" lumenC="#5e1f1c" />
+      <Lumen center={[0.0169, 0.585, 0.0044]} normal={[0.3, 1, -0.15]} radius={0.0044} wallC="#d99a86" lumenC="#5e1f1c" />
     </Part>
     <Part id={partId ?? 'pulmonary_vessels'}>
-      <Lumen center={[-0.0224, 0.564, 0.0262]} normal={[-0.1, 1, 0.15]} radius={0.0105} wallC="#6276a8" lumenC="#26335c" />
-      <Lumen center={[-0.0252, 0.4018, -0.0129]} normal={[0, -1, -0.1]} radius={0.0105} wallC="#6276a8" lumenC="#26335c" />
-      <Lumen center={[0.0555, 0.521, -0.0141]} normal={[1, 0.1, -0.2]} radius={0.0085} wallC="#7183ad" lumenC="#2c3a63" />
-      <Lumen center={[-0.0245, 0.5239, 0.0038]} normal={[-1, 0.1, 0]} radius={0.0075} wallC="#7183ad" lumenC="#2c3a63" />
-      <Lumen center={[-0.0309, 0.4921, -0.0129]} normal={[-1, 0, -0.1]} radius={0.0068} wallC="#b05146" lumenC="#5e1f1c" />
-      <Lumen center={[-0.0372, 0.493, 0.0042]} normal={[-1, 0.05, 0]} radius={0.006} wallC="#b05146" lumenC="#5e1f1c" />
-      <Lumen center={[0.0413, 0.4905, -0.0145]} normal={[1, 0, -0.1]} radius={0.0058} wallC="#b05146" lumenC="#5e1f1c" />
-      <Lumen center={[0.046, 0.5224, 0.0067]} normal={[1, 0.15, 0]} radius={0.0058} wallC="#b05146" lumenC="#5e1f1c" />
+      <Lumen center={[-0.0224, 0.565, 0.0262]} normal={[-0.1, 1, 0.15]} radius={0.0104} wallC="#8fa0c4" lumenC="#26335c" />
+      <Lumen center={[-0.0252, 0.4008, -0.0129]} normal={[0, -1, -0.1]} radius={0.0104} wallC="#8fa0c4" lumenC="#26335c" />
+      <Lumen center={[0.0565, 0.521, -0.0141]} normal={[1, 0.1, -0.2]} radius={0.0098} wallC="#b3c0dc" lumenC="#2c3a63" />
+      <Lumen center={[-0.0255, 0.5239, 0.0038]} normal={[-1, 0.1, 0]} radius={0.0088} wallC="#b3c0dc" lumenC="#2c3a63" />
+      <Lumen center={[-0.0319, 0.4921, -0.0129]} normal={[-1, 0, -0.1]} radius={0.0078} wallC="#d99a86" lumenC="#5e1f1c" />
+      <Lumen center={[-0.0382, 0.493, 0.0042]} normal={[-1, 0.05, 0]} radius={0.007} wallC="#d99a86" lumenC="#5e1f1c" />
+      <Lumen center={[0.0423, 0.4905, -0.0145]} normal={[1, 0, -0.1]} radius={0.0068} wallC="#d99a86" lumenC="#5e1f1c" />
+      <Lumen center={[0.047, 0.5224, 0.0067]} normal={[1, 0.15, 0]} radius={0.0068} wallC="#d99a86" lumenC="#5e1f1c" />
     </Part>
-    {/* Mỡ mặt ngoài: thùy mỡ vàng sẫm dọc rãnh nhĩ–thất, nép ở mép ngoài */}
-    {([
-      [[-0.034, 0.488, 0.032], 0.0075, [1.4, 0.6, 0.75]],
-      [[-0.014, 0.498, 0.036], 0.0068, [1.5, 0.58, 0.7]],
-      [[0.010, 0.502, 0.034], 0.0062, [1.4, 0.6, 0.75]],
-      [[0.034, 0.496, 0.030], 0.0068, [1.35, 0.6, 0.75]],
-      [[0.056, 0.484, 0.026], 0.0062, [1.2, 0.65, 0.8]],
-      [[-0.042, 0.466, 0.030], 0.0065, [0.9, 1.1, 0.75]],
-      [[0.064, 0.442, 0.026], 0.0055, [1.1, 0.85, 0.8]],
-    ] as [V3, number, V3][]).map(([p, r, s], i) => (
-      <TissueBlob key={i} p={p} r={r} s={s} c="#c9a85e" seed={i + 11} rough={0.66} />
-    ))}
+    <Part id={partId ?? 'ventricle'}>
+      {/* Động mạch vành trái: gốc loe ra từ gốc động mạch chủ, chia
+          nhánh xuống trước (dọc rãnh liên thất tới mỏm) và nhánh mũ
+          (dọc rãnh nhĩ–thất), thuôn dần — nối liền, không ống cụt */}
+      <Loft pts={[[0.006, 0.509, 0.027], [0.017, 0.504, 0.034], [0.027, 0.498, 0.038]]}
+        radii={[0.0034, 0.0027, 0.0023]} c="#c05a4a" rough={0.42} seg={28} radial={12} noise={0.02} seed={17} />
+      <Loft pts={[[0.027, 0.498, 0.038], [0.034, 0.478, 0.042], [0.041, 0.458, 0.04], [0.047, 0.44, 0.034], [0.05, 0.432, 0.026]]}
+        radii={[0.0022, 0.0019, 0.0016, 0.0012, 0.0007]} c="#c05a4a" rough={0.42} seg={48} radial={12} noise={0.02} seed={18} />
+      <Loft pts={[[0.027, 0.498, 0.038], [0.04, 0.494, 0.032], [0.054, 0.488, 0.024], [0.066, 0.478, 0.016], [0.072, 0.466, 0.01]]}
+        radii={[0.0021, 0.0019, 0.0016, 0.0013, 0.0008]} c="#c05a4a" rough={0.42} seg={48} radial={12} noise={0.02} seed={19} />
+    </Part>
+    {/* Mỡ tim: chỉ vệt mỏng dọc rãnh nhĩ–thất và rãnh liên thất,
+        nép sau mặt cắt — không mảng vàng che ngăn/van trên mặt cắt */}
+    <Loft pts={[[-0.042, 0.48, 0.014], [-0.026, 0.49, 0.017], [-0.008, 0.496, 0.018]]}
+      radii={[0.0008, 0.0016, 0.001]} c="#dcbf85" rough={0.72} seg={32} radial={10} noise={0.06} seed={21} />
+    <Loft pts={[[0.014, 0.503, 0.018], [0.036, 0.498, 0.016], [0.056, 0.488, 0.012]]}
+      radii={[0.001, 0.0016, 0.0008]} c="#dcbf85" rough={0.72} seg={32} radial={10} noise={0.06} seed={22} />
+    <Loft pts={[[0.022, 0.492, 0.03], [0.029, 0.472, 0.032], [0.036, 0.452, 0.03]]}
+      radii={[0.0011, 0.0012, 0.0007]} c="#dcbf85" rough={0.72} seg={36} radial={10} noise={0.06} seed={23} />
   </group>
 );
 
@@ -924,15 +956,23 @@ export const AirwayGLB: React.FC<{ scale?: number; offset?: V3; rotation?: V3; p
   />
 );
 
-/** Ống mạch tự dựng có vân vòng + đầu loe (mạch nối bổ sung GĐ2–GĐ4) */
+/** Ống mạch tự dựng có vân vòng + đầu loe (mạch nối bổ sung GĐ2–GĐ4).
+    taperTo < 1: gốc loe nối liền, ngọn thuôn dần vào chi/cơ quan
+    (mạch tay/chân) thay vì loe cả hai đầu thành ống cụt. */
 export const VesselLoft: React.FC<{
   pts: V3[];
   r: number;
   c: string;
   flare?: number;
+  taperTo?: number;
   o?: number;
-}> = ({ pts, r, c, flare = 1.35, o }) => {
+}> = ({ pts, r, c, flare = 1.35, taperTo, o }) => {
   const radii = pts.map((_, i) => {
+    if (taperTo !== undefined) {
+      const u = pts.length > 1 ? i / (pts.length - 1) : 0;
+      const base = 1 + (taperTo - 1) * u;
+      return r * base * (i === 0 ? flare : 1);
+    }
     const end = i === 0 || i === pts.length - 1;
     return r * (end ? flare : 1);
   });
