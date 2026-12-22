@@ -118,3 +118,13 @@ export const RepressorInducedPdb: React.FC<{ p: [number, number, number]; rotZ?:
 export const BetaGalPdb: React.FC<{ p: [number, number, number] }> = ({ p }) => (
   <PdbModel file="pdb-betagal.glb.b64" scale={0.0105} position={p} rotation={[0.1, -0.4, 0]} />
 );
+
+/** Hemoglobin người thật (tetramer α2β2, hai màu chuỗi α/β). */
+export const HemoglobinPdb: React.FC<{ p: [number, number, number]; s?: number }> = ({ p, s = 1 }) => (
+  <PdbModel file="pdb-hemoglobin.glb.b64" scale={0.016 * s} position={p} rotation={[0.25, -0.55, 0.1]} />
+);
+
+/** Sợi hemoglobin S thật: chuỗi đôi tetramer HbS xếp dọc sợi. */
+export const HbsFiberPdb: React.FC<{ p: [number, number, number]; s?: number }> = ({ p, s = 1 }) => (
+  <PdbModel file="pdb-hbs-fiber.glb.b64" scale={0.0135 * s} position={p} rotation={[0.2, -0.4, 0.85]} />
+);

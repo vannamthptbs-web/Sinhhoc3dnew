@@ -166,6 +166,15 @@ const SOURCES = [
     usedIn: 'Sinh học 12 – Bài 3 Điều hoà biểu hiện gene (operon lac đóng khi protein ức chế bám operator, mở khi chất cảm ứng gắn vào, β-galactosidase phân giải lactose)',
     note: 'Lấy toạ độ thật từ mmCIF (1LBG: Lactose operon repressor bound to 21-base pair symmetric operator DNA, alpha carbons only — dùng dimer bám operator; 1LBH: Intact lactose operon repressor with gratuitous inducer IPTG — dùng dimer kèm chất cảm ứng trong túi; 1DP0: E. coli beta-galactosidase at 1.7 angstrom — tetramer bốn chuỗi; 2O5I: Crystal structure of the T. thermophilus RNA polymerase elongation complex), dựng mặt Gauss độ phân giải khoảng 5–8 Å bằng marching cubes, tô màu theo chuỗi, ambient occlusion vào màu đỉnh, giảm lưới, nén meshopt, tải lười. Link từng mục: https://www.rcsb.org/structure/1LBH , https://www.rcsb.org/structure/1DP0 và https://www.rcsb.org/structure/2O5I',
   },
+  {
+    name: 'Protein Data Bank — Hemoglobin người (1A3N), sợi hemoglobin S (2HBS)',
+    author: '1A3N: Tame, J.R., Vallone, B.; 2HBS: Harrington, D.J., Adachi, K., Royer Jr., W.E. — RCSB Protein Data Bank / wwPDB',
+    license: 'CC0',
+    licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
+    url: 'https://www.rcsb.org/structure/1A3N',
+    usedIn: 'Sinh học 12 – Bài 4 Đột biến gene (hemoglobin bình thường, sợi hemoglobin S kết tụ kéo hồng cầu thành hình liềm)',
+    note: 'Lấy toạ độ nguyên tử thật từ mmCIF (1A3N: Deoxy human hemoglobin; 2HBS: The high resolution crystal structure of deoxyhemoglobin S — chuỗi đôi tetramer HbS là đơn vị cấu trúc của sợi hồng cầu liềm), dựng mặt Gauss độ phân giải khoảng 5–8 Å, tô màu theo chuỗi α/β, ambient occlusion vào màu đỉnh, giảm lưới còn khoảng 10 nghìn tam giác mỗi mô hình, tải lười. Link mục sợi HbS: https://www.rcsb.org/structure/2HBS',
+  },
 ];
 
 export const ModelSourcesPage: React.FC = () => (

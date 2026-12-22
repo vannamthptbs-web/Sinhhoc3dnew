@@ -1,151 +1,180 @@
 /**
- * Kit riêng b12_bai04 — Đột biến gene (R1–R5).
- * DNA xoắn kép lệch pha 140° (rãnh lớn/rãnh nhỏ), cặp base màu theo loại,
- * khung đọc codon là ngoặc bộ ba; amino acid bề mặt phân tử gồ ghề;
- * hồng cầu đĩa lõm hai mặt (lathe) và hồng cầu hình liềm liền một lưới
- * loft thuôn nhọn hai đầu — không chuỗi bi, không khối trứng.
+ * Kit riêng b12_bai04 — Đột biến gene.
+ * Ba hàng thẳng cột theo từng codon ở MỌI giai đoạn:
+ * DNA xoắn kép kiểu bai01 (nucleotide instanced, rãnh lớn/nhỏ) →
+ * mRNA có chữ codon → amino acid có tên viết tắt.
+ * Hồng cầu đĩa lõm hai mặt mịn; hồng cầu liềm cong mềm liền một lưới.
  */
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { Ball, Rod, Tube, albedoTexture, grainTexture } from '../engine';
+import { Rod, Tag, Tube, albedoTexture, grainTexture } from '../engine';
+import { InstancedBonds, InstancedNucleotides, type NucItem } from './c5-bai01';
 import { ProteinBlob, type V3 } from './micro';
 
-export const BASE_C: Record<string, string> = { A: '#38bdf8', T: '#f472b6', G: '#34d399', C: '#fbbf24' };
-const COMP: Record<string, string> = { A: 'T', T: 'A', G: 'C', C: 'G' };
+export type MutationVariant = 0 | 1 | 2; // 0 thường, 1 thay thế, 2 thêm cặp/dịch khung
 
-/** Đoạn gene 18 nucleotide: ATG GAG TCT CCT GCT ACT (codon 2 = GAG, Glu).
- *  sub: cặp ở vị trí 4 đổi A→T (GAG→GTG, Val — hồng cầu liềm).
- *  insert 0..1: thêm 1 cặp A–T sau codon 2, đẩy các cặp phía sau dịch khung. */
-export const GeneHelix: React.FC<{ sub: number; insert: number; y?: number }> = ({ sub, insert, y = 1.55 }) => {
-  const seq = 'ATGGAGTCTCCTGCTACT'.split('');
-  const xOf = (i: number) => -3.57 + i * 0.42 + (i >= 6 ? insert * 0.42 : 0);
-  const pt = (i: number, phase: number): V3 => {
-    const a = i * 0.62 + phase;
-    return [xOf(i), y + Math.cos(a) * 0.3, Math.sin(a) * 0.3];
-  };
-  const s1 = seq.map((_, i) => pt(i, 0));
-  const s2 = seq.map((_, i) => pt(i, 2.44));
-  const insX = xOf(6) - 0.42;
-  return (
-    <group>
-      <Tube pts={s1} r={0.07} c="#0284c7" seg={140} />
-      <Tube pts={s2} r={0.07} c="#075985" seg={140} />
-      {seq.map((b, i) => {
-        const a = s1[i]; const c = s2[i];
-        const mid: V3 = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
-        const isSub = i === 4;
-        const colA = isSub && sub > 0.5 ? '#dc2626' : BASE_C[b];
-        const colB = isSub && sub > 0.5 ? '#fca5a5' : BASE_C[COMP[b]];
-        const grow = isSub ? 1 + sub * 0.45 : 1;
-        return (
-          <group key={i}>
-            <Rod a={a} b={mid} r={0.042 * grow} c={colA} />
-            <Rod a={mid} b={c} r={0.042 * grow} c={colB} />
-            <Ball p={[mid[0], mid[1] + 0.09, mid[2] + 0.1]} r={0.085 * grow} c={colA} />
-            <Ball p={[mid[0], mid[1] - 0.09, mid[2] + 0.1]} r={0.085 * grow} c={colB} />
-          </group>
-        );
-      })}
-      {/* cặp nucleotide được thêm vào (dịch khung) */}
-      {insert > 0.02 && (
-        <group scale={insert} position={[insX, y, 0.15]}>
-          <Rod a={[0, 0.3, 0]} b={[0, 0, 0.05]} r={0.06} c="#ea580c" />
-          <Rod a={[0, 0, 0.05]} b={[0, -0.3, 0]} r={0.06} c="#fdba74" />
-          <Ball p={[0, 0.1, 0.14]} r={0.12} c="#ea580c" />
-          <Ball p={[0, -0.1, 0.14]} r={0.12} c="#fdba74" />
-        </group>
-      )}
-      {/* vòng nhấn vị trí thay thế */}
-      {sub > 0.02 && (
-        <Tube
-          pts={Array.from({ length: 25 }, (_, i) => {
-            const a = (i / 24) * Math.PI * 2;
-            return [xOf(4) + Math.cos(a) * 0.3, y + Math.sin(a) * 0.52, 0.32] as V3;
-          })}
-          r={0.03} c="#dc2626" closed seg={60}
-        />
-      )}
-    </group>
-  );
+const BASE_C: Record<string, string> = { A: '#38bdf8', T: '#f472b6', U: '#f472b6', G: '#34d399', C: '#fbbf24' };
+const COMP: Record<string, string> = { A: 'T', T: 'A', G: 'C', C: 'G' };
+const AA_C = ['#16a34a', '#0284c7', '#f59e0b', '#db2777', '#7c3aed', '#0d9488'];
+
+interface RowData { dna: string[]; mrna: string[]; aa: string[]; hotCodonFrom: number; hotBase?: [number, number]; }
+const ROWS: Record<MutationVariant, RowData> = {
+  0: {
+    dna: ['ATG', 'GAG', 'TCT', 'CCT', 'GCT', 'ACT'],
+    mrna: ['AUG', 'GAG', 'UCU', 'CCU', 'GCU', 'ACU'],
+    aa: ['Met', 'Glu', 'Ser', 'Pro', 'Ala', 'Thr'],
+    hotCodonFrom: 99,
+  },
+  1: {
+    dna: ['ATG', 'GTG', 'TCT', 'CCT', 'GCT', 'ACT'],
+    mrna: ['AUG', 'GUG', 'UCU', 'CCU', 'GCU', 'ACU'],
+    aa: ['Met', 'Val', 'Ser', 'Pro', 'Ala', 'Thr'],
+    hotCodonFrom: 99, hotBase: [1, 1],
+  },
+  2: {
+    // Chèn 1 cặp A–T sau codon 2: khung đọc trượt, mọi codon phía sau đổi.
+    dna: ['ATG', 'GAG', 'ATC', 'TCC', 'TGC', 'TAC'],
+    mrna: ['AUG', 'GAG', 'AUC', 'UCC', 'UGC', 'UAC'],
+    aa: ['Met', 'Glu', 'Ile', 'Ser', 'Cys', 'Tyr'],
+    hotCodonFrom: 2, hotBase: [2, 0],
+  },
 };
 
-/** Ngoặc khung đọc: mỗi ngoặc ôm đúng 3 nucleotide; khi thêm cặp, các
- *  ngoặc phía sau trượt theo khung mới (dịch khung nhìn thấy rõ). */
-export const CodonBrackets: React.FC<{ insert: number; y?: number; hotFrom?: number }> = ({ insert, y = 0.78, hotFrom = 99 }) => (
-  <group>
-    {Array.from({ length: 6 }, (_, k) => {
-      const x0 = -3.57 + k * 1.26 - 0.21 + (k >= 2 ? insert * 0.42 : 0);
-      const x1 = x0 + 1.26;
-      const c = k >= hotFrom ? '#ea580c' : '#64748b';
-      return (
-        <Tube key={k} pts={[[x0, y + 0.16, 0.1], [x0, y, 0.1], [(x0 + x1) / 2, y - 0.1, 0.1], [x1, y, 0.1], [x1, y + 0.16, 0.1]]}
-          r={0.028} c={c} seg={40} />
-      );
-    })}
-  </group>
-);
+const colX = (k: number) => -3.6 + k * 1.44;
+const baseX = (k: number, j: number) => colX(k) + (j - 1) * 0.42;
 
-/** Chuỗi polypeptide 6 amino acid; mode: 0 bình thường, 1 đổi 1 amino acid,
- *  2 dịch khung (toàn bộ phía sau đổi + chuỗi gập gãy). */
-export const AminoChain: React.FC<{ mode: number; warp: number; y?: number }> = ({ mode, warp, y = -0.55 }) => {
-  const base = ['#16a34a', '#0284c7', '#f59e0b', '#db2777', '#7c3aed', '#0d9488'];
-  const hot = ['#ea580c', '#b91c1c', '#d97706', '#9a3412'];
-  const pts: V3[] = Array.from({ length: 6 }, (_, i) => [
-    -3.15 + i * 1.05,
-    y + Math.sin(i * 1.15) * 0.24 - warp * (i >= 2 ? (i - 1) * 0.17 : 0),
-    0.2,
-  ]);
+function quatFromBasis(radial: THREE.Vector3, tangent: THREE.Vector3): [number, number, number, number] {
+  const x = radial.clone().normalize();
+  const y = tangent.clone().sub(x.clone().multiplyScalar(tangent.dot(x))).normalize();
+  const z = new THREE.Vector3().crossVectors(x, y);
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+  return [q.x, q.y, q.z, q.w];
+}
+
+/** Ba hàng DNA → mRNA → amino acid, thẳng hàng theo từng codon. */
+export const MutationRows: React.FC<{ variant: MutationVariant }> = ({ variant }) => {
+  const d = ROWS[variant];
+  const dnaY = 2.42, mrnaY = 1.02, aaY = -0.42;
+  const items: NucItem[] = [];
+  const bonds: { a: V3; b: V3; o: number }[] = [];
+  const backbone1: V3[] = [], backbone2: V3[] = [], mrnaPts: V3[] = [];
+  d.dna.forEach((codon, k) => {
+    codon.split('').forEach((b, j) => {
+      const i = k * 3 + j, x = baseX(k, j);
+      const hot = d.hotBase && d.hotBase[0] === k && d.hotBase[1] === j;
+      const hotCodon = k >= d.hotCodonFrom;
+      // Hai khung đường–phosphate lệch góc 129°: rãnh lớn / rãnh nhỏ như bai01
+      [0, 2.25].forEach((phase, strand) => {
+        const a = i * 0.62 + phase;
+        const p: V3 = [x, dnaY + Math.cos(a) * 0.34, Math.sin(a) * 0.34];
+        (strand === 0 ? backbone1 : backbone2).push(p);
+        const base = strand === 0 ? b : COMP[b];
+        items.push({
+          p,
+          q: quatFromBasis(new THREE.Vector3(0, Math.cos(a), Math.sin(a)), new THREE.Vector3(1, -Math.sin(a) * 0.3, Math.cos(a) * 0.3)),
+          c: hot ? '#dc2626' : hotCodon ? '#fb923c' : BASE_C[base],
+          s: hot ? 1.3 : 1.08,
+        });
+      });
+      bonds.push({
+        a: [x, dnaY + Math.cos(i * 0.62) * 0.13, Math.sin(i * 0.62) * 0.13],
+        b: [x, dnaY + Math.cos(i * 0.62 + 2.25) * 0.13, Math.sin(i * 0.62 + 2.25) * 0.13],
+        o: 1,
+      });
+      // mRNA một mạch, nucleotide thẳng cột dưới DNA
+      const mb = d.mrna[k][j];
+      const mp: V3 = [x, mrnaY, 0.12];
+      mrnaPts.push(mp);
+      items.push({
+        p: mp,
+        q: quatFromBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1, 0, 0)),
+        c: hot ? '#dc2626' : hotCodon ? '#fb923c' : BASE_C[mb],
+        s: hot ? 1.25 : 1.02,
+      });
+    });
+  });
   return (
     <group>
-      {pts.map((p, i) => {
-        const c = mode >= 2 && i >= 2 ? hot[i - 2] : mode === 1 && i === 1 ? '#dc2626' : base[i];
+      {/* đường gióng thẳng cột từng codon */}
+      {d.dna.map((_, k) => (
+        <Rod key={`g${k}`} a={[colX(k), dnaY - 0.55, -0.34]} b={[colX(k), aaY + 0.42, -0.34]} r={0.012}
+          c={k >= d.hotCodonFrom || (variant === 1 && k === 1) ? '#fca5a5' : '#cbd5e1'} o={0.55} />
+      ))}
+      <Tube pts={backbone1} r={0.05} c="#0369a1" seg={150} />
+      <Tube pts={backbone2} r={0.05} c="#075985" seg={150} />
+      <Tube pts={mrnaPts} r={0.045} c="#be185d" seg={120} />
+      <InstancedNucleotides items={items} />
+      <InstancedBonds items={bonds} />
+      {/* ngoặc codon ôm đúng 3 nucleotide DNA */}
+      {d.dna.map((_, k) => {
+        const hot = k >= d.hotCodonFrom || (variant === 1 && k === 1);
         return (
-          <group key={i}>
-            {i > 0 && <Rod a={pts[i - 1]} b={p} r={0.05} c="#bbf7d0" />}
-            <ProteinBlob p={p} r={0.26} c={c} c2="#ffffff" seed={211 + i * 10} amp={0.26} cleft={0.18}
-              s={[1.1, 0.92, 0.9]} />
+          <Tube key={`br${k}`}
+            pts={[[colX(k) - 0.63, dnaY - 0.52, 0.18], [colX(k) - 0.63, dnaY - 0.68, 0.18], [colX(k), dnaY - 0.78, 0.18], [colX(k) + 0.63, dnaY - 0.68, 0.18], [colX(k) + 0.63, dnaY - 0.52, 0.18]]}
+            r={0.026} c={hot ? '#dc2626' : '#64748b'} seg={36} />
+        );
+      })}
+      {/* chữ codon mRNA + tên viết tắt amino acid, thẳng cột */}
+      {d.mrna.map((codon, k) => {
+        const hot = k >= d.hotCodonFrom || (variant === 1 && k === 1);
+        return <Tag key={`m${k}`} p={[colX(k), mrnaY - 0.42, 0.3]} tone={hot ? 'rose' : 'slate'}>{codon}</Tag>;
+      })}
+      {d.aa.map((aa, k) => {
+        const hot = k >= d.hotCodonFrom || (variant === 1 && k === 1);
+        const p: V3 = [colX(k), aaY, 0.18];
+        return (
+          <group key={`aa${k}`}>
+            {k > 0 && <Rod a={[colX(k - 1), aaY, 0.1]} b={p} r={0.045} c="#bbf7d0" />}
+            <ProteinBlob p={p} r={0.3} c={hot ? (variant === 1 ? '#dc2626' : '#ea580c') : AA_C[k]} c2="#ffffff"
+              seed={211 + k * 10} amp={0.24} cleft={0.16} s={[1.12, 0.94, 0.92]} />
+            <Tag p={[colX(k), aaY - 0.52, 0.3]} tone={hot ? 'rose' : 'emerald'}>{aa}</Tag>
           </group>
         );
       })}
+      <Tag p={[-4.72, dnaY, 0.25]} tone="sky">DNA</Tag>
+      <Tag p={[-4.72, mrnaY, 0.25]} tone="rose">mRNA</Tag>
+      <Tag p={[-4.72, aaY, 0.25]} tone="emerald">Amino acid</Tag>
     </group>
   );
 };
 
 function rbcNormalGeo(): THREE.BufferGeometry {
-  // Đĩa lõm hai mặt: lathe biên dạng dày ở rìa, mỏng ở tâm
+  // Đĩa lõm hai mặt mịn: biên dạng lathe dày ở rìa, mỏng ở tâm, 72 đoạn
   const pts: THREE.Vector2[] = [];
-  const N = 22;
-  for (let i = 0; i <= N; i++) {
-    const r = (i / N) * 0.62;
-    const half = 0.045 + 0.085 * Math.pow(Math.sin(Math.PI * Math.min(1, r / 0.62 + 0.12)), 1.4);
-    pts.push(new THREE.Vector2(Math.max(0.012, r), half));
-  }
-  for (let i = N; i >= 0; i--) {
-    const r = (i / N) * 0.62;
-    const half = 0.045 + 0.085 * Math.pow(Math.sin(Math.PI * Math.min(1, r / 0.62 + 0.12)), 1.4);
-    pts.push(new THREE.Vector2(Math.max(0.012, r), -half));
-  }
-  const geo = new THREE.LatheGeometry(pts, 44);
+  const N = 36;
+  const half = (r: number) => {
+    const u = Math.min(1, r / 0.62);
+    return 0.035 + 0.105 * Math.pow(Math.sin(Math.PI * (0.14 + 0.72 * u)), 1.6) * (1 - 0.25 * u * u);
+  };
+  for (let i = 0; i <= N; i++) { const r = (i / N) * 0.62; pts.push(new THREE.Vector2(Math.max(0.012, r), half(r))); }
+  for (let i = N; i >= 0; i--) { const r = (i / N) * 0.62; pts.push(new THREE.Vector2(Math.max(0.012, r), -half(r))); }
+  const geo = new THREE.LatheGeometry(pts, 72);
   geo.computeVertexNormals();
   return geo;
 }
 
 function rbcSickleGeo(): THREE.BufferGeometry {
-  // Lưỡi liềm liền một lưới: loft mặt cắt elip dọc cung banana, thuôn nhọn 2 đầu
-  const SEG = 30, RAD = 14;
+  // Lưỡi liềm cong mềm liền một lưới: loft mặt cắt elip bo tròn dọc cung
+  // cong nhẹ, thuôn dần hai đầu — không mảnh sừng nhọn.
+  const SEG = 44, RAD = 20;
   const pos: number[] = []; const col: number[] = []; const idx: number[] = [];
-  const cA = new THREE.Color('#b91c1c'); const cB = new THREE.Color('#ef4444'); const tmp = new THREE.Color();
+  const cA = new THREE.Color('#991b1b'); const cB = new THREE.Color('#e11d48'); const tmp = new THREE.Color();
   for (let i = 0; i <= SEG; i++) {
-    const u = i / SEG;
-    const cx = 1.9 * (u - 0.5);
-    const cy = 0.78 * ((2 * u - 1) ** 2 - 0.4);
-    const taper = Math.pow(Math.sin(Math.PI * Math.min(0.995, Math.max(0.005, u))), 0.62);
-    const ry = 0.05 + 0.3 * taper;
-    const rz = 0.03 + 0.13 * taper;
+    const u = i / SEG, w = 2 * u - 1;
+    const cx = 1.05 * w;
+    const cy = 0.52 * (w * w - 0.34);
+    const taper = Math.pow(Math.max(0.02, 1 - Math.pow(Math.abs(w), 3.2)), 0.55);
+    const ry = 0.035 + 0.27 * taper;
+    const rz = 0.025 + 0.115 * taper;
+    // pháp tuyến của đường cong trong mặt phẳng xy
+    const slope = 2 * 0.52 * w / 1.05;
+    const inv = 1 / Math.hypot(1, slope);
+    const nx = -slope * inv, ny = inv;
     for (let j = 0; j <= RAD; j++) {
       const a = (j / RAD) * Math.PI * 2;
-      pos.push(cx, cy + Math.cos(a) * ry, Math.sin(a) * rz);
-      tmp.copy(cA).lerp(cB, 0.5 + 0.5 * Math.sin(u * 21 + a * 3));
+      const off = Math.cos(a) * ry;
+      pos.push(cx + nx * off, cy + ny * off, Math.sin(a) * rz);
+      tmp.copy(cA).lerp(cB, 0.45 + 0.35 * Math.sin(u * 9 + a * 2));
       col.push(tmp.r, tmp.g, tmp.b);
     }
   }
@@ -164,44 +193,35 @@ function rbcSickleGeo(): THREE.BufferGeometry {
 const CellMat: React.FC<{ vertexColors?: boolean }> = ({ vertexColors }) => (
   <meshPhysicalMaterial
     color={vertexColors ? '#ffffff' : '#dc2626'} vertexColors={vertexColors}
-    map={albedoTexture()} bumpMap={grainTexture()} bumpScale={0.55}
-    roughness={0.42} clearcoat={0.55} clearcoatRoughness={0.4}
-    sheen={0.4} sheenRoughness={0.8} envMapIntensity={0.85}
+    map={albedoTexture()} bumpMap={grainTexture()} bumpScale={0.35}
+    roughness={0.38} clearcoat={0.6} clearcoatRoughness={0.35}
+    sheen={0.45} sheenRoughness={0.75} envMapIntensity={0.9}
   />
 );
 
 export const RedCellNormal: React.FC<{ p: V3; s?: number; rot?: V3 }> = ({ p, s = 1, rot = [1.15, 0.2, 0.3] }) => {
   const geo = useMemo(rbcNormalGeo, []);
-  return (
-    <mesh geometry={geo} position={p} scale={s} rotation={rot}>
-      <CellMat />
-    </mesh>
-  );
+  return <mesh geometry={geo} position={p} scale={s} rotation={rot}><CellMat /></mesh>;
 };
 
 export const RedCellSickle: React.FC<{ p: V3; s?: number; rotZ?: number }> = ({ p, s = 1, rotZ = 0.5 }) => {
   const geo = useMemo(rbcSickleGeo, []);
-  return (
-    <mesh geometry={geo} position={p} scale={s} rotation={[0.15, 0, rotZ]}>
-      <CellMat vertexColors />
-    </mesh>
-  );
+  return <mesh geometry={geo} position={p} scale={s} rotation={[0.12, 0, rotZ]}><CellMat vertexColors /></mesh>;
 };
 
-/** Mao mạch trong mờ bị hồng cầu liềm làm tắc: tế bào liềm kẹt ngang lòng
- *  mạch, hồng cầu bình thường dồn phía sau. */
+/** Mao mạch trong mờ bị hồng cầu liềm làm tắc. */
 export const CapillaryClog: React.FC<{ p: V3 }> = ({ p }) => {
   const geo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-2.1, 0.25, 0), new THREE.Vector3(-0.9, -0.05, 0),
       new THREE.Vector3(0.4, 0.05, 0), new THREE.Vector3(1.7, -0.3, 0),
     ]);
-    return new THREE.TubeGeometry(curve, 48, 0.52, 20, false);
+    return new THREE.TubeGeometry(curve, 56, 0.52, 24, false);
   }, []);
   return (
     <group position={p}>
       <mesh geometry={geo}>
-        <meshPhysicalMaterial color="#fda4af" transparent opacity={0.34} roughness={0.25}
+        <meshPhysicalMaterial color="#fda4af" transparent opacity={0.32} roughness={0.25}
           clearcoat={0.7} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
       <RedCellNormal p={[-1.75, 0.18, 0]} s={0.72} rot={[0.4, 1.2, 0.2]} />
