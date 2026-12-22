@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Ring, Damp, Caps, Rod, kf } from '../engine';
-import { OrgBall, Mol, Sun, seeded, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Ring, Damp, kf } from '../engine';
+import { OrgBall, Mol, Sun } from './b11_shared';
+import { LeafReal, StemReal, VascularBundles, RootSystemReal, SoilBlock, StomaReal, PlantReal } from '../kits/plant';
 
 const parts: ModelDef['parts'] = [
   { id: 'root_hair', nameVi: 'Lông hút của rễ', nameEn: 'Root hairs', ipa: '/ruːt heəz/', color: '#a16207', stages: [0], descVi: 'Tế bào lông hút thành mỏng, không bào lớn, len giữa hạt đất, tăng diện tích hấp thụ nước và khoáng.', descEn: 'Thin-walled root hair cells with large vacuoles absorb water and minerals.' },
@@ -17,78 +18,19 @@ const parts: ModelDef['parts'] = [
   { id: 'nitrogen', nameVi: 'Dinh dưỡng nitrogen', nameEn: 'Nitrogen nutrition', ipa: '/ˈnaɪtrədʒən njuːˈtrɪʃn/', color: '#2563eb', stages: [3], descVi: 'Cây hấp thụ NH₄⁺ và NO₃⁻; nguồn từ phân bón, phân giải hữu cơ và cố định đạm sinh học ở nốt sần rễ họ Đậu.', descEn: 'Plants absorb NH₄⁺ and NO₃⁻ from fertilisers, decomposition and biological nitrogen fixation.' },
 ];
 
-const LeafBlade: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => (
-  <group position={p} scale={s} rotation={rot}>
-    <OrgBall r={0.55} c="#22c55e" s={[1.7, 0.62, 0.35]} />
-    <Tube pts={[[-0.85, 0, 0.18], [0, 0.05, 0.2], [0.9, 0.1, 0.15]]} r={0.03} c="#15803d" seg={28} />
-  </group>
-);
-
-/** Rễ chùm + lông hút trong đất */
-const RootSystem: React.FC = () => {
-  const hairs = useMemo(() => {
-    const rnd = seeded(211);
-    return Array.from({ length: 42 }, () => {
-      const x = -1.7 + rnd() * 3.4, y = -0.4 - rnd() * 1.7;
-      return { a: [x, y, 0.35] as V3, b: [x + (rnd() - 0.5) * 0.55, y - 0.18 - rnd() * 0.25, 0.4] as V3 };
-    });
-  }, []);
-  return (
-    <group>
-      <OrgBall p={[0, -1.35, -0.25]} r={0.8} c="#92400e" s={[3.1, 1.35, 0.75]} amp={0.07} />
-      <OrgBall p={[-1.6, -0.75, 0.1]} r={0.42} c="#b45309" s={[1.5, 0.7, 0.7]} amp={0.08} />
-      <OrgBall p={[1.7, -1.9, 0.1]} r={0.46} c="#78350f" s={[1.5, 0.7, 0.7]} amp={0.08} />
-      {[-1.5, -0.9, -0.35, 0.25, 0.85, 1.45].map((x, i) => (
-        <Tube key={i} pts={[[0, 0.55, 0.25], [x * 0.55, -0.55, 0.3], [x, -1.55 - (i % 2) * 0.35, 0.3]]} r={0.055} c="#d6a35c" seg={36} />
-      ))}
-      {hairs.map((h, i) => <Rod key={i} a={h.a} b={h.b} r={0.016} c="#fde68a" />)}
-    </group>
-  );
-};
-
-/** Khí khổng phóng to: hai tế bào bảo vệ hình hạt đậu úp mặt cong vào nhau,
- *  dính nhau ở hai đầu, lỗ khí ở giữa mở (trương nước) hoặc đóng (mất nước) */
-const Stoma: React.FC<{ p?: V3; open?: boolean; s?: number }> = ({ p = [0, 0, 0], open = true, s = 1 }) => {
-  // Đường tâm của một tế bào hạt đậu: hai đầu chụm sát trục giữa,
-  // phần giữa cong ra ngoài khi mở, ép sát trục giữa khi đóng.
-  const bow = open ? 0.46 : 0.25; // độ cong ra ngoài ở giữa tế bào
-  const arc = (side: 1 | -1): V3[] => Array.from({ length: 9 }, (_, i) => {
-    const u = i / 8; // 0 ở đầu dưới → 1 ở đầu trên
-    const y = -0.72 + u * 1.44;
-    const x = side * (0.1 + (bow - 0.1) * Math.sin(u * Math.PI));
-    return [x, y, 0] as V3;
-  });
-  // Thành trong dày chạy dọc mép lỗ khí
-  const innerWall = (side: 1 | -1): V3[] => arc(side).map(([x, y]) => [x - side * 0.2, y, 0.14] as V3);
-  return (
-    <group position={p} scale={[s, s, s * 0.72]}>
-      {/* lỗ khí: khe tối ở giữa khi mở, chỉ còn vệt khép khi đóng */}
-      {open
-        ? <OrgBall p={[0, 0, -0.08]} r={0.3} c="#14532d" s={[0.7, 1.85, 0.3]} amp={0.01} />
-        : <Tube pts={[[0, -0.58, 0.1], [0, 0, 0.12], [0, 0.58, 0.1]]} r={0.028} c="#14532d" seg={24} />}
-      {([-1, 1] as const).map(side => (
-        <React.Fragment key={side}>
-          <Tube pts={arc(side)} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} seg={56} />
-          {/* đầu tế bào bo tròn, hai tế bào dính nhau ở hai đầu lỗ */}
-          <Ball p={[side * 0.1, 0.72, 0]} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} />
-          <Ball p={[side * 0.1, -0.72, 0]} r={0.25} c={side < 0 ? '#16a34a' : '#22c55e'} />
-          <Tube pts={innerWall(side)} r={0.045} c="#15803d" seg={48} />
-        </React.Fragment>
-      ))}
-    </group>
-  );
-};
-
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
       {/* Cảnh 0: rễ hấp thụ nước, khoáng */}
       <Damp exact s={w(0)}>
-        <Tube pts={[[0, 2.3, 0], [0.05, 1.3, 0], [0, 0.55, 0.2]]} r={0.1} c="#15803d" seg={32} />
-        <LeafBlade p={[-0.95, 2.05, 0]} rot={[0, 0, 0.55]} />
-        <LeafBlade p={[1.0, 2.3, 0]} rot={[0, 0, -0.45]} />
-        <Part id="root_hair"><RootSystem /></Part>
+        <SoilBlock p={[0, -1.55, -0.35]} w={6.6} h={2.4} d={1.1} seed={211} grains={460} />
+        <StemReal p={[0, -0.35, 0.05]} h={2.3} r={0.12} nodes={3} />
+        <LeafReal p={[0, 1.72, 0.05]} rot={[0.18, 0, 2.8]} s={0.8} variant={0} droop={0.2} />
+        <LeafReal p={[0.06, 1.92, 0.05]} rot={[-0.14, 0, 0.38]} s={0.85} variant={1} droop={0.24} />
+        <Part id="root_hair">
+          <RootSystemReal p={[0, -0.32, 0.3]} spread={1.75} depth={1.72} seed={211} hairCount={700} />
+        </Part>
         <Part id="osmosis">
           <Flow path={[[-3.3, -0.7, 0.55], [-2.3, -0.85, 0.55], [-1.35, -0.95, 0.5]]} n={4} c="#38bdf8" r={0.075} speed={0.45} />
           <Flow path={[[3.3, -1.5, 0.55], [2.35, -1.45, 0.55], [1.45, -1.4, 0.5]]} n={4} c="#38bdf8" r={0.075} speed={0.45} offset={0.35} />
@@ -119,34 +61,31 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 1: vận chuyển trong thân */}
       <Damp exact s={w(1)}>
-        <OrgBall p={[0, -2.35, -0.1]} r={0.6} c="#92400e" s={[2.6, 0.55, 0.8]} amp={0.06} />
-        {[-0.8, -0.35, 0.15, 0.65].map((x, i) => (
-          <Tube key={i} pts={[[0, -1.55, 0.1], [x * 0.7, -2.0, 0.15], [x, -2.45, 0.15]]} r={0.045} c="#d6a35c" seg={28} />
-        ))}
-        {/* thân cắt dọc: mạch gỗ giữa, mạch rây hai bên */}
-        <OrgBall p={[0, 0.1, -0.15]} r={0.85} c="#bbf7d0" o={0.55} s={[1.05, 2.35, 0.62]} amp={0.015} />
+        <SoilBlock p={[0, -2.5, -0.3]} w={5.4} h={1.05} d={1.0} seed={97} grains={300} />
+        <RootSystemReal p={[0, -1.92, 0.28]} s={0.46} spread={1.5} depth={1.55} seed={97} hairCount={380} />
+        {/* thân cắt dọc mở nêm trước: ruột, gỗ, tầng sinh, rây, vỏ */}
+        <StemReal p={[0, -1.85, -0.1]} h={3.7} r={0.82} nodes={3} lean={0.02} cut bundles={false} />
         <Part id="xylem">
-          {[-0.28, 0, 0.28].map((x, i) => (
-            <React.Fragment key={i}>
-              <Tube pts={[[x, -1.75, 0.3], [x, 0.1, 0.35], [x * 1.4, 1.75, 0.3]]} r={0.11} c="#7dd3fc" seg={36} />
-              <Flow path={[[x, -1.65, 0.48], [x, 0.1, 0.5], [x * 1.4, 1.65, 0.45]]} n={4} c="#0284c7" r={0.07} speed={0.5} offset={i * 0.25} />
-            </React.Fragment>
+          <group position={[0, -1.85, -0.1]}>
+            <VascularBundles kind="xylem" h={3.7} r={0.82} lean={0.02} />
+          </group>
+          {[-0.2, 0, 0.2].map((x, i) => (
+            <Flow key={i} path={[[x, -1.65, 0.52], [x, 0.1, 0.55], [x, 1.65, 0.5]]} n={4} c="#0284c7" r={0.07} speed={0.5} offset={i * 0.25} />
           ))}
           <Tag show={stage === 1} p={[-1.85, 0.9, 0]} tone="sky">Nước + khoáng ↑</Tag>
         </Part>
         <Part id="phloem">
-          {[-0.68, 0.68].map((x, i) => (
-            <React.Fragment key={i}>
-              <Tube pts={[[x, 1.7, 0.3], [x, 0.1, 0.35], [x * 0.8, -1.7, 0.3]]} r={0.1} c="#fdba74" seg={36} />
-              <Flow path={[[x, 1.6, 0.48], [x, 0.1, 0.5], [x * 0.8, -1.6, 0.45]]} n={4} c="#ea580c" r={0.07} speed={0.42} offset={i * 0.4} />
-              {[1.1, 0.35, -0.4, -1.15].map((y, k) => <Ball key={k} p={[x + (x > 0 ? 0.22 : -0.22), y, 0.4]} r={0.09} c="#f59e0b" />)}
-            </React.Fragment>
+          <group position={[0, -1.85, -0.1]}>
+            <VascularBundles kind="phloem" h={3.7} r={0.82} lean={0.02} />
+          </group>
+          {[-0.48, 0.48].map((x, i) => (
+            <Flow key={i} path={[[x, 1.6, 0.54], [x, 0.1, 0.56], [x, -1.6, 0.52]]} n={4} c="#ea580c" r={0.07} speed={0.42} offset={i * 0.4} />
           ))}
           <Tag show={stage === 1} p={[2.0, 0.9, 0]} tone="amber">Chất hữu cơ nguồn → đích</Tag>
           <Mol kind="glucose" p={[2.35, 1.85, 0.5]} s={1.45} />
         </Part>
-        <LeafBlade p={[-1.55, 2.05, 0]} s={1.15} rot={[0, 0, 0.5]} />
-        <LeafBlade p={[1.55, 2.2, 0]} s={1.15} rot={[0, 0, -0.4]} />
+        <LeafReal p={[-0.08, 1.78, 0]} rot={[0.16, 0, 2.78]} s={0.98} variant={2} droop={0.2} />
+        <LeafReal p={[0.14, 1.95, 0]} rot={[-0.12, 0, 0.4]} s={1.0} variant={0} droop={0.26} />
         <Sun p={[-3.55, 2.35, 0]} target={[-1.8, 1.9, 0]} />
         <Part id="xylem_forces">
           <Flow path={[[-1.9, 2.25, 0.45], [-2.25, 2.7, 0.45], [-2.5, 3.0, 0.4]]} n={3} c="#7dd3fc" r={0.065} speed={0.5} />
@@ -158,16 +97,26 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 2: thoát hơi nước, khí khổng */}
       <Damp exact s={w(2)}>
-        {/* phiến lá cắt ngang */}
+        {/* phiến lá thật phía sau + lát cắt ngang phía trước */}
+        <LeafReal p={[-3.15, 1.2, -0.9]} rot={[-0.52, 0, 0.05]} s={1.5} len={2.25} wid={1.15} variant={1} droop={0.16} />
         <OrgBall p={[0, -0.55, -0.2]} r={0.9} c="#86efac" s={[3.6, 1.05, 0.6]} amp={0.02} />
         {[-2.2, -1.1, 0.1, 1.25, 2.3].map((x, i) => (
-          <OrgBall key={i} p={[x, 0.05, 0.25]} r={0.34} c={i % 2 ? '#16a34a' : '#22c55e'} s={[0.75, 1.5, 0.6]} />
+          <React.Fragment key={i}>
+            <OrgBall p={[x, 0.05, 0.25]} r={0.34} c={i % 2 ? '#16a34a' : '#22c55e'} s={[0.75, 1.5, 0.6]} />
+            {[-0.32, 0.02, 0.36].map((dy, k) => (
+              <Ball key={k} p={[x + (k % 2 ? 0.09 : -0.09), 0.05 + dy, 0.48]} r={0.075} c="#14532d" />
+            ))}
+          </React.Fragment>
+        ))}
+        {/* mô xốp: tế bào thưa, khoang khí lớn */}
+        {[[-2.6, -1.02], [-1.7, -1.14], [-0.75, -1.0], [0.25, -1.15], [1.2, -1.02], [2.15, -1.14], [2.85, -1.0]].map(([x, y], i) => (
+          <OrgBall key={i} p={[x, y, 0.22]} r={0.3} c={i % 2 ? '#4ade80' : '#65c96e'} s={[1.15, 0.72, 0.55]} amp={0.05} />
         ))}
         <OrgBall p={[0, 0.62, 0.1]} r={0.5} c="#4ade80" s={[6.2, 0.28, 0.7]} amp={0.01} />
         <OrgBall p={[0, -1.55, 0.1]} r={0.5} c="#4ade80" s={[6.2, 0.28, 0.7]} amp={0.01} />
         <Part id="guard_cells">
-          <Stoma p={[-1.55, -1.55, 0.55]} open s={0.85} />
-          <Stoma p={[1.65, -1.55, 0.55]} open={false} s={0.85} />
+          <StomaReal p={[-1.55, -1.55, 0.5]} open={1} s={0.8} />
+          <StomaReal p={[1.65, -1.55, 0.5]} open={0} s={0.8} />
         </Part>
         <Part id="stomata">
           <Tag show={stage === 2} p={[-1.55, -2.75, 0]} tone="emerald">Mở: trương nước</Tag>
@@ -186,14 +135,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 3: khoáng và nitrogen */}
       <Damp exact s={w(3)}>
-        <Tube pts={[[0.35, -1.5, 0], [0.4, -0.2, 0], [0.35, 1.25, 0]]} r={0.1} c="#15803d" seg={36} />
-        <LeafBlade p={[-0.65, 1.55, 0]} s={1.2} rot={[0, 0, 0.5]} />
-        <LeafBlade p={[1.45, 1.8, 0]} s={1.2} rot={[0, 0, -0.4]} />
-        <LeafBlade p={[0.4, 2.35, 0]} s={1.05} rot={[0, 0, 0.1]} />
-        <OrgBall p={[0.35, -1.95, -0.15]} r={0.65} c="#92400e" s={[3.4, 0.7, 0.8]} amp={0.06} />
-        {[-0.7, -0.15, 0.45, 1.0].map((x, i) => (
-          <Tube key={i} pts={[[0.35, -1.45, 0.15], [x, -1.9, 0.2], [x + 0.15, -2.35, 0.2]]} r={0.045} c="#d6a35c" seg={28} />
-        ))}
+        <PlantReal p={[0.35, -1.35, -0.15]} s={1.05} soilW={5.8} stemH={2.6} leaves={7} seed={23} />
         <Part id="minerals">
           {([[-2.85, 1.85, '#2563eb', 'N · protein, diệp lục'], [-3.05, 0.75, '#db2777', 'P · ATP, DNA'], [-2.85, -0.35, '#7c3aed', 'K · khí khổng, enzyme'], [3.0, 0.55, '#f59e0b', 'Mg · diệp lục'], [3.05, -0.55, '#0d9488', 'Ca · thành tế bào']] as [number, number, string, string][]).map(([x, y, c, tx], i) => (
             <React.Fragment key={i}>
@@ -205,10 +147,14 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 3} p={[0.4, -2.95, 0]} tone="rose">Đa lượng + vi lượng (Fe, Mn, Zn, Cu…)</Tag>
         </Part>
         <Part id="nitrogen">
-          {/* nốt sần rễ họ Đậu */}
-          <Tube pts={[[-2.5, -1.15, 0.35], [-2.45, -1.85, 0.4], [-2.6, -2.5, 0.4]]} r={0.05} c="#d6a35c" seg={28} />
+          {/* nốt sần rễ họ Đậu: rễ thật + cụm nốt sần hồng */}
+          <RootSystemReal p={[-2.45, -1.12, 0.34]} s={0.52} spread={0.75} depth={1.65} seed={55} primaries={3} hairCount={130} />
           {[[-2.28, -1.65], [-2.68, -2.0], [-2.35, -2.35]].map(([x, y], i) => (
-            <OrgBall key={i} p={[x, y, 0.5]} r={0.19} c="#f472b6" s={[1, 1.25, 0.85]} />
+            <React.Fragment key={i}>
+              <OrgBall p={[x, y, 0.5]} r={0.19} c="#f472b6" s={[1, 1.25, 0.85]} amp={0.04} />
+              <OrgBall p={[x + 0.16, y - 0.14, 0.46]} r={0.12} c="#ec4899" s={[1, 1.2, 0.85]} amp={0.04} />
+              <OrgBall p={[x - 0.14, y + 0.13, 0.44]} r={0.1} c="#f9a8d4" s={[1, 1.15, 0.85]} amp={0.04} />
+            </React.Fragment>
           ))}
           <Tag show={stage === 3} p={[-2.5, -0.65, 0.4]} tone="emerald">Nốt sần họ Đậu · cố định N₂</Tag>
           <Ball p={[2.55, -1.85, 0.55]} r={0.17} c="#2563eb" />

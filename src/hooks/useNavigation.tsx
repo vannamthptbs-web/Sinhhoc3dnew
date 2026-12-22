@@ -13,7 +13,8 @@ export type AppView =
   | 'bio_bot'
   | 'challenges'
   | 'live_battle'
-  | 'student_assignments';
+  | 'student_assignments'
+  | 'model_sources';
 
 /** Link hash thật cho một màn hình (copy/mở tab mới được) */
 export function hrefFor(view: AppView, params?: { topicId?: string; tab?: string }): string {
@@ -66,6 +67,7 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         'challenges',
         'live_battle',
         'student_assignments',
+        'model_sources',
       ];
       if (validViews.includes(view)) {
         setCurrentView(view);

@@ -5,21 +5,34 @@ import { M, Ball, Rod, Tube, Flow, Part } from '../engine';
 export type V3 = [number, number, number];
 
 /** Khối bo tròn mềm, bề mặt hữu cơ (không hộp/đa giác thô) */
+/* Cache geometry dùng chung (đợt 3, chữa khựng GĐ4 b11_m04): cùng (r, amp)
+ * dùng chung MỘT lưới cho mọi cá thể + mọi bản giai đoạn dựng sẵn — trước đây
+ * mỗi OrgBall tự tạo SphereGeometry 44×32 riêng (b11_m04: ~103 cá thể/bản ×
+ * 4 bản StageCopy), lần đầu hiện giai đoạn phải upload hàng chục buffer mới
+ * trong một khung hình. Giảm seg 44×32 → 30×22: sóng hữu cơ amp tần số thấp,
+ * pháp tuyến mượt nên hình không đổi đáng kể, đỉnh giảm ~52%. */
+const _orgBallCache = new Map<string, THREE.BufferGeometry>();
+function orgBallGeometry(r: number, amp: number): THREE.BufferGeometry {
+  const key = `${r}|${amp}`;
+  const hit = _orgBallCache.get(key);
+  if (hit) return hit;
+  const g = new THREE.SphereGeometry(r, 30, 22);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const d = amp * r * (Math.sin(v.x * 4.4 + v.y * 2.6) * 0.55 + Math.sin(v.y * 6 - v.z * 3.4) * 0.3 + Math.sin(v.z * 8 + v.x * 2) * 0.15);
+    v.addScaledVector(v.clone().normalize(), d);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  _orgBallCache.set(key, g);
+  return g;
+}
+
 export const OrgBall: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; rot?: V3; amp?: number; rough?: number }> =
   ({ p = [0, 0, 0], r = 0.4, c, o, s, rot, amp = 0.03, rough }) => {
-    const geo = useMemo(() => {
-      const g = new THREE.SphereGeometry(r, 44, 32);
-      const pos = g.attributes.position as THREE.BufferAttribute;
-      const v = new THREE.Vector3();
-      for (let i = 0; i < pos.count; i++) {
-        v.fromBufferAttribute(pos, i);
-        const d = amp * r * (Math.sin(v.x * 4.4 + v.y * 2.6) * 0.55 + Math.sin(v.y * 6 - v.z * 3.4) * 0.3 + Math.sin(v.z * 8 + v.x * 2) * 0.15);
-        v.addScaledVector(v.clone().normalize(), d);
-        pos.setXYZ(i, v.x, v.y, v.z);
-      }
-      g.computeVertexNormals();
-      return g;
-    }, [r, amp]);
+    const geo = useMemo(() => orgBallGeometry(r, amp), [r, amp]);
     return (
       <mesh position={p} scale={s} rotation={rot} geometry={geo}>
         <M c={c} o={o} r={rough ?? 0.55} side={o !== undefined && o < 0.9 ? THREE.DoubleSide : undefined} />
@@ -27,18 +40,27 @@ export const OrgBall: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: 
     );
   };
 
+/* Cache + giảm seg vỏ cắt mở (đợt 3): lathe 72 → 48, profile 44 → 32 */
+const _cutShellCache = new Map<string, THREE.BufferGeometry>();
+function cutShellGeometry(len: number, rad: number, wedge: number): THREE.BufferGeometry {
+  const key = `${len}|${rad}|${wedge}`;
+  const hit = _cutShellCache.get(key);
+  if (hit) return hit;
+  const pts: THREE.Vector2[] = [];
+  for (let i = 0; i <= 32; i++) {
+    const u = -1 + (i / 32) * 2;
+    const r = rad * Math.sqrt(Math.max(0.0004, 1 - u * u)) * (1 + 0.03 * Math.sin(u * 3));
+    pts.push(new THREE.Vector2(Math.max(0.02, r), u * len));
+  }
+  const g = new THREE.LatheGeometry(pts, 48, wedge / 2, Math.PI * 2 - wedge);
+  _cutShellCache.set(key, g);
+  return g;
+}
+
 /** Vỏ bào quan cắt mở hướng camera, mép cắt có viền thấy độ dày màng */
 export const CutShell: React.FC<{ len?: number; rad?: number; c: string; o?: number; wedge?: number; rimC?: string }> =
   ({ len = 2.1, rad = 1.0, c, o = 0.42, wedge = 2.0, rimC }) => {
-    const geo = useMemo(() => {
-      const pts: THREE.Vector2[] = [];
-      for (let i = 0; i <= 44; i++) {
-        const u = -1 + (i / 44) * 2;
-        const r = rad * Math.sqrt(Math.max(0.0004, 1 - u * u)) * (1 + 0.03 * Math.sin(u * 3));
-        pts.push(new THREE.Vector2(Math.max(0.02, r), u * len));
-      }
-      return new THREE.LatheGeometry(pts, 72, wedge / 2, Math.PI * 2 - wedge);
-    }, [len, rad, wedge]);
+    const geo = useMemo(() => cutShellGeometry(len, rad, wedge), [len, rad, wedge]);
     const rims = useMemo(() => [wedge / 2, -wedge / 2].map(phi =>
       Array.from({ length: 25 }, (_, i) => {
         const u = -0.985 + (i / 24) * 1.97;
@@ -50,7 +72,7 @@ export const CutShell: React.FC<{ len?: number; rad?: number; c: string; o?: num
         <mesh geometry={geo} raycast={() => null}>
           <M c={c} o={o} r={0.45} side={THREE.DoubleSide} />
         </mesh>
-        {rims.map((pts, i) => <Tube key={i} pts={pts} r={0.04} c={rimC ?? c} seg={72} />)}
+        {rims.map((pts, i) => <Tube key={i} pts={pts} r={0.04} c={rimC ?? c} seg={40} />)}
       </group>
     );
   };
@@ -69,7 +91,7 @@ export const Mol: React.FC<{ kind: 'o2' | 'co2' | 'atp' | 'nadph' | 'h2o' | 'glu
           <Tube pts={Array.from({ length: 6 }, (_, i) => {
             const a = (i / 6) * Math.PI * 2 + Math.PI / 2;
             return [Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0] as V3;
-          })} r={0.045} c="#f59e0b" closed seg={60} />
+          })} r={0.045} c="#f59e0b" closed seg={36} />
           {Array.from({ length: 6 }).map((_, i) => {
             const a = (i / 6) * Math.PI * 2 + Math.PI / 2;
             return <Ball key={i} p={[Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0]} r={0.09} c={i === 0 ? '#dc2626' : '#fbbf24'} />;
@@ -84,8 +106,8 @@ export const Sun: React.FC<{ p: V3; target: V3; partId?: string }> = ({ p, targe
   const inner = (
     <>
       <group position={p}>
-        <mesh><sphereGeometry args={[0.34, 36, 26]} /><M c="#f59e0b" e={0.75} r={0.3} /></mesh>
-        <Ball r={0.5} c="#fde68a" o={0.32} seg={36} />
+        <mesh><sphereGeometry args={[0.34, 28, 20]} /><M c="#f59e0b" e={0.75} r={0.3} /></mesh>
+        <Ball r={0.5} c="#fde68a" o={0.32} seg={24} />
         {Array.from({ length: 8 }).map((_, i) => {
           const a = (i / 8) * Math.PI * 2;
           return <Rod key={i} a={[Math.cos(a) * 0.44, Math.sin(a) * 0.44, 0]} b={[Math.cos(a) * 0.64, Math.sin(a) * 0.64, 0]} r={0.028} c="#f59e0b" />;

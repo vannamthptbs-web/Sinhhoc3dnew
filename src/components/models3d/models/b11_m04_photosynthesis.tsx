@@ -26,16 +26,16 @@ const Leaf: React.FC = () => {
     s.bezierCurveTo(0.25, 1.9, 0.05, 2.05, 0, 2.1);
     s.bezierCurveTo(-0.05, 2.05, -0.25, 1.9, -0.55, 1.55);
     s.bezierCurveTo(-1.85, 0.2, -1.55, -1.5, 0, -1.9);
-    return new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.06, bevelSegments: 3, curveSegments: 36 });
+    return new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.06, bevelSegments: 2, curveSegments: 24 });
   }, []);
   return (
     <group rotation={[0.12, -0.35, -0.5]}>
       <mesh geometry={geo}><M c="#22c55e" r={0.5} /></mesh>
-      <Tube pts={[[0, -2.45, 0.05], [0, -1.2, 0.12], [0, 0.4, 0.14], [0, 1.95, 0.1]]} r={0.055} c="#15803d" seg={48} />
+      <Tube pts={[[0, -2.45, 0.05], [0, -1.2, 0.12], [0, 0.4, 0.14], [0, 1.95, 0.1]]} r={0.055} c="#15803d" seg={32} />
       {[-1.25, -0.55, 0.2, 0.9].map((y, i) => (
         <React.Fragment key={i}>
-          <Tube pts={[[0, y, 0.13], [0.7, y + 0.35, 0.12], [1.25 - Math.abs(y) * 0.25, y + 0.62, 0.08]]} r={0.026} c="#4ade80" seg={32} />
-          <Tube pts={[[0, y, 0.13], [-0.7, y + 0.35, 0.12], [-1.25 + Math.abs(y) * 0.25, y + 0.62, 0.08]]} r={0.026} c="#4ade80" seg={32} />
+          <Tube pts={[[0, y, 0.13], [0.7, y + 0.35, 0.12], [1.25 - Math.abs(y) * 0.25, y + 0.62, 0.08]]} r={0.026} c="#4ade80" seg={20} />
+          <Tube pts={[[0, y, 0.13], [-0.7, y + 0.35, 0.12], [-1.25 + Math.abs(y) * 0.25, y + 0.62, 0.08]]} r={0.026} c="#4ade80" seg={20} />
         </React.Fragment>
       ))}
       {/* lục lạp nhỏ trong mô giậu lộ trên mặt lá */}
@@ -63,7 +63,7 @@ const Chloroplast: React.FC<{ calvin?: boolean }> = ({ calvin }) => {
       </Part>
       <Part id="stroma">
         <mesh scale={[2.0, 0.92, 0.92]} raycast={() => null}>
-          <sphereGeometry args={[1, 40, 28]} /><M c="#bbf7d0" o={0.16} r={0.5} />
+          <sphereGeometry args={[1, 28, 20]} /><M c="#bbf7d0" o={0.16} r={0.5} />
         </mesh>
         <OrgBall p={[-0.95, 0.5, 0.4]} r={0.23} c="#fef3c7" s={[1.5, 0.62, 0.8]} rot={[0, 0, 0.35]} />
       </Part>
@@ -78,7 +78,7 @@ const Chloroplast: React.FC<{ calvin?: boolean }> = ({ calvin }) => {
         ))}
         {grana.slice(0, -1).map((g, i) => {
           const nx = grana[i + 1];
-          return <Tube key={i} pts={[g.p, [(g.p[0] + nx.p[0]) / 2, (g.p[1] + nx.p[1]) / 2 + 0.16, (g.p[2] + nx.p[2]) / 2], nx.p]} r={0.045} c="#22c55e" seg={32} />;
+          return <Tube key={i} pts={[g.p, [(g.p[0] + nx.p[0]) / 2, (g.p[1] + nx.p[1]) / 2 + 0.16, (g.p[2] + nx.p[2]) / 2], nx.p]} r={0.045} c="#22c55e" seg={20} />;
         })}
       </Part>
       {calvin && (
@@ -117,8 +117,8 @@ const BigGranum: React.FC = () => {
             r={1.28 - Math.abs(k - 2.5) * 0.07} c={k % 2 ? '#16a34a' : '#22c55e'} s={[1, 0.17, 0.86]} amp={0.025} />
         ))}
         <Dots items={proteins} r={0.055} c="#fde68a" />
-        <Tube pts={[[-1.15, -0.95, 0.2], [-1.55, -0.2, 0.15], [-1.2, 0.75, 0.1]]} r={0.07} c="#15803d" seg={40} />
-        <Tube pts={[[1.15, -0.8, 0.2], [1.55, 0.05, 0.15], [1.15, 0.85, 0.1]]} r={0.07} c="#15803d" seg={40} />
+        <Tube pts={[[-1.15, -0.95, 0.2], [-1.55, -0.2, 0.15], [-1.2, 0.75, 0.1]]} r={0.07} c="#15803d" seg={24} />
+        <Tube pts={[[1.15, -0.8, 0.2], [1.55, 0.05, 0.15], [1.15, 0.85, 0.1]]} r={0.07} c="#15803d" seg={24} />
       </Part>
       {/* quang phân li nước ở mặt dưới màng */}
       <Part id="photolysis">
@@ -139,14 +139,23 @@ const BigGranum: React.FC = () => {
   );
 };
 
-/** Ô tế bào cho cảnh C3/C4/CAM */
+/** Ô tế bào cho cảnh C3/C4/CAM — viền ống dùng geometry cache (đợt 3):
+ *  trước đây mỗi ô tự tạo TubeGeometry seg 96 riêng (3 ô × 4 bản StageCopy),
+ *  nay một lưới seg 56 dùng chung, hình elip vẫn mượt. */
+let _cellRimGeo: THREE.BufferGeometry | null = null;
+function cellRimGeometry(): THREE.BufferGeometry {
+  if (_cellRimGeo) return _cellRimGeo;
+  const pts = Array.from({ length: 24 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    return new THREE.Vector3(Math.cos(a) * 0.98, Math.sin(a) * 1.1, 0.3);
+  });
+  _cellRimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 56, 0.035, 10, true);
+  return _cellRimGeo;
+}
 const Cell: React.FC<{ p: V3; c: string; n?: number; s?: number }> = ({ p, c, n = 5, s = 1 }) => (
   <group position={p} scale={s}>
     <OrgBall r={0.85} c={c} o={0.34} s={[1.15, 1.3, 0.62]} amp={0.02} />
-    <Tube pts={Array.from({ length: 24 }, (_, i) => {
-      const a = (i / 24) * Math.PI * 2;
-      return [Math.cos(a) * 0.98, Math.sin(a) * 1.1, 0.3] as V3;
-    })} r={0.035} c="#15803d" closed seg={96} />
+    <mesh geometry={cellRimGeometry()}><M c="#15803d" /></mesh>
     {Array.from({ length: n }).map((_, i) => {
       const a = (i / n) * Math.PI * 2 + 0.5;
       return <OrgBall key={i} p={[Math.cos(a) * 0.68, Math.sin(a) * 0.82, 0.28]} r={0.17} c="#16a34a" s={[1.45, 0.62, 0.55]} rot={[0, 0, a + Math.PI / 2]} />;

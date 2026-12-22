@@ -14,6 +14,7 @@ const KnowledgeMapPage = React.lazy(() => import('./pages/topics/KnowledgeMapPag
 const TopicDetailPage = React.lazy(() => import('./pages/topics/TopicDetailPage').then(m => ({ default: m.TopicDetailPage })));
 const EnglishBioPage = React.lazy(() => import('./pages/english-bio/EnglishBioPage').then(m => ({ default: m.EnglishBioPage })));
 const BioBotPage = React.lazy(() => import('./pages/ai-tutor/BioBotPage').then(m => ({ default: m.BioBotPage })));
+const ModelSourcesPage = React.lazy(() => import('./pages/ModelSourcesPage').then(m => ({ default: m.ModelSourcesPage })));
 const ChallengesPage = React.lazy(() => import('./pages/challenges/ChallengesPage').then(m => ({ default: m.ChallengesPage })));
 const StudentAssignmentsSection = React.lazy(() =>
   import('./pages/student/components/StudentAssignmentsSection').then(m => ({ default: m.StudentAssignmentsSection }))
@@ -48,6 +49,8 @@ const AppRouter: React.FC = () => {
         return <TopicDetailPage />;
       case 'english_bio':
         return <EnglishBioPage />;
+      case 'model_sources':
+        return <ModelSourcesPage />;
       case 'bio_bot':
         return <BioBotPage />;
       case 'challenges':

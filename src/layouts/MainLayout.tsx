@@ -55,6 +55,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
               <li><a className={linkCls} href={hrefFor('challenges')}>Đấu trường 15 câu</a></li>
               <li><a className={linkCls} href={hrefFor('bio_bot')}>Bio-Bot tra SGK</a></li>
               <li><a className={linkCls} href={hrefFor('student_assignments')}>Phiếu học tập &amp; bài tập</a></li>
+              <li><a className={linkCls} href={hrefFor('model_sources')}>Nguồn mô hình 3D</a></li>
             </ul>
           </nav>
           <div>

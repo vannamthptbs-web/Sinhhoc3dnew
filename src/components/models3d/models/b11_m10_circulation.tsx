@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { HeartGLB } from '../kits/organ';
 import { OrgBall, Dots, seeded, V3 } from './b11_shared';
 
 const parts: ModelDef['parts'] = [
@@ -29,68 +30,6 @@ const Beat: React.FC<{ children: React.ReactNode; amp?: number }> = ({ children,
   });
   return <group ref={ref}>{children}</group>;
 };
-
-/** Van lá: các lá mỏng bo tròn chụm xuống */
-const Valve: React.FC<{ p: V3; n: number }> = ({ p, n }) => (
-  <group position={p}>
-    {Array.from({ length: n }).map((_, i) => {
-      const a = (i / n) * Math.PI * 2 + 0.4;
-      return <OrgBall key={i} p={[Math.cos(a) * 0.17, -0.1, Math.sin(a) * 0.13]} r={0.2} c="#fbbf24" s={[0.85, 1.15, 0.32]} rot={[Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]} amp={0.01} />;
-    })}
-    <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.3, 0.045, 14, 40]} /><M c="#f59e0b" /></mesh>
-  </group>
-);
-
-/** Tim 4 ngăn cắt mở mặt trước. Phải của bệnh nhân ở bên trái hình. */
-const Heart: React.FC<{ s?: number }> = ({ s = 1 }) => (
-  <group scale={s}>
-    <Beat>
-      {/* thành cơ tim phía sau */}
-      <OrgBall p={[0, -0.25, -0.42]} r={1.35} c="#e11d48" s={[1.12, 1.28, 0.72]} amp={0.02} />
-      <OrgBall p={[0.18, -1.55, -0.3]} r={0.72} c="#be123c" s={[0.95, 1.25, 0.7]} rot={[0, 0, 0.35]} amp={0.02} />
-      {/* tâm nhĩ */}
-      <Part id="atrium">
-        <OrgBall p={[-0.72, 0.72, 0.12]} r={0.58} c="#60a5fa" o={0.92} s={[1, 0.92, 0.78]} />
-        <OrgBall p={[0.72, 0.72, 0.12]} r={0.58} c="#f87171" o={0.92} s={[1, 0.92, 0.78]} />
-        <OrgBall p={[-1.18, 0.95, 0.05]} r={0.3} c="#3b82f6" s={[0.8, 1.05, 0.7]} />
-        <OrgBall p={[1.18, 0.95, 0.05]} r={0.3} c="#ef4444" s={[0.8, 1.05, 0.7]} />
-      </Part>
-      {/* tâm thất */}
-      <Part id="ventricle">
-        <OrgBall p={[-0.68, -0.72, 0.18]} r={0.72} c="#2563eb" o={0.94} s={[0.92, 1.35, 0.8]} rot={[0, 0, -0.12]} />
-        <OrgBall p={[0.68, -0.78, 0.18]} r={0.74} c="#dc2626" o={0.96} s={[0.92, 1.42, 0.8]} rot={[0, 0, 0.14]} />
-        {/* vách liên thất */}
-        <OrgBall p={[0, -0.72, 0.22]} r={0.62} c="#fb7185" s={[0.34, 1.5, 0.72]} amp={0.015} />
-      </Part>
-      <Part id="valve">
-        <Valve p={[-0.7, 0.08, 0.42]} n={3} />
-        <Valve p={[0.7, 0.08, 0.42]} n={2} />
-      </Part>
-      {/* mạch lớn */}
-      <Part id="aorta">
-        <Tube pts={[[0.55, 0.35, -0.05], [0.62, 1.35, -0.12], [0.25, 2.05, -0.15], [-0.55, 2.2, -0.15], [-1.05, 1.75, -0.12]]} r={0.27} c="#ef4444" seg={64} />
-        <Tube pts={[[-0.55, 2.2, -0.15], [-0.6, 2.75, -0.15]]} r={0.13} c="#f87171" seg={24} />
-        <Tube pts={[[-0.05, 2.28, -0.15], [-0.02, 2.8, -0.15]]} r={0.13} c="#f87171" seg={24} />
-        <Tube pts={[[0.42, 2.12, -0.15], [0.55, 2.68, -0.15]]} r={0.13} c="#f87171" seg={24} />
-      </Part>
-      <Part id="pulmonary_vessels">
-        {/* động mạch phổi (xanh: máu nghèo O2) chẻ hai nhánh */}
-        <Tube pts={[[-0.45, 0.3, 0.32], [-0.55, 1.15, 0.3], [-0.95, 1.65, 0.22]]} r={0.24} c="#2563eb" seg={48} />
-        <Tube pts={[[-0.95, 1.65, 0.22], [-1.85, 1.8, 0.1]]} r={0.17} c="#3b82f6" seg={32} />
-        <Tube pts={[[-0.95, 1.65, 0.22], [0.35, 1.9, 0.05], [1.8, 1.85, 0.05]]} r={0.17} c="#3b82f6" seg={48} />
-        {/* tĩnh mạch phổi (đỏ) về tâm nhĩ trái + tĩnh mạch chủ (xanh) về tâm nhĩ phải */}
-        <Tube pts={[[1.95, 0.95, 0.05], [1.45, 0.85, 0.1], [1.05, 0.78, 0.12]]} r={0.16} c="#ef4444" seg={32} />
-        <Tube pts={[[-1.55, 2.15, -0.05], [-1.35, 1.45, 0], [-1.12, 1.05, 0.05]]} r={0.2} c="#2563eb" seg={40} />
-        <Tube pts={[[-1.35, -1.75, -0.05], [-1.2, -0.9, 0.02], [-1.05, -0.1, 0.08]]} r={0.2} c="#2563eb" seg={40} />
-      </Part>
-      {/* dòng máu trong tim */}
-      <Flow path={[[-1.3, 1.7, 0.45], [-0.95, 0.95, 0.5], [-0.72, 0.25, 0.55], [-0.68, -0.6, 0.6]]} n={4} c="#93c5fd" r={0.07} speed={0.5} />
-      <Flow path={[[-0.68, -0.85, 0.6], [-0.55, 0.2, 0.62], [-0.6, 1.2, 0.55], [-1.15, 1.7, 0.45]]} n={4} c="#60a5fa" r={0.07} speed={0.5} offset={0.4} />
-      <Flow path={[[1.75, 0.95, 0.45], [1.05, 0.8, 0.52], [0.72, 0.25, 0.55], [0.68, -0.65, 0.6]]} n={4} c="#fca5a5" r={0.07} speed={0.5} offset={0.2} />
-      <Flow path={[[0.68, -0.9, 0.6], [0.6, 0.25, 0.6], [0.62, 1.4, 0.35], [0.15, 2.05, 0.3]]} n={4} c="#f87171" r={0.07} speed={0.5} offset={0.6} />
-    </Beat>
-  </group>
-);
 
 /** Tim thu nhỏ cho sơ đồ vòng tuần hoàn / tiến hoá.
  *  Tim cá 2 ngăn chỉ chứa máu nghèo O₂ nên toàn bộ tim một màu xanh. */
@@ -127,7 +66,14 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     <group>
       {/* Cảnh 0: tim 4 ngăn */}
       <Damp exact s={w(0)}>
-        <group position={[0, -0.35, 0]} scale={1.12}><Heart /></group>
+        <group position={[0, -0.35, 0]} scale={1.12}>
+          {/* Tim thật HRA cắt mở mặt trán (kits/organ) + dòng máu một chiều */}
+          <HeartGLB />
+          <Flow path={[[-1.3, 1.9, 0.3], [-1.25, 0.75, 0.35], [-0.75, -0.35, 0.4], [-0.45, -1.15, 0.4]]} n={4} c="#93c5fd" r={0.07} speed={0.5} />
+          <Flow path={[[-0.35, -1.25, 0.4], [-0.25, -0.2, 0.42], [-0.25, 0.85, 0.35], [-0.6, 1.55, 0.3]]} n={4} c="#60a5fa" r={0.07} speed={0.5} offset={0.4} />
+          <Flow path={[[1.7, 0.8, 0.3], [0.75, 0.45, 0.35], [0.35, -0.25, 0.4], [0.7, -1.15, 0.4]]} n={4} c="#fca5a5" r={0.07} speed={0.5} offset={0.2} />
+          <Flow path={[[0.75, -1.25, 0.4], [0.45, -0.3, 0.42], [0.0, 0.55, 0.3], [-0.15, 1.45, 0.15], [0.35, 2.0, 0.05]]} n={4} c="#f87171" r={0.07} speed={0.5} offset={0.6} />
+        </group>
         <Tag show={stage === 0} p={[-2.85, 1.55, 0]} tone="sky">Máu nghèo O₂</Tag>
         <Tag show={stage === 0} p={[2.85, 1.55, 0]} tone="rose">Máu giàu O₂</Tag>
         <Tag show={stage === 0} p={[0, -3.05, 0]} tone="slate">Nhĩ → Thất → Động mạch (van giữ một chiều)</Tag>
@@ -243,11 +189,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
       </Damp>
 
-      <Label id="atrium" p={[-2.85, -0.15, 0.4]} anchor={[-0.95, 0.35, 0.4]} />
-      <Label id="ventricle" p={[2.6, -0.85, 0.4]} anchor={[0.85, -1.0, 0.4]} />
-      <Label id="valve" p={[2.75, 0.35, 0.5]} anchor={[0.8, -0.25, 0.55]} />
-      <Label id="aorta" p={[1.85, 2.35, 0]} anchor={[0.55, 1.9, 0.2]} />
-      <Label id="pulmonary_vessels" p={[-2.85, 2.3, 0]} anchor={[-1.6, 1.75, 0.25]} onlySelected />
+      <Label id="atrium" p={[-2.85, -0.15, 0.4]} anchor={[-1.3, 0.5, 0.3]} />
+      <Label id="ventricle" p={[2.6, -0.85, 0.4]} anchor={[1.15, -1.1, 0.3]} />
+      <Label id="valve" p={[2.75, 0.35, 0.5]} anchor={[0.3, -0.4, 0.45]} />
+      <Label id="aorta" p={[1.85, 2.35, 0]} anchor={[0.55, 2.05, 0]} />
+      <Label id="pulmonary_vessels" p={[-2.85, 2.3, 0]} anchor={[-1.7, 1.7, 0.1]} onlySelected />
       <Label id="pulmonary_circuit" p={[0, 2.95, 0]} anchor={[-1.35, 1.4, 0.35]} />
       <Label id="systemic_circuit" p={[2.95, -1.35, 0.4]} anchor={[1.1, -1.15, 0.4]} />
       <Label id="lungs" p={[-3.55, 2.15, 0]} anchor={[-2.5, 1.7, 0.25]} onlySelected />
