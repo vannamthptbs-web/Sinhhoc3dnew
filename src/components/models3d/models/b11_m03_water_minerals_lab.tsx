@@ -1,10 +1,279 @@
 import React from 'react';
+import * as THREE from 'three';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, Rod, kf } from '../engine';
 import { RealFlower } from '../kits/nature';
 import {
   GlassTube, GlassBeaker, SeedlingReal, StemReal, StemCutDisc, LeafReal,
-  PaperSheet, EpidermisPatch, MicroscopeField, HydroTank, MistCloud, AeroChamber,
+  HydroTank, MistCloud, AeroChamber,
 } from '../kits/plant';
+
+/* ------------------------------------------------------------------ */
+/* Thị kính + giấy cobalt dựng cục bộ trong file bài (không chạm kit): */
+/* thị kính = ĐÚNG MỘT tấm tròn, texture canvas 1024 vẽ tế bào biểu bì */
+/* lượn sóng + khí khổng + lục lạp trên nền sáng + viền kính; không   */
+/* còn hình học tế bào 3D chồng lên. Geometry/texture/material cache  */
+/* cấp module dùng chung mọi bản preload.                             */
+/* ------------------------------------------------------------------ */
+function rngSeed(seed: number) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+const _microTex = new Map<string, THREE.Texture>();
+const _microGeo = new Map<number, THREE.BufferGeometry>();
+const _microMat = new Map<string, THREE.Material>();
+
+function microscopeTexture(variant: 'stomata' | 'chloroplasts', seed: number): THREE.Texture {
+  const key = `${variant}|${seed}`;
+  const hit = _microTex.get(key);
+  if (hit) return hit;
+  const S = 1024, C = S / 2, R = 460;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const ctx = cv.getContext('2d')!;
+  const rnd = rngSeed(seed * 977 + 13);
+  ctx.fillStyle = '#0e2a26';
+  ctx.fillRect(0, 0, S, S);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(C, C, R, 0, Math.PI * 2); ctx.clip();
+  const bg = ctx.createRadialGradient(C, C, 40, C, C, R);
+  bg.addColorStop(0, '#fdfff6');
+  bg.addColorStop(0.62, variant === 'chloroplasts' ? '#eef8dc' : '#f2f7df');
+  bg.addColorStop(1, '#d9e8c2');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, S, S);
+
+  const drawChloroplast = (x: number, y: number, a: number, sc: number) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.fillStyle = '#2f9e44';
+    ctx.strokeStyle = '#176b2c'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 17 * sc, 10 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(190,242,180,0.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(-2 * sc, -2 * sc, 10 * sc, 5 * sc, 0, Math.PI * 1.05, Math.PI * 1.85); ctx.stroke();
+    ctx.restore();
+  };
+
+  // Tế bào biểu bì: ô lượn sóng ghép khít (răng cưa), thành xanh sẫm.
+  const cols = variant === 'chloroplasts' ? 5 : 6;
+  const rows = variant === 'chloroplasts' ? 7 : 6;
+  const cw = (R * 2) / cols, ch = (R * 2) / rows;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const cx = C - R + (i + 0.5) * cw + (j % 2 ? cw * 0.16 : -cw * 0.08) + (rnd() - 0.5) * 14;
+    const cy = C - R + (j + 0.5) * ch + (rnd() - 0.5) * 14;
+    const ph = rnd() * Math.PI * 2;
+    const w = cw * 0.99, h = ch * 0.99;
+    ctx.beginPath();
+    const N = 44;
+    for (let k = 0; k <= N; k++) {
+      const a = (k / N) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const px = Math.sign(ca) * Math.abs(ca) ** 0.6 * (w / 2);
+      const py = Math.sign(sa) * Math.abs(sa) ** 0.6 * (h / 2);
+      const wob = 1 + 0.055 * Math.sin(a * 5 + ph) + 0.035 * Math.sin(a * 9 + ph * 2);
+      const x = cx + px * wob, y = cy + py * wob;
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = (i + j) % 2
+      ? (variant === 'chloroplasts' ? 'rgba(205,238,180,0.92)' : 'rgba(226,242,196,0.94)')
+      : (variant === 'chloroplasts' ? 'rgba(186,228,158,0.92)' : 'rgba(214,236,178,0.94)');
+    ctx.fill();
+    ctx.strokeStyle = '#5d8f49'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,240,0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+    // Lục lạp trong tế bào: bài lục lạp dày đặc áp thành, bài khí khổng thưa.
+    const nCh = variant === 'chloroplasts' ? 15 + Math.floor(rnd() * 6) : 3 + Math.floor(rnd() * 3);
+    for (let k = 0; k < nCh; k++) {
+      const a = rnd() * Math.PI * 2;
+      const rr = variant === 'chloroplasts' ? 0.55 + rnd() * 0.34 : rnd() * 0.7;
+      drawChloroplast(
+        cx + Math.cos(a) * rr * w * 0.42,
+        cy + Math.sin(a) * rr * h * 0.42,
+        rnd() * Math.PI, variant === 'chloroplasts' ? 0.95 + rnd() * 0.5 : 0.62 + rnd() * 0.3,
+      );
+    }
+    if (variant === 'chloroplasts' && rnd() > 0.45) { // nhân tế bào
+      ctx.fillStyle = 'rgba(244,208,120,0.95)';
+      ctx.strokeStyle = '#b98a2e'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(cx + (rnd() - 0.5) * w * 0.4, cy + (rnd() - 0.5) * h * 0.4, 15, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // Khí khổng: hai tế bào bảo vệ hình hạt đậu chứa lục lạp + khe giữa.
+  const stomata: [number, number, number, boolean][] = variant === 'stomata'
+    ? [[-0.44, 0.4, 0.5, true], [0.46, 0.3, -0.7, true], [-0.2, -0.46, 1.1, false], [0.54, -0.5, 0.2, true]]
+    : [[-0.52, -0.52, 0.4, true], [0.58, 0.55, -0.5, true]];
+  for (const [nx, ny, rot, open] of stomata) {
+    const x = C + nx * R, y = C - ny * R;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    for (const side of [-1, 1]) {
+      ctx.save(); ctx.translate(0, side * 30);
+      ctx.fillStyle = '#79b657';
+      ctx.strokeStyle = '#2e6b30'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(0, 0, 78, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (let k = 0; k < 7; k++) {
+        drawChloroplast(-52 + k * 17, (rnd() - 0.5) * 26, rnd() * Math.PI, 0.62);
+      }
+      ctx.restore();
+    }
+    // khe khí khổng: mở = lỗ tối hình thoi, đóng = vệt khít
+    ctx.fillStyle = '#173d1e';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 58, open ? 15 : 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Vignette sáng tâm, sẫm nhẹ mép trường kính + vệt phản chiếu kính.
+  const vg = ctx.createRadialGradient(C, C, R * 0.55, C, C, R);
+  vg.addColorStop(0, 'rgba(40,70,35,0)');
+  vg.addColorStop(1, 'rgba(40,70,35,0.20)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, S, S);
+  ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+  ctx.lineWidth = 26; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(C, C, R * 0.82, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
+  ctx.restore();
+
+  // Viền kính/kim loại vẽ ngay trong texture (không thêm hình học).
+  const ring = (r: number, lw: number, c: string) => {
+    ctx.strokeStyle = c; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.arc(C, C, r, 0, Math.PI * 2); ctx.stroke();
+  };
+  ring(496, 30, '#123b36');
+  ring(482, 10, '#2f6f66');
+  ring(472, 5, 'rgba(210,245,235,0.65)');
+  ring(462, 7, 'rgba(8,30,22,0.55)');
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(C, C, 488, Math.PI * 1.12, Math.PI * 1.45); ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  _microTex.set(key, tex);
+  return tex;
+}
+
+function microscopeDiscGeo(r: number): THREE.BufferGeometry {
+  const hit = _microGeo.get(r);
+  if (hit) return hit;
+  const SEG = 72, RINGS = 6;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= RINGS; i++) {
+    const f = i / RINGS;
+    for (let j = 0; j <= SEG; j++) {
+      const a = (j / SEG) * Math.PI * 2;
+      const x = Math.cos(a) * r * f, y = Math.sin(a) * r * f;
+      pos.push(x, y, 0.012 * r * (1 - f * f));
+      uv.push(0.5 + x / (2 * r), 0.5 + y / (2 * r));
+    }
+  }
+  for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEG; j++) {
+    const a = i * (SEG + 1) + j, b = a + SEG + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  _microGeo.set(r, g);
+  return g;
+}
+
+/** Một tấm tròn thị kính duy nhất (dùng chung b11_m03/b11_m05). */
+export const MicroscopePlate: React.FC<{
+  p?: [number, number, number]; r?: number;
+  variant?: 'stomata' | 'chloroplasts'; seed?: number;
+}> = ({ p = [0, 0, 0], r = 1.12, variant = 'stomata', seed = 33 }) => {
+  const key = `${variant}|${seed}`;
+  let material = _microMat.get(key);
+  if (!material) {
+    material = new THREE.MeshPhysicalMaterial({
+      map: microscopeTexture(variant, seed),
+      roughness: 0.38, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.35,
+    });
+    _microMat.set(key, material);
+  }
+  return <mesh position={p} geometry={microscopeDiscGeo(r)} material={material} />;
+};
+
+/* Giấy cobalt chloride phẳng thật: MỘT tấm mỏng vân sợi, màu xanh->hồng
+ * ngay trên cùng tấm (hồng lan từ vùng tiếp xúc lá ở giữa, mép còn xanh
+ * khi mới đổi ít; mặt dưới lá hồng gần hết tấm). frac = mức đã đổi màu. */
+const _cobaltTex = new Map<number, THREE.Texture>();
+const _cobaltGeo = new Map<string, THREE.BufferGeometry>();
+const _cobaltMat = new Map<number, THREE.Material>();
+function cobaltTexture(frac: number): THREE.Texture {
+  const hit = _cobaltTex.get(frac);
+  if (hit) return hit;
+  const S = 512;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const ctx = cv.getContext('2d')!;
+  const rnd = rngSeed(8181);
+  ctx.fillStyle = '#2456c8'; // cobalt chloride khô: xanh
+  ctx.fillRect(0, 0, S, S);
+  const pinkR = S * (0.16 + frac * 0.62);
+  const g = ctx.createRadialGradient(S / 2, S / 2, 8, S / 2, S / 2, pinkR);
+  g.addColorStop(0, frac > 0.7 ? '#e7549b' : '#f2a7c6');
+  g.addColorStop(0.72, frac > 0.7 ? '#ef7fb2' : '#e9b7d2');
+  g.addColorStop(1, 'rgba(36,86,200,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, S, S);
+  // vân sợi giấy phủ trên cả hai vùng màu
+  for (let i = 0; i < 2600; i++) {
+    ctx.strokeStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.20)' : 'rgba(20,30,70,0.16)';
+    ctx.lineWidth = 1;
+    const x = rnd() * S, y = rnd() * S, a = rnd() * Math.PI;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * 10, y + Math.sin(a) * 10); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  _cobaltTex.set(frac, tex);
+  return tex;
+}
+const CobaltPaper: React.FC<{
+  p: [number, number, number]; rot?: [number, number, number];
+  w?: number; h?: number; frac: number;
+}> = ({ p, rot, w = 0.95, h = 0.72, frac }) => {
+  const gKey = `${w}|${h}`;
+  let geometry = _cobaltGeo.get(gKey);
+  if (!geometry) {
+    const r = 0.035, x = -w / 2, y = -h / 2;
+    const sh = new THREE.Shape();
+    sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r);
+    sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r);
+    sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+    geometry = new THREE.ExtrudeGeometry(sh, {
+      depth: 0.016, bevelEnabled: true, bevelThickness: 0.004,
+      bevelSize: 0.004, bevelSegments: 1, curveSegments: 6,
+    });
+    geometry.translate(0, 0, -0.008);
+    const posA = geometry.attributes.position as THREE.BufferAttribute;
+    const uvA = new Float32Array(posA.count * 2);
+    for (let i = 0; i < posA.count; i++) {
+      uvA[i * 2] = posA.getX(i) / w + 0.5;
+      uvA[i * 2 + 1] = posA.getY(i) / h + 0.5;
+    }
+    geometry.setAttribute('uv', new THREE.BufferAttribute(uvA, 2));
+    _cobaltGeo.set(gKey, geometry);
+  }
+  let material = _cobaltMat.get(frac);
+  if (!material) {
+    material = new THREE.MeshPhysicalMaterial({
+      map: cobaltTexture(frac), roughness: 0.92, metalness: 0,
+      side: THREE.DoubleSide, sheen: 0.35, sheenRoughness: 0.9,
+    });
+    _cobaltMat.set(frac, material);
+  }
+  return <mesh position={p} rotation={rot} geometry={geometry} material={material} />;
+};
+
 
 const parts: ModelDef['parts'] = [
   { id: 'tube_leaf', nameVi: 'Ống cây nguyên lá', nameEn: 'Tube with leafy plant', ipa: '/liːfi plɑːnt/', color: '#16a34a', stages: [0], descVi: 'Mực nước giảm nhiều nhất: thoát hơi nước qua lá tạo nhu cầu và lực kéo, rễ hút nhiều nước.', descEn: 'Water level falls most: transpiration drives strong root absorption.' },
@@ -85,12 +354,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <LeafReal p={[-3.05, -0.55, 0]} rot={[-0.35, 0.15, 0.5]} s={1.55} len={2.1} wid={1.25} variant={1} droop={0.22} />
         </Part>
         <Part id="cobalt_paper">
-          {/* giấy mặt trên: còn xanh nhiều, mới ửng hồng ở giữa */}
-          <PaperSheet p={[-2.3, 0.95, 0.55]} rot={[0, 0, -0.22]} w={0.95} h={0.72} c="#2563eb" seed={81} />
-          <PaperSheet p={[-2.22, 0.9, 0.62]} rot={[0, 0, -0.18]} w={0.55} h={0.42} c="#f9a8d4" o={0.85} seed={82} />
-          {/* giấy mặt dưới: hồng đậm */}
-          <PaperSheet p={[-0.95, -0.85, 0.55]} rot={[0, 0, -0.22]} w={0.95} h={0.72} c="#ec4899" seed={83} />
-          <PaperSheet p={[-0.88, -0.8, 0.62]} rot={[0, 0, -0.15]} w={0.6} h={0.45} c="#f472b6" o={0.8} seed={84} />
+          {/* mỗi mặt lá MỘT tấm giấy cobalt phẳng: mặt trên mới ửng hồng
+              ở giữa, mép còn xanh; mặt dưới hồng gần hết tấm */}
+          <CobaltPaper p={[-2.3, 0.95, 0.58]} rot={[0, 0, -0.22]} frac={0.32} />
+          <CobaltPaper p={[-0.95, -0.85, 0.58]} rot={[0, 0, -0.22]} frac={0.92} />
           <Rod a={[-2.3, 1.5, 0.6]} b={[-2.26, 1.18, 0.6]} r={0.045} c="#94a3b8" />
           <Rod a={[-0.95, -0.3, 0.6]} b={[-0.92, -0.62, 0.6]} r={0.045} c="#94a3b8" />
           <Tag show={stage === 2} p={[-2.6, 2.05, 0]} tone="sky">Mặt trên: xanh → hồng chậm</Tag>
@@ -98,14 +365,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Flow path={[[-0.95, -0.4, 0.7], [-0.8, 0.2, 0.75], [-0.65, 0.8, 0.7]]} n={3} c="#7dd3fc" r={0.06} speed={0.5} />
         </Part>
         <Part id="stomata_view">
-          <MicroscopeField p={[2.35, 0.35, 0.1]} r={1.12} />
-          <EpidermisPatch p={[2.35, 0.35, 0.2]} w={2.15} h={2.15} seed={33} roundR={1.12}
-            stomata={[
-              { x: -0.45, y: 0.42, open: 1, rot: 0.5, s: 0.9 },
-              { x: 0.48, y: 0.3, open: 1, rot: -0.7, s: 0.9 },
-              { x: -0.2, y: -0.48, open: 0, rot: 1.1, s: 0.9 },
-              { x: 0.55, y: -0.52, open: 1, rot: 0.2, s: 0.85 },
-            ]} />
+          <MicroscopePlate p={[2.35, 0.35, 0.12]} r={1.12} variant="stomata" seed={33} />
           <Tag show={stage === 2} p={[2.35, -1.35, 0]} tone="emerald">Biểu bì mặt dưới lá · 40×</Tag>
         </Part>
       </Damp>

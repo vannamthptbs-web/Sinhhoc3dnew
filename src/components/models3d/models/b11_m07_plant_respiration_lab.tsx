@@ -83,7 +83,7 @@ function bubbleGeo(key: string, items: Grain[]): THREE.BufferGeometry {
   const base = new THREE.IcosahedronGeometry(1, 1);
   const bp = base.attributes.position as THREE.BufferAttribute;
   const bn = base.attributes.normal as THREE.BufferAttribute;
-  const bi = base.index as THREE.BufferAttribute;
+  const bi = base.index as THREE.BufferAttribute | null; // Icosahedron không index
   const pos: number[] = [], nor: number[] = [], idx: number[] = [];
   for (const it of items) {
     const off = pos.length / 3;
@@ -91,7 +91,8 @@ function bubbleGeo(key: string, items: Grain[]): THREE.BufferGeometry {
       pos.push(it.p[0] + bp.getX(i) * it.r, it.p[1] + bp.getY(i) * it.r * (it.sy ?? 1), it.p[2] + bp.getZ(i) * it.r);
       nor.push(bn.getX(i), bn.getY(i), bn.getZ(i));
     }
-    for (let i = 0; i < bi.count; i++) idx.push(off + bi.getX(i));
+    if (bi) { for (let i = 0; i < bi.count; i++) idx.push(off + bi.getX(i)); }
+    else { for (let i = 0; i < bp.count; i++) idx.push(off + i); }
   }
   g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

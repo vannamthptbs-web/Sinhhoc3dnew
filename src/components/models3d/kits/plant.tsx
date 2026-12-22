@@ -286,8 +286,36 @@ function drawVeins(ctx: CanvasRenderingContext2D, S: number, style: string, widt
   ctx.restore();
 }
 
-function leafTextures(variant: number, underside: boolean) {
-  const key = `leaf-${variant}-${underside ? 'u' : 't'}`;
+/** Gân song song lá một lá mầm (ngô): gân dọc chạy thẳng cuống->ngọn
+ *  cách đều ngang phiến + gân ngang mảnh nối; u dọc lá = trục x canvas. */
+function drawParallelVeins(ctx: CanvasRenderingContext2D, S: number, style: string, widthScale: number, alpha: number) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = style;
+  ctx.lineCap = 'round';
+  for (let k = -15; k <= 15; k++) {
+    if (k === 0) continue;
+    const y = S / 2 + (k / 15) * S * 0.47;
+    ctx.lineWidth = Math.max(0.7, S * 0.0038 * widthScale * (k % 3 === 0 ? 1.7 : 1));
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S, y); ctx.stroke();
+  }
+  // gân chính giữa phiến dày, thuôn về ngọn
+  for (let i = 0; i < 40; i++) {
+    const u0 = i / 40, u1 = (i + 1) / 40;
+    ctx.lineWidth = Math.max(0.8, S * 0.02 * (1 - u0) ** 0.8 * widthScale);
+    ctx.beginPath(); ctx.moveTo(u0 * S, S / 2); ctx.lineTo(u1 * S, S / 2); ctx.stroke();
+  }
+  // gân ngang mảnh giữa các gân dọc
+  ctx.globalAlpha = alpha * 0.4;
+  ctx.lineWidth = Math.max(0.5, S * 0.0016 * widthScale);
+  for (let x = S * 0.04; x < S; x += S * 0.045) {
+    ctx.beginPath(); ctx.moveTo(x, S * 0.05); ctx.lineTo(x, S * 0.95); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function leafTextures(variant: number, underside: boolean, veins: 'pinnate' | 'parallel' = 'pinnate') {
+  const key = `leaf-${variant}-${underside ? 'u' : 't'}-${veins}`;
   const map = canvasTex(key, 512, (ctx, S) => {
     const rnd = seeded(1000 + variant * 131);
     const base = variant >= 3 ? ['#e9dfba', '#f2e9c8', '#ddd0a2']
@@ -311,12 +339,15 @@ function leafTextures(variant: number, underside: boolean) {
     edge.addColorStop(0.84, 'rgba(8,45,14,0)'); edge.addColorStop(1, 'rgba(8,45,14,0.35)');
     ctx.fillStyle = edge;
     ctx.fillRect(0, 0, S, S);
-    drawVeins(ctx, S, variant >= 3 ? '#b39b5e' : underside ? '#cfe6a8' : '#a9d67e', underside ? 1.25 : 1, underside ? 0.95 : 0.8);
+    const veinC = variant >= 3 ? '#b39b5e' : underside ? '#cfe6a8' : '#a9d67e';
+    if (veins === 'parallel') drawParallelVeins(ctx, S, veinC, underside ? 1.25 : 1, underside ? 0.95 : 0.85);
+    else drawVeins(ctx, S, veinC, underside ? 1.25 : 1, underside ? 0.95 : 0.8);
   });
   const bump = canvasTex(`${key}-bump`, 512, (ctx, S) => {
     ctx.fillStyle = '#808080';
     ctx.fillRect(0, 0, S, S);
-    drawVeins(ctx, S, '#e8e8e8', 1.15, 0.9);
+    if (veins === 'parallel') drawParallelVeins(ctx, S, '#e8e8e8', 1.15, 0.9);
+    else drawVeins(ctx, S, '#e8e8e8', 1.15, 0.9);
   }, false);
   return { map, bump };
 }
@@ -514,6 +545,14 @@ function sharedMat(key: string, make: () => THREE.Material): THREE.Material {
   return m;
 }
 const phys = (p: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(p);
+/** Cache geometry cấp module: bản preload mọi giai đoạn + nhiều cá thể
+ *  dùng chung một buffer, chuyển giai đoạn không tạo/upload lưới mới. */
+const geoCache = new Map<string, THREE.BufferGeometry>();
+function sharedGeo(key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry {
+  let g = geoCache.get(key);
+  if (!g) { g = make(); geoCache.set(key, g); }
+  return g;
+}
 
 /* ------------------------------------------------------------------ */
 /* LeafReal – phiến lá mỏng cong tự nhiên, 2 mặt khác màu, cuống lá   */
@@ -525,13 +564,19 @@ export interface LeafRealProps {
   len?: number; wid?: number;
   droop?: number; fold?: number; twist?: number;
   variant?: number; petiole?: number;
+  /** 'parallel' = lá dài hẹp gân song song (ngô/C4) */
+  veins?: 'pinnate' | 'parallel';
 }
+const leafGeoCache = new Map<string, { blade: THREE.BufferGeometry; midrib: THREE.BufferGeometry; stalk: THREE.BufferGeometry }>();
 export const LeafReal: React.FC<LeafRealProps> = ({
   p = [0, 0, 0], rot, s = 1, len = 1.9, wid = 0.92,
-  droop = 0.32, fold = 0.16, twist = 0.14, variant = 0, petiole = 0.42,
+  droop = 0.32, fold = 0.16, twist = 0.14, variant = 0, petiole = 0.42, veins = 'pinnate',
 }) => {
   const { blade, midrib, stalk } = useMemo(() => {
-    const NU = 44, NV = 22;
+    const cacheKey = [len, wid, droop, fold, twist, variant, petiole, veins].join('|');
+    const hit = leafGeoCache.get(cacheKey);
+    if (hit) return hit;
+    const NU = 36, NV = 16;
     const pos: number[] = [], uv: number[] = [], idx: number[] = [];
     const center: V3[] = [];
     // đường gân chính: cong vồng rồi rũ xuống ở ngọn
@@ -544,8 +589,11 @@ export const LeafReal: React.FC<LeafRealProps> = ({
       const u = i / NU;
       const c = centerAt(u);
       if (i % 4 === 0 || i === NU) center.push([c[0], c[1], c[2] - 0.012]);
-      // bề ngang phiến: nhọn ở gốc/ngọn, rộng nhất ~40% chiều dài, viền lượn nhẹ
-      const wProfile = Math.sin(Math.PI * Math.pow(u, 0.82)) ** 0.72;
+      // bề ngang phiến: lá thường rộng nhất ~40% chiều dài; lá ngô dài hẹp
+      // nở nhanh ở gốc rồi thuôn dài về ngọn nhọn
+      const wProfile = veins === 'parallel'
+        ? Math.min(1, u * 4 + 0.12) ** 0.6 * (1 - u) ** 0.42
+        : Math.sin(Math.PI * Math.pow(u, 0.82)) ** 0.72;
       const halfW = (wid / 2) * wProfile * (1 + 0.028 * Math.sin(u * 46 + variant));
       for (let j = 0; j <= NV; j++) {
         const v = (j / NV) * 2 - 1; // -1..1 ngang phiến
@@ -573,22 +621,24 @@ export const LeafReal: React.FC<LeafRealProps> = ({
     blade.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     blade.setIndex(idx);
     blade.computeVertexNormals();
-    const midrib = loftGeometry(center, u => 0.02 * (1 - u) + 0.004, { radial: 8, segs: 36 });
+    const midrib = loftGeometry(center, u => 0.02 * (1 - u) + 0.004, { radial: 7, segs: 28 });
     const stalk = loftGeometry(
       [[-0.06, 0, -0.05], [petiole * 0.45, 0, -0.02], [petiole + 0.05, 0, centerAt(0)[2] - 0.01]],
-      u => 0.032 * (1 - u * 0.45), { radial: 9, segs: 20 },
+      u => 0.032 * (1 - u * 0.45), { radial: 8, segs: 16 },
     );
-    return { blade, midrib, stalk };
-  }, [len, wid, droop, fold, twist, variant, petiole]);
+    const built = { blade, midrib, stalk };
+    leafGeoCache.set(cacheKey, built);
+    return built;
+  }, [len, wid, droop, fold, twist, variant, petiole, veins]);
 
-  const top = leafTextures(variant, false);
-  const under = leafTextures(variant, true);
-  const topMat = sharedMat(`leaf-top-${variant}`, () => phys({
+  const top = leafTextures(variant, false, veins);
+  const under = leafTextures(variant, true, veins);
+  const topMat = sharedMat(`leaf-top-${variant}-${veins}`, () => phys({
     map: top.map, bumpMap: top.bump, bumpScale: 0.6,
     roughness: 0.52, clearcoat: 0.35, clearcoatRoughness: 0.5,
     sheen: 0.4, sheenColor: new THREE.Color('#9ccc65'), side: THREE.FrontSide,
   }));
-  const underMat = sharedMat(`leaf-under-${variant}`, () => phys({
+  const underMat = sharedMat(`leaf-under-${variant}-${veins}`, () => phys({
     map: under.map, bumpMap: under.bump, bumpScale: 0.9,
     roughness: 0.78, sheen: 0.5, sheenColor: new THREE.Color('#c5e1a5'), side: THREE.BackSide,
   }));
@@ -2494,7 +2544,7 @@ export const AeroChamber: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0
       <mesh geometry={annulusGeo(1.06, 0.98, 0.1, 52)} position={[0, -0.92, 0]}>
         <M c="#115e59" r={0.5} />
       </mesh>
-      {/* vòi phun + nón sương additive mờ hướng vào rễ */}
+      {/* vòi phun + nón sương NormalBlending alpha mờ dần hướng vào rễ */}
       {nozzles.map((nz, i) => (
         <group key={i} position={nz.p} rotation={nz.rot}>
           <mesh geometry={nozzleGeo}>
@@ -2502,7 +2552,7 @@ export const AeroChamber: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0
           </mesh>
           <mesh geometry={sprayGeo} position={[0, 0.1, 0]} renderOrder={6} raycast={() => null}>
             <meshBasicMaterial color="#99f6e4" transparent opacity={0.13}
-              blending={THREE.AdditiveBlending} depthWrite={false}
+              blending={THREE.NormalBlending} depthWrite={false} toneMapped={false}
               side={THREE.DoubleSide} fog={false} />
           </mesh>
         </group>

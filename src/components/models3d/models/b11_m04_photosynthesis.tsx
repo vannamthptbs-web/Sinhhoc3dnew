@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { CutShell, Mol, Dots, seeded, V3 } from './b11_shared';
 import { LeafReal, StomaReal, CactusReal } from '../kits/plant';
@@ -320,6 +321,235 @@ const Cactus: React.FC = () => (
   </group>
 );
 
+
+/* ------------------------------------------------------------------ */
+/* C4 (ngô) dựng cục bộ trong file bài (không chạm kit): lá dài hẹp   */
+/* gân song song + mặt cắt Kranz — vòng tế bào mô giậu ngoài, vòng tế */
+/* bào bao bó mạch giàu lục lạp trong, bó mạch ở giữa; các tế bào có  */
+/* khe hở rõ, không xuyên/chạm nhau. Toàn bộ tế bào gộp MỘT mesh,     */
+/* lục lạp một InstancedMesh, geometry/texture/material cache module  */
+/* dùng chung mọi bản preload -> chuyển giai đoạn chỉ bật/tắt visible. */
+/* ------------------------------------------------------------------ */
+const _c4Cache = new Map<string, unknown>();
+function c4Cached<T>(key: string, make: () => T): T {
+  let v = _c4Cache.get(key) as T;
+  if (!v) { v = make(); _c4Cache.set(key, v); }
+  return v;
+}
+
+/** Lá ngô: phiến dài hẹp, cong rũ, gân song song dọc phiến (texture). */
+const CornLeaf: React.FC<{ p: V3; rot: V3; s: number }> = ({ p, rot, s }) => {
+  const geometry = c4Cached('corn-leaf-geo', () => {
+    const NU = 36, NV = 12, len = 3.3, wid = 0.46;
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= NU; i++) {
+      const u = i / NU;
+      const cx = u * len;
+      const cy = Math.sin(u * Math.PI) * 0.22 - u * u * 0.62; // cong vồng rồi rũ ngọn
+      const cz = Math.sin(u * Math.PI * 0.8) * 0.1;
+      const halfW = (wid / 2) * Math.min(1, u * 4 + 0.12) ** 0.6 * (1 - u) ** 0.42;
+      for (let j = 0; j <= NV; j++) {
+        const v = (j / NV) * 2 - 1, av = Math.abs(v);
+        pos.push(cx - av * av * 0.04 * u, cy + v * halfW,
+          cz + 0.16 * av ** 1.5 - 0.03 * av ** 3 + 0.012 * Math.sin(u * 36) * av ** 3);
+        uv.push(u, (v + 1) / 2);
+      }
+    }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+      const a = i * (NV + 1) + j, b = a + NV + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  });
+  const material = c4Cached('corn-leaf-mat', () => {
+    const S = 512;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    const ctx = cv.getContext('2d')!;
+    const g = ctx.createLinearGradient(0, 0, S, 0);
+    g.addColorStop(0, '#43a047'); g.addColorStop(0.55, '#2e7d32'); g.addColorStop(1, '#558b2f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    // gân song song: đường dọc phiến cách đều ngang phiến (canvas: ngang)
+    ctx.lineCap = 'round';
+    for (let k = -15; k <= 15; k++) {
+      if (k === 0) continue;
+      const y = S / 2 + (k / 15) * S * 0.47;
+      ctx.strokeStyle = k % 3 === 0 ? 'rgba(200,230,160,0.85)' : 'rgba(170,215,140,0.55)';
+      ctx.lineWidth = k % 3 === 0 ? 3.4 : 1.8;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S, y); ctx.stroke();
+    }
+    // gân chính giữa phiến, thuôn về ngọn
+    ctx.strokeStyle = '#c5e1a5';
+    for (let i = 0; i < 40; i++) {
+      const u0 = i / 40, u1 = (i + 1) / 40;
+      ctx.lineWidth = Math.max(1, S * 0.022 * (1 - u0) ** 0.8);
+      ctx.beginPath(); ctx.moveTo(u0 * S, S / 2); ctx.lineTo(u1 * S, S / 2); ctx.stroke();
+    }
+    // gân ngang mảnh nối các gân dọc
+    ctx.strokeStyle = 'rgba(190,225,160,0.28)';
+    ctx.lineWidth = 1;
+    for (let x = S * 0.04; x < S; x += S * 0.045) {
+      ctx.beginPath(); ctx.moveTo(x, S * 0.05); ctx.lineTo(x, S * 0.95); ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return new THREE.MeshPhysicalMaterial({
+      map: tex, roughness: 0.55, metalness: 0, side: THREE.DoubleSide,
+      clearcoat: 0.3, clearcoatRoughness: 0.5,
+      sheen: 0.4, sheenColor: new THREE.Color('#9ccc65'),
+    });
+  });
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={geometry} material={material} />
+    </group>
+  );
+};
+
+/** Một ô tế bào viền lượn sóng đùn mỏng (nền cho vòng Kranz). */
+function kranzCellGeo(w: number, h: number, seed: number): THREE.BufferGeometry {
+  let sd = seed % 2147483647;
+  if (sd <= 0) sd += 2147483646;
+  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const ph = rnd() * Math.PI * 2;
+  const sh = new THREE.Shape();
+  const N = 36;
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const px = Math.sign(ca) * Math.abs(ca) ** 0.62 * (w / 2);
+    const py = Math.sign(sa) * Math.abs(sa) ** 0.62 * (h / 2);
+    const wob = 1 + 0.04 * Math.sin(a * 5 + ph) + 0.025 * Math.sin(a * 9 + ph * 2);
+    const x = px * wob, y = py * wob;
+    if (i === 0) sh.moveTo(x, y); else sh.lineTo(x, y);
+  }
+  const g = new THREE.ExtrudeGeometry(sh, {
+    depth: 0.15, bevelEnabled: true, bevelThickness: 0.03,
+    bevelSize: Math.min(w, h) * 0.06, bevelSegments: 1, curveSegments: 4,
+  });
+  g.translate(0, 0, -0.075);
+  return g;
+}
+
+interface KranzBuilt {
+  cells: THREE.BufferGeometry;
+  ground: THREE.BufferGeometry;
+  chloroplasts: THREE.Matrix4[];
+}
+function buildKranz(): KranzBuilt {
+  const parts: THREE.BufferGeometry[] = [];
+  const chloroplasts: THREE.Matrix4[] = [];
+  const addCell = (
+    cx: number, cy: number, w: number, h: number, rotZ: number,
+    color: string, seed: number, nChloro: number,
+  ) => {
+    const g = kranzCellGeo(w, h, seed);
+    const col = new THREE.Color(color);
+    const posA = g.attributes.position as THREE.BufferAttribute;
+    const colA = new Float32Array(posA.count * 3);
+    for (let i = 0; i < posA.count; i++) {
+      colA[i * 3] = col.r; colA[i * 3 + 1] = col.g; colA[i * 3 + 2] = col.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colA, 3));
+    g.applyMatrix4(new THREE.Matrix4().compose(
+      new THREE.Vector3(cx, cy, 0),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rotZ)),
+      new THREE.Vector3(1, 1, 1),
+    ));
+    parts.push(g);
+    // lục lạp bầu dục nằm gọn trong lòng tế bào, không tràn qua thành
+    for (let k = 0; k < nChloro; k++) {
+      const a = (k / Math.max(1, nChloro)) * Math.PI * 2 + seed;
+      const lx = Math.cos(a) * w * 0.27, ly = Math.sin(a) * h * 0.27;
+      const wx = cx + lx * Math.cos(rotZ) - ly * Math.sin(rotZ);
+      const wy = cy + lx * Math.sin(rotZ) + ly * Math.cos(rotZ);
+      chloroplasts.push(new THREE.Matrix4().compose(
+        new THREE.Vector3(wx, wy, 0.1),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rotZ + a)),
+        new THREE.Vector3(0.058, 0.037, 0.03),
+      ));
+    }
+  };
+  // Vòng mô giậu (mesophyll) ngoài: R 0,86, 14 tế bào, khe hở rõ.
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + 0.11;
+    addCell(Math.cos(a) * 0.86, Math.sin(a) * 0.86, 0.34, 0.3, a + Math.PI / 2,
+      i % 2 ? '#a9d97c' : '#97cc68', 500 + i * 17, 3);
+  }
+  // Vòng bao bó mạch (bundle sheath) trong: R 0,50, 8 tế bào lớn giàu
+  // lục lạp; mép ngoài 0,68 < mép trong mô giậu 0,70, không chạm nhau.
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.32;
+    addCell(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.34, 0.34, a + Math.PI / 2,
+      i % 2 ? '#5da653' : '#4c9a45', 900 + i * 23, 6);
+  }
+  // Bó mạch giữa: mạch gỗ lớn sáng + mạch rây nhỏ cam, gọn trong R 0,24
+  // (mép trong bao bó mạch 0,32) nên không xuyên vào vòng bao.
+  for (let i = 0; i < 3; i++) {
+    const a = Math.PI / 2 + (i / 3) * Math.PI * 2;
+    addCell(Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0.16, 0.16, a, '#d7e9f2', 1300 + i * 7, 0);
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = Math.PI / 6 + (i / 3) * Math.PI * 2;
+    addCell(Math.cos(a) * 0.19, Math.sin(a) * 0.19, 0.1, 0.1, a, '#e8a15c', 1400 + i * 7, 0);
+  }
+  const cells = mergeGeometries(parts, false)!;
+  // Nền mô mặt cắt lá phía sau hai vòng tế bào.
+  const SEG = 64, pos: number[] = [0, 0, -0.1], uv: number[] = [0.5, 0.5], idx: number[] = [];
+  for (let j = 0; j <= SEG; j++) {
+    const a = (j / SEG) * Math.PI * 2;
+    pos.push(Math.cos(a) * 1.04, Math.sin(a) * 1.04, -0.1);
+    uv.push(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+  }
+  for (let j = 0; j < SEG; j++) idx.push(0, j + 1, j + 2); // pháp tuyến +z về phía camera
+  const ground = new THREE.BufferGeometry();
+  ground.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  ground.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  ground.setIndex(idx);
+  ground.computeVertexNormals();
+  return { cells, ground, chloroplasts };
+}
+
+const KranzSection: React.FC<{ p: V3; s: number }> = ({ p, s }) => {
+  const built = c4Cached('kranz', buildKranz);
+  const cellMat = c4Cached('kranz-cell-mat', () => new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.62, metalness: 0,
+    clearcoat: 0.25, clearcoatRoughness: 0.5,
+    sheen: 0.4, sheenColor: new THREE.Color('#c5e1a5'),
+  }));
+  const groundMat = c4Cached('kranz-ground-mat', () => new THREE.MeshPhysicalMaterial({
+    color: '#eef3d8', roughness: 0.85, metalness: 0,
+  }));
+  const chloroGeo = c4Cached('kranz-chloro-geo', () => new THREE.IcosahedronGeometry(1, 1));
+  const chloroMat = c4Cached('kranz-chloro-mat', () => new THREE.MeshPhysicalMaterial({
+    color: '#1b8a2e', roughness: 0.5, metalness: 0,
+    clearcoat: 0.3, emissive: new THREE.Color('#14532d'), emissiveIntensity: 0.25,
+  }));
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    built.chloroplasts.forEach((mtx, i) => m.setMatrixAt(i, mtx));
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+  }, [built]);
+  return (
+    <group position={p} scale={s}>
+      <mesh geometry={built.ground} material={groundMat} />
+      <mesh geometry={built.cells} material={cellMat} />
+      <instancedMesh ref={ref} args={[chloroGeo, chloroMat, built.chloroplasts.length]}
+        frustumCulled={false} />
+    </group>
+  );
+};
+
+
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
@@ -379,13 +609,15 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 3} p={[-2.75, -1.7, 0]} tone="emerald">C3 · hợp chất 3C</Tag>
         </Part>
         <Part id="c4">
-          {/* lá ngô dài hẹp phía sau hai loại tế bào */}
-          <LeafReal p={[-0.75, 0.85, -0.35]} rot={[0.05, -0.15, 1.05]} s={0.45} len={2.6} wid={0.42} droop={0.42} variant={2} />
-          <Cell p={[-0.62, -0.12, 0]} c="#fed7aa" s={0.82} seed={5} />
-          <Cell p={[0.72, -0.12, 0]} c="#fde68a" n={7} s={0.82} seed={7} />
-          <Arrow a={[-0.05, 0.38, 0.5]} b={[0.45, 0.38, 0.5]} c="#ea580c" r={0.045} />
-          <Tag show={stage === 3} p={[-0.62, 1.62, 0]} tone="amber">Mô giậu · 4C</Tag>
-          <Tag show={stage === 3} p={[0.72, 1.62, 0]} tone="amber">Bao bó mạch · Calvin</Tag>
+          {/* lá ngô dài hẹp gân song song cong phía trên + mặt cắt Kranz:
+              vòng mô giậu ngoài, vòng bao bó mạch trong, bó mạch giữa,
+              các tế bào không xuyên nhau */}
+          <CornLeaf p={[-1.55, 1.3, -0.45]} rot={[0.08, -0.12, -0.16]} s={0.88} />
+          <KranzSection p={[0.05, -0.28, 0]} s={0.92} />
+          {/* hợp chất 4C từ mô giậu chuyển vào bao bó mạch (hướng vào trong) */}
+          <Arrow a={[-0.92, 0.05, 0.5]} b={[-0.42, 0.05, 0.5]} c="#ea580c" r={0.045} />
+          <Tag show={stage === 3} p={[-0.85, 1.62, 0]} tone="amber">Mô giậu · 4C</Tag>
+          <Tag show={stage === 3} p={[0.95, 1.62, 0]} tone="amber">Bao bó mạch · Calvin</Tag>
           <Tag show={stage === 3} p={[0.05, -1.7, 0]} tone="amber">C4 · cố định 2 lần</Tag>
         </Part>
         <Part id="cam">

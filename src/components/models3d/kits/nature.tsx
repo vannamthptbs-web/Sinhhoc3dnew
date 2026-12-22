@@ -102,7 +102,8 @@ function organicGeo(
 /** Ống loft thuôn dọc đường cong (thân, sợi nhị, rễ mầm, thân sâu…) */
 function loftGeo(pts: V3[], radius: (u: number) => number, radial = 9, segs = 28): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q)));
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
+  const beamCol = new THREE.Color('#FFE9A8');
   const p = new THREE.Vector3(), tan = new THREE.Vector3();
   let normal = new THREE.Vector3(0, 0, 1);
   for (let i = 0; i <= segs; i++) {
@@ -128,6 +129,7 @@ function loftGeo(pts: V3[], radius: (u: number) => number, radial = 9, segs = 28
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); // RGBA itemSize 4
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -153,8 +155,9 @@ function mergeGeo(parts: { geo: THREE.BufferGeometry; m?: THREE.Matrix4; color?:
       const c = part.color ?? (cc ? new THREE.Color(cc.getX(i), cc.getY(i), cc.getZ(i)) : new THREE.Color(1, 1, 1));
       col.push(c.r, c.g, c.b);
     }
-    const index = g.index!;
-    for (let i = 0; i < index.count; i++) idx.push(base + index.getX(i));
+    const index = g.index; // geometry không index (Icosahedron...) dùng thẳng position
+    if (index) { for (let i = 0; i < index.count; i++) idx.push(base + index.getX(i)); }
+    else { for (let i = 0; i < p.count; i++) idx.push(base + i); }
     base += p.count;
   }
   const g = new THREE.BufferGeometry();
@@ -176,7 +179,8 @@ const M4 = (p: V3, rot: V3 = [0, 0, 0], s: V3 = [1, 1, 1]) =>
 function petalGeo(key: string, len: number, wid: number, curl: number, cup: number): THREE.BufferGeometry {
   return geo(key, () => {
     const NU = 26, NV = 14;
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
+  const beamCol = new THREE.Color('#FFE9A8');
     for (let i = 0; i <= NU; i++) {
       const u = i / NU;
       const halfW = (wid / 2) * Math.sin(Math.PI * Math.pow(u, 0.78)) ** 0.8 * (1 + 0.03 * Math.sin(u * 30));
@@ -207,7 +211,8 @@ function petalGeo(key: string, len: number, wid: number, curl: number, cup: numb
 function discGeo(key: string, r: number, wobble = 0.012): THREE.BufferGeometry {
   return geo(key, () => {
     const NR = 10, NS = 40;
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
+  const beamCol = new THREE.Color('#FFE9A8');
     for (let i = 0; i <= NR; i++) {
       const rr = (i / NR) * r;
       for (let j = 0; j <= NS; j++) {
@@ -232,49 +237,38 @@ function discGeo(key: string, r: number, wobble = 0.012): THREE.BufferGeometry {
 }
 
 /* ------------------------------------------------------------------ */
-/* SunGlow — lõi hạt sôi + sprite hào quang gradient + tia thể tích   */
+/* SunGlow — lõi vàng nhạt + hào quang NormalBlending + MỘT chùm nắng  */
+/* hở hai đầu (không nắp/đầu nón), alpha tắt dần max 0,35, mép mềm    */
+/* theo góc nhìn (shader) nên không còn vệt nón đen/cứng.             */
 /* ------------------------------------------------------------------ */
 const sunCoreGeo = () => organicGeo('sun-core', 0.34,
   d => 1 + noise3(d.x * 6, d.y * 6, d.z * 6) * 0.028 + noise3(d.x * 16, d.y * 16, d.z * 16) * 0.012,
-  d => mixC('#f97316', '#fde68a', 0.5 + noise3(d.x * 9 + 4, d.y * 9, d.z * 9) * 0.55 + d.y * 0.12), 44);
+  d => mixC('#fbbf24', '#fef9c3', 0.55 + noise3(d.x * 9 + 4, d.y * 9, d.z * 9) * 0.4 + d.y * 0.1), 36);
 const sunHaloTex = () => canvasTex('sun-halo', 256, (ctx, S) => {
   const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-  g.addColorStop(0, 'rgba(255,244,200,0.95)');
-  g.addColorStop(0.18, 'rgba(253,224,130,0.62)');
-  g.addColorStop(0.42, 'rgba(251,191,36,0.26)');
-  g.addColorStop(0.72, 'rgba(249,115,22,0.08)');
-  g.addColorStop(1, 'rgba(249,115,22,0)');
+  g.addColorStop(0, 'rgba(254,249,195,0.85)');
+  g.addColorStop(0.2, 'rgba(253,230,138,0.45)');
+  g.addColorStop(0.48, 'rgba(252,211,77,0.16)');
+  g.addColorStop(0.78, 'rgba(251,191,36,0.04)');
+  g.addColorStop(1, 'rgba(251,191,36,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, S, S);
-  // vệt tia mờ trong hào quang (không phải que cứng)
-  ctx.save();
-  ctx.translate(S / 2, S / 2);
-  for (let i = 0; i < 12; i++) {
-    ctx.rotate(Math.PI / 6);
-    const lg = ctx.createLinearGradient(0, 0, S / 2, 0);
-    lg.addColorStop(0, 'rgba(253,230,160,0.20)');
-    lg.addColorStop(1, 'rgba(253,230,160,0)');
-    ctx.fillStyle = lg;
-    ctx.beginPath();
-    ctx.moveTo(0, -3.2); ctx.lineTo(S / 2, -10); ctx.lineTo(S / 2, 10); ctx.lineTo(0, 3.2);
-    ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
 });
-/** Nón tia thể tích: màu đỉnh tắt dần (cộng sáng -> đen = trong suốt) */
-const beamGeo = () => geo('sun-beam', () => {
-  const NS = 36, NR = 8;
-  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+/** Mặt bên nón HỞ (không nắp ở mặt trời, không đầu nón ở đích):
+ *  uv.y = u dọc chùm (0 mặt trời -> 1 đích) để shader tắt alpha dần. */
+const beamGeo = () => geo('sun-beam-open', () => {
+  const NS = 40, NR = 10;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
+  const beamCol = new THREE.Color('#FFE9A8');
   for (let i = 0; i <= NR; i++) {
-    const u = i / NR; // 0 ở mặt trời, 1 ở đích; trục +y dài 1, bán kính nở 0.3 -> 1
+    const u = i / NR;
     const r = 0.3 + u * 0.85;
-    // Cộng sáng (additive): đen ở cuối = trong suốt, không bao giờ thành mặt đen.
-    // Độ sáng đỉnh cao để bù opacity vật liệu thấp (xem sun-beam-mat).
-    const bright = (1 - u) ** 1.55 * 0.95;
     for (let j = 0; j <= NS; j++) {
       const a = (j / NS) * Math.PI * 2;
       pos.push(Math.cos(a) * r, u, Math.sin(a) * r);
-      col.push(bright, bright * 0.78, bright * 0.34);
+      uv.push(j / NS, u);
+      // RGBA: vàng nhạt, alpha giảm dọc chùm (mạnh ở nguồn, tắt về đích)
+      col.push(beamCol.r, beamCol.g, beamCol.b, Math.pow(1 - u, 1.7));
     }
   }
   for (let i = 0; i < NR; i++) for (let j = 0; j < NS; j++) {
@@ -283,11 +277,20 @@ const beamGeo = () => geo('sun-beam', () => {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); // RGBA itemSize 4
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
 });
+/** Vật liệu chùm nắng dùng chung mọi bài/bản preload: NormalBlending,
+ *  vàng nhạt, alpha = 0,35·(1-u)^1,7 · mềm mép theo góc nhìn,
+ *  depthWrite tắt, không tone-map. opacity 0,35 cũng để Shadowify
+ *  (engine) không bật castShadow cho chùm (ngưỡng > 0,55). */
+const sunBeamMat = () => mat('sun-beam-mat-rgba', () => new THREE.MeshBasicMaterial({
+  vertexColors: true, transparent: true, opacity: 0.35, depthWrite: false,
+  toneMapped: false, blending: THREE.NormalBlending, side: THREE.DoubleSide, fog: false,
+}));
 
 export const SunGlow: React.FC<NatureProps & { target?: V3; photons?: boolean }> = ({
   p = [0, 0, 0], s, scale, rot, target, photons = true,
@@ -305,41 +308,23 @@ export const SunGlow: React.FC<NatureProps & { target?: V3; photons?: boolean }>
   return (
     <group>
       {beam && (
-        <>
-          {/* Chùm nắng: additive thật + depthWrite tắt + gradient màu đỉnh tắt
-              dần về đích. opacity 0.42 (< 0.55) là bắt buộc: Shadowify của
-              engine bật castShadow cho mesh opacity > 0.55, trước đây beam
-              opacity 1 nên đổ bóng hình nón ĐEN xuống cảnh. */}
-          <mesh geometry={beamGeo()} position={beam.from} quaternion={beam.quat}
-            scale={[sc * 1.15, beam.len, sc * 1.15]} raycast={() => null} renderOrder={18}
-            material={mat('sun-beam-mat', () => new THREE.MeshBasicMaterial({
-              vertexColors: true, transparent: true, opacity: 0.42,
-              blending: THREE.AdditiveBlending, depthWrite: false,
-              side: THREE.DoubleSide, fog: false, toneMapped: false,
-            }))} />
-          {/* lõi tia trong hẹp + sáng hơn: chùm có thể tích, mép ngoài tan dần */}
-          <mesh geometry={beamGeo()} position={beam.from} quaternion={beam.quat}
-            scale={[sc * 0.55, beam.len, sc * 0.55]} raycast={() => null} renderOrder={19}
-            material={mat('sun-beam-core-mat', () => new THREE.MeshBasicMaterial({
-              vertexColors: true, transparent: true, opacity: 0.5,
-              blending: THREE.AdditiveBlending, depthWrite: false,
-              side: THREE.DoubleSide, fog: false, toneMapped: false,
-            }))} />
-        </>
+        <mesh geometry={beamGeo()} position={beam.from} quaternion={beam.quat}
+          scale={[sc * 1.05, beam.len, sc * 1.05]} raycast={() => null} renderOrder={18}
+          material={sunBeamMat()} />
       )}
       <group position={p} rotation={rot} scale={sc}>
-        <sprite scale={[2.9, 2.9, 1]} raycast={() => null} renderOrder={17}
-          material={mat('sun-halo-mat', () => new THREE.SpriteMaterial({
-            map: sunHaloTex(), transparent: true, opacity: 0.9, depthWrite: false,
-            blending: THREE.AdditiveBlending, fog: false, toneMapped: false,
+        <sprite scale={[2.7, 2.7, 1]} raycast={() => null} renderOrder={17}
+          material={mat('sun-halo-mat-normal', () => new THREE.SpriteMaterial({
+            map: sunHaloTex(), transparent: true, opacity: 0.35, depthWrite: false,
+            blending: THREE.NormalBlending, fog: false, toneMapped: false,
           })) as THREE.SpriteMaterial} />
         <mesh geometry={sunCoreGeo()} material={mat('sun-core-mat', () => new THREE.MeshBasicMaterial({
-          vertexColors: true, fog: false,
+          vertexColors: true, fog: false, toneMapped: false,
         }))} />
-        <sprite scale={[1.25, 1.25, 1]} raycast={() => null} renderOrder={20}
-          material={mat('sun-inner-mat', () => new THREE.SpriteMaterial({
-            map: sunHaloTex(), transparent: true, opacity: 0.85, depthWrite: false,
-            blending: THREE.AdditiveBlending, depthTest: false, fog: false, toneMapped: false,
+        <sprite scale={[1.15, 1.15, 1]} raycast={() => null} renderOrder={20}
+          material={mat('sun-inner-mat-normal', () => new THREE.SpriteMaterial({
+            map: sunHaloTex(), transparent: true, opacity: 0.3, depthWrite: false,
+            blending: THREE.NormalBlending, fog: false, toneMapped: false,
           })) as THREE.SpriteMaterial} />
       </group>
       {target && photons && [-0.45, 0, 0.45].map((dx, i) => (
@@ -902,7 +887,8 @@ export const FloodWater: React.FC<NatureProps & { w?: number; d?: number }> = ({
 }) => {
   const surf = useMemo(() => geo(`flood|${w}|${d}`, () => {
     const NX = 44, NZ = 20;
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
+  const beamCol = new THREE.Color('#FFE9A8');
     for (let i = 0; i <= NX; i++) for (let j = 0; j <= NZ; j++) {
       const x = (i / NX - 0.5) * w, z = (j / NZ - 0.5) * d;
       const edge = Math.max(Math.abs(x) / (w / 2), Math.abs(z) / (d / 2));
@@ -989,7 +975,8 @@ export const WovenMat: React.FC<NatureProps & { w?: number; d?: number }> = ({
 }) => {
   const surf = useMemo(() => geo(`woven|${w}|${d}`, () => {
     const NX = 36, NZ = 18;
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [], col: number[] = [];
+  const beamCol = new THREE.Color('#FFE9A8');
     for (let i = 0; i <= NX; i++) for (let j = 0; j <= NZ; j++) {
       const x = (i / NX - 0.5) * w, z = (j / NZ - 0.5) * d;
       const y = 0.05 * Math.pow(Math.abs(x) / (w / 2), 3) + 0.012 * Math.sin(x * 26) * Math.sin(z * 26);
