@@ -309,6 +309,11 @@ export interface OrganGLBProps {
       đúng phần còn hiện để camera tự fit không bị chân dài kéo xa.
       Dùng cho GĐ2: phóng thân trên, cắt chân dưới gối. */
   cropBelowY?: number;
+  /** Cắt bỏ phần hình học phía trước mặt phẳng z này (toạ độ gốc GLB,
+      mét), xén thật từng tam giác như cropBelowY: mặt cắt phẳng gọn,
+      thấy lòng cơ quan rỗng bên trong (vd bàng quang cắt mặt trước
+      thấy nước tiểu, bài 13 GĐ3). */
+  cropFrontZ?: number;
   /** Chỉ giữ tam giác có tâm nằm trong hộp này (toạ độ gốc GLB, mét):
       cắt cẳng tay/bàn tay thật từ body.glb cho bài 11. Cache dùng chung. */
   cropBox?: { min: V3; max: V3 };
@@ -316,13 +321,15 @@ export interface OrganGLBProps {
   opacityScale?: number;
 }
 
-/* Bản sao hình học đã cắt dưới mặt phẳng y = cutY (toạ độ gốc GLB).
-   Cache theo uuid hình học gốc + mặt cắt: các bản giai đoạn preload
-   dùng chung một bản sao, không tạo hình học mới khi chuyển cảnh. */
+/* Bản sao hình học đã xén theo mặt phẳng trục (toạ độ gốc GLB):
+   axis 'y' giữ phần trên cut (cắt chân), axis 'z' giữ phần sau cut
+   (cắt mặt trước cơ quan rỗng). Cache theo uuid hình học gốc + mặt cắt:
+   các bản giai đoạn preload dùng chung một bản sao, không tạo hình học
+   mới khi chuyển cảnh. */
 const _cropCache = new Map<string, THREE.BufferGeometry>();
-function croppedGeometry(mesh: THREE.Mesh, cutY: number): THREE.BufferGeometry {
+function croppedGeometry(mesh: THREE.Mesh, cut: number, axis: 'y' | 'z' = 'y'): THREE.BufferGeometry {
   const src = mesh.geometry as THREE.BufferGeometry;
-  const key = `${src.uuid}|clip|${cutY}`;
+  const key = `${src.uuid}|clip|${axis}|${cut}`;
   const hit = _cropCache.get(key);
   if (hit) return hit;
   const pos = src.attributes.position as THREE.BufferAttribute;
@@ -354,15 +361,16 @@ function croppedGeometry(mesh: THREE.Mesh, cutY: number): THREE.BufferGeometry {
   const triCount = Math.floor((idx ? idx.count : pos.count) / 3);
   for (let t = 0; t < triCount; t++) {
     let poly = [0, 1, 2].map(k => vertex(idx ? idx.getX(t * 3 + k) : t * 3 + k));
-    // Sutherland–Hodgman với mặt phẳng y = cutY: xén thật từng tam giác,
-    // không ép đỉnh xuống mặt cắt nên không sinh nắp/vòng elip bịt đầu chi.
+    // Sutherland–Hodgman với mặt phẳng trục = cut: xén thật từng tam
+    // giác, không ép đỉnh xuống mặt cắt nên không sinh nắp bịt đầu chi.
+    const inside = (p: THREE.Vector3) => (axis === 'y' ? p.y >= cut : p.z <= cut);
     const clipped: Vtx[] = [];
     for (let i = 0; i < poly.length; i++) {
       const a = poly[i], b = poly[(i + 1) % poly.length];
-      const aIn = a.p.y >= cutY, bIn = b.p.y >= cutY;
+      const aIn = inside(a.p), bIn = inside(b.p);
       if (aIn) clipped.push(a);
       if (aIn !== bIn) {
-        const u = (cutY - a.p.y) / (b.p.y - a.p.y);
+        const u = (cut - a.p[axis]) / (b.p[axis] - a.p[axis]);
         clipped.push({
           p: a.p.clone().lerp(b.p, u),
           uv: [a.uv[0] + (b.uv[0] - a.uv[0]) * u, a.uv[1] + (b.uv[1] - a.uv[1]) * u],
@@ -442,7 +450,7 @@ function boxedGeometry(mesh: THREE.Mesh, box: { min: V3; max: V3 }): THREE.Buffe
 
 export const OrganGLB: React.FC<OrganGLBProps> = ({
   url, mapPart, center, scale, offset = [0, 0, 0], rotation = [0, 0, 0], beatAmp = 0, children, partOverride,
-  cropBelowY, cropBox, opacityScale = 1,
+  cropBelowY, cropFrontZ, cropBox, opacityScale = 1,
 }) => {
   const scene = useOrganScene(url);
   const rootRef = useRef<THREE.Group>(null);
@@ -470,6 +478,12 @@ export const OrganGLB: React.FC<OrganGLBProps> = ({
         if (!geo.boundingBox) geo.computeBoundingBox();
         const bb = geo.boundingBox!.clone().applyMatrix4(m);
         if (bb.min.y < cropBelowY) mesh.geometry = croppedGeometry(mesh, cropBelowY);
+      }
+      if (cropFrontZ !== undefined) {
+        const geo = mesh.geometry as THREE.BufferGeometry;
+        if (!geo.boundingBox) geo.computeBoundingBox();
+        const bb = geo.boundingBox!.clone().applyMatrix4(m);
+        if (bb.max.z > cropFrontZ) mesh.geometry = croppedGeometry(mesh, cropFrontZ, 'z');
       }
       if (cropBox) { mesh.geometry = boxedGeometry(mesh, cropBox); mesh.frustumCulled = false; }
       const opacity = (style.opacity ?? 1) * opacityScale;

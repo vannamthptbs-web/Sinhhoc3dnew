@@ -1,4 +1,5 @@
 import React from 'react';
+import { REAL_ANIMAL_SOURCES } from '../components/models3d/kits/animals-real';
 
 /** Nguồn mô hình 3D dùng trong BIOGEN (đợt 3): ghi tên, tác giả, giấy phép, link.
  *  Chỉ dùng mô hình đã xác nhận giấy phép mở; không rõ giấy phép thì không dùng. */
@@ -37,7 +38,16 @@ const SOURCES = [
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/main/VH_Male/v1.2/VH_M_Kidney_L.glb',
     usedIn: 'Sinh học 11 – Bài 13 Bài tiết và cân bằng nội môi (thận cắt dọc thấy vỏ, cột thận, tháp thận, nhú thận; niệu quản, bàng quang, tuỵ)',
-    note: 'Giữ tên nút giải phẫu gốc (cortex, renal column, renal pyramid a–i, renal papilla a–i, bể thận, đài thận, niệu quản, bàng quang); gộp một file, giảm lưới, tự làm vật liệu mô; nephron, cầu thận và tuyến trên thận dựng bổ sung.',
+    note: 'Giữ tên nút giải phẫu gốc (cortex, renal column, renal pyramid a–i, renal papilla a–i, bể thận, đài thận, niệu quản, bàng quang); gộp một file, giảm lưới, tự làm vật liệu mô; nephron và cầu thận dựng bổ sung.',
+  },
+  {
+    name: 'FMA15629 — Tuyến trên thận phải (BodyParts3D 4.0)',
+    author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',
+    usedIn: 'Sinh học 11 – Bài 13 Bài tiết và cân bằng nội môi (tuyến trên thận úp cực trên thận tiết aldosterone)',
+    note: 'Lưới gốc isa_BP3D_4.0_obj_99.zip: FMA15629 right adrenal gland (FJ3130), đối chiếu isa_element_parts.txt. Đã đổi trục toạ độ, mm sang m, căn tâm tuyến, tính lại pháp tuyến mượt, tự làm vật liệu mô; tuyến trên thận phải lật gương khi đặt lên cực thận trái trong cảnh. Vùng dưới đồi và tuyến yên bài 13 dùng bản FMA62008nsn + FMA13889 ở mục dưới.',
   },
   {
     name: 'VH_M_Liver + VH_M_Gallbladder + VH_M_Pancreas + VH_M_Small_Intestine + SBU_M_Intestine_Large — Hệ tiêu hoá (Visible Human Male)',
@@ -46,17 +56,117 @@ const SOURCES = [
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/tree/main/VH_Male/v1.2',
     usedIn: 'Sinh học 11 – Bài 8 Dinh dưỡng và tiêu hoá ở động vật (gan, túi mật, tuỵ, ruột non, đại tràng trong bóng người)',
-    note: 'Giữ vỏ bao gan và dây chằng, túi mật, 5 phần tuỵ, tá/hỗng/hồi tràng, manh tràng, ruột thừa, các đoạn đại tràng và trực tràng đúng hệ toạ độ giải phẫu; đã gộp, giảm lưới và tự làm vật liệu mô. Dạ dày, thực quản, mặt cắt đầu, lông ruột, dạ dày bốn ngăn và sọ thú do BIOGEN tự dựng.',
+    note: 'Giữ vỏ bao gan và dây chằng, túi mật, 5 phần tuỵ, tá/hỗng/hồi tràng, manh tràng, ruột thừa, các đoạn đại tràng và trực tràng đúng hệ toạ độ giải phẫu; đã gộp, giảm lưới và tự làm vật liệu mô. Lông ruột và dạ dày bốn ngăn do BIOGEN tự dựng.',
   },
-];
+  {
+    name: 'BodyParts3D — nửa sọ + hàm + răng, thực quản FMA7131, dạ dày FMA7148, lách FMA7196, cơ hoành FMA13295',
+    author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D',
+    usedIn: 'Sinh học 11 – Bài 8 Dinh dưỡng và tiêu hoá ở động vật (mặt cắt dọc giữa đầu người, thực quản, dạ dày cắt cửa sổ)',
+    note: 'Sọ cắt dọc giữa giữ nửa trái (xương sọ mặt, hàm dưới, 14 răng trái, lợi, khí quản); dạ dày cắt cửa sổ mặt trước thấy nếp niêm mạc dựng bổ sung, lách và cơ hoành cùng hệ toạ độ. Lưỡi, khẩu cái, hầu, nắp thanh quản và 3 tuyến nước bọt không có trong bộ STL nên dựng bổ sung hồng be đúng vị trí. Đã gộp đỉnh, giảm lưới, pháp tuyến mượt, nén meshopt, tải lười.',
+  },
+  {
+    name: 'Canis dirus Leidy (USNM V8306) + White-tailed Deer: Skull and Mandible (Odocoileus virginianus, EO404749)',
+    author: 'Smithsonian Institution, National Museum of Natural History — Smithsonian Open Access',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    url: 'https://3d.si.edu/object/3d/canis-dirus-leidy:6796319b-6445-435f-994b-2f40fd8d08e4',
+    usedIn: 'Sinh học 11 – Bài 8 Dinh dưỡng và tiêu hoá ở động vật (sọ ăn thịt nanh/răng thịt so với sọ ăn cỏ răng hàm phẳng, khoảng trống)',
+    note: 'Sọ thật quét 3D của Smithsonian, bỏ texture, giảm lưới, pháp tuyến mượt, nén meshopt cùng file Bài 8. Hàm dưới hươu (file 3D của bản ghi chỉ gồm hàm dưới): https://3d.si.edu/object/3d/white-tailed-deer-skull-and-mandible:fcc69841-d8be-4103-be0f-143e374c9ce6',
+  },
+  {
+    name: 'Allen_M_Brain + VH_M_Spinal_Cord — Não bộ và tuỷ sống (Visible Human Male)',
+    author: 'HuBMAP Consortium / Human Reference Atlas (HRA) — CCF 3D Reference Object Library',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/main/VH_Male/v1.2/Allen_M_Brain.glb',
+    usedIn: 'Sinh học 11 – Bài 17 Cảm ứng ở động vật (não bộ, tuỷ sống); Bài 14 (hệ thần kinh)',
+    note: 'Não Allen gốc 656.268 tam giác giảm còn khoảng 20 nghìn tam giác, giữ tên nút từng vùng não; tuỷ sống VH_M_Spinal_Cord giảm lưới; gộp một file neuro.glb tải lười, tự làm vật liệu mô. Neuron, synapse, da cắt lớp, tuỷ cắt ngang và cơ do BIOGEN tự dựng.',
+  },
+  {
+    name: 'Allen_M_Brain + VH_M_Spinal_Cord — Não và tuỷ sống (Visible Human Male)',
+    author: 'HuBMAP Consortium / Human Reference Atlas (HRA) — CCF 3D Reference Object Library',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/main/VH_Male/v1.2/Allen_M_Brain.glb',
+    usedIn: 'Sinh học 11 – Bài 14 Khái quát cảm ứng ở sinh vật (não xử lí thông tin, tuỷ sống, thần kinh ống ở người); Bài 9 Hô hấp ở động vật (não Allen, giai đoạn túi khí chim và điều hoà hô hấp)',
+    note: 'Não Allen gốc khoảng 656 nghìn tam giác đã giảm còn 32.229 tam giác, tuỷ sống 8.162 tam giác, giữ tên nút vùng não/đoạn tuỷ; cùng hệ toạ độ HRA nên chồng đúng vị trí; tự làm vật liệu mô. Da cắt lớp, thuỷ tức, giun dẹp và bóng người do BIOGEN tự dựng.',
+  },
+  {
+    name: 'FMA62008nsn + FMA13889 — Vùng dưới đồi và tuyến yên',
+    author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA13889.stl',
+    usedIn: 'Sinh học 11 – Bài 13 Bài tiết và cân bằng nội môi (vùng dưới đồi và tuyến yên tiết ADH); Bài 22 Sinh trưởng và phát triển ở động vật (tuyến yên tiết GH)',
+    note: 'Hai file STL cùng hệ toạ độ BodyParts3D nên ghép khớp vị trí; hàn đỉnh, tính lại pháp tuyến mượt, đóng gói GLB tải lười, tự làm vật liệu mô. Phôi gà, gà, châu chấu, sâu–nhộng–bướm, nòng nọc–ếch và xương dài do BIOGEN tự dựng.',
+  },
+  {
+    name: 'BodyParts3D — Tuyến nội tiết, tai ngoài, da đầu, tiểu não/cầu não/hành não',
+    author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/README_e.html',
+    usedIn: 'Sinh học 11 – Bài 14 Khái quát cảm ứng (tuyến nội tiết, tai ngoài, đầu người); Bài 17 Cảm ứng ở động vật (tiểu não, cầu não, hành não)',
+    note: 'Bản ISA BP3D 4.0: thượng thận phải FMA15629, thượng thận trái FMA15630, tuyến yên FMA13889, vùng dưới đồi FMA62008, tuyến tùng FMA62033, tiểu não FMA67944, cầu não FMA67943, hành não FMA62004, tai ngoài FMA52781 (cắt một bên), da FMA7163 (chỉ cắt phần đầu, giảm lưới mạnh). Đã đổi hệ toạ độ, gom đỉnh giảm lưới, gộp một file bp3d-c2.glb tải lười, tự làm vật liệu mô.',
+  },
+  {
+    name: 'VH_M_Eye_L — Nhãn cầu trái (Visible Human Male)',
+    author: 'HuBMAP Consortium / Human Reference Atlas (HRA) — CCF 3D Reference Object Library',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/main/VH_Male/v1.2/VH_M_Eye_L.glb',
+    usedIn: 'Sinh học 11 – Bài 14 Khái quát cảm ứng ở sinh vật (mắt tiếp nhận ánh sáng, tín hiệu thị giác)',
+    note: 'Giữ củng mạc, giác mạc, mống mắt, đồng tử, thể thuỷ tinh, hắc mạc; đã giảm lưới, tự làm vật liệu mô. Nhãn cầu FMA12513 không có lưới riêng trong BodyParts3D nên dùng bản HRA này; mi mắt, lông mi, dây thần kinh thị giác và tai trong do BIOGEN tự dựng vì không có lưới mở tương ứng.',
+  },
+  {
+    name: 'Medulla oblongata (FMA62004) — Hành não, trung khu hô hấp',
+    author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',
+    usedIn: 'Sinh học 11 – Bài 9 Hô hấp ở động vật (hành não chứa trung khu hô hấp, đặt dưới não Allen)',
+    note: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Lấy hai nửa hành não FJ1769 + FJ1831 (cùng Representation ID BP5693, Concept ID FMA62004) từ gói isa_BP3D_4.0_obj_99, gộp hàn đỉnh thành một lưới 12.096 tam giác, đổi trục mm sang mét, tự làm vật liệu mô hổ phách phát sáng; không sửa hình dạng gốc.',
+  },
+  {
+    name: 'BarramundiFish — Cá chẽm (Lates calcarifer)',
+    author: 'Microsoft — Khronos glTF Sample Assets',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    url: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/BarramundiFish/glTF-Binary/BarramundiFish.glb',
+    usedIn: 'Sinh học 11 – Bài 9 Hô hấp ở động vật (cá mở nắp mang một bên, bốn cung mang)',
+    note: 'Mô hình cá thật có texture; tách mảng nắp mang một bên mở quanh bản lề, cung mang và tia mang dựng bổ sung trong khoang mang. Texture đã rút nhỏ, tải lười khi mở bài.',
+  },
+  {
+    name: 'FMA7211 tinh hoàn + VH_F_Uterus/Ovary/Fallopian_Tube — Cơ quan sinh sản riêng lẻ',
+    author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International; HuBMAP Consortium / Human Reference Atlas — CCF 3D Reference Object Library',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA7211.stl',
+    usedIn: 'Sinh học 11 – Bài 27 Sinh sản ở động vật (tinh hoàn cắt mặt trước, buồng trứng–ống dẫn trứng–tử cung cắt thấy niêm mạc, thai và nhau thai)',
+    note: 'Tinh hoàn FMA7211 hàn đỉnh, pháp tuyến mượt, cắt mặt trước và dựng bổ sung ống sinh tinh cuộn, mào tinh, ống dẫn tinh. Tử cung, hai buồng trứng và hai ống dẫn trứng nữ VH_F giữ tên nút gốc, thành trước tử cung trong mờ, nang trứng/thể vàng và niêm mạc dựng bổ sung; gộp một file repro27.glb tải lười. Nguồn nữ: https://cdn.humanatlas.io/hra-releases/v1.2/models/VH_F_Uterus.glb',
+  },,
+  {
+    name: 'Protein Data Bank — Ribosome 70S (4V51), tRNA Phe (1EHZ), RNA polymerase (2O5I)',
+    author: '4V51: Selmer, M. và cộng sự; 1EHZ: Shi, H. và Moore, P.B.; 2O5I: Vassylyev, D.G. và cộng sự — RCSB Protein Data Bank / wwPDB',
+    license: 'CC0',
+    licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
+    url: 'https://www.rcsb.org/structure/4V51',
+    usedIn: 'Sinh học 12 – Bài 2 Gene, phiên mã và dịch mã (RNA polymerase đang phiên mã, ribosome hai tiểu đơn vị với tRNA ở vị trí A/P/E và mRNA, tRNA tự do hình chữ L)',
+    note: 'Lấy toạ độ nguyên tử thật từ mmCIF (4V51: Structure of the Thermus thermophilus 70S ribosome complexed with mRNA, tRNA and paromomycin; 1EHZ: The crystal structure of yeast phenylalanine tRNA; 2O5I: Crystal structure of the T. thermophilus RNA polymerase elongation complex), dựng mặt Gauss độ phân giải khoảng 5–8 Å bằng marching cubes, tô màu theo tiểu đơn vị/chuỗi, ambient occlusion vào màu đỉnh, giảm lưới và nén meshopt, tải lười. Link từng mục: https://www.rcsb.org/structure/1EHZ và https://www.rcsb.org/structure/2O5I',
+  },
+
+;
 
 export const ModelSourcesPage: React.FC = () => (
   <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-10">
     <h1 className="text-2xl font-extrabold text-slate-900">Nguồn mô hình 3D</h1>
     <p className="mt-3 text-sm leading-relaxed text-slate-600">
-      Các mô hình cơ quan người trong BIOGEN lấy từ thư viện mô hình tham chiếu mở,
-      giấy phép đã được kiểm tra trước khi dùng. Mô hình còn lại (thực vật, động vật,
-      vi mô) do BIOGEN tự dựng bằng kỹ thuật hình học trong mã nguồn.
+      Các mô hình cơ quan người và động vật thật trong BIOGEN lấy từ thư viện mô hình
+      tham chiếu mở, giấy phép đã được kiểm tra trước khi dùng. Mô hình còn lại
+      (thực vật, vi mô, dụng cụ) do BIOGEN tự dựng bằng kỹ thuật hình học trong mã nguồn.
     </p>
     <div className="mt-6 space-y-4">
       {SOURCES.map(s => (
@@ -72,6 +182,30 @@ export const ModelSourcesPage: React.FC = () => (
             </div>
             <div><dt className="inline font-semibold">Dùng ở: </dt><dd className="inline">{s.usedIn}</dd></div>
             <div><dt className="inline font-semibold">Ghi chú: </dt><dd className="inline">{s.note}</dd></div>
+            <div>
+              <dt className="inline font-semibold">Link gốc: </dt>
+              <dd className="inline break-all">
+                <a className="text-teal-800 underline underline-offset-4" href={s.url} target="_blank" rel="noreferrer">{s.url}</a>
+              </dd>
+            </div>
+          </dl>
+        </article>
+      ))}
+    </div>
+    <h2 className="mt-10 text-xl font-extrabold text-slate-900">Động vật thật</h2>
+    <p className="mt-3 text-sm leading-relaxed text-slate-600">
+      Lấy từ Objaverse (chỉ giấy phép CC BY 4.0 hoặc CC0) và Khronos glTF Sample Assets;
+      đã giảm lưới, nén texture, tải lười khi mở bài. Dùng ở Sinh học 11 Bài 9, 11, 18, 22, 23
+      và các bài sinh thái sau này.
+    </p>
+    <div className="mt-6 space-y-4">
+      {REAL_ANIMAL_SOURCES.map(s => (
+        <article key={s.id} className="rounded-lg border border-slate-300 bg-white p-4 text-sm">
+          <h3 className="font-bold text-slate-900">{s.nameVi} — {s.title}</h3>
+          <dl className="mt-2 space-y-1 text-slate-700">
+            <div><dt className="inline font-semibold">Tác giả: </dt><dd className="inline">{s.author}</dd></div>
+            <div><dt className="inline font-semibold">Giấy phép: </dt><dd className="inline">{s.license}</dd></div>
+            {s.note ? <div><dt className="inline font-semibold">Ghi chú: </dt><dd className="inline">{s.note}</dd></div> : null}
             <div>
               <dt className="inline font-semibold">Link gốc: </dt>
               <dd className="inline break-all">

@@ -20,10 +20,20 @@
  * Xử lý glTF Transform 4.5.1: weld → simplify → prune/dedup → unpartition
  * → meshopt. Tổng 2 file b64 ≈ 0,59 MB (≤ 3 MB). Tải lười + cache một lần
  * qua OrganGLB của kit organ (mọi bản giai đoạn preload dùng chung).
- * Tai/não/thượng thận/tuyến yên không có GLB HRA ở VH_Male/v1.2 (đã dò
- * 404) nên dựng thủ công: vành tai gấp nếp + ống tai + xương con + ốc tai
- * xoắn + ống bán khuyên; não hai bán cầu rãnh cuộn; thượng thận mũ trên
- * thận; tuyến yên treo dưới vùng dưới đồi.
+ * Tai/não không có GLB HRA ở VH_Male/v1.2 (đã dò 404) nên dựng thủ
+ * công: vành tai gấp nếp + ống tai + xương con + ốc tai xoắn + ống bán
+ * khuyên; não hai bán cầu rãnh cuộn.
+ * - c1c-endocrine.glb.b64 (247 KB): tuyến trên thận phải FMA15629
+ *   (FJ3130) từ BodyParts3D 4.0 (isa_BP3D_4.0_obj_99.zip, đối chiếu
+ *   isa_element_parts.txt; file còn chứa tuyến yên/vùng dưới đồi bản
+ *   ISA nhưng bài 13 không dùng hai nút đó). Vùng dưới đồi + tuyến
+ *   yên bài 13 dùng pituitary.glb.b64: STL FMA62008nsn + FMA13889
+ *   cùng hệ toạ độ. Ghi nguồn đúng câu yêu cầu:
+ *   "BodyParts3D, © The Database Center for Life Science licensed
+ *   under CC Attribution 4.0 International". Đổi trục (x, z, −y),
+ *   mm → m, mỗi tuyến căn tâm hộp bao, tính lại pháp tuyến mượt;
+ *   hình học gốc giữ nguyên (tuyến trên thận lật gương khi đặt lên
+ *   cực thận trái trong cảnh bài 13).
  *
  * Hình thủ công: lưới tham số dời đỉnh theo nhiễu fbm nhiều tầng + màu
  * đỉnh chuyển dần + bump hạt; ống một mạch liên tục (nephron, roi vi
@@ -358,8 +368,15 @@ function urinaryStyle(name: string, mode: string): OrganPartStyle {
   }
   if (isPancreas) return hide();
   if (mode === 'bladder') {
-    if (isBladder) return { id: 'urine', c: n.includes('neck') ? '#c46a5e' : n.includes('trigone') ? '#e0a184' : n.includes('orifice') ? '#b85c4c' : '#d98a7a', rough: 0.44, noiseScale: 40 };
+    if (isBladder) return { id: 'urine', c: n.includes('neck') ? '#c46a5e' : n.includes('trigone') ? '#e8ac8c' : n.includes('orifice') ? '#b85c4c' : '#e59a7d', rough: 0.4, noiseScale: 40 };
     return hide(); // niệu quản dài ẩn ở chế độ bàng quang, ống dẫn dựng riêng
+  }
+  if (mode === 'kidney') {
+    // Thận nguyên quả phóng lớn (bài 13 GĐ1): chỉ vỏ bao + rốn thận,
+    // niệu quản/mạch chủ dựng riêng đúng vị trí giữa hai thận.
+    if (n.includes('capsule')) return { id: 'kidney', c: '#9c3d34', rough: 0.4, noiseScale: 34 };
+    if (n.includes('hilum')) return { id: 'kidney', c: '#7c2f28', rough: 0.44, noiseScale: 40 };
+    return hide();
   }
   if (mode === 'kidneyCut') {
     if (isBladder || (isUreter && n.includes('ureter_l'))) return hide();
@@ -386,6 +403,7 @@ function urinaryStyle(name: string, mode: string): OrganPartStyle {
 }
 const mapSystem = (n: string) => urinaryStyle(n, 'system');
 const mapKidneyCut = (n: string) => urinaryStyle(n, 'kidneyCut');
+const mapKidney = (n: string) => urinaryStyle(n, 'kidney');
 const mapBladder = (n: string) => urinaryStyle(n, 'bladder');
 const mapPancreas = (n: string) => urinaryStyle(n, 'pancreas');
 
@@ -393,18 +411,95 @@ const mapPancreas = (n: string) => urinaryStyle(n, 'pancreas');
 const URINARY_CENTER: Record<string, V3> = {
   system: [0.036, 0.183, -0.007],
   kidneyCut: [0.0716, 0.303, -0.0275],
+  kidney: [0.0716, 0.303, -0.0275],
   bladder: [-0.005, 0.045, 0.0186],
   pancreas: [0.0218, 0.3397, 0.0092],
 };
 export const UrinaryGLB: React.FC<{
-  mode?: 'system' | 'kidneyCut' | 'bladder' | 'pancreas';
+  mode?: 'system' | 'kidneyCut' | 'kidney' | 'bladder' | 'pancreas';
   scale?: number; offset?: V3; rotation?: V3; partOverride?: string;
-}> = ({ mode = 'system', scale = 13, offset, rotation, partOverride }) => (
+  /** Cắt mặt trước theo z gốc HRA (bàng quang GĐ3: z = 0,018) */
+  cropFrontZ?: number;
+  /** Lật gương trái–phải (thận trái HRA thành thận phải nhìn từ trước) */
+  mirror?: boolean;
+}> = ({ mode = 'system', scale = 13, offset, rotation, partOverride, cropFrontZ, mirror }) => {
+  const glb = (
+    <OrganGLB
+      url={`${import.meta.env.BASE_URL}models/c1c-urinary.glb.b64`}
+      mapPart={mode === 'system' ? mapSystem : mode === 'kidneyCut' ? mapKidneyCut : mode === 'kidney' ? mapKidney : mode === 'bladder' ? mapBladder : mapPancreas}
+      center={URINARY_CENTER[mode]} scale={scale} offset={mirror ? [0, 0, 0] : offset} rotation={rotation}
+      partOverride={partOverride} cropFrontZ={cropFrontZ}
+    />
+  );
+  return mirror
+    ? <group position={offset} scale={[-1, 1, 1]}>{glb}</group>
+    : glb;
+};
+
+/* ------------------------------------------------------------------ */
+/* GLB BodyParts3D: tuyến trên thận / tuyến yên / vùng dưới đồi        */
+/* BodyParts3D, © The Database Center for Life Science licensed under */
+/* CC Attribution 4.0 International                                   */
+/* ------------------------------------------------------------------ */
+function endocrineStyle(name: string, mode: string): OrganPartStyle {
+  const n = name.toLowerCase();
+  if (mode === 'adrenal') {
+    if (!n.includes('fma15629')) return hide();
+    return { id: 'aldosterone', c: '#c98a3a', rough: 0.46, noiseScale: 90 };
+  }
+  if (mode === 'pituitary') {
+    if (!n.includes('fma13889')) return hide();
+    return { id: 'adh', c: '#c45a72', rough: 0.42, noiseScale: 110 };
+  }
+  // hypothalamus
+  if (!n.includes('fma62008')) return hide();
+  return { id: 'adh', c: '#d98a9a', rough: 0.46, noiseScale: 100 };
+}
+const mapAdrenal = (n: string) => endocrineStyle(n, 'adrenal');
+const mapPituitary = (n: string) => endocrineStyle(n, 'pituitary');
+const mapHypothalamus = (n: string) => endocrineStyle(n, 'hypothalamus');
+
+/** Tuyến nội tiết thật BodyParts3D 4.0 (mỗi tuyến đã căn tâm về gốc,
+    đơn vị mét): adrenal = FMA15629 tuyến trên thận phải (0,032×0,042×
+    0,027 m), pituitary = FMA13889 tuyến yên (0,012×0,013×0,010 m),
+    hypothalamus = FMA62008 vùng dưới đồi (0,015×0,020×0,018 m). */
+export const EndocrineGLB: React.FC<{
+  mode: 'adrenal' | 'pituitary' | 'hypothalamus';
+  scale?: number; offset?: V3; rotation?: V3; partOverride?: string;
+  /** Lật gương trái–phải (tuyến trên thận phải úp cực thận trái) */
+  mirror?: boolean;
+}> = ({ mode, scale = 30, offset, rotation, partOverride, mirror }) => {
+  const glb = (
+    <OrganGLB
+      url={`${import.meta.env.BASE_URL}models/c1c-endocrine.glb.b64`}
+      mapPart={mode === 'adrenal' ? mapAdrenal : mode === 'pituitary' ? mapPituitary : mapHypothalamus}
+      center={[0, 0, 0]} scale={scale} offset={mirror ? [0, 0, 0] : offset} rotation={rotation}
+      partOverride={partOverride}
+    />
+  );
+  return mirror
+    ? <group position={offset} scale={[-1, 1, 1]}>{glb}</group>
+    : glb;
+};
+
+/* Vùng dưới đồi FMA62008nsn + tuyến yên FMA13889 (pituitary.glb.b64,
+   hai STL BodyParts3D cùng hệ toạ độ, đã chuẩn hoá tâm/tỉ lệ: cả cụm
+   cao 2 đơn vị, vùng dưới đồi trên, tuyến yên dưới-trước).
+   BodyParts3D, © The Database Center for Life Science licensed under
+   CC Attribution 4.0 International */
+function hypothalamusPituitaryStyle(name: string): OrganPartStyle {
+  const n = name.toLowerCase();
+  if (n.includes('hypothalamus')) return { id: 'adh', c: '#d98a9a', rough: 0.46, noiseScale: 100 };
+  if (n.includes('pituitary')) return { id: 'adh', c: '#c45a72', rough: 0.42, noiseScale: 110 };
+  return hide();
+}
+export const HypothalamusPituitaryGLB: React.FC<{
+  scale?: number; offset?: V3; rotation?: V3;
+}> = ({ scale = 0.82, offset, rotation }) => (
   <OrganGLB
-    url={`${import.meta.env.BASE_URL}models/c1c-urinary.glb.b64`}
-    mapPart={mode === 'system' ? mapSystem : mode === 'kidneyCut' ? mapKidneyCut : mode === 'bladder' ? mapBladder : mapPancreas}
-    center={URINARY_CENTER[mode]} scale={scale} offset={offset} rotation={rotation}
-    partOverride={partOverride}
+    url={`${import.meta.env.BASE_URL}models/pituitary.glb.b64`}
+    mapPart={hypothalamusPituitaryStyle}
+    center={[0, 0, 0]} scale={scale} offset={offset} rotation={rotation}
   />
 );
 
@@ -521,7 +616,9 @@ export const PituitaryReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = 
 /* ------------------------------------------------------------------ */
 export const BacteriumReal: React.FC<{
   p?: V3; s?: number; rot?: V3; c?: string; seed?: number; flagella?: boolean; antigens?: boolean;
-}> = ({ p = [0, 0, 0], s = 1, rot, c = '#7a9a3a', seed = 7, flagella = true, antigens = true }) => {
+  /** true: MỘT sợi roi đơn lượn sóng phẳng như sóng nước, không xoắn ốc kiểu DNA */
+  flagellaWave?: boolean;
+}> = ({ p = [0, 0, 0], s = 1, rot, c = '#7a9a3a', seed = 7, flagella = true, antigens = true, flagellaWave }) => {
   const pili = useMemo(() => {
     const rnd = rng(seed * 13 + 1);
     return Array.from({ length: 18 }, () => {
@@ -571,10 +668,18 @@ export const BacteriumReal: React.FC<{
           <Mass p={sp.tip} r={0.085} c="#dc2626" c2="#f43f5e" seed={seed + 60 + i} amp={0.16} />
         </group>
       ))}
-      {flagella && tails.map((pts, i) => (
+      {flagella && (flagellaWave ? (
+        /* roi sợi ĐƠN lượn sóng trong một mặt phẳng (biên độ tăng dần về ngọn),
+           không xoắn ốc quanh trục */
+        <Tube1 pts={Array.from({ length: 25 }, (_, i) => {
+          const u = i / 24;
+          return [0.8 + u * 1.45, Math.sin(u * Math.PI * 3.2) * 0.17 * (0.25 + u * 0.95), 0.02 * Math.sin(u * Math.PI * 2)] as V3;
+        })} r={0.03} c="#4d6428" c2="#6a8a3a"
+          profile={u => 1 - u * 0.65} seg={72} radial={7} noise={0.015} seed={seed + 90} />
+      ) : tails.map((pts, i) => (
         <Tube1 key={i} pts={pts} r={0.026} c="#4d6428" c2="#6a8a3a"
           profile={u => (1 - u * 0.72) * (0.7 + u * 0.3)} seg={72} radial={7} noise={0.02} seed={seed + 90 + i} />
-      ))}
+      )))}
     </group>
   );
 };
@@ -629,7 +734,10 @@ export const CellReal: React.FC<{
   kind: CellKind; p?: V3; s?: number; rot?: V3; c?: string; nc?: string; seed?: number;
   /** Hướng chân giả vươn ra (macrophage/neutrophil) */
   reach?: V3;
-}> = ({ kind, p = [0, 0, 0], s = 1, rot, c, nc, seed = 11, reach }) => {
+  /** true: chân giả là MÀNG lượn ôm quanh mầm bệnh (chén thực bào),
+      không phải ba càng ống chụm lại */
+  engulf?: boolean;
+}> = ({ kind, p = [0, 0, 0], s = 1, rot, c, nc, seed = 11, reach, engulf }) => {
   const cyto = c ?? (kind === 'macrophage' ? '#b8a8e0' : kind === 'neutrophil' ? '#d8c8f0'
     : kind === 'plasma' ? '#93c5fd' : kind === 'memory' ? '#f2d492' : kind === 'infected' ? '#f2b8c4' : '#bcd8f2');
   const cyto2 = kind === 'macrophage' ? '#d4c8f2' : kind === 'memory' ? '#fbe8b8' : '#e2eefb';
@@ -725,7 +833,26 @@ export const CellReal: React.FC<{
         </group>
       )}
       {/* Chân giả vươn ôm mầm bệnh */}
-      {arms.map(a => (
+      {engulf && reach ? (
+        <group rotation={[0, 0, Math.atan2(reach[1], reach[0])]}>
+          {/* chén màng mỏng lượn sóng ôm quanh mầm bệnh: vỏ hở mặt trước,
+              miệng chén gợn sóng, thành màng trong mờ thấy mầm bệnh bên trong */}
+          <Loft pts={[[0.45, 0, 0.05], [1.05, 0, 0.14], [1.62, 0, 0.2], [2.08, 0, 0.24]]}
+            radii={[[0.5, 0.58], [0.8, 0.88], [0.76, 0.84], [0.5, 0.56]]}
+            c={cyto} o={0.4} rough={0.42} seg={48} radial={26} noise={0.05} seed={seed + 130} capStart={false} capEnd={false} />
+          <Loft pts={[[0.6, 0, 0.1], [1.15, 0, 0.18], [1.7, 0, 0.24]]}
+            radii={[[0.42, 0.5], [0.66, 0.74], [0.6, 0.68]]}
+            c={cyto2} o={0.28} rough={0.46} seg={40} radial={24} noise={0.06} seed={seed + 131} capStart={false} capEnd={false} />
+          {/* mép miệng chén gợn màng (ruffles) quanh vòng ôm */}
+          {Array.from({ length: 14 }, (_, i) => {
+            const a = 0.65 + (i / 13) * (Math.PI * 2 - 1.3);
+            return (
+              <Mass key={i} p={[2.08 + Math.sin(i * 2.4) * 0.07, Math.cos(a) * 0.52, 0.24 + Math.sin(a) * 0.58]}
+                r={0.11} c={cyto2} c2={cyto} s={[0.8, 1.15, 0.7]} seed={seed + 140 + i} amp={0.2} o={0.85} />
+            );
+          })}
+        </group>
+      ) : arms.map(a => (
         <Tube1 key={a.i} pts={a.pts} r={0.3} c={cyto} c2={cyto2}
           profile={u => (1 - u * 0.62) * (0.75 + Math.sin(u * Math.PI) * 0.45)}
           seg={44} radial={16} noise={0.07} seed={seed + 120 + a.i} o={0.96} />
@@ -1231,7 +1358,10 @@ export const NeuronReal: React.FC<{ p?: V3; s?: number; rot?: V3; seed?: number 
 };
 
 /** Tai: vành tai gấp nếp, ống tai, màng nhĩ, xương con, ốc tai, ống bán khuyên */
-export const EarReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => {
+/** hideOuter: ẩn vành tai tự nặn khi đã thay bằng tai ngoài thật
+ *  BodyParts3D (EarOuterReal, kit c2r4) — tai trong giữ sơ đồ thủ công
+ *  vì BodyParts3D/HRA không có lưới ốc tai, xương con. */
+export const EarReal: React.FC<{ p?: V3; s?: number; rot?: V3; hideOuter?: boolean }> = ({ p = [0, 0, 0], s = 1, rot, hideOuter }) => {
   const cochlea = useMemo(() => {
     const pts: V3[] = [];
     for (let i = 0; i <= 64; i++) {
@@ -1253,7 +1383,8 @@ export const EarReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0,
   }), []);
   return (
     <group position={p} scale={s} rotation={rot}>
-      {/* Vành tai: chén da gấp + gờ helix + dái tai */}
+      {/* Vành tai: chén da gấp + gờ helix + dái tai (ẩn khi dùng tai thật) */}
+      {!hideOuter && (<>
       <Cup p={[-1.35, 0.25, 0.05]} r={1.02} open={1.85} c="#e9b48f" c2="#f2c9a4"
         s={[0.82, 1.18, 0.55]} rot={[Math.PI / 2 + 0.35, 0.25, -0.18]} seed={321} wobble={0.09} rough={0.54} />
       <Tube1 pts={[[-1.95, 1.15, 0.42], [-2.12, 0.45, 0.5], [-1.95, -0.35, 0.46], [-1.55, -0.85, 0.4]]}
@@ -1262,6 +1393,7 @@ export const EarReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0,
         r={0.07} c="#d99a72" c2="#e9b48f" profile={u => 0.8 + Math.sin(u * Math.PI) * 0.4} seg={40} radial={11} seed={323} />
       <Mass p={[-1.42, -1.02, 0.36]} r={0.3} c="#e9b48f" c2="#f2c9a4" s={[0.85, 1.2, 0.62]} seed={324} amp={0.1} />
       <Mass p={[-1.08, 0.08, 0.5]} r={0.2} c="#d99a72" c2="#e9b48f" s={[0.8, 1.15, 0.6]} seed={325} amp={0.12} />
+      </>)}
       {/* Ống tai ngoài → màng nhĩ */}
       <Tube1 pts={[[-1.05, 0.12, 0.28], [-0.45, 0.05, 0.24], [0.08, 0.0, 0.2]]}
         r={0.21} c="#c98a62" c2="#e0aa7e" profile={u => 1.1 - u * 0.3} seg={40} radial={16} noise={0.05} seed={326} />

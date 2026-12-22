@@ -1,159 +1,122 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Caps, Damp, kf } from '../engine';
-import { OrgBall } from './b11_shared';
+import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { HydraReal, MushroomReal } from '../kits/c1a';
+import { Granules } from '../kits/c4';
+import { FlowerReal } from '../kits/plant';
+import {
+  Bacterium24, DnaLoops24, HydraBud24, StarfishRegen24,
+  Sperm24, Ovum24, Zygote24, SoilMound24,
+} from '../kits/c4-bai24';
 
+/* Mỗi bộ phận thuộc đúng MỘT giai đoạn (stages một phần tử) để nhãn
+   không in sang giai đoạn khác. Mỗi giai đoạn tối đa 3 nhãn hiện,
+   nhãn phụ để onlySelected. */
 const parts: ModelDef['parts'] = [
-  { id: 'binary_fission', nameVi: 'Phân đôi', nameEn: 'Binary fission', ipa: '/ˈbaɪnəri ˈfɪʃn/', color: '#0d9488', stages: [0], descVi: 'Cơ thể mẹ phân chia thành hai cá thể con giống hệt mẹ, gặp ở vi khuẩn và sinh vật đơn bào.', descEn: 'One parent divides into two identical offspring, as in bacteria.' },
-  { id: 'parent_cell', nameVi: 'Cơ thể mẹ (một)', nameEn: 'Single parent', ipa: '/ˈsɪŋɡl ˈpeərənt/', color: '#14b8a6', stages: [0, 1], descVi: 'Sinh sản vô tính chỉ cần một cơ thể mẹ, không có sự kết hợp giao tử.', descEn: 'Asexual reproduction needs only one parent, with no gamete fusion.' },
-  { id: 'budding', nameVi: 'Nảy chồi', nameEn: 'Budding', ipa: '/ˈbʌdɪŋ/', color: '#db2777', stages: [1], descVi: 'Chồi mọc trên cơ thể mẹ, lớn lên tách thành cá thể mới, ví dụ thuỷ tức.', descEn: 'A bud grows on the parent and separates as a new individual.' },
-  { id: 'fragmentation', nameVi: 'Phân mảnh', nameEn: 'Fragmentation', ipa: '/ˌfræɡmenˈteɪʃn/', color: '#f59e0b', stages: [1], descVi: 'Mảnh cơ thể mẹ tái sinh thành cơ thể hoàn chỉnh, ví dụ sao biển.', descEn: 'Fragments of the parent regenerate into whole organisms.' },
-  { id: 'spore', nameVi: 'Bào tử', nameEn: 'Spore', ipa: '/spɔː/', color: '#65a30d', stages: [1], descVi: 'Bào tử phát tán và nảy mầm thành cá thể mới ở nấm, rêu, dương xỉ.', descEn: 'Spores disperse and germinate into new individuals.' },
-  { id: 'gamete', nameVi: 'Giao tử đực và cái', nameEn: 'Male and female gametes', ipa: '/ˈɡæmiːt/', color: '#0284c7', stages: [2], descVi: 'Giao tử đơn bội (n) tạo ra nhờ giảm phân, mang một nửa bộ nhiễm sắc thể của loài.', descEn: 'Haploid gametes formed by meiosis carry half the chromosome set.' },
-  { id: 'fertilisation', nameVi: 'Thụ tinh', nameEn: 'Fertilisation', ipa: '/ˌfɜːtəlaɪˈzeɪʃn/', color: '#7c3aed', stages: [2], descVi: 'Giao tử đực kết hợp giao tử cái thành hợp tử, khôi phục bộ nhiễm sắc thể 2n.', descEn: 'Male and female gametes fuse, restoring the diploid number.' },
-  { id: 'zygote', nameVi: 'Hợp tử', nameEn: 'Zygote', ipa: '/ˈzaɪɡəʊt/', color: '#a855f7', stages: [2, 3], descVi: 'Tế bào đầu tiên của cơ thể mới, phân chia thành phôi rồi thành cá thể hoàn chỉnh.', descEn: 'The first cell of the new organism, dividing into an embryo.' },
-  { id: 'diversity', nameVi: 'Đa dạng di truyền', nameEn: 'Genetic diversity', ipa: '/dʒəˈnetɪk daɪˈvɜːsəti/', color: '#ea580c', stages: [3], descVi: 'Giảm phân và thụ tinh tạo tổ hợp gen mới, con khác bố mẹ, tăng khả năng thích nghi.', descEn: 'Meiosis and fertilisation create new gene combinations in offspring.' },
-  { id: 'identical', nameVi: 'Con giống hệt mẹ', nameEn: 'Identical offspring', ipa: '/aɪˈdentɪkl ˈɒfsprɪŋ/', color: '#16a34a', stages: [3], descVi: 'Sinh sản vô tính dựa trên nguyên phân nên con giống mẹ, giữ tính trạng tốt nhưng ít đa dạng.', descEn: 'Asexual offspring are identical to the parent, with little diversity.' },
+  { id: 'mother_bacterium', nameVi: 'Vi khuẩn mẹ đang phân đôi', nameEn: 'Dividing mother bacterium', ipa: '/bækˈtɪəriəm/', color: '#0d9488', stages: [0], descVi: 'Tế bào vi khuẩn dài ra, thắt lại ở giữa rồi tách thành hai tế bào con.', descEn: 'The bacterium elongates, constricts in the middle and splits in two.' },
+  { id: 'dna_copies', nameVi: 'Hai vòng DNA', nameEn: 'Two circular DNA copies', ipa: '/ˈsɜːkjələ diː en eɪ/', color: '#d97706', stages: [0], descVi: 'DNA vòng được nhân đôi trước, mỗi nửa tế bào nhận một vòng DNA giống hệt nhau.', descEn: 'The circular DNA is copied first; each half receives an identical copy.' },
+  { id: 'binary_fission', nameVi: 'Hai tế bào con giống hệt mẹ', nameEn: 'Two identical daughter cells', ipa: '/ˈbaɪnəri ˈfɪʃn/', color: '#14b8a6', stages: [0], descVi: 'Phân đôi tạo hai cá thể con giống hệt mẹ về di truyền, chỉ từ một cơ thể mẹ.', descEn: 'Binary fission makes two offspring identical to the single parent.' },
+  { id: 'budding', nameVi: 'Nảy chồi — thuỷ tức', nameEn: 'Budding — hydra', ipa: '/ˈbʌdɪŋ/', color: '#db2777', stages: [1], descVi: 'Chồi mọc dính trên thân thuỷ tức, lớn lên rồi tách thành cá thể mới.', descEn: 'A bud grows attached to the hydra body, then separates as a new individual.' },
+  { id: 'fragmentation', nameVi: 'Phân mảnh — sao biển tái sinh', nameEn: 'Fragmentation — starfish', ipa: '/ˌfræɡmenˈteɪʃn/', color: '#ea580c', stages: [1], descVi: 'Cánh sao biển bị đứt tái sinh thành cơ thể hoàn chỉnh; cánh ngắn nhạt màu là phần đang mọc lại.', descEn: 'A detached starfish arm regenerates a whole body; the short pale arm is regrowing.' },
+  { id: 'spore', nameVi: 'Bào tử — nấm rải bào tử', nameEn: 'Spores — mushroom', ipa: '/spɔː/', color: '#65a30d', stages: [1], descVi: 'Nấm phóng bào tử ra môi trường; bào tử phát tán và nảy mầm thành cá thể mới.', descEn: 'The mushroom releases spores that disperse and germinate into new individuals.' },
+  { id: 'sperm', nameVi: 'Giao tử đực — tinh trùng', nameEn: 'Male gamete — sperm', ipa: '/spɜːm/', color: '#0284c7', stages: [2], descVi: 'Tinh trùng là giao tử đực đơn bội (n), bơi bằng một roi về phía trứng.', descEn: 'The sperm is a haploid male gamete (n) swimming with one flagellum.' },
+  { id: 'ovum', nameVi: 'Giao tử cái — trứng', nameEn: 'Female gamete — egg', ipa: '/eɡ/', color: '#d97706', stages: [2], descVi: 'Trứng là giao tử cái đơn bội (n), lớn và chứa chất dinh dưỡng cho phôi ban đầu.', descEn: 'The egg is a large haploid female gamete (n) storing nutrients.' },
+  { id: 'zygote', nameVi: 'Hợp tử', nameEn: 'Zygote', ipa: '/ˈzaɪɡəʊt/', color: '#a855f7', stages: [2], descVi: 'Hợp tử lưỡng bội (2n) là tế bào đầu tiên của cơ thể mới, phân chia thành phôi.', descEn: 'The diploid zygote (2n) is the first cell of the new organism.' },
+  { id: 'fertilisation', nameVi: 'Thụ tinh', nameEn: 'Fertilisation', ipa: '/ˌfɜːtəlaɪˈzeɪʃn/', color: '#7c3aed', stages: [2], descVi: 'Thụ tinh là sự kết hợp giao tử đực (n) với giao tử cái (n), khôi phục bộ nhiễm sắc thể 2n.', descEn: 'Fertilisation fuses the two haploid gametes, restoring the diploid number.' },
+  { id: 'identical_offspring', nameVi: 'Con giống hệt mẹ — vô tính', nameEn: 'Identical offspring — asexual', ipa: '/aɪˈdentɪkl ˈɒfsprɪŋ/', color: '#16a34a', stages: [3], descVi: 'Sinh sản vô tính dựa trên nguyên phân nên con giống hệt mẹ, giữ tính trạng tốt nhưng ít đa dạng.', descEn: 'Asexual offspring are identical to the parent, keeping good traits but with little diversity.' },
+  { id: 'diverse_offspring', nameVi: 'Con khác nhau — hữu tính', nameEn: 'Varied offspring — sexual', ipa: '/ˈveərid ˈɒfsprɪŋ/', color: '#ea580c', stages: [3], descVi: 'Giảm phân và thụ tinh tạo tổ hợp gen mới nên con khác nhau và khác bố mẹ, tăng khả năng thích nghi.', descEn: 'Meiosis and fertilisation create new gene combinations, so offspring vary.' },
 ];
-
-const Cell: React.FC<{ p: [number, number, number]; c: string; s?: number; nuc?: string }> = ({ p, c, s = 1, nuc = '#7c3aed' }) => (
-  <group position={p} scale={s}>
-    <OrgBall r={0.62} c={c} o={0.82} s={[1.25, 0.95, 0.8]} />
-    <Ball p={[0, 0, 0.35]} r={0.26} c={nuc} />
-    <Tube pts={[[-0.45, 0.3, 0.4], [0, 0.42, 0.42], [0.45, 0.25, 0.4]]} r={0.045} c="#fbbf24" seg={28} />
-  </group>
-);
-
-const Plantlet: React.FC<{ p: [number, number, number]; c?: string; s?: number }> = ({ p, c = '#22c55e', s = 1 }) => (
-  <group position={p} scale={s}>
-    <Tube pts={[[0, -0.85, 0], [0.03, -0.1, 0.05], [0, 0.55, 0.1]]} r={0.07} c="#15803d" seg={32} />
-    <OrgBall p={[-0.48, 0.35, 0.1]} r={0.36} c={c} s={[1.6, 0.55, 0.35]} rot={[0, 0, 0.55]} />
-    <OrgBall p={[0.48, 0.62, 0.1]} r={0.36} c={c} s={[1.6, 0.55, 0.35]} rot={[0, 0, -0.45]} />
-    <OrgBall p={[0, -0.95, 0]} r={0.3} c="#92400e" s={[1.7, 0.5, 0.8]} />
-  </group>
-);
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
+      {/* GĐ1 — Phân đôi ở vi khuẩn: mẹ thắt giữa, 1 roi, 2 vòng DNA → 2 con */}
       <Damp exact s={w(0)}>
-        <Part id="parent_cell"><Cell p={[-2.85, 0.55, 0]} c="#5eead4" s={1.25} /></Part>
-        <Tag show={stage === 0} p={[-2.85, 2.15, 0]} tone="emerald">Một cơ thể mẹ</Tag>
-        <Arrow a={[-1.65, 0.55, 0.45]} b={[-0.55, 0.55, 0.45]} c="#0d9488" r={0.055} />
-        <Part id="binary_fission">
-          <Cell p={[0.75, 1.15, 0]} c="#2dd4bf" />
-          <Cell p={[0.75, -0.55, 0]} c="#2dd4bf" />
-          <Tube pts={[[-0.05, 0.3, 0.45], [0.75, 0.32, 0.5], [1.55, 0.28, 0.45]]} r={0.04} c="#0f766e" seg={32} />
-          <Tag show={stage === 0} p={[0.75, 2.35, 0]} tone="emerald">Nguyên phân: DNA sao chép, tế bào chia đôi</Tag>
+        <Part id="mother_bacterium">
+          <Bacterium24 p={[-1.35, 0.65, 0]} s={0.92} dividing showDna={false} />
         </Part>
-        <Arrow a={[1.95, 0.3, 0.45]} b={[2.65, 0.3, 0.45]} c="#0d9488" r={0.05} />
-        {[3.35, 3.35].map((x, i) => <Cell key={i} p={[x, i === 0 ? 1.35 : -0.75, 0]} c="#99f6e4" s={0.9} />)}
-        <Tag show={stage === 0} p={[3.35, -2.05, 0]} tone="slate">Hai cá thể con giống hệt mẹ</Tag>
-        <Tag show={stage === 0} p={[-2.85, -1.65, 0]} tone="amber">Nhanh · không cần bạn tình</Tag>
+        <Part id="dna_copies">
+          <DnaLoops24 p={[-1.35, 0.65, 0]} s={0.92} dividing />
+        </Part>
+        <Arrow a={[0.4, 0.65, 0.55]} b={[1.42, 0.65, 0.55]} c="#0d9488" r={0.055} />
+        <Part id="binary_fission">
+          <Bacterium24 p={[2.6, 1.42, 0]} s={0.78} rot={[0, 0, 0.16]} dividing={false} seed={31} />
+          <Bacterium24 p={[2.6, -0.72, 0]} s={0.78} rot={[0, 0, -0.13]} dividing={false} seed={37} />
+        </Part>
+        <Tag show={stage === 0} p={[0.1, -2.35, 0.6]} tone="emerald">1 mẹ → 2 con giống hệt mẹ</Tag>
+        <Label id="mother_bacterium" p={[-3.35, 2.6, 0.7]} anchor={[-2.35, 1.2, 0.5]} />
+        <Label id="dna_copies" p={[-3.1, -1.7, 0.7]} anchor={[-2.14, 0.4, 0.55]} />
+        <Label id="binary_fission" p={[2.75, 2.85, 0.7]} anchor={[2.6, 1.95, 0.5]} />
       </Damp>
 
+      {/* GĐ2 — Nảy chồi (thuỷ tức), phân mảnh (sao biển), bào tử (nấm) */}
       <Damp exact s={w(1)}>
-        <Part id="parent_cell">
-          <Caps p={[-2.9, -0.35, 0]} len={1.7} r={0.42} c="#f9a8d4" />
-          {[-0.55, -0.2, 0.15, 0.5].map((dx, i) => (
-            <Tube key={i} pts={[[-2.9 + dx, 0.75, 0.2], [-3.05 + dx * 1.5, 1.55, 0.3], [-2.85 + dx * 1.7, 2.15, 0.3]]} r={0.055} c="#db2777" seg={32} />
-          ))}
-        </Part>
         <Part id="budding">
-          <Caps p={[-2.05, -0.75, 0.35]} len={0.75} r={0.26} c="#f472b6" rot={[0, 0, -0.7]} />
-          <Ball p={[-1.55, -0.25, 0.45]} r={0.2} c="#ec4899" />
-          <Arrow a={[-1.75, -1.55, 0.45]} b={[-1.15, -1.95, 0.45]} c="#db2777" r={0.045} />
-          <Caps p={[-0.75, -2.05, 0.2]} len={0.8} r={0.24} c="#f9a8d4" />
-          <Tag show={stage === 1} p={[-2.75, 2.7, 0]} tone="rose">Thuỷ tức nảy chồi</Tag>
+          <HydraReal p={[-3.05, -0.45, 0]} s={0.78} />
+          <HydraBud24 p={[-3.05, -0.45, 0]} s={0.78} />
         </Part>
         <Part id="fragmentation">
-          <group position={[0.85, 0.85, 0.15]}>
-            <OrgBall r={0.42} c="#fbbf24" s={[1, 1, 0.55]} />
-            {[0.4, 1.65, 2.9, 4.15, 5.4].map((a, i) => (
-              <Caps key={i} p={[Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0.1]} len={0.72} r={0.19} c={i === 0 ? '#fde68a' : '#f59e0b'} rot={[0, 0, a - Math.PI / 2]} />
-            ))}
-          </group>
-          <Arrow a={[1.95, 0.15, 0.45]} b={[2.45, -0.55, 0.45]} c="#f59e0b" r={0.045} />
-          <Caps p={[2.85, -1.15, 0.3]} len={0.85} r={0.22} c="#fde68a" rot={[0, 0, 0.9]} />
-          <OrgBall p={[3.15, -1.55, 0.25]} r={0.3} c="#fbbf24" s={[1, 1, 0.55]} />
-          <Tag show={stage === 1} p={[0.85, 2.65, 0]} tone="amber">Sao biển phân mảnh – tái sinh</Tag>
+          <StarfishRegen24 p={[0.05, 0.3, 0]} s={1.0} />
         </Part>
         <Part id="spore">
-          {/* Nấm mũ nâu đốm trắng, thân trắng kem */}
-          <Tube pts={[[3.35, -2.35, 0], [3.35, -0.75, 0.1], [3.32, 0.3, 0.15]]} r={0.14} c="#fef3c7" seg={36} />
-          <OrgBall p={[3.3, 0.52, 0.2]} r={0.52} c="#fde68a" s={[1.3, 0.42, 0.72]} />
-          <OrgBall p={[3.3, 0.78, 0.2]} r={0.56} c="#92400e" s={[1.38, 0.66, 0.78]} />
-          <Ball p={[3.0, 1.02, 0.62]} r={0.11} c="#fff7ed" />
-          <Ball p={[3.45, 1.12, 0.6]} r={0.13} c="#fff7ed" />
-          <Ball p={[3.72, 0.88, 0.58]} r={0.09} c="#fff7ed" />
-          <Ball p={[3.22, 0.82, 0.72]} r={0.08} c="#fff7ed" />
-          <Flow path={[[3.05, 0.4, 0.55], [2.35, -0.15, 0.55], [1.75, -0.85, 0.5]]} n={4} c="#d6a35c" r={0.075} speed={0.45} />
-          <Tag show={stage === 1} p={[3.15, 1.95, 0]} tone="amber">Nấm phóng bào tử</Tag>
+          <SoilMound24 p={[3.1, -2.2, -0.15]} w={2.1} seed={391} />
+          <MushroomReal p={[3.1, -1.0, 0]} s={1.05} />
+          <Granules p={[3.1, 0.35, 0.45]} n={110} spread={[1.05, 0.75, 0.3]} r={0.045} c1="#fef3c7" c2="#d97706" seed={5} />
+          <Flow path={[[2.75, -0.05, 0.6], [2.05, 0.75, 0.7], [1.55, 1.65, 0.7]]} n={10} r={0.04} c="#f59e0b" />
+          <Flow path={[[3.45, -0.05, 0.6], [4.05, 0.8, 0.7], [4.45, 1.7, 0.7]]} n={10} r={0.04} c="#f59e0b" />
+          <Flow path={[[3.1, 0.05, 0.65], [3.15, 1.0, 0.75], [3.2, 1.95, 0.75]]} n={8} r={0.04} c="#fbbf24" />
         </Part>
-        <Tag show={stage === 1} p={[0.15, -2.7, 0]} tone="slate">Đều từ một cơ thể mẹ · con giống mẹ</Tag>
+        <Label id="budding" p={[-3.85, 2.5, 0.7]} anchor={[-2.2, -0.3, 0.55]} />
+        <Label id="fragmentation" p={[0.05, 2.7, 0.7]} anchor={[0.05, 1.42, 0.5]} />
+        <Label id="spore" p={[3.75, 2.55, 0.7]} anchor={[3.35, 0.8, 0.6]} />
       </Damp>
 
+      {/* GĐ3 — Tinh trùng (n) + trứng (n) → hợp tử (2n) */}
       <Damp exact s={w(2)}>
-        <Part id="gamete">
-          <OrgBall p={[2.15, 0.35, 0]} r={0.95} c="#fda4af" o={0.85} s={[1, 1, 0.72]} />
-          <Ball p={[2.15, 0.35, 0.55]} r={0.38} c="#be123c" />
-          <Tag show={stage === 2} p={[2.15, 2.05, 0]} tone="rose">Trứng (n)</Tag>
-          {[-1.15, -0.35, 0.5].map((y, i) => (
-            <group key={i}>
-              <Ball p={[-3.15, y + 0.6, 0.4]} r={0.2} c="#0284c7" />
-              <Tube pts={[[-3.32, y + 0.6, 0.4], [-3.85, y + 0.85, 0.4], [-4.15, y + 0.45, 0.4]]} r={0.04} c="#38bdf8" seg={32} />
-            </group>
-          ))}
-          <Flow path={[[-2.75, 0.65, 0.55], [-1.35, 0.45, 0.55], [0.35, 0.38, 0.55], [1.35, 0.35, 0.55]]} n={5} c="#0284c7" r={0.085} speed={0.5} />
-          <Tag show={stage === 2} p={[-3.15, 2.35, 0]} tone="sky">Tinh trùng (n) · giảm phân tạo giao tử</Tag>
+        <Part id="sperm">
+          <Sperm24 p={[-2.95, 0.5, 0.15]} s={0.82} />
+          <Sperm24 p={[-3.35, 1.65, -0.25]} s={0.58} rot={[0, 0, -0.22]} />
+          <Sperm24 p={[-3.3, -0.62, -0.2]} s={0.62} rot={[0, 0, 0.24]} />
         </Part>
+        <Tag show={stage === 2} p={[-2.95, -1.55, 0.7]} tone="sky">n</Tag>
+        <Tag show={stage === 2} p={[-1.92, 0.5, 0.7]} tone="slate">+</Tag>
+        <Part id="ovum">
+          <Ovum24 p={[-0.5, 0.45, 0]} s={0.98} />
+        </Part>
+        <Tag show={stage === 2} p={[-0.5, -1.55, 0.7]} tone="amber">n</Tag>
         <Part id="fertilisation">
-          <Arrow a={[-0.85, -1.25, 0.5]} b={[0.85, -1.25, 0.5]} c="#7c3aed" r={0.05} />
-          <Tag show={stage === 2} p={[0, -1.85, 0]} tone="slate">n + n → 2n</Tag>
+          <Arrow a={[0.72, 0.45, 0.55]} b={[1.62, 0.45, 0.55]} c="#7c3aed" r={0.055} />
+          <Flow path={[[0.72, 0.45, 0.75], [1.17, 0.45, 0.8], [1.62, 0.45, 0.75]]} n={6} r={0.045} c="#a855f7" />
         </Part>
         <Part id="zygote">
-          <OrgBall p={[2.15, -1.95, 0.15]} r={0.52} c="#c4b5fd" s={[1.15, 0.9, 0.75]} />
-          <Ball p={[2.15, -1.95, 0.55]} r={0.24} c="#7c3aed" />
-          <Tag show={stage === 2} p={[3.45, -2.65, 0]} tone="slate">Hợp tử (2n)</Tag>
+          <Zygote24 p={[2.8, 0.45, 0]} s={0.98} />
         </Part>
-        <Tag show={stage === 2} p={[-2.5, -2.65, 0]} tone="amber">Cần hai giao tử · tốn năng lượng hơn</Tag>
+        <Tag show={stage === 2} p={[2.8, -1.55, 0.7]} tone="rose">2n</Tag>
+        <Label id="sperm" p={[-3.55, 2.75, 0.7]} anchor={[-2.95, 0.78, 0.55]} />
+        <Label id="ovum" p={[-0.5, 2.8, 0.7]} anchor={[-0.5, 1.42, 0.55]} />
+        <Label id="zygote" p={[2.9, 2.8, 0.7]} anchor={[2.8, 1.42, 0.55]} />
+        <Label id="fertilisation" p={[1.17, -2.45, 0.7]} anchor={[1.17, 0.45, 0.65]} onlySelected />
       </Damp>
 
+      {/* GĐ4 — Con giống hệt (vô tính) đối lập con khác nhau (hữu tính) */}
       <Damp exact s={w(3)}>
-        <Part id="identical">
-          <Plantlet p={[-3.25, 0.35, 0]} s={1.05} />
-          <Plantlet p={[-1.95, 0.35, 0]} s={1.05} />
-          <Plantlet p={[-2.6, -1.55, 0]} s={0.9} />
-          <Tag show={stage === 3} p={[-2.6, 2.55, 0]} tone="emerald">Vô tính: giống hệt nhau</Tag>
-          <Tag show={stage === 3} p={[-2.6, -2.85, 0]} tone="rose">Môi trường đổi: dễ thiệt hại đồng loạt</Tag>
+        <Part id="identical_offspring">
+          <SoilMound24 p={[-2.3, -1.85, -0.15]} w={3.6} seed={401} />
+          <FlowerReal p={[-3.45, -0.44, 0]} s={0.95} petalC="#f472b6" />
+          <FlowerReal p={[-2.3, -0.44, 0.12]} s={0.95} petalC="#f472b6" />
+          <FlowerReal p={[-1.15, -0.44, 0]} s={0.95} petalC="#f472b6" />
         </Part>
-        <Tube pts={[[ -0.75, -2.5, 0.2], [-0.75, 0, 0.2], [-0.75, 2.5, 0.2]]} r={0.035} c="#94a3b8" seg={24} />
-        <Part id="diversity">
-          <Plantlet p={[0.55, 0.35, 0]} c="#4ade80" s={0.9} />
-          <Plantlet p={[1.95, 0.55, 0]} c="#a3e635" s={1.2} />
-          <Plantlet p={[3.35, 0.2, 0]} c="#16a34a" s={0.78} />
-          <Ball p={[1.95, 1.85, 0.45]} r={0.24} c="#f472b6" />
-          <Ball p={[0.55, 1.35, 0.45]} r={0.18} c="#fbbf24" />
-          <Ball p={[3.35, 1.15, 0.45]} r={0.16} c="#fb7185" />
-          <Tag show={stage === 3} p={[1.95, 2.65, 0]} tone="amber">Hữu tính: đa dạng, thích nghi tốt hơn</Tag>
+        <Part id="diverse_offspring">
+          <SoilMound24 p={[2.3, -1.85, -0.15]} w={3.6} seed={411} />
+          <FlowerReal p={[1.15, -0.84, 0]} s={0.7} petalC="#facc15" />
+          <FlowerReal p={[2.3, -0.2, 0.12]} s={1.16} petalC="#a855f7" />
+          <FlowerReal p={[3.45, -0.62, 0]} s={0.86} petalC="#fb923c" />
         </Part>
-        <Part id="zygote">
-          <OrgBall p={[1.95, -1.85, 0.25]} r={0.42} c="#c4b5fd" s={[1.2, 0.85, 0.7]} />
-          <Arrow a={[1.95, -1.25, 0.45]} b={[1.95, -0.55, 0.45]} c="#7c3aed" r={0.045} />
-          <Tag show={stage === 3} p={[1.95, -2.7, 0]} tone="slate">Hợp tử → phôi → cá thể mới · duy trì loài</Tag>
-        </Part>
+        <Tag show={stage === 3} p={[-2.3, -2.6, 0.6]} tone="emerald">vô tính: con giống hệt mẹ</Tag>
+        <Tag show={stage === 3} p={[2.3, -2.6, 0.6]} tone="amber">hữu tính: con khác nhau</Tag>
+        <Label id="identical_offspring" p={[-2.3, 2.65, 0.7]} anchor={[-2.3, 0.85, 0.5]} />
+        <Label id="diverse_offspring" p={[2.3, 2.85, 0.7]} anchor={[2.3, 1.3, 0.5]} />
       </Damp>
-
-      <Label id="binary_fission" p={[0.75, -1.85, 0.5]} anchor={[0.75, -0.45, 0.55]} />
-      <Label id="parent_cell" p={[-3.35, -2.75, 0.5]} anchor={[-2.85, -0.1, 0.55]} onlySelected />
-      <Label id="budding" p={[-3.45, -2.55, 0.5]} anchor={[-2.0, -0.7, 0.55]} />
-      <Label id="fragmentation" p={[0.85, -2.15, 0.5]} anchor={[0.85, 0.35, 0.55]} onlySelected />
-      <Label id="spore" p={[3.55, -2.75, 0.5]} anchor={[3.3, 0.65, 0.6]} />
-      <Label id="gamete" p={[-2.9, -0.65, 0.6]} anchor={[-3.1, 0.75, 0.6]} />
-      <Label id="fertilisation" p={[0.15, 2.65, 0.6]} anchor={[1.3, 0.4, 0.65]} onlySelected />
-      <Label id="zygote" p={[3.55, 2.75, 0.6]} anchor={[2.2, -1.75, 0.65]} onlySelected />
-      <Label id="diversity" p={[3.55, -2.8, 0.6]} anchor={[2.6, 0.7, 0.6]} />
-      <Label id="identical" p={[-3.55, 1.75, 0.6]} anchor={[-2.9, 0.8, 0.6]} onlySelected />
     </group>
   );
 };
@@ -165,13 +128,13 @@ const def: ModelDef = {
   source: 'SGK Sinh học 11 KNTT – Bài 24',
   parts,
   stages: [
-    { titleVi: 'Sinh sản vô tính: phân đôi', titleEn: 'Asexual reproduction: binary fission', descVi: 'Một cơ thể mẹ nguyên phân tạo hai cá thể con giống hệt mẹ, nhanh và không cần bạn tình.', descEn: 'One parent divides by mitosis into two identical offspring.' },
-    { titleVi: 'Nảy chồi, phân mảnh, bào tử', titleEn: 'Budding, fragmentation and spores', descVi: 'Thuỷ tức nảy chồi, sao biển phân mảnh tái sinh, nấm phóng bào tử — đều từ một cơ thể mẹ.', descEn: 'Budding, fragmentation and spores all come from a single parent.' },
-    { titleVi: 'Sinh sản hữu tính: thụ tinh', titleEn: 'Sexual reproduction: fertilisation', descVi: 'Giảm phân tạo giao tử n, thụ tinh kết hợp giao tử đực và cái thành hợp tử 2n.', descEn: 'Meiosis forms haploid gametes; fertilisation restores the diploid zygote.' },
-    { titleVi: 'So sánh hai hình thức', titleEn: 'Comparing the two forms', descVi: 'Vô tính giữ tính trạng tốt nhưng ít đa dạng; hữu tính tạo đa dạng di truyền, tăng thích nghi và tiến hoá.', descEn: 'Asexual keeps traits but lacks diversity; sexual creates variation for adaptation.' },
+    { titleVi: 'Sinh sản vô tính: phân đôi', titleEn: 'Asexual reproduction: binary fission', descVi: 'Vi khuẩn nhân đôi DNA vòng, thắt lại ở giữa và tách thành hai tế bào con giống hệt mẹ, chỉ từ một cơ thể mẹ.', descEn: 'The bacterium copies its circular DNA, constricts and splits into two identical cells.' },
+    { titleVi: 'Nảy chồi, phân mảnh, bào tử', titleEn: 'Budding, fragmentation and spores', descVi: 'Thuỷ tức nảy chồi dính trên thân mẹ, sao biển tái sinh từ mảnh cơ thể, nấm rải bào tử — đều không có kết hợp giao tử.', descEn: 'Hydra buds, starfish fragments regenerate and mushrooms release spores, all without gamete fusion.' },
+    { titleVi: 'Sinh sản hữu tính: thụ tinh', titleEn: 'Sexual reproduction: fertilisation', descVi: 'Giảm phân tạo giao tử đơn bội: tinh trùng (n) kết hợp với trứng (n) thành hợp tử lưỡng bội (2n).', descEn: 'Meiosis forms haploid gametes: sperm (n) fuses with egg (n) to form a diploid zygote (2n).' },
+    { titleVi: 'So sánh hai hình thức', titleEn: 'Comparing the two forms', descVi: 'Vô tính cho con giống hệt mẹ, giữ tính trạng tốt nhưng ít đa dạng; hữu tính cho con khác nhau, tăng thích nghi và tiến hoá.', descEn: 'Asexual offspring are identical to the parent; sexual offspring vary, aiding adaptation.' },
   ],
   Scene,
-  camera: [0, 0.3, 9.8],
+  camera: [0, 0.25, 10.2],
   autoRotate: false,
   theme: 'daylight',
   timeline: true,

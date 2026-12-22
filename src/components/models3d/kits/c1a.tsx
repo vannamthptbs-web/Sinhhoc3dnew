@@ -17,6 +17,18 @@
  * Chỉ để bản .glb.b64 (kênh đẩy code UTF-8), web giải mã tại chỗ qua
  * OrganGLB của kit organ (cache một lần, mọi bản giai đoạn dùng chung).
  *
+ * GLB thật Bài 8: public/models/c1a-bai08-real.glb.b64 (tải lười, meshopt,
+ * pháp tuyến mượt gộp đỉnh). Nửa sọ trái + hàm + 14 răng + lợi + khí quản,
+ * thực quản FMA7131, dạ dày FMA7148 nguyên dáng chữ J cắt cửa sổ gọn
+ * mặt trước (không dựng cơ hoành FMA13295 — tấm lớn che dạ dày như vải),
+ * lách FMA7196 sau đáy vị, từ BodyParts3D: "BodyParts3D, © The Database Center for Life
+ * Science licensed under CC Attribution 4.0 International" (STL qua
+ * github.com/Kevin-Mattheus-Moerman/BodyParts3D). Sọ Canis dirus Leidy
+ * (USNM V8306) và sọ + hàm hươu đuôi trắng Odocoileus virginianus
+ * (EO404749) từ Smithsonian Open Access, CC0 (3d.si.edu). Lưỡi, khẩu cái,
+ * hầu, nắp thanh quản, 3 tuyến nước bọt không có trong bộ STL nên dựng bổ
+ * sung hồng be đúng vị trí giải phẫu trên nền sọ thật.
+ *
  * Hình tự dựng: loft trục cong bán kính thay đổi (kit organ), màng,
  * sợi, khối mô nhiễu, protein gồ ghề (kit micro), lưới tham số biến
  * dạng + màu đỉnh (amip, mũ nấm, răng). Không ellipsoid/capsule trơn
@@ -25,7 +37,7 @@
  */
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { Flow, M } from '../engine';
+import { Flow, M, Tag } from '../engine';
 import {
   OrganGLB, Loft, Membrane, TissueBlob, Strands, VesselLoft, Lumen,
   type OrganPartStyle, type V3,
@@ -545,6 +557,34 @@ export const MouthReal: React.FC<{
   </group>
 );
 
+
+/* ------------------------------------------------------------------ */
+/* GLB thật Bài 8 (BodyParts3D CC BY 4.0 + Smithsonian CC0)            */
+/* ------------------------------------------------------------------ */
+const BAI08_URL = `${import.meta.env.BASE_URL}models/c1a-bai08-real.glb.b64`;
+const hidePart = (): OrganPartStyle => ({ id: null, c: '#e7dcc3', hide: true });
+const headPart = (name: string): OrganPartStyle => {
+  if (name === 'head_bone') return { id: 'mouth_saliva', c: '#e9dcc0', rough: 0.62, noiseScale: 14 };
+  if (name === 'head_teeth') return { id: 'mouth_saliva', c: '#fff6e0', rough: 0.3, noiseScale: 22 };
+  if (name === 'head_gingiva') return { id: 'mouth_saliva', c: '#d98a7d', rough: 0.5, noiseScale: 16 };
+  if (name === 'trachea_head') return { id: 'mouth_saliva', c: '#d9bda6', rough: 0.55, noiseScale: 18 };
+  return hidePart();
+};
+const esoPart = (name: string): OrganPartStyle =>
+  name === 'esophagus' ? { id: 'esophagus', c: '#d98a7d', rough: 0.48, noiseScale: 16 } : hidePart();
+const stomachPart = (name: string): OrganPartStyle => {
+  if (name === 'stomach') return { id: 'stomach', c: '#c65b63', rough: 0.46, noiseScale: 12 };
+  if (name === 'spleen') return { id: 'stomach', c: '#8e4a63', rough: 0.5, noiseScale: 14 };
+  // Cơ hoành FMA13295: ẩn hẳn — tấm cơ lớn phủ trên/trước dạ dày,
+  // che mất dáng chữ J và cửa sổ cắt (chấm đợt 3: "không tấm vải").
+  if (name === 'diaphragm') return hidePart();
+  return hidePart();
+};
+const deerPart = (name: string): OrganPartStyle =>
+  name === 'deer_skull' ? { id: 'caecum', c: '#e7dcc3', rough: 0.66, noiseScale: 8 } : hidePart();
+const canisPart = (name: string): OrganPartStyle =>
+  name === 'canis_skull' ? { id: 'carnivore_gut', c: '#e2d3b8', rough: 0.66, noiseScale: 8 } : hidePart();
+
 /* Bóng người HRA (chỉ da trong mờ của body.glb, ẩn mạch/cơ quan trùng) */
 const skinOnly = (name: string): OrganPartStyle =>
   name.toLowerCase().includes('skin')
@@ -555,86 +595,83 @@ export const DigestiveBody: React.FC<{ scale?: number; offset?: V3 }> = ({ scale
     center={[0, 0, 0]} scale={scale} offset={offset} cropBelowY={-0.25} />
 );
 
-/* Mặt cắt dọc đầu: sọ/mặt, khoang mũi, răng, lưỡi, 3 tuyến nước bọt,
-   hầu, nắp thanh quản, khí quản trước và thực quản sau. */
+/* Mặt cắt dọc giữa đầu người: nửa sọ trái + hàm + răng thật BodyParts3D
+   (mặt cắt hướng camera, mặt quay phải), lưỡi/khẩu cái/hầu/nắp thanh quản
+   và 3 tuyến nước bọt hồng be dựng bổ sung đúng chỗ, khí quản thật. */
 export const HeadSagittalReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>
-    <TissueBlob p={[-0.72, 0.92, -0.28]} r={0.92} c="#e8b08c" s={[1.08, 1.02, 0.62]} seed={1001} rough={0.6} />
-    <TissueBlob p={[-0.78, 1.02, -0.05]} r={0.72} c="#f3c6a5" s={[1.05, 0.95, 0.5]} seed={1002} rough={0.58} />
-    <Loft pts={[[0.15, 1.18, -0.08], [0.72, 0.98, -0.05], [1.12, 0.68, 0], [1.28, 0.42, 0.02]]}
-      radii={[[0.34, 0.3], [0.3, 0.27], [0.22, 0.2], [0.13, 0.13]]} c="#e8b08c" rough={0.58}
-      seg={48} radial={18} noise={0.025} seed={1003} />
-    {/* khoang mũi + cuốn mũi */}
-    <Loft pts={[[-0.55, 0.82, 0.22], [0.05, 0.9, 0.24], [0.62, 0.78, 0.22], [1.02, 0.58, 0.2]]}
-      radii={[[0.2, 0.16], [0.22, 0.17], [0.18, 0.14], [0.1, 0.09]]} c="#7f1d3a" o={0.9} rough={0.5}
-      seg={48} radial={16} noise={0.03} seed={1004} thetaStart={0.8} thetaLength={Math.PI * 2 - 1.6} rimC="#fda4af" capStart={false} capEnd={false} />
-    {[0, 1, 2].map(i => (
-      <Loft key={i} pts={[[0.05 + i * 0.24, 0.78 - i * 0.05, 0.36], [0.28 + i * 0.24, 0.72 - i * 0.05, 0.38]]}
-        radii={[0.045, 0.035]} c="#fda4af" rough={0.48} seg={24} radial={10} noise={0.04} seed={1005 + i} />
+    <OrganGLB url={BAI08_URL} mapPart={headPart} center={[0, 0, 0]} scale={1} />
+    {/* niêm mạc mũi hồng be trong khoang mũi (cuốn mũi thật ở dưới) */}
+    <Loft pts={[[-0.28, -0.18, 0.02], [0.02, -0.12, 0.03], [0.3, -0.2, 0.02]]}
+      radii={[[0.13, 0.1], [0.15, 0.11], [0.1, 0.08]]} c="#dfa58c" o={0.92} rough={0.52}
+      seg={40} radial={14} noise={0.04} seed={1101} thetaStart={0.85} thetaLength={Math.PI * 2 - 1.7}
+      rimC="#f0c8ae" capStart={false} capEnd={false} />
+    {/* khẩu cái cứng + khẩu cái mềm + lưỡi gà */}
+    <Loft pts={[[-0.1, -0.57, 0.03], [0.14, -0.55, 0.04], [0.37, -0.59, 0.03]]}
+      radii={[[0.15, 0.055], [0.16, 0.06], [0.12, 0.05]]} c="#e3b096" rough={0.5}
+      seg={40} radial={14} noise={0.03} seed={1102} />
+    <Loft pts={[[-0.4, -0.72, 0.03], [-0.24, -0.61, 0.04], [-0.1, -0.57, 0.03]]}
+      radii={[[0.09, 0.07], [0.1, 0.065], [0.11, 0.06]]} c="#dfa58c" rough={0.5}
+      seg={36} radial={14} noise={0.03} seed={1103} />
+    <TissueBlob p={[-0.42, -0.79, 0.04]} r={0.062} c="#dfa58c" s={[0.85, 1.35, 0.85]} seed={1104} rough={0.5} />
+    {/* lưỡi: gốc sau dưới khẩu cái mềm, đầu lưỡi chạm răng cửa dưới */}
+    <Loft pts={[[-0.4, -0.82, 0.03], [-0.08, -0.75, 0.05], [0.2, -0.73, 0.05], [0.37, -0.79, 0.03]]}
+      radii={[[0.17, 0.12], [0.2, 0.13], [0.17, 0.11], [0.09, 0.065]]} c="#d98a7d" rough={0.46}
+      seg={52} radial={18} noise={0.055} seed={1105} />
+    {[-0.22, 0.02, 0.24].map((x, i) => (
+      <TissueBlob key={i} p={[x, -0.63 - (i % 2) * 0.02, 0.14]} r={0.038} c="#e8b09a" seed={1106 + i} rough={0.5} />
     ))}
-    <MouthReal p={[0.02, -0.08, 0.08]} s={0.92} glands />
-    {/* tuyến dưới lưỡi (tuyến thứ ba) + ống dẫn */}
-    {[[-0.18, -0.78, 0.42], [0.12, -0.84, 0.4], [0.38, -0.76, 0.38]].map((q, i) => (
-      <TissueBlob key={i} p={q as V3} r={0.16} c={i % 2 ? '#38bdf8' : '#7dd3fc'} seed={1010 + i} rough={0.48} />
+    {/* hầu sau miệng/mũi, nắp thanh quản trước miệng thanh quản */}
+    <Loft pts={[[-0.54, -0.34, 0], [-0.58, -0.72, 0], [-0.54, -1.1, 0]]}
+      radii={[[0.16, 0.14], [0.18, 0.15], [0.16, 0.14]]} c="#cf7f72" o={0.95} rough={0.5}
+      seg={44} radial={16} noise={0.03} seed={1110} thetaStart={0.85} thetaLength={Math.PI * 2 - 1.7}
+      rimC="#e8b09a" capStart={false} capEnd={false} />
+    <Membrane origin={[-0.42, -1.04, 0.1]} axisU={[0.42, 0.78, 0]} axisV={[0, 0, 1]} width={0.3} length={0.2}
+      c="#e0a58e" o={0.97} rough={0.48} taper={0.5} curl={0.35} seed={1111} />
+    {/* 3 tuyến nước bọt hồng be thùy: mang tai (trước tai/trên cành hàm),
+        dưới hàm (dưới thân hàm), dưới lưỡi (sàn miệng dưới lưỡi) + ống dẫn */}
+    {[[-0.52, -0.28, 0.1], [-0.36, -0.16, 0.12], [-0.56, -0.52, 0.1], [-0.34, -0.44, 0.14]].map((q, i) => (
+      <TissueBlob key={i} p={q as V3} r={0.145} c={i % 2 ? '#dcb287' : '#e6c39a'} seed={1112 + i} rough={0.55} />
     ))}
-    <VesselLoft pts={[[0.3, -0.72, 0.46], [0.62, -0.52, 0.48], [0.9, -0.42, 0.44]]} r={0.035} c="#bae6fd" flare={1.2} taperTo={0.7} />
-    {/* hầu sau miệng, nắp thanh quản, khí quản trước, thực quản sau */}
-    <Loft pts={[[-1.02, 0.62, 0.12], [-1.08, 0.05, 0.14], [-1.02, -0.52, 0.12]]}
-      radii={[[0.3, 0.26], [0.34, 0.28], [0.28, 0.24]]} c="#be3455" o={0.92} rough={0.5}
-      seg={44} radial={18} noise={0.03} seed={1014} thetaStart={0.85} thetaLength={Math.PI * 2 - 1.7} rimC="#fda4af" capStart={false} capEnd={false} />
-    <Membrane origin={[-0.82, -0.48, 0.34]} axisU={[0.55, 0.72, 0]} axisV={[0, 0, 1]} width={0.52} length={0.34}
-      c="#fda4af" o={0.96} rough={0.45} taper={0.45} curl={0.35} seed={1015} />
-    <Loft pts={[[-0.72, -0.72, 0.05], [-0.68, -1.35, 0.02], [-0.64, -1.95, 0]]}
-      radii={[[0.24, 0.22], [0.25, 0.23], [0.25, 0.23]]} c="#d9c3a5" rough={0.52}
-      seg={44} radial={18} noise={0.025} seed={1016} ridge={[0.055, 7]} capStart={false} capEnd={false} />
-    <Loft pts={[[-1.18, -0.72, -0.05], [-1.2, -1.35, -0.06], [-1.16, -1.95, -0.05]]}
-      radii={[[0.2, 0.18], [0.21, 0.19], [0.22, 0.2]]} c="#e56b7f" rough={0.5}
-      seg={40} radial={16} noise={0.03} seed={1017} capStart={false} capEnd={false} />
+    {[[-0.24, -1.04, 0.1], [-0.02, -1.1, 0.09], [0.14, -1.02, 0.1]].map((q, i) => (
+      <TissueBlob key={i} p={q as V3} r={0.125} c={i % 2 ? '#e6c39a' : '#dcb287'} seed={1116 + i} rough={0.55} />
+    ))}
+    {[[0.02, -0.9, 0.12], [0.18, -0.88, 0.11], [0.3, -0.9, 0.1]].map((q, i) => (
+      <TissueBlob key={i} p={q as V3} r={0.085} c={i % 2 ? '#dcb287' : '#e6c39a'} seed={1119 + i} rough={0.55} />
+    ))}
+    <VesselLoft pts={[[-0.38, -0.4, 0.18], [-0.05, -0.48, 0.2], [0.16, -0.56, 0.18]]} r={0.028} c="#f0d7b8" flare={1.2} taperTo={0.7} />
+    <VesselLoft pts={[[-0.02, -1.0, 0.16], [0.14, -0.9, 0.18], [0.3, -0.84, 0.16]]} r={0.026} c="#f0d7b8" flare={1.2} taperTo={0.7} />
+    <VesselLoft pts={[[0.18, -0.86, 0.16], [0.28, -0.8, 0.16]]} r={0.02} c="#f0d7b8" flare={1.15} taperTo={0.75} />
+    <Flow path={[[-0.3, -0.42, 0.24], [0.02, -0.5, 0.26], [0.2, -0.58, 0.24]]} n={3} c="#f59e0b" r={0.032} speed={0.5} />
+    <Flow path={[[0.02, -0.96, 0.22], [0.18, -0.87, 0.24], [0.32, -0.82, 0.22]]} n={3} c="#f59e0b" r={0.03} speed={0.5} offset={0.35} />
   </group>
 );
 
-/* Sọ thú ăn thịt / ăn cỏ: hộp sọ, mõm, hốc mắt, cung gò má, hàm, răng. */
-export const SkullReal: React.FC<{ p?: V3; s?: number; kind: 'carnivore' | 'herbivore' }> = ({ p = [0, 0, 0], s = 1, kind }) => (
-  <group position={p} scale={s}>
-    <TissueBlob p={[-0.55, 0.42, -0.08]} r={0.72} c="#e7dcc3" s={[1.15, 0.92, 0.72]} seed={1021} rough={0.72} />
-    <Loft pts={[[-0.35, 0.38, 0], [0.25, 0.3, 0.02], [0.82, 0.16, 0.02], [1.18, 0.02, 0]]}
-      radii={kind === 'carnivore' ? [[0.52, 0.46], [0.44, 0.4], [0.3, 0.28], [0.18, 0.17]] : [[0.46, 0.4], [0.34, 0.3], [0.22, 0.2], [0.13, 0.12]]}
-      c="#efe3c8" rough={0.7} seg={56} radial={20} noise={0.035} seed={1022} />
-    <TissueBlob p={[0.02, 0.52, 0.42]} r={0.24} c="#3f3428" s={[1, 1.05, 0.45]} seed={1023} rough={0.8} />
-    <VesselLoft pts={[[-0.55, 0.18, 0.42], [-0.05, -0.02, 0.5], [0.55, 0.02, 0.42]]} r={0.07} c="#e7dcc3" flare={1.15} taperTo={0.85} />
-    <Loft pts={[[-0.72, -0.28, 0.05], [-0.1, -0.48, 0.08], [0.62, -0.42, 0.06], [1.12, -0.3, 0.02]]}
-      radii={[[0.2, 0.18], [0.17, 0.16], [0.14, 0.13], [0.1, 0.09]]} c="#e7dcc3" rough={0.72}
-      seg={48} radial={16} noise={0.03} seed={1024} />
-    {kind === 'carnivore' ? (<>
-      <Tooth p={[1.02, -0.02, 0.14]} kind="canine" s={1.25} />
-      <Tooth p={[0.55, 0.02, 0.14]} kind="molar" s={1.05} />
-      <Tooth p={[0.08, 0.04, 0.14]} kind="molar" s={1.15} />
-      <Tooth p={[0.92, -0.34, 0.14]} kind="canine" flip s={1.05} />
-      <Tooth p={[0.42, -0.4, 0.14]} kind="molar" flip />
-    </>) : (<>
-      <Tooth p={[1.08, -0.04, 0.12]} kind="incisor" s={0.9} />
-      <Tooth p={[0.86, -0.02, 0.12]} kind="incisor" s={0.82} />
-      {[-0.35, 0.02, 0.38].map((x, i) => <Tooth key={i} p={[x, 0.02, 0.14]} kind="molar" s={1.12} />)}
-      <Tooth p={[1.0, -0.34, 0.12]} kind="incisor" flip s={0.85} />
-      {[-0.28, 0.08, 0.42].map((x, i) => <Tooth key={i} p={[x, -0.4, 0.14]} kind="molar" flip s={1.08} />)}
-    </>)}
-  </group>
-);
+/* Sọ thật Smithsonian CC0: ăn cỏ = hươu đuôi trắng (sọ + hàm, răng hàm
+   phẳng, khoảng trống răng nanh), ăn thịt = Canis dirus (nanh + răng thịt).
+   Hốc mắt là lỗ thật của sọ, không gắn bi đen. */
+export const SkullReal: React.FC<{ p?: V3; s?: number; kind: 'carnivore' | 'herbivore' }> =
+  ({ p = [0, 0, 0], s = 1, kind }) => (
+    <group position={p} scale={s}>
+      <OrganGLB url={BAI08_URL} mapPart={kind === 'carnivore' ? canisPart : deerPart}
+        center={[0, 0, 0]} scale={1} rotation={kind === 'carnivore' ? [0, Math.PI - 0.18, 0] : [0, -0.14, 0]} />
+    </group>
+  );
 
 /* ------------------------------------------------------------------ */
 /* Thực quản nhu động + viên thức ăn                                   */
 /* ------------------------------------------------------------------ */
 export const EsophagusReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => (
   <group position={p} scale={s} rotation={rot}>
-    <Loft pts={[[0.55, 1.25, 0], [0.28, 0.65, 0], [0.02, 0.05, 0], [-0.18, -0.55, 0], [-0.28, -1.1, 0]]}
-      radii={[[0.24, 0.24], [0.27, 0.27], [0.42, 0.42], [0.3, 0.3], [0.34, 0.34]]}
-      c="#e56b7f" o={0.92} rough={0.46} seg={56} radial={20} noise={0.03} seed={850}
-      thetaStart={0.85} thetaLength={Math.PI * 2 - 1.7} rimC="#fda4af" capStart={false} capEnd={false} />
-    {/* sóng co thắt phía trên viên thức ăn */}
-    <Loft pts={[[0.34, 0.78, 0.05], [0.24, 0.55, 0.08], [0.14, 0.34, 0.05]]}
-      radii={[[0.3, 0.3], [0.34, 0.34], [0.3, 0.3]]} c="#be3455" rough={0.5} seg={32} radial={18}
-      noise={0.04} seed={851} thetaStart={0.85} thetaLength={Math.PI * 2 - 1.7} rimC="#fda4af" capStart={false} capEnd={false} />
-    <TissueBlob p={[0.02, 0.02, 0.14]} r={0.3} c="#d97706" s={[0.95, 1.25, 0.8]} seed={852} rough={0.7} />
+    {/* thực quản thật FMA7131 cắt mở mặt trước, viên thức ăn trong lòng */}
+    <group scale={[1.9, 1, 1.9]}>
+      <OrganGLB url={BAI08_URL} mapPart={esoPart} center={[0, 0, 0]} scale={1} />
+    </group>
+    <TissueBlob p={[0.02, 0.08, 0.1]} r={0.17} c="#d97706" s={[0.95, 1.3, 0.85]} seed={852} rough={0.7} />
+    {/* vòng co thắt nhu động phía trên viên thức ăn */}
+    <Loft pts={[[0.03, 0.52, 0.02], [0.02, 0.36, 0.03], [0.02, 0.24, 0.02]]}
+      radii={[[0.2, 0.18], [0.23, 0.2], [0.2, 0.18]]} c="#be6a5e" rough={0.5} seg={32} radial={16}
+      noise={0.04} seed={851} thetaStart={0.85} thetaLength={Math.PI * 2 - 1.7} rimC="#e8b09a" capStart={false} capEnd={false} />
   </group>
 );
 
@@ -642,43 +679,43 @@ export const EsophagusReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = 
 /* Dạ dày chữ J cắt mở: nếp gấp niêm mạc, dưỡng trấp, HCl/pepsin      */
 /* ------------------------------------------------------------------ */
 export const StomachReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => {
-  const rugae = useMemo(() => [-0.42, -0.18, 0.08, 0.34].map((x, i) => ({
-    pts: [[x - 0.12, 0.72, 0.3], [x + 0.08, 0.25, 0.42], [x - 0.05, -0.25, 0.44], [x + 0.22, -0.62, 0.36]] as V3[],
+  const rugae = useMemo(() => [-0.3, -0.11, 0.08, 0.27].map((x, i) => ({
+    pts: [[x - 0.06, 0.3, 0.1], [x + 0.04, 0.04, 0.15], [x - 0.02, -0.22, 0.16], [x + 0.1, -0.4, 0.12]] as V3[],
     seed: 860 + i,
   })), []);
+  // Viền thành dạ dày quanh cửa sổ cắt mặt trước: vòng elip gọn ôm đúng
+  // biên cửa sổ của lưới FMA7148 (x[-0,30;0,49] y[-0,41;0,33]), z bám
+  // mặt trước cong của thành dạ dày — mép cắt rõ độ dày, không rách.
+  const rimPts = useMemo<V3[]>(() => Array.from({ length: 25 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    return [0.1 + Math.cos(a) * 0.4, -0.04 + Math.sin(a) * 0.37,
+      0.42 - Math.abs(Math.sin(a)) * 0.18 + Math.cos(a) * 0.05] as V3;
+  }), []);
   return (
     <group position={p} scale={s} rotation={rot}>
-      {/* thành dạ dày ngoài cắt mở mặt trước */}
-      <Loft pts={[[0.16, 1.0, 0], [-0.34, 0.86, 0], [-0.58, 0.32, 0], [-0.4, -0.34, 0], [0.18, -0.72, 0], [0.78, -0.6, 0], [1.14, -0.44, 0]]}
-        radii={[[0.3, 0.3], [0.56, 0.58], [0.74, 0.76], [0.7, 0.72], [0.56, 0.54], [0.4, 0.38], [0.27, 0.26]]}
-        c="#e5484d" rough={0.44} seg={72} radial={26} noise={0.032} seed={856}
-        thetaStart={0.92} thetaLength={Math.PI * 2 - 1.84} rimC="#fda4af" capStart={false} capEnd={false} />
-      {/* niêm mạc trong sáng hơn */}
-      <Loft pts={[[0.16, 0.98, 0], [-0.32, 0.84, 0], [-0.54, 0.32, 0], [-0.37, -0.32, 0], [0.18, -0.68, 0], [0.74, -0.57, 0], [1.08, -0.43, 0]]}
-        radii={[[0.26, 0.26], [0.5, 0.52], [0.67, 0.69], [0.63, 0.65], [0.5, 0.48], [0.35, 0.33], [0.23, 0.22]]}
-        c="#ffe4e6" o={0.96} rough={0.52} seg={64} radial={24} noise={0.03} seed={857}
-        thetaStart={0.92} thetaLength={Math.PI * 2 - 1.84} rimC="#fecdd3" capStart={false} capEnd={false} />
-      {/* nếp gấp dọc niêm mạc */}
+      {/* dạ dày thật FMA7148 nguyên dáng chữ J, cửa sổ cắt gọn mặt trước
+          lộ lòng dạ dày + lách FMA7196 sau đáy vị (cùng hệ toạ độ
+          BodyParts3D); cơ hoành ẩn để không thành tấm vải che dạ dày */}
+      <OrganGLB url={BAI08_URL} mapPart={stomachPart} center={[0, 0, 0]} scale={1} />
+      <Loft pts={rimPts} radii={rimPts.map(() => 0.038)} c="#a84a52" rough={0.5}
+        seg={96} radial={10} noise={0.02} seed={859} />
+      {/* nếp niêm mạc (rugae) dọc trên thành sau, trong cửa sổ cắt */}
       {rugae.map((r, i) => (
-        <Loft key={i} pts={r.pts} radii={[0.055, 0.07, 0.07, 0.05]} c="#fda4af" rough={0.5}
-          seg={44} radial={10} noise={0.05} seed={r.seed} />
+        <Loft key={i} pts={r.pts} radii={[0.035, 0.05, 0.05, 0.034]} c="#e8a0a6" rough={0.52}
+          seg={40} radial={10} noise={0.05} seed={r.seed} />
       ))}
-      {/* dưỡng trấp + mảnh thức ăn ở đáy */}
-      <TissueBlob p={[0.05, -0.62, 0.28]} r={0.52} c="#fbbf24" o={0.94} s={[1.35, 0.62, 0.72]} seed={865} rough={0.55} />
-      {[[ -0.3, -0.42, 0.55], [0.28, -0.5, 0.58], [0.62, -0.68, 0.5]].map((q, i) => (
-        <TissueBlob key={i} p={q as V3} r={0.14} c={i % 2 ? '#b45309' : '#65a30d'} seed={866 + i} rough={0.7} />
+      {/* dưỡng trấp + mảnh thức ăn ở đáy dạ dày, nằm trong lòng */}
+      <TissueBlob p={[0.02, -0.46, 0.1]} r={0.34} c="#fbbf24" o={0.94} s={[1.35, 0.6, 0.7]} seed={865} rough={0.55} />
+      {[[-0.24, -0.34, 0.3], [0.2, -0.4, 0.32], [0.48, -0.5, 0.26]].map((q, i) => (
+        <TissueBlob key={i} p={q as V3} r={0.1} c={i % 2 ? '#b45309' : '#65a30d'} seed={866 + i} rough={0.7} />
       ))}
-      {/* HCl xanh + pepsin tím (hạt enzyme nhỏ) */}
-      {[[ -0.42, 0.42, 0.62], [0.12, 0.58, 0.6], [0.48, 0.05, 0.62], [-0.15, -0.05, 0.66]].map((q, i) => (
-        <ProteinBlob key={i} p={q as V3} r={0.1} c="#38bdf8" c2="#e0f2fe" seed={870 + i} amp={0.16} cleft={0.12} />
+      {/* HCl + pepsin (hạt enzyme nhỏ trong lòng dạ dày, sau mặt cửa sổ) */}
+      {[[-0.28, 0.22, 0.3], [0.1, 0.32, 0.3], [0.34, 0.0, 0.3], [-0.1, -0.08, 0.34]].map((q, i) => (
+        <ProteinBlob key={i} p={q as V3} r={0.075} c="#38bdf8" c2="#e0f2fe" seed={870 + i} amp={0.16} cleft={0.12} />
       ))}
-      {[[ -0.2, 0.68, 0.58], [0.34, 0.38, 0.64], [0.02, 0.18, 0.68], [0.66, -0.28, 0.56]].map((q, i) => (
-        <ProteinBlob key={i} p={q as V3} r={0.11} c="#a855f7" c2="#e9d5ff" seed={875 + i} amp={0.16} cleft={0.2} />
+      {[[-0.12, 0.4, 0.28], [0.26, 0.22, 0.32], [0.02, 0.08, 0.36], [0.46, -0.24, 0.28]].map((q, i) => (
+        <ProteinBlob key={i} p={q as V3} r={0.08} c="#a855f7" c2="#e9d5ff" seed={875 + i} amp={0.16} cleft={0.2} />
       ))}
-      {/* môn vị → tá tràng */}
-      <Loft pts={[[1.14, -0.44, 0], [1.48, -0.38, 0], [1.74, -0.52, 0]]}
-        radii={[[0.27, 0.26], [0.26, 0.25], [0.24, 0.23]]} c="#fb923c" rough={0.48}
-        seg={36} radial={18} noise={0.035} seed={858} ridge={[0.05, 5]} capStart={false} capEnd={false} />
     </group>
   );
 };
@@ -687,56 +724,92 @@ export const StomachReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0
 /* Lông nhung ruột non: biểu mô trong mờ, mao mạch, mạch bạch huyết,   */
 /* vi nhung mao instanced, tế bào đài                                  */
 /* ------------------------------------------------------------------ */
-export const VillusCluster: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => {
-  const microvilli = useMemo(() => {
+export const VillusCluster: React.FC<{ p?: V3; s?: number; rot?: V3; tagShow?: boolean }> = ({ p = [0, 0, 0], s = 1, rot, tagShow = false }) => {
+  // Lớp tế bào trụ biểu mô: tế bào ngắn, rộng, xếp khít quanh lông nhung
+  // (bề mặt lông nhung nhẵn; vi nhung mao chỉ ở ô phóng to một tế bào).
+  const columnar = useMemo(() => {
     const rnd = seeded(4242);
     const items: { p: V3; dir: V3; len: number; r: number; c: string }[] = [];
     [-0.78, 0, 0.78].forEach(cx => {
-      for (let i = 0; i < 90; i++) {
-        const y = -0.55 + rnd() * 1.55;
-        const taper = 1 - Math.max(0, y - 0.55) * 0.55;
-        const a = (rnd() - 0.5) * 2.1; // mặt trước + hai bên
-        const rr = 0.27 * taper;
-        const px = cx + Math.sin(a) * rr, pz = Math.cos(a) * rr * 0.82;
-        items.push({
-          p: [px, y, pz],
-          dir: [Math.sin(a) * 0.9, 0.45, Math.cos(a)],
-          len: 0.13 + rnd() * 0.07, r: 0.02,
-          c: i % 4 ? '#fda4af' : '#fecdd3',
-        });
+      for (let row = 0; row < 13; row++) {
+        const y = -0.72 + row * 0.135;
+        const taper = 1 - Math.max(0, y - 0.45) * 0.62;
+        const n = 11;
+        for (let i = 0; i < n; i++) {
+          const a = -1.15 + (i / (n - 1)) * 2.3 + (row % 2) * 0.1;
+          const rr = 0.27 * taper;
+          items.push({
+            p: [cx + Math.sin(a) * rr * 0.9, y + (rnd() - 0.5) * 0.02, Math.cos(a) * rr * 0.76],
+            dir: [Math.sin(a) * 0.85, 0.5, Math.cos(a)],
+            len: 0.085, r: 0.052,
+            c: (row + i) % 3 ? '#f6c1b4' : '#eeb09e',
+          });
+        }
       }
     });
+    return items;
+  }, []);
+  // Vi nhung mao mịn trên đỉnh một tế bào trụ trong ô phóng to (bàn chải)
+  const brush = useMemo(() => {
+    const rnd = seeded(5151);
+    const items: { p: V3; dir: V3; len: number; r: number; c: string }[] = [];
+    for (let i = 0; i < 15; i++) for (let j = 0; j < 7; j++) {
+      const x = -0.24 + i * 0.034, z = -0.13 + j * 0.043;
+      items.push({
+        p: [x + (rnd() - 0.5) * 0.008, 0.52, z + (rnd() - 0.5) * 0.008],
+        dir: [(rnd() - 0.5) * 0.14, 1, (rnd() - 0.5) * 0.14],
+        len: 0.27 + rnd() * 0.04, r: 0.016,
+        c: (i + j) % 3 ? '#dd7a63' : '#eda58c',
+      });
+    }
     return items;
   }, []);
   return (
     <group position={p} scale={s} rotation={rot}>
       {/* lớp niêm mạc nền + lớp cơ dưới */}
       <Loft pts={[[-1.45, -1.02, 0], [-0.5, -0.92, 0], [0.5, -0.92, 0], [1.45, -1.02, 0]]}
-        radii={[[0.62, 0.3], [0.66, 0.32], [0.66, 0.32], [0.62, 0.3]]} c="#fda4af" rough={0.52}
+        radii={[[0.62, 0.3], [0.66, 0.32], [0.66, 0.32], [0.62, 0.3]]} c="#eeb09e" rough={0.52}
         seg={48} radial={20} noise={0.04} seed={880} />
       <Loft pts={[[-1.45, -1.38, -0.05], [0, -1.3, -0.05], [1.45, -1.38, -0.05]]}
-        radii={[[0.58, 0.24], [0.62, 0.26], [0.58, 0.24]]} c="#be3455" rough={0.58}
+        radii={[[0.58, 0.24], [0.62, 0.26], [0.58, 0.24]]} c="#be6a5e" rough={0.58}
         seg={40} radial={18} noise={0.04} seed={881} />
       {[-0.78, 0, 0.78].map((cx, i) => (
         <group key={i} position={[cx, 0, 0]}>
           {/* mạch bạch huyết trung tâm (kem) + vòng mao mạch đỏ/xanh */}
-          <Loft pts={[[0, -0.95, 0.1], [0.02, -0.2, 0.12], [0, 0.55, 0.1], [0, 0.92, 0.08]]}
+          <Loft pts={[[0, -0.95, 0.08], [0.02, -0.2, 0.1], [0, 0.55, 0.08], [0, 0.9, 0.06]]}
             radii={[0.09, 0.11, 0.1, 0.05]} c="#fef08a" rough={0.45} seg={40} radial={12} noise={0.03} seed={882 + i} />
-          <VesselLoft pts={[[-0.17, -0.95, 0.16], [-0.2, -0.1, 0.2], [-0.14, 0.72, 0.18], [0.02, 1.0, 0.14]]}
-            r={0.05} c="#dc2626" flare={1.15} taperTo={0.75} />
-          <VesselLoft pts={[[0.17, -0.95, 0.16], [0.2, -0.1, 0.2], [0.14, 0.72, 0.18], [0.02, 1.0, 0.14]]}
-            r={0.05} c="#2563eb" flare={1.15} taperTo={0.75} />
-          {/* biểu mô lông nhung trong mờ phủ ngoài mạch */}
+          <VesselLoft pts={[[-0.16, -0.95, 0.14], [-0.19, -0.1, 0.17], [-0.13, 0.7, 0.15], [0.02, 0.97, 0.11]]}
+            r={0.048} c="#dc2626" flare={1.15} taperTo={0.75} />
+          <VesselLoft pts={[[0.16, -0.95, 0.14], [0.19, -0.1, 0.17], [0.13, 0.7, 0.15], [0.02, 0.97, 0.11]]}
+            r={0.048} c="#2563eb" flare={1.15} taperTo={0.75} />
+          {/* thân lông nhung nhẵn, hơi trong để thấy mạch bên trong */}
           <Loft pts={[[0, -0.98, 0], [0.03, -0.25, 0], [-0.02, 0.5, 0], [0, 1.02, 0]]}
-            radii={[[0.3, 0.3], [0.29, 0.29], [0.26, 0.26], [0.1, 0.1]]} c="#fb7185" o={0.5} rough={0.42}
-            seg={48} radial={20} noise={0.045} seed={885 + i} />
+            radii={[[0.3, 0.3], [0.29, 0.29], [0.26, 0.26], [0.1, 0.1]]} c="#f0a08e" o={0.52} rough={0.42}
+            seg={48} radial={20} noise={0.02} seed={885 + i} />
         </group>
       ))}
-      <InstancedTips items={microvilli} />
-      {/* tế bào đài tiết nhầy giữa các lông nhung */}
+      <InstancedTips items={columnar} />
+      {/* tế bào đài tiết nhầy xen trong lớp biểu mô */}
       {[-0.4, 0.4].map((x, i) => (
-        <TissueBlob key={i} p={[x, -0.62, 0.34]} r={0.17} c="#e0f2fe" o={0.92} s={[0.85, 1.25, 0.8]} seed={890 + i} rough={0.35} />
+        <TissueBlob key={i} p={[x, -0.6, 0.3]} r={0.15} c="#e0f2fe" o={0.92} s={[0.85, 1.25, 0.8]} seed={890 + i} rough={0.35} />
       ))}
+      {/* ô phóng to: một tế bào trụ với bàn chải vi nhung mao mịn trên đỉnh */}
+      <group position={[1.72, 0.02, 0.1]} scale={1.12}>
+        <Membrane origin={[0, 0, -0.24]} axisU={[1, 0, 0]} axisV={[0, 1, 0]} width={1.06} length={1.86}
+          c="#fdf3ec" o={0.96} rough={0.7} taper={0} curl={0.02} seed={891} />
+        <VesselLoft pts={[[-0.53, -0.93, -0.18], [0.53, -0.93, -0.18], [0.53, 0.93, -0.18], [-0.53, 0.93, -0.18], [-0.53, -0.93, -0.18]]}
+          r={0.022} c="#b45309" flare={1} taperTo={1} />
+        <Loft pts={[[0, -0.62, 0], [0.02, -0.05, 0], [0, 0.52, 0]]}
+          radii={[[0.27, 0.21], [0.31, 0.24], [0.28, 0.22]]} c="#f3b8a6" rough={0.48}
+          seg={44} radial={18} noise={0.025} seed={892} />
+        <TissueBlob p={[0, -0.24, 0.15]} r={0.155} c="#7c5cbf" s={[1, 1.3, 0.72]} seed={893} rough={0.45} />
+        {[[ -0.15, 0.18, 0.17], [0.16, 0.3, 0.16], [0.13, -0.52, 0.15]].map((q, i) => (
+          <TissueBlob key={i} p={q as V3} r={0.07} c="#e07856" s={[1.5, 0.75, 0.7]} seed={894 + i} rough={0.5} />
+        ))}
+        <InstancedTips items={brush} />
+        <Tag show={tagShow} p={[0, 1.08, 0]} tone="amber">Ô phóng to: 1 tế bào trụ</Tag>
+      </group>
+      <Strands pairs={[[[0.82, 0.95, 0.25], [1.24, 0.92, 0.2]], [[0.86, 0.62, 0.25], [1.24, -0.55, 0.2]]]} r={0.014} c="#b45309" sag={0.01} />
     </group>
   );
 };
@@ -772,13 +845,13 @@ export const RuminantStomach: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p 
   const papillae = useMemo(() => {
     const rnd = seeded(6060);
     const items: { p: V3; dir: V3; len: number; r: number; c: string }[] = [];
-    for (let i = 0; i < 130; i++) {
-      const a = (rnd() - 0.5) * 1.9, y = -0.62 + rnd() * 1.5;
-      const rr = 0.62 * Math.sqrt(Math.max(0.2, 1 - ((y - 0.15) / 1.05) ** 2));
+    for (let i = 0; i < 120; i++) {
+      const a = (rnd() - 0.5) * 1.9, y = -0.62 + rnd() * 1.45;
+      const rr = 0.54 * Math.sqrt(Math.max(0.2, 1 - ((y - 0.1) / 0.95) ** 2));
       items.push({
-        p: [-1.02 + Math.sin(a) * rr, y, Math.cos(a) * rr * 0.8 - 0.06],
+        p: [-0.85 + Math.sin(a) * rr, y, Math.cos(a) * rr * 0.8 - 0.05],
         dir: [-Math.sin(a) * 0.7, 0.25, -Math.cos(a)],
-        len: 0.11 + rnd() * 0.08, r: 0.032, c: i % 4 ? '#a3e635' : '#65a30d',
+        len: 0.1 + rnd() * 0.07, r: 0.034, c: i % 4 ? '#d8b4a0' : '#c9a189',
       });
     }
     return items;
@@ -786,62 +859,73 @@ export const RuminantStomach: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p 
   const honeycomb = useMemo<[V3, V3][]>(() => {
     const pairs: [V3, V3][] = [];
     for (let r = 0; r < 4; r++) for (let cIdx = 0; cIdx < 4; cIdx++) {
-      const cx = -0.08 + (cIdx - 1.5) * 0.21, cy = -0.98 + r * 0.19;
+      const cx = -0.05 + (cIdx - 1.5) * 0.19, cy = -0.98 + r * 0.17;
       for (let k = 0; k < 6; k++) {
         const a1 = (k / 6) * Math.PI * 2, a2 = ((k + 1) / 6) * Math.PI * 2;
-        pairs.push([[cx + Math.cos(a1) * 0.1, cy + Math.sin(a1) * 0.09, 0.42],
-                    [cx + Math.cos(a2) * 0.1, cy + Math.sin(a2) * 0.09, 0.42]]);
+        pairs.push([[cx + Math.cos(a1) * 0.09, cy + Math.sin(a1) * 0.08, 0.36],
+                    [cx + Math.cos(a2) * 0.09, cy + Math.sin(a2) * 0.08, 0.36]]);
       }
     }
     return pairs;
   }, []);
   return (
     <group position={p} scale={s} rotation={rot}>
-      {/* thực quản vào dạ cỏ */}
-      <Loft pts={[[-0.55, 1.75, -0.05], [-0.72, 1.32, 0], [-0.88, 1.02, 0]]}
-        radii={[[0.17, 0.17], [0.2, 0.2], [0.24, 0.24]]} c="#e56b7f" rough={0.48}
+      {/* thực quản đổ vào dạ cỏ */}
+      <Loft pts={[[-0.78, 1.5, -0.05], [-0.84, 1.14, 0], [-0.88, 0.88, 0]]}
+        radii={[[0.15, 0.15], [0.18, 0.18], [0.22, 0.22]]} c="#d98a7d" rough={0.48}
         seg={32} radial={16} noise={0.03} seed={900} capStart={false} />
-      {/* dạ cỏ lớn cắt mở: nhú + cỏ đang lên men + vi sinh vật */}
-      <Loft pts={[[-1.02, -0.95, 0], [-1.1, -0.25, 0], [-1.04, 0.5, 0], [-0.94, 1.05, 0]]}
-        radii={[[0.52, 0.54], [0.78, 0.8], [0.76, 0.78], [0.48, 0.5]]} c="#65a30d" rough={0.55}
-        seg={56} radial={26} noise={0.04} seed={901} thetaStart={0.95} thetaLength={Math.PI * 2 - 1.9}
-        rimC="#bef264" />
+      {/* 1 · dạ cỏ lớn hồng xám cắt cửa sổ: nhú niêm mạc + cỏ lên men */}
+      <Loft pts={[[-0.85, -0.92, 0], [-0.92, -0.25, 0], [-0.88, 0.45, 0], [-0.82, 0.95, 0]]}
+        radii={[[0.5, 0.52], [0.68, 0.7], [0.66, 0.68], [0.44, 0.46]]} c="#c39a86" rough={0.58}
+        seg={56} radial={26} noise={0.035} seed={901} thetaStart={0.95} thetaLength={Math.PI * 2 - 1.9}
+        rimC="#e3c2ae" />
       <InstancedTips items={papillae} />
-      <TissueBlob p={[-1.02, -0.55, 0.22]} r={0.5} c="#4d7c0f" s={[1.15, 0.72, 0.7]} seed={902} rough={0.85} />
-      {[-0.35, -0.05, 0.25].map((dx, i) => (
-        <Loft key={i} pts={[[-1.02 + dx, -0.72, 0.5], [-0.95 + dx, -0.25, 0.56], [-1.08 + dx, 0.18, 0.5]]}
-          radii={[0.035, 0.045, 0.03]} c={i % 2 ? '#84cc16' : '#a3e635'} rough={0.7}
+      <TissueBlob p={[-0.85, -0.58, 0.18]} r={0.44} c="#6b7c2e" s={[1.12, 0.7, 0.68]} seed={902} rough={0.85} />
+      {[-0.3, 0, 0.3].map((dx, i) => (
+        <Loft key={i} pts={[[-0.85 + dx, -0.72, 0.44], [-0.8 + dx, -0.3, 0.5], [-0.9 + dx, 0.08, 0.44]]}
+          radii={[0.032, 0.042, 0.028]} c={i % 2 ? '#84cc16' : '#a3b86b'} rough={0.7}
           seg={32} radial={8} noise={0.06} seed={903 + i} />
       ))}
-      <BacteriumReal p={[-0.72, 0.42, 0.52]} s={0.34} rot={[0.2, 0.4, 0.7]} c="#15803d" c2="#86efac" flagella={2} seed={13} />
-      <BacteriumReal p={[-1.32, 0.05, 0.5]} s={0.28} rot={[0, -0.4, -0.5]} c="#0d9488" c2="#5eead4" flagella={1} seed={14} />
-      {/* dạ tổ ong: túi nhỏ mặt trong lưới tổ ong */}
-      <Loft pts={[[-0.08, -1.22, 0], [-0.06, -0.82, 0], [-0.08, -0.42, 0]]}
-        radii={[[0.3, 0.3], [0.48, 0.48], [0.34, 0.34]]} c="#84cc16" rough={0.55}
-        seg={44} radial={22} noise={0.04} seed={905} thetaStart={0.95} thetaLength={Math.PI * 2 - 1.9} rimC="#d9f99d" />
-      <Strands pairs={honeycomb} r={0.016} c="#ecfccb" sag={0.002} />
-      {/* dạ lá sách: các lá màng xếp chồng ép nước */}
-      <Loft pts={[[0.82, 0.18, 0], [0.86, 0.62, 0], [0.82, 1.02, 0]]}
-        radii={[[0.34, 0.34], [0.52, 0.52], [0.36, 0.36]]} c="#a3e635" o={0.92} rough={0.55}
-        seg={44} radial={22} noise={0.04} seed={906} thetaStart={0.95} thetaLength={Math.PI * 2 - 1.9} rimC="#ecfccb" />
-      {[-0.3, -0.15, 0, 0.15, 0.3].map((dx, i) => (
-        <Membrane key={i} origin={[0.82 + dx, 0.22, 0.18]} axisU={[0.25, 0, 1]} axisV={[0, 1, 0.12]}
-          width={0.55} length={0.72} c={i % 2 ? '#d9f99d' : '#bef264'} o={0.94} rough={0.6}
+      <BacteriumReal p={[-0.58, 0.34, 0.46]} s={0.32} rot={[0.2, 0.4, 0.7]} c="#5b8c3e" c2="#b7d977" flagella={2} seed={13} />
+      <BacteriumReal p={[-1.12, 0.02, 0.44]} s={0.26} rot={[0, -0.4, -0.5]} c="#4d7c6f" c2="#9fd8c9" flagella={1} seed={14} />
+      {/* ống nối dạ cỏ → dạ tổ ong (chồng lấn, liền một khối) */}
+      <Loft pts={[[-0.42, -0.62, 0.02], [-0.2, -0.7, 0.04]]} radii={[[0.3, 0.3], [0.32, 0.32]]}
+        c="#bd8f7c" rough={0.58} seg={28} radial={16} noise={0.03} seed={904} />
+      {/* 2 · dạ tổ ong: túi nhỏ, mặt trong lưới tổ ong */}
+      <Loft pts={[[-0.05, -1.18, 0], [-0.03, -0.78, 0], [-0.05, -0.4, 0]]}
+        radii={[[0.28, 0.28], [0.44, 0.44], [0.32, 0.32]]} c="#bd8f7c" rough={0.58}
+        seg={44} radial={22} noise={0.035} seed={905} thetaStart={0.95} thetaLength={Math.PI * 2 - 1.9} rimC="#e8cdb8" />
+      <Strands pairs={honeycomb} r={0.015} c="#e8cdb8" sag={0.002} />
+      {/* ống nối dạ tổ ong → dạ lá sách */}
+      <Loft pts={[[0.16, -0.48, 0.02], [0.4, -0.1, 0.04], [0.56, 0.16, 0.02]]}
+        radii={[[0.2, 0.2], [0.21, 0.21], [0.22, 0.22]]} c="#c9a189" rough={0.58}
+        seg={36} radial={16} noise={0.03} seed={915} />
+      {/* 3 · dạ lá sách: các lá màng xếp chồng ép nước */}
+      <Loft pts={[[0.66, -0.08, 0], [0.7, 0.34, 0], [0.66, 0.72, 0]]}
+        radii={[[0.32, 0.32], [0.48, 0.48], [0.34, 0.34]]} c="#c9a189" o={0.94} rough={0.58}
+        seg={44} radial={22} noise={0.035} seed={906} thetaStart={0.95} thetaLength={Math.PI * 2 - 1.9} rimC="#ecd6c4" />
+      {[-0.26, -0.13, 0, 0.13, 0.26].map((dx, i) => (
+        <Membrane key={i} origin={[0.66 + dx, -0.02, 0.14]} axisU={[0.25, 0, 1]} axisV={[0, 1, 0.12]}
+          width={0.5} length={0.66} c={i % 2 ? '#e8cdb8' : '#dfbda6'} o={0.95} rough={0.6}
           taper={0.3} curl={0.16} seed={907 + i} />
       ))}
-      {/* dạ múi khế: dạ dày tuyến thật, nếp gấp xoắn */}
-      <Loft pts={[[0.55, -0.35, 0], [0.95, -0.72, 0.04], [1.42, -0.85, 0], [1.78, -0.68, 0]]}
-        radii={[[0.3, 0.3], [0.44, 0.44], [0.4, 0.4], [0.24, 0.24]]} c="#fda4af" rough={0.48}
-        seg={52} radial={22} noise={0.04} seed={912} ridge={[0.07, 7]}
-        thetaStart={0.9} thetaLength={Math.PI * 2 - 1.8} rimC="#ffe4e6" capStart={false} capEnd={false} />
-      {[-0.12, 0.14].map((dy, i) => (
-        <Loft key={i} pts={[[0.68, -0.48 + dy, 0.34], [1.05, -0.78 + dy, 0.4], [1.48, -0.88 + dy, 0.34]]}
-          radii={[0.045, 0.055, 0.04]} c="#fb7185" rough={0.5} seg={40} radial={10} noise={0.05} seed={913 + i} />
+      {/* ống nối dạ lá sách → dạ múi khế */}
+      <Loft pts={[[0.68, -0.12, 0.02], [0.78, -0.38, 0.04]]} radii={[[0.22, 0.22], [0.24, 0.24]]}
+        c="#cf9a8d" rough={0.56} seg={28} radial={16} noise={0.03} seed={916} />
+      {/* 4 · dạ múi khế: dạ dày tuyến thật, nếp gấp xoắn, ra tá tràng */}
+      <Loft pts={[[0.72, -0.42, 0], [1.02, -0.72, 0.03], [1.38, -0.82, 0], [1.66, -0.66, 0]]}
+        radii={[[0.28, 0.28], [0.4, 0.4], [0.36, 0.36], [0.2, 0.2]]} c="#cf9a8d" rough={0.52}
+        seg={52} radial={22} noise={0.035} seed={912} ridge={[0.06, 7]}
+        thetaStart={0.9} thetaLength={Math.PI * 2 - 1.8} rimC="#f0d2c2" capStart={false} capEnd={false} />
+      {[-0.1, 0.12].map((dy, i) => (
+        <Loft key={i} pts={[[0.86, -0.54 + dy, 0.3], [1.16, -0.8 + dy, 0.35], [1.48, -0.86 + dy, 0.3]]}
+          radii={[0.04, 0.05, 0.036]} c="#dfa58c" rough={0.52} seg={40} radial={10} noise={0.05} seed={913 + i} />
       ))}
-      {/* ống nối các ngăn */}
-      <VesselLoft pts={[[-0.45, -0.7, 0.1], [-0.28, -0.72, 0.14]]} r={0.16} c="#65a30d" flare={1.2} />
-      <VesselLoft pts={[[0.28, -0.5, 0.08], [0.55, 0.05, 0.1], [0.72, 0.35, 0.08]]} r={0.15} c="#84cc16" flare={1.2} taperTo={0.9} />
-      <VesselLoft pts={[[0.82, 0.15, 0.08], [0.68, -0.25, 0.1]]} r={0.15} c="#a3e635" flare={1.2} taperTo={0.9} />
+      <Loft pts={[[1.66, -0.66, 0], [1.9, -0.52, 0]]} radii={[[0.19, 0.19], [0.17, 0.17]]}
+        c="#e0a58e" rough={0.5} seg={28} radial={14} noise={0.03} seed={917} ridge={[0.04, 4]} capStart={false} capEnd={false} />
+      {/* dòng thức ăn qua 4 ngăn đúng thứ tự */}
+      <Flow path={[[-0.85, 0.55, 0.62], [-0.45, -0.35, 0.62], [-0.05, -0.75, 0.6], [0.38, -0.12, 0.6], [0.68, 0.3, 0.58], [0.8, -0.42, 0.58], [1.3, -0.78, 0.55]]}
+        n={7} c="#65a30d" r={0.05} speed={0.34} />
     </group>
   );
 };
@@ -855,9 +939,9 @@ export const CaecumGut: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 
     <GutCoil p={[0.15, 0.78, -0.15]} s={0.62} c="#fdba74" />
     {/* manh tràng lớn cắt mở: nếp xoắn + chất chứa + vi khuẩn */}
     <Loft pts={[[-0.85, 0.28, 0.1], [-0.62, -0.3, 0.14], [-0.15, -0.78, 0.16], [0.45, -0.92, 0.14], [0.95, -0.68, 0.1]]}
-      radii={[[0.34, 0.34], [0.52, 0.52], [0.58, 0.58], [0.5, 0.5], [0.3, 0.3]]} c="#d97706" rough={0.52}
+      radii={[[0.34, 0.34], [0.52, 0.52], [0.58, 0.58], [0.5, 0.5], [0.3, 0.3]]} c="#c08a6d" rough={0.52}
       seg={64} radial={24} noise={0.04} seed={920} ridge={[0.06, 9]}
-      thetaStart={0.92} thetaLength={Math.PI * 2 - 1.84} rimC="#fcd34d" capStart={false} />
+      thetaStart={0.92} thetaLength={Math.PI * 2 - 1.84} rimC="#e3c2ae" capStart={false} />
     <TissueBlob p={[0.05, -0.72, 0.34]} r={0.46} c="#854d0e" s={[1.5, 0.66, 0.66]} seed={921} rough={0.85} />
     <Loft pts={[[-0.55, -0.18, 0.52], [-0.05, -0.52, 0.58], [0.5, -0.66, 0.52]]}
       radii={[0.05, 0.065, 0.045]} c="#f59e0b" rough={0.55} seg={40} radial={10} noise={0.05} seed={922} />
@@ -865,7 +949,7 @@ export const CaecumGut: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 
     <BacteriumReal p={[0.42, -0.42, 0.6]} s={0.26} rot={[0, -0.5, -0.8]} c="#0d9488" c2="#5eead4" flagella={1} seed={16} />
     {/* đại tràng đi ra phía phải */}
     <Loft pts={[[0.95, -0.68, 0.05], [1.35, -0.42, 0], [1.58, -0.02, 0]]}
-      radii={[[0.3, 0.3], [0.32, 0.32], [0.28, 0.28]]} c="#b45309" rough={0.52}
+      radii={[[0.3, 0.3], [0.32, 0.32], [0.28, 0.28]]} c="#a97a63" rough={0.52}
       seg={40} radial={18} noise={0.04} seed={923} ridge={[0.06, 6]} capStart={false} capEnd={false} />
   </group>
 );

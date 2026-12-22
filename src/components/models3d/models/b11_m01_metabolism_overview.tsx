@@ -1,6 +1,11 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Ring, Spin, Damp, Caps, kf } from '../engine';
-import { OrgBall, Mol, Sun, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { Mol } from './b11_shared';
+import { PlantReal } from '../kits/plant';
+import { MitochondrionReal, PlantCellPatch } from '../kits/micro';
+import { FoodItem } from '../kits/nature';
+import { FinchReal, BranchReal, FINCH_PLUMAGES } from '../kits/animal';
+import { MushroomReal, BacteriumReal, CyanobacteriaFilament, HeatWaves, ProteinChain, SunReal } from '../kits/c1a';
 
 const parts: ModelDef['parts'] = [
   { id: 'uptake', nameVi: 'Thu nhận chất từ môi trường', nameEn: 'Uptake from the environment', ipa: '/ˈʌpteɪk/', color: '#0284c7', stages: [0], descVi: 'Thực vật hấp thụ nước, ion khoáng qua rễ, lấy CO₂ qua khí khổng, nhận ánh sáng qua lá; động vật lấy thức ăn, nước và O₂.', descEn: 'Plants absorb water and minerals through roots and CO₂ through stomata; animals take in food, water and O₂.' },
@@ -16,169 +21,128 @@ const parts: ModelDef['parts'] = [
   { id: 'heterotroph', nameVi: 'Dị dưỡng', nameEn: 'Heterotrophs', ipa: '/ˈhetərətrəʊfs/', color: '#ea580c', stages: [3], descVi: 'Lấy chất hữu cơ có sẵn từ sinh vật tự dưỡng hoặc động vật khác qua tiêu hoá, hấp thụ, đồng hoá (động vật, nấm, đa số vi khuẩn).', descEn: 'Obtain ready-made organic compounds from autotrophs or other animals.' },
 ];
 
-/** Cây xanh bo mềm: thân cong, lá bầu dục, rễ toả */
-const Plant: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
-  <group position={p} scale={s}>
-    <Tube pts={[[0, -1.5, 0], [0.08, -0.5, 0], [-0.05, 0.6, 0], [0, 1.35, 0]]} r={0.09} c="#15803d" seg={40} />
-    {[[-0.75, 1.05, 0.65], [0.75, 1.25, -0.6], [-0.6, 0.45, 0.9], [0.65, 0.55, -0.85], [0, 1.75, 0.15]].map(([x, y, rz], i) => (
-      <OrgBall key={i} p={[x, y, 0.1]} r={0.42} c={i % 2 ? '#22c55e' : '#16a34a'} s={[1.5, 0.62, 0.42]} rot={[0, 0, rz]} />
-    ))}
-    {[-0.55, -0.25, 0.05, 0.35, 0.6].map((x, i) => (
-      <Tube key={i} pts={[[0, -1.45, 0], [x * 0.7, -1.85, 0.05], [x, -2.15, 0]]} r={0.035} c="#a16207" seg={24} />
-    ))}
-    <OrgBall p={[0, -2.05, -0.15]} r={0.55} c="#92400e" s={[2.1, 0.42, 0.8]} amp={0.06} />
-  </group>
-);
-
-/** Thỏ bo mềm đại diện động vật dị dưỡng */
-const Rabbit: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
-  <group position={p} scale={s}>
-    <OrgBall r={0.72} c="#fbbf24" s={[1.35, 0.95, 0.8]} />
-    <OrgBall p={[0.95, 0.42, 0.1]} r={0.46} c="#f59e0b" />
-    <Caps p={[0.78, 1.15, 0]} len={0.55} r={0.13} c="#f59e0b" rot={[0, 0, 0.25]} />
-    <Caps p={[1.12, 1.18, 0]} len={0.55} r={0.13} c="#fbbf24" rot={[0, 0, -0.2]} />
-    <Ball p={[1.12, 0.55, 0.42]} r={0.07} c="#1e293b" />
-    <Ball p={[1.38, 0.35, 0.3]} r={0.06} c="#f43f5e" />
-    <OrgBall p={[-0.95, 0.25, 0]} r={0.28} c="#fef3c7" />
-    {[[-0.55, -0.72], [0.55, -0.72]].map(([x, y], i) => <Caps key={i} p={[x, y, 0.15]} len={0.35} r={0.14} c="#d97706" rot={[0, 0, Math.PI / 2.4]} />)}
-    <OrgBall p={[0.15, -0.15, 0.55]} r={0.4} c="#fef3c7" s={[1.3, 0.8, 0.35]} />
-  </group>
-);
-
-/** Nấm bo mềm */
-const Fungus: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
-  <group position={p} scale={s}>
-    <Caps p={[0, -0.35, 0]} len={0.7} r={0.24} c="#fef3c7" />
-    <OrgBall p={[0, 0.28, 0]} r={0.68} c="#dc2626" s={[1.25, 0.62, 0.9]} />
-    {[[-0.35, 0.55, 0.45], [0.3, 0.62, 0.4], [0, 0.42, 0.6]].map((q, i) => <Ball key={i} p={q as V3} r={0.09} c="#ffffff" />)}
-  </group>
-);
-
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      {/* Cảnh 0: thu nhận – cơ thể – thải */}
+      {/* Cảnh 0: thu nhận – cơ thể – thải (cây thật + chim sẻ thật) */}
       <Damp exact s={w(0)}>
         <Part id="organism">
-          <Plant p={[-1.9, 0.25, 0]} s={1.02} />
-          <Rabbit p={[2.15, -0.55, 0]} s={1.05} />
+          <PlantReal p={[-2.2, -1.45, -0.25]} s={0.95} soilW={4.3} stemH={2.7} leaves={7} seed={23} />
+          <BranchReal pts={[[0.55, -1.28, -0.15], [2.3, -0.98, 0], [4.15, -0.74, -0.12]]} r={0.11} leaves={6} />
+          <FinchReal p={[2.5, -0.32, 0.08]} s={0.92} beak="medium" plumage={FINCH_PLUMAGES.nau} gripR={0.12} />
         </Part>
-        <Sun p={[-3.5, 2.3, 0]} target={[-2.1, 1.2, 0]} />
+        <SunReal p={[-3.7, 2.35, -0.3]} target={[-2.3, 0.85, 0]} scale={0.85} />
         <Part id="uptake">
-          <Mol kind="co2" p={[-3.55, 0.55, 0.4]} s={1.35} />
-          <Flow path={[[-3.3, 0.55, 0.4], [-2.9, 0.85, 0.4], [-2.45, 1.15, 0.4]]} n={3} c="#64748b" r={0.065} speed={0.45} />
-          <Flow path={[[-2.9, -1.85, 0.4], [-2.45, -1.6, 0.4], [-2.05, -1.25, 0.35]]} n={3} c="#38bdf8" r={0.065} speed={0.45} offset={0.3} />
-          <Mol kind="h2o" p={[-3.15, -2.0, 0.4]} s={1.3} />
-          <Mol kind="o2" p={[3.7, 1.35, 0.4]} s={1.35} />
-          <Flow path={[[3.45, 1.2, 0.4], [3.25, 0.75, 0.4], [3.1, 0.25, 0.4]]} n={3} c="#38bdf8" r={0.065} speed={0.45} offset={0.15} />
-          <OrgBall p={[0.35, -1.55, 0.3]} r={0.3} c="#ea580c" s={[1.3, 0.75, 0.7]} />
-          <Flow path={[[0.7, -1.45, 0.35], [1.15, -1.25, 0.35], [1.6, -1.0, 0.35]]} n={3} c="#fb923c" r={0.065} speed={0.45} offset={0.5} />
+          <Mol kind="co2" p={[-3.75, 0.55, 0.45]} s={1.35} />
+          <Flow path={[[-3.45, 0.6, 0.45], [-3.0, 0.85, 0.45], [-2.55, 1.05, 0.4]]} n={3} c="#64748b" r={0.06} speed={0.45} />
+          <Mol kind="h2o" p={[-3.35, -1.95, 0.5]} s={1.3} />
+          <Flow path={[[-3.1, -1.85, 0.5], [-2.7, -1.6, 0.45], [-2.35, -1.3, 0.4]]} n={3} c="#38bdf8" r={0.06} speed={0.45} offset={0.3} />
+          <Mol kind="o2" p={[3.85, 1.25, 0.45]} s={1.35} />
+          <Flow path={[[3.6, 1.05, 0.45], [3.45, 0.6, 0.45], [3.38, 0.22, 0.42]]} n={3} c="#38bdf8" r={0.06} speed={0.45} offset={0.15} />
+          <FoodItem kind="grain" p={[3.58, -0.7, 0.38]} s={0.45} rot={[0, 0, -0.5]} />
+          <FoodItem kind="seed" p={[3.28, -0.84, 0.42]} s={0.38} />
+          <FoodItem kind="seed" p={[1.55, -1.08, 0.35]} s={0.36} rot={[0, 0, 0.4]} />
         </Part>
         <Part id="waste">
-          <Mol kind="o2" p={[-0.55, 1.95, 0.4]} s={1.25} />
-          <Flow path={[[-1.15, 1.55, 0.4], [-0.85, 1.8, 0.4], [-0.6, 1.92, 0.4]]} n={3} c="#38bdf8" r={0.06} speed={0.4} />
-          <Mol kind="co2" p={[3.75, -1.95, 0.4]} s={1.25} />
-          <Flow path={[[3.15, -0.35, 0.4], [3.5, -1.1, 0.4], [3.68, -1.75, 0.4]]} n={3} c="#64748b" r={0.06} speed={0.4} offset={0.35} />
+          <Mol kind="o2" p={[-0.75, 1.95, 0.45]} s={1.25} />
+          <Flow path={[[-1.35, 1.45, 0.45], [-1.05, 1.75, 0.45], [-0.85, 1.9, 0.45]]} n={3} c="#38bdf8" r={0.055} speed={0.4} />
+          <Mol kind="co2" p={[3.85, -1.95, 0.45]} s={1.25} />
+          <Flow path={[[3.35, -0.15, 0.45], [3.65, -0.9, 0.45], [3.8, -1.65, 0.45]]} n={3} c="#64748b" r={0.055} speed={0.4} offset={0.35} />
+          <Mol kind="h2o" p={[1.35, 1.15, 0.45]} s={1.05} />
+          <Flow path={[[1.85, 0.55, 0.45], [1.6, 0.85, 0.45], [1.42, 1.05, 0.45]]} n={3} c="#7dd3fc" r={0.05} speed={0.4} offset={0.55} />
         </Part>
-        <Tag show={stage === 0} p={[0.35, -2.25, 0]} tone="amber">Thức ăn</Tag>
+        <Tag show={stage === 0} p={[2.95, -1.62, 0]} tone="amber">Thức ăn</Tag>
+        <Tag show={stage === 0} p={[-2.2, -2.62, 0]} tone="emerald">Rễ hút nước + ion khoáng · lá lấy CO₂</Tag>
       </Damp>
 
-      {/* Cảnh 1: đồng hoá – dị hoá trong tế bào */}
+      {/* Cảnh 1: đồng hoá (tế bào thực vật) – dị hoá (ti thể) – ATP */}
       <Damp exact s={w(1)}>
-        <OrgBall r={1.55} c="#a7f3d0" o={0.3} s={[1.85, 1.18, 0.72]} amp={0.015} />
-        <Tube pts={Array.from({ length: 28 }, (_, i) => {
-          const a = (i / 28) * Math.PI * 2;
-          return [Math.cos(a) * 2.86, Math.sin(a) * 1.82, 0.55] as V3;
-        })} r={0.045} c="#0f766e" closed seg={110} />
-        <OrgBall p={[0, 0.15, 0.35]} r={0.52} c="#f59e0b" o={0.92} />
         <Part id="anabolism">
-          <OrgBall p={[-1.75, 0.55, 0.45]} r={0.55} c="#16a34a" s={[1.5, 0.72, 0.6]} rot={[0, 0, 0.4]} />
-          <OrgBall p={[-1.55, -0.55, 0.45]} r={0.42} c="#22c55e" s={[1.45, 0.7, 0.55]} rot={[0, 0, -0.5]} />
-          <Mol kind="co2" p={[-3.55, 1.55, 0.5]} s={1.3} />
-          <Mol kind="h2o" p={[-3.45, 0.55, 0.5]} s={1.3} />
-          <Arrow a={[-3.05, 1.15, 0.5]} b={[-2.35, 0.85, 0.5]} c="#16a34a" r={0.045} />
-          <Mol kind="glucose" p={[-1.75, -1.45, 0.55]} s={1.55} />
-          <Tag show={stage === 1} p={[-1.75, 1.72, 0]} tone="emerald">Chất đơn giản → phức tạp · tích luỹ năng lượng</Tag>
+          <PlantCellPatch p={[-2.15, 0.05, -0.15]} s={0.95} />
+          <Mol kind="co2" p={[-3.8, 1.55, 0.55]} s={1.25} />
+          <Mol kind="h2o" p={[-3.8, 0.65, 0.55]} s={1.25} />
+          <Arrow a={[-3.45, 1.1, 0.55]} b={[-2.95, 0.95, 0.55]} c="#16a34a" r={0.045} />
+          <Mol kind="glucose" p={[-2.15, 1.28, 0.6]} s={1.5} />
+          <ProteinChain p={[-2.15, -1.02, 0.62]} s={0.74} />
+          <Tag show={stage === 1} p={[-2.15, 2.18, 0]} tone="emerald">Đơn giản → phức tạp · tích năng lượng</Tag>
         </Part>
         <Part id="catabolism">
-          <OrgBall p={[1.8, 0.45, 0.45]} r={0.62} c="#f97316" s={[1.55, 0.78, 0.65]} rot={[0, 0, -0.35]} />
-          <Tube pts={[[1.25, 0.45, 0.85], [1.6, 0.75, 0.9], [1.95, 0.3, 0.9], [2.35, 0.6, 0.85]]} r={0.07} c="#c2410c" seg={40} />
-          <Mol kind="glucose" p={[3.35, 1.5, 0.5]} s={1.35} />
-          <Arrow a={[3.0, 1.2, 0.5]} b={[2.45, 0.85, 0.5]} c="#dc2626" r={0.045} />
-          <Mol kind="co2" p={[3.5, -0.65, 0.5]} s={1.25} />
-          <Mol kind="h2o" p={[2.85, -1.45, 0.5]} s={1.25} />
-          <Tag show={stage === 1} p={[1.8, 1.72, 0]} tone="rose">Phức tạp → đơn giản · giải phóng năng lượng</Tag>
+          <MitochondrionReal p={[1.7, 0.62, 0]} s={1.02} />
+          <Mol kind="glucose" p={[3.45, 1.72, 0.55]} s={1.3} />
+          <Mol kind="o2" p={[2.35, 1.92, 0.55]} s={1.25} />
+          <Arrow a={[3.15, 1.65, 0.55]} b={[2.7, 1.25, 0.55]} c="#dc2626" r={0.045} />
+          <ProteinChain p={[1.75, -1.28, 0.55]} s={0.8} broken />
+          <Mol kind="co2" p={[3.65, -0.55, 0.55]} s={1.2} />
+          <Mol kind="h2o" p={[3.15, -1.35, 0.55]} s={1.2} />
+          <Tag show={stage === 1} p={[1.75, 2.18, 0]} tone="rose">Phức tạp → đơn giản · giải năng lượng</Tag>
         </Part>
         <Part id="atp">
-          <Mol kind="atp" p={[0, -1.35, 0.65]} s={1.9} />
-          <Flow path={[[-1.2, -1.15, 0.6], [-0.55, -1.3, 0.65], [-0.2, -1.35, 0.65]]} n={3} c="#fbbf24" r={0.06} speed={0.45} />
-          <Flow path={[[1.35, -0.35, 0.6], [0.85, -0.95, 0.65], [0.3, -1.3, 0.65]]} n={3} c="#fbbf24" r={0.06} speed={0.45} offset={0.3} />
+          <Mol kind="atp" p={[-0.15, -1.95, 0.65]} s={2.0} />
+          <Flow path={[[-1.35, -1.55, 0.6], [-0.75, -1.82, 0.65], [-0.38, -1.92, 0.65]]} n={3} c="#fbbf24" r={0.06} speed={0.45} />
+          <Flow path={[[1.15, -1.7, 0.6], [0.55, -1.9, 0.65], [0.12, -1.95, 0.65]]} n={3} c="#fbbf24" r={0.06} speed={0.45} offset={0.3} />
+          <Tag show={stage === 1} p={[-0.15, -2.62, 0]} tone="amber">ATP ⇌ ADP + Pi + năng lượng</Tag>
         </Part>
       </Damp>
 
       {/* Cảnh 2: ba giai đoạn chuyển hoá năng lượng */}
       <Damp exact s={w(2)}>
         <Part id="synthesis">
-          <Sun p={[-3.45, 2.05, 0]} target={[-2.7, 0.7, 0]} />
-          <Plant p={[-2.75, -0.35, 0]} s={0.88} />
-          <Mol kind="glucose" p={[-1.55, 0.95, 0.5]} s={1.6} />
-          <Tag show={stage === 2} p={[-2.75, -2.35, 0]} tone="amber">1 · Tổng hợp</Tag>
+          <SunReal p={[-3.8, 2.3, -0.3]} target={[-2.85, 0.7, 0]} scale={0.82} />
+          <PlantReal p={[-2.85, -1.5, -0.25]} s={0.84} soilW={3.7} stemH={2.65} leaves={7} seed={31} />
+          <Mol kind="glucose" p={[-1.5, 1.2, 0.55]} s={1.55} />
+          <Tag show={stage === 2} p={[-2.85, -2.58, 0]} tone="amber">1 · Tổng hợp</Tag>
         </Part>
-        <Arrow a={[-1.25, 0.55, 0.4]} b={[-0.55, 0.35, 0.4]} c="#f59e0b" r={0.05} />
+        <Arrow a={[-1.15, 0.75, 0.45]} b={[-0.85, 0.6, 0.45]} c="#f59e0b" r={0.05} />
         <Part id="breakdown">
-          <OrgBall p={[0.35, 0.15, 0.3]} r={0.85} c="#f97316" s={[1.55, 0.85, 0.7]} rot={[0, 0, -0.3]} />
-          <Tube pts={[[-0.35, 0.15, 0.85], [0.05, 0.55, 0.9], [0.45, 0.0, 0.9], [0.95, 0.35, 0.8]]} r={0.085} c="#c2410c" seg={44} />
-          <Mol kind="o2" p={[0.1, 1.55, 0.5]} s={1.3} />
-          <Mol kind="co2" p={[1.15, -1.05, 0.5]} s={1.25} />
-          <Tag show={stage === 2} p={[0.35, -2.35, 0]} tone="rose">2 · Phân giải (hô hấp)</Tag>
+          <MitochondrionReal p={[0.2, 0.32, 0]} s={0.9} />
+          <Mol kind="o2" p={[0.05, 1.72, 0.55]} s={1.3} />
+          <Mol kind="co2" p={[1.05, -1.15, 0.55]} s={1.2} />
+          <Tag show={stage === 2} p={[0.2, -2.58, 0]} tone="rose">2 · Phân giải (hô hấp)</Tag>
         </Part>
-        <Arrow a={[1.45, 0.35, 0.4]} b={[2.1, 0.35, 0.4]} c="#f59e0b" r={0.05} />
+        <Arrow a={[1.55, 0.55, 0.45]} b={[1.95, 0.62, 0.45]} c="#f59e0b" r={0.05} />
         <Part id="atp">
-          <Mol kind="atp" p={[1.8, 1.25, 0.55]} s={1.7} />
+          <Mol kind="atp" p={[1.8, 1.42, 0.6]} s={1.7} />
         </Part>
         <Part id="mobilisation">
-          <Rabbit p={[3.0, -0.75, 0]} s={0.92} />
-          <Spin speed={1.6} position={[3.15, 1.15, 0.4]}>
-            <Ring R={0.34} r={0.045} c="#7c3aed" />
-            <Ball p={[0.34, 0, 0]} r={0.09} c="#a78bfa" />
-            <Ball p={[-0.34, 0, 0]} r={0.09} c="#c4b5fd" />
-          </Spin>
-          <Flow path={[[2.65, 0.35, 0.45], [2.85, 0.75, 0.45], [3.05, 1.0, 0.45]]} n={3} c="#fb923c" r={0.06} speed={0.5} />
-          <Tag show={stage === 2} p={[3.0, -2.35, 0]} tone="slate">3 · Huy động → nhiệt</Tag>
+          <BranchReal pts={[[1.95, -1.38, -0.12], [3.0, -1.2, 0], [4.05, -1.08, -0.1]]} r={0.1} leaves={5} />
+          <FinchReal p={[3.0, -0.52, 0.08]} s={0.88} beak="medium" plumage={FINCH_PLUMAGES.nauDo} gripR={0.11} />
+          <HeatWaves p={[3.0, 0.42, 0.32]} s={0.92} />
+          <Tag show={stage === 2} p={[3.0, -2.58, 0]} tone="slate">3 · Huy động → nhiệt</Tag>
         </Part>
       </Damp>
 
       {/* Cảnh 3: tự dưỡng – dị dưỡng */}
       <Damp exact s={w(3)}>
         <Part id="autotroph">
-          <Plant p={[-2.55, -0.1, 0]} s={1.05} />
-          <Sun p={[-3.75, 2.25, 0]} target={[-2.8, 1.1, 0]} />
-          <Caps p={[-1.15, -1.55, 0.35]} len={0.55} r={0.24} c="#0d9488" rot={[0, 0, 1.1]} />
-          <Caps p={[-0.55, -1.95, 0.35]} len={0.45} r={0.2} c="#14b8a6" rot={[0, 0, 0.5]} />
-          <Tag show={stage === 3} p={[-2.55, -2.5, 0]} tone="emerald">Quang tự dưỡng · hoá tự dưỡng</Tag>
+          <PlantReal p={[-2.8, -1.45, -0.3]} s={0.9} soilW={3.9} stemH={2.7} leaves={7} seed={47} />
+          <SunReal p={[-3.85, 2.3, -0.3]} target={[-2.9, 0.85, 0]} scale={0.82} />
+          <CyanobacteriaFilament p={[-1.0, -1.92, 0.5]} s={0.82} rot={[0, 0, 0.14]} />
+          <BacteriumReal p={[-1.02, -0.78, 0.55]} s={0.52} rot={[0.15, -0.25, 0.45]} c="#0d9488" c2="#5eead4" flagella={3} seed={5} />
+          <Tag show={stage === 3} p={[-2.35, -2.62, 0]} tone="emerald">Quang tự dưỡng · hoá tự dưỡng</Tag>
         </Part>
-        <Arrow a={[-0.85, 0.35, 0.4]} b={[0.35, 0.35, 0.4]} c="#16a34a" r={0.05} />
-        <Tag show={stage === 3} p={[-0.25, 0.85, 0]} tone="emerald">Chất hữu cơ</Tag>
+        <Arrow a={[-0.55, 0.4, 0.45]} b={[0.55, 0.4, 0.45]} c="#16a34a" r={0.05} />
+        <Tag show={stage === 3} p={[0, 0.88, 0]} tone="emerald">Chất hữu cơ</Tag>
         <Part id="heterotroph">
-          <Rabbit p={[2.15, 0.45, 0]} s={1.0} />
-          <Fungus p={[1.35, -1.55, 0]} s={1.05} />
-          <Caps p={[3.15, -1.7, 0.3]} len={0.5} r={0.22} c="#a855f7" rot={[0, 0, 1.2]} />
-          <Tag show={stage === 3} p={[2.15, -2.5, 0]} tone="amber">Động vật · nấm · đa số vi khuẩn</Tag>
+          <BranchReal pts={[[1.3, -0.28, -0.12], [2.4, -0.1, 0], [3.9, 0.02, -0.1]]} r={0.1} leaves={5} />
+          <FinchReal p={[2.45, 0.58, 0.08]} s={0.88} beak="medium" plumage={FINCH_PLUMAGES.xam} gripR={0.11} />
+          <MushroomReal p={[1.5, -1.18, 0.28]} s={0.92} />
+          <BacteriumReal p={[3.2, -1.5, 0.5]} s={0.58} rot={[0.1, 0.3, -0.4]} c="#7c3aed" c2="#c4b5fd" flagella={3} seed={17} />
+          <Tag show={stage === 3} p={[2.35, -2.62, 0]} tone="amber">Động vật · nấm · đa số vi khuẩn</Tag>
         </Part>
       </Damp>
 
-      <Label id="uptake" p={[-3.35, 2.85, 0]} anchor={[-3.35, 1.0, 0.4]} onlySelected />
-      <Label id="organism" p={[0.1, 2.35, 0]} anchor={[-1.9, 1.55, 0.3]} />
-      <Label id="waste" p={[3.55, 2.35, 0]} anchor={[3.7, -1.7, 0.4]} onlySelected />
-      <Label id="anabolism" p={[-1.75, -2.35, 0]} anchor={[-1.75, -0.9, 0.5]} />
-      <Label id="catabolism" p={[1.95, -2.35, 0]} anchor={[2.3, -0.35, 0.6]} />
-      <Label id="atp" p={[kf(t, [5.5, 0, 1.8, 5.5]), kf(t, [0, 2.35, 2.15, 0]), 0.6]} anchor={[kf(t, [5.5, 0, 1.8, 5.5]), kf(t, [0, -1.05, 1.5, 0]), 0.65]} />
-      <Label id="synthesis" p={[-2.75, 2.45, 0]} anchor={[-2.75, 1.25, 0.3]} onlySelected />
-      <Label id="breakdown" p={[0.35, 2.45, 0]} anchor={[0.35, 0.85, 0.6]} onlySelected />
-      <Label id="mobilisation" p={[3.1, 2.45, 0]} anchor={[3.1, 1.5, 0.4]} onlySelected />
-      <Label id="autotroph" p={[-2.55, 2.5, 0]} anchor={[-2.55, 1.65, 0.3]} />
-      <Label id="heterotroph" p={[2.15, 2.5, 0]} anchor={[2.5, 1.35, 0.4]} />
+      <Label id="uptake" p={[-3.45, 2.95, 0]} anchor={[-3.7, 0.75, 0.45]} onlySelected />
+      <Label id="organism" p={[0.1, 2.55, 0]} anchor={[-2.2, 1.25, 0.3]} />
+      <Label id="waste" p={[3.55, 2.45, 0]} anchor={[3.82, -1.7, 0.45]} onlySelected />
+      <Label id="anabolism" p={[-2.15, -2.45, 0]} anchor={[-2.6, -0.4, 0.5]} />
+      <Label id="catabolism" p={[2.15, -2.45, 0]} anchor={[2.5, -0.15, 0.6]} />
+      <Label id="atp" p={[kf(t, [5.5, -0.15, 1.8, 5.5]), kf(t, [0, 2.62, 2.3, 0]), 0.6]} anchor={[kf(t, [5.5, -0.15, 1.8, 5.5]), kf(t, [0, -1.68, 1.68, 0]), 0.65]} />
+      <Label id="synthesis" p={[-2.85, 2.55, 0]} anchor={[-2.85, 1.05, 0.3]} onlySelected />
+      <Label id="breakdown" p={[0.2, 2.55, 0]} anchor={[0.2, 1.05, 0.6]} onlySelected />
+      <Label id="mobilisation" p={[3.05, 2.55, 0]} anchor={[3.0, 1.65, 0.4]} onlySelected />
+      <Label id="autotroph" p={[-2.45, 2.55, 0]} anchor={[-2.8, 1.3, 0.3]} />
+      <Label id="heterotroph" p={[2.4, 2.55, 0]} anchor={[2.75, 1.25, 0.4]} />
     </group>
   );
 };

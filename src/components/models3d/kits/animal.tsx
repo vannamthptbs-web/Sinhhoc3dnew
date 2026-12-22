@@ -590,7 +590,14 @@ function eyeGeometries() {
 }
 
 /* ---------------- component chim ---------------- */
-const InstancedFeathers: React.FC<{ items: FeatherInst[] }> = ({ items }) => {
+/* Thân bán trong (b11_bai09 GĐ4): cùng lưới/lông chim sẻ b12_bai20 nhưng
+   vỏ + lông trong mờ để thấy phổi/túi khí bên trong; mỏ/mắt/chân giữ đặc. */
+const MAT_GHOST = {
+  body: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.6, sheen: 0.5, sheenColor: new THREE.Color('#fff4e0'), transparent: true, opacity: 0.3, depthWrite: false, envMapIntensity: 0.7 }),
+  feather: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.7, sheen: 0.45, sheenColor: new THREE.Color('#fff4e0'), side: THREE.DoubleSide, transparent: true, opacity: 0.24, depthWrite: false, envMapIntensity: 0.7 }),
+};
+
+const InstancedFeathers: React.FC<{ items: FeatherInst[]; ghost?: boolean }> = ({ items, ghost }) => {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const mesh = ref.current;
@@ -600,25 +607,28 @@ const InstancedFeathers: React.FC<{ items: FeatherInst[] }> = ({ items }) => {
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [items]);
   return (
-    <instancedMesh key={items.length} ref={ref} args={[featherGeometry(), MAT.feather, items.length]} frustumCulled={false} />
+    <instancedMesh key={items.length} ref={ref} renderOrder={ghost ? 8 : 0}
+      args={[featherGeometry(), ghost ? MAT_GHOST.feather : MAT.feather, items.length]} frustumCulled={false} />
   );
 };
 
 export const FinchReal: React.FC<{
   p?: V3; s?: number; flip?: boolean; tilt?: number;
   beak?: BeakKind; plumage?: Plumage; gripR?: number; pose?: FinchPose;
-}> = ({ p = [0, 0, 0], s = 0.58, flip, tilt = 0, beak = 'medium', plumage = FINCH_PLUMAGES.nau, gripR = 0.17, pose = 'branch' }) => {
+  /** Thân + lông bán trong để lộ cơ quan bên trong (phổi/túi khí) */
+  ghost?: boolean;
+}> = ({ p = [0, 0, 0], s = 0.58, flip, tilt = 0, beak = 'medium', plumage = FINCH_PLUMAGES.nau, gripR = 0.17, pose = 'branch', ghost }) => {
   const body = bodyFeatherInstances(plumage);
   const wing = cachedInst('wing', plumage, () => wingInstances(plumage));
   const tail = cachedInst('tail', plumage, () => tailInstances(plumage));
   const eyes = eyeGeometries();
   return (
     <group position={p} scale={[flip ? -s : s, s, s]} rotation={[0, 0, tilt]}>
-      <mesh geometry={bodyGeometry(plumage)} material={MAT.body} />
-      <InstancedFeathers items={body} />
+      <mesh geometry={bodyGeometry(plumage)} material={ghost ? MAT_GHOST.body : MAT.body} renderOrder={ghost ? 8 : 0} />
+      <InstancedFeathers items={body} ghost={ghost} />
       <mesh geometry={beakGeometry(beak)} material={MAT.beak} />
-      <InstancedFeathers items={wing} />
-      <InstancedFeathers items={tail} />
+      <InstancedFeathers items={wing} ghost={ghost} />
+      <InstancedFeathers items={tail} ghost={ghost} />
       <mesh geometry={legsGeometry(plumage, gripR, pose)} material={MAT.leg} />
       <mesh geometry={eyes.ring} material={MAT.eyeRing} />
       <mesh geometry={eyes.eye} material={MAT.eye} />
