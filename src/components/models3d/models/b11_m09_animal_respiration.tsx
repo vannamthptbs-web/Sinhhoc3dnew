@@ -68,7 +68,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <WaterTank />
           <FishGillReal p={[-0.45, 0.32, 0.3]} s={1} />
           <Dots items={bubbles} r={0.045} c="#dff3fa" o={0.75} />
-          <Tag show={stage === 1} p={[-1.9, -2.62, 0]} tone="rose">Cá thật Barramundi · nắp mang một bên mở</Tag>
+          <Tag show={stage === 1} p={[-1.9, -2.62, 0]} tone="rose">Cá Barramundi · nắp mang một bên mở</Tag>
           <Tag show={stage === 1} p={[0.85, -2.62, 0]} tone="rose">Trong khoang: 4 cung mang, tia lược mịn</Tag>
         </Part>
         <Part id="countercurrent">
@@ -174,7 +174,7 @@ const def: ModelDef = {
   id: 'b11_m09_animal_respiration',
   titleVi: 'Hô hấp ở động vật',
   titleEn: 'Respiration in Animals',
-  source: 'SGK Sinh học 11 KNTT – Bài 9 · Cá BarramundiFish: Microsoft, CC0 1.0 Universal (Khronos glTF Sample Assets)',
+  source: 'SGK Sinh học 11 KNTT – Bài 9',
   parts,
   stages: [
     { titleVi: 'Bề mặt trao đổi khí', titleEn: 'Gas exchange surfaces', descVi: 'Da giun đất, hệ thống ống khí côn trùng và đặc điểm bề mặt trao đổi khí hiệu quả.', descEn: 'Skin, tracheal tubes and efficient exchange surfaces.' },

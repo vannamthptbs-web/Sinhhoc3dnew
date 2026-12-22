@@ -155,7 +155,7 @@ const def: ModelDef = {
   id: 'b11_m08_animal_digestion',
   titleVi: 'Dinh dưỡng và tiêu hoá ở động vật',
   titleEn: 'Nutrition and Digestion in Animals',
-  source: 'SGK Sinh học 11 KNTT – Bài 8 · BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International · Smithsonian Open Access CC0 (sọ Canis dirus, hàm dưới hươu đuôi trắng)',
+  source: 'SGK Sinh học 11 KNTT – Bài 8',
   parts,
   stages: [
     { titleVi: 'Ba hình thức tiêu hoá', titleEn: 'Three forms of digestion', descVi: 'Nội bào ở đơn bào, túi tiêu hoá một lỗ ở ruột khoang, ống tiêu hoá một chiều ở động vật bậc cao.', descEn: 'Intracellular, sac and one-way tract digestion.' },

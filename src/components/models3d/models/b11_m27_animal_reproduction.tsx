@@ -25,7 +25,6 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       <Part id="ovary"><DiagramSheet kind="female" p={[2.45, .15, 0]} s={1.08} /></Part>
       <SpermReal p={[-.55, -2.15, .7]} s={.75} />
       <OvumReal p={[.85, -2.05, .7]} s={.62} />
-      <Tag p={[0, 2.85, .7]} tone="slate">sơ đồ mặt cắt SGK — không cơ thể trần</Tag>
       <Label id="testis" p={[-3.4, -2.5, .8]} anchor={[-2.9, -1.1, .5]} />
       <Label id="ovary" p={[3.5, -2.5, .8]} anchor={[2.9, -.7, .5]} />
     </Damp>

@@ -108,6 +108,7 @@ const SceneCtx = createContext<Ctx>({
 });
 
 const PartIdCtx = createContext<string | null>(null);
+const DampVisibleCtx = createContext(true);
 
 /* ------------------------------------------------------------------ */
 /* Timeline liên tục: giai đoạn = keyframe, nội suy giữa hai mốc       */
@@ -621,7 +622,8 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
     (labelMode === 'focus' && !isSel && !isHov) ||
     // Nhãn phụ: chỉ hiện khi học sinh bấm chọn đúng bộ phận (giảm chen chúc nhãn)
     (onlySelected && !isSel && !isHov);
-  const hidden = hiddenByStage || hiddenByMode;
+  const dampVisible = useContext(DampVisibleCtx);
+  const hidden = hiddenByStage || hiddenByMode || !dampVisible;
 
   const portal = usePortal();
 
@@ -878,6 +880,7 @@ export const Damp: React.FC<{
   children: React.ReactNode;
 }> = ({ to = [0, 0, 0], s = 1, rot = [0, 0, 0], speed = 3, exact, children }) => {
   const { preload } = useContext(SceneCtx);
+  const parentVisible = useContext(DampVisibleCtx);
   const ref = useRef<THREE.Group>(null);
   const tp = useMemo(() => new THREE.Vector3(...to), [to[0], to[1], to[2]]);
   const te = useMemo(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), [rot[0], rot[1], rot[2]]);
@@ -893,15 +896,19 @@ export const Damp: React.FC<{
   });
   if (exact) {
     return (
-      <group position={to} scale={Math.max(0.0001, s)} rotation={rot} visible={s > 0.02}>
-        {children}
-      </group>
+      <DampVisibleCtx.Provider value={parentVisible && s > 0.5}>
+        <group position={to} scale={Math.max(0.0001, s)} rotation={rot} visible={s > 0.02}>
+          {children}
+        </group>
+      </DampVisibleCtx.Provider>
     );
   }
   return (
-    <group ref={ref} position={to} scale={Math.max(0.0001, s)}>
-      {children}
-    </group>
+    <DampVisibleCtx.Provider value={parentVisible && s > 0.02}>
+      <group ref={ref} position={to} scale={Math.max(0.0001, s)}>
+        {children}
+      </group>
+    </DampVisibleCtx.Provider>
   );
 };
 
@@ -1009,6 +1016,7 @@ export const Tag: React.FC<{
   show?: boolean;
 }> = ({ p, children, tone = 'slate', show = true }) => {
   const { labelMode, perf, preload } = useContext(SceneCtx);
+  const dampVisible = useContext(DampVisibleCtx);
   const tones: Record<string, string> = {
     amber: 'bg-amber-400/95 text-slate-950 border-amber-200',
     sky: 'bg-sky-500/95 text-white border-sky-300/40',
@@ -1020,7 +1028,7 @@ export const Tag: React.FC<{
   if (preload) return null; // bản giai đoạn dựng sẵn đang ẩn (đợt 2 B)
   return (
     <Html portal={portal} position={p} center calculatePosition={perf ? clampCalculatePositionPerf : clampCalculatePosition} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
-      {show && labelMode !== 'none' && (
+      {show && dampVisible && labelMode !== 'none' && (
         <div
           {...(perf ? { 'data-bio-tag': '1' } : {})}
           className={`max-w-[82vw] whitespace-normal text-center sm:max-w-none sm:whitespace-nowrap rounded-lg border px-2 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}

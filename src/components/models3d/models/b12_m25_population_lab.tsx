@@ -76,7 +76,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           ))}
           <Animal p={[2.55, 2.15, 0.5]} c="#cbd5e1" belly="#ffffff" s={0.55} ears />
         </Part>
-        <Tag show={stage === 3} p={[-1.85, 2.45, 0.4]} tone="sky">Bảng số liệu gốc thật</Tag>
+        <Tag show={stage === 3} p={[-1.85, 2.45, 0.4]} tone="sky">Bảng số liệu gốc</Tag>
         <Tag show={stage === 3} p={[2.55, -2.55, 0.4]} tone="emerald">Biểu đồ · trung bình</Tag>
         <Tag show={stage === 3} p={[-1.85, -2.55, 0.4]} tone="rose">Nêu sai số, không sửa số cho đẹp</Tag>
       </group>

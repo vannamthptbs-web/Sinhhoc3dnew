@@ -112,7 +112,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="processing">
           <BrainGLB scale={16} offset={[0, 0.95, -0.1]} rotation={[0, -0.45, 0]} />
           <SpinalGLB scale={9.5} offset={[-0.55, -1.25, -0.1]} rotation={[0, -0.3, 0]} />
-          <Tag show={stage === 2} p={[-1.9, -2.6, 0]} tone="rose">Tuỷ sống HRA</Tag>
+          <Tag show={stage === 2} p={[-1.9, -2.6, 0]} tone="rose">Tuỷ sống</Tag>
         </Part>
         <Part id="decision">
           {/* Ba lựa chọn đáp ứng cụ thể thay 3 cầu tím trừu tượng:

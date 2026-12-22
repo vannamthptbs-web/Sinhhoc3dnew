@@ -139,18 +139,18 @@ export const TrunkSection:React.FC<{p?:V3;s?:number}>=({p=[0,0,0],s=1})=>{
 /** Giọt hormone có vệt sáng — hạt tín hiệu nhỏ, không bi trơn lớn. */
 export const HormoneDrops:React.FC<{p:V3;c:string;n?:number}>=({p,c,n=5})=>{
   const drop=loft('hormone-drop',[[0,-.16,0],[.015,-.02,0],[0,.14,0],[0,.24,0]],
-    u=>.015+.105*Math.sin(Math.PI*Math.min(1,u*1.12))**.8,c,'#ffffff',.82,18,36);
+    u=>.012+.082*Math.sin(Math.PI*Math.min(1,u*1.12))**.8,c,c,.82,18,36);
   const pts:V3[]=[[-.28,.22,0],[.05,.42,.08],[.34,.16,-.04],[-.12,-.18,.1],[.28,-.34,.02]];
   return <group position={p}>{pts.slice(0,n).map((q,i)=>
-    <mesh key={i} geometry={drop} position={q} rotation={[0,i*.7,(i-2)*.18]} scale={.82+(i%3)*.16}
-      material={vMat(`hormone-${c}`,.32,{transparent:true,opacity:.92,clearcoat:.7})}/>)}</group>;
+    <mesh key={i} geometry={drop} position={q} rotation={[0,i*.7,(i-2)*.18]} scale={.62+(i%3)*.12}
+      material={mat(`hormone-${c}`,()=>phys({color:c,emissive:c,emissiveIntensity:c==='#38bdf8'?.08:.55,transparent:true,opacity:c==='#38bdf8'?.48:.94,roughness:.16,clearcoat:1}))}/>)}</group>;
 };
 
 /** Quả cà chua chín có khía, đài lá, cuống — ethylene. */
 export const TomatoFruit:React.FC<{p?:V3;s?:number;ripe?:boolean}>=({p=[0,0,0],s=1,ripe=true})=>{
   const body=geo(`tomato-${ripe}`,()=>{
     const pts:THREE.Vector2[]=[];
-    for(let i=0;i<=36;i++){const u=i/36;pts.push(new THREE.Vector2(Math.max(.015,Math.sin(Math.PI*Math.pow(u,.92))**.72*.62),(u-.5)*.92));}
+    for(let i=0;i<=36;i++){const u=i/36;pts.push(new THREE.Vector2(Math.max(.015,Math.sin(Math.PI*Math.pow(u,.94))**.78*.58),(u-.5)*1.12));}
     const g=new THREE.LatheGeometry(pts,64),pos=g.attributes.position as THREE.BufferAttribute,col=new Float32Array(pos.count*3);
     const A=new THREE.Color(ripe?'#c62828':'#7cb342'),B=new THREE.Color(ripe?'#ff7043':'#c0ca33'),v=new THREE.Vector3();
     for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);const a=Math.atan2(v.z,v.x);
@@ -161,8 +161,8 @@ export const TomatoFruit:React.FC<{p?:V3;s?:number;ripe?:boolean}>=({p=[0,0,0],s
   return <group position={p} scale={s}>
     <mesh geometry={body} material={vMat(`tomato-${ripe}`,.34,{clearcoat:.65,clearcoatRoughness:.25})}/>
     {[0,1,2,3,4,5].map(i=><group key={i} rotation={[0,i*Math.PI/3,0]}>
-      <LeafReal p={[.03,.43,0]} rot={[.25,0,.72]} s={.3} len={1.35} wid={.42} variant={1} droop={.55} petiole={.08}/></group>)}
-    <Tube pts={[[0,.42,0],[.05,.68,.02],[.16,.84,0]]} r={.045} c="#4d7c0f" seg={20}/>
+      <LeafReal p={[.03,.53,0]} rot={[.25,0,.72]} s={.3} len={1.35} wid={.42} variant={1} droop={.55} petiole={.08}/></group>)}
+    <Tube pts={[[0,.52,0],[.05,.76,.02],[.16,.9,0]]} r={.045} c="#4d7c0f" seg={20}/>
   </group>;
 };
 

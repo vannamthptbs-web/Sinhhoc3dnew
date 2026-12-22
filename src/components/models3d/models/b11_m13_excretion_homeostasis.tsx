@@ -15,8 +15,8 @@ const parts: ModelDef['parts'] = [
   { id: 'reabsorption', nameVi: 'Tái hấp thu ở ống thận', nameEn: 'Reabsorption', ipa: '/ˌriːəbˈzɔːpʃn/', color: '#16a34a', stages: [2], descVi: 'Glucose, amino acid, phần lớn nước, Na⁺ được tái hấp thu trở lại máu ở ống lượn gần, quai Henle.', descEn: 'Useful substances return to blood.' },
   { id: 'secretion', nameVi: 'Bài tiết ở ống thận', nameEn: 'Tubular secretion', ipa: '/sɪˈkriːʃn/', color: '#7c3aed', stages: [2], descVi: 'H⁺, K⁺, chất độc, thuốc được bài tiết thêm vào dịch ống thận, điều hoà pH.', descEn: 'H⁺, K⁺ and toxins are secreted into the tubule.' },
   { id: 'urine', nameVi: 'Nước tiểu và bàng quang', nameEn: 'Urine and bladder', ipa: '/ˈjʊərɪn/', color: '#d97706', stages: [2], descVi: 'Nước tiểu chính thức theo ống dẫn xuống bàng quang, thải qua niệu đạo.', descEn: 'Urine collects in the bladder.' },
-  { id: 'adh', nameVi: 'ADH điều hoà nước', nameEn: 'ADH and water balance', ipa: '/ˌeɪ diː ˈeɪtʃ/', color: '#0284c7', stages: [3], descVi: 'Vùng dưới đồi (FMA62008nsn) kích thích tuyến yên (FMA13889) tiết ADH: thiếu nước, ADH tăng tái hấp thu nước, nước tiểu ít, đặc; uống nhiều nước thì ngược lại.', descEn: 'The hypothalamus and pituitary release ADH to conserve water.' },
-  { id: 'aldosterone', nameVi: 'Aldosterone điều hoà huyết áp', nameEn: 'Aldosterone', ipa: '/ælˈdɒstərəʊn/', color: '#ea580c', stages: [3], descVi: 'Tuyến trên thận (FMA15629) úp trên cực thận tiết aldosterone: huyết áp giảm, aldosterone tăng tái hấp thu Na⁺ và nước, nâng thể tích máu.', descEn: 'The adrenal gland releases aldosterone to retain sodium and water.' },
+  { id: 'adh', nameVi: 'ADH điều hoà nước', nameEn: 'ADH and water balance', ipa: '/ˌeɪ diː ˈeɪtʃ/', color: '#0284c7', stages: [3], descVi: 'Vùng dưới đồi kích thích tuyến yên tiết ADH: thiếu nước, ADH tăng tái hấp thu nước, nước tiểu ít, đặc; uống nhiều nước thì ngược lại.', descEn: 'The hypothalamus and pituitary release ADH to conserve water.' },
+  { id: 'aldosterone', nameVi: 'Aldosterone điều hoà huyết áp', nameEn: 'Aldosterone', ipa: '/ælˈdɒstərəʊn/', color: '#ea580c', stages: [3], descVi: 'Tuyến trên thận úp trên cực thận tiết aldosterone: huyết áp giảm, aldosterone tăng tái hấp thu Na⁺ và nước, nâng thể tích máu.', descEn: 'The adrenal gland releases aldosterone to retain sodium and water.' },
   { id: 'glucose_control', nameVi: 'Insulin – glucagon điều hoà glucose', nameEn: 'Insulin and glucagon', ipa: '/ˈɪnsjəlɪn/', color: '#db2777', stages: [3], descVi: 'Insulin hạ glucose máu sau ăn, glucagon nâng glucose máu khi đói.', descEn: 'Insulin lowers, glucagon raises blood glucose.' },
 ];
 
@@ -208,7 +208,7 @@ const def: ModelDef = {
   id: 'b11_m13_excretion_homeostasis',
   titleVi: 'Bài tiết và cân bằng nội môi',
   titleEn: 'Excretion and Homeostasis',
-  source: 'SGK Sinh học 11 KNTT – Bài 13 · Tuyến trên thận, tuyến yên, vùng dưới đồi: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
+  source: 'SGK Sinh học 11 KNTT – Bài 13',
   parts,
   stages: [
     { titleVi: 'Thận và nephron', titleEn: 'Kidneys and nephrons', descVi: 'Động mạch chủ đưa máu tới hai thận lọc tạo nước tiểu, tĩnh mạch chủ nhận máu đã lọc; mỗi thận khoảng một triệu nephron.', descEn: 'The aorta supplies the kidneys; the vena cava drains filtered blood.' },

@@ -85,10 +85,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <PhotoPlant x={2.0} baseY={0.12} flower={false} />
           <PhotoPlant x={-2.0} baseY={-2.62} flower={false} />
           <PhotoPlant x={2.0} baseY={-2.62} flower flowerC="#f9a8d4" />
-          <Tag show={stage === 2} p={[-2.0, -0.42, 0]} tone="amber">Ngày ngắn + đêm dài → ra hoa</Tag>
-          <Tag show={stage === 2} p={[2.0, -0.42, 0]} tone="slate">Ngày ngắn + đêm ngắn → không hoa</Tag>
-          <Tag show={stage === 2} p={[-2.0, -3.18, 0]} tone="slate">Ngày dài + đêm dài → không hoa</Tag>
-          <Tag show={stage === 2} p={[2.0, -3.18, 0]} tone="amber">Ngày dài + đêm ngắn → ra hoa</Tag>
+          <Tag show={stage === 2} p={[-2.0, -0.42, 0]} tone="amber">Cây ngày ngắn · đêm dài → ra hoa</Tag>
+          <Tag show={stage === 2} p={[2.0, -0.42, 0]} tone="slate">Cây ngày ngắn · đêm ngắn → không ra hoa</Tag>
+          <Tag show={stage === 2} p={[-2.0, -3.18, 0]} tone="slate">Cây ngày dài · đêm dài → không ra hoa</Tag>
+          <Tag show={stage === 2} p={[2.0, -3.18, 0]} tone="amber">Cây ngày dài · đêm ngắn → ra hoa</Tag>
         </Part>
         <Part id="phytochrome">
           {[[-2.52, 0.82], [2.52, 1.05], [-2.52, -1.92], [2.52, -1.7]].map(([x, y], i) => <Ball key={i} p={[x, y, 0.62]} r={0.11} c="#65a30d" />)}
@@ -110,7 +110,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <SeedlingReal p={[1.25, -1.72, 0.25]} s={1.05} rootLen={0.95} seed={2021} />
           <BeanPlant p={[2.85, -2.42, -0.05]} s={0.92} h={3.55} flower pods senescent soil={false} />
           <BeanPod p={[3.72, -0.72, 0.5]} rot={[0, -0.25, 0.32]} s={0.82} ripe />
-          <Flow path={[[-3.0, -0.55, 0.75], [-1.95, -0.25, 0.75], [-1.05, -0.35, 0.75]]} n={3} c="#38bdf8" r={0.052} speed={0.45} />
+          <HormoneDrops p={[-1.95, -0.18, 0.78]} c="#38bdf8" n={4} />
+          <Flow path={[[-3.0, -0.55, 0.75], [-1.95, -0.25, 0.75], [-1.05, -0.35, 0.75]]} n={3} c="#38bdf8" r={0.04} speed={0.45} />
           <Tag show={stage === 3} p={[2.55, -3.05, 0]} tone="rose">Sinh dưỡng → hoa → quả đậu, hạt</Tag>
           <Tag show={stage === 3} p={[-1.95, 1.65, 0]} tone="slate">Cần nước · oxy · nhiệt độ thích hợp</Tag>
         </Part>

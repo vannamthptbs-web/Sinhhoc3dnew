@@ -186,7 +186,7 @@ const Jar: React.FC<{ p: V3; c: string; label: string; powder?: boolean }> = ({ 
     <mesh position={[0, .62, 0]} geometry={geo('b21-jar-lid', () => new THREE.LatheGeometry([[.001, -.07], [.46, -.07], [.52, 0], [.46, .09], [.001, .09]].map(q => new THREE.Vector2(q[0], q[1])), 36))}
       material={mat(`b21-lid-${c}`, () => phys({ color: c, roughness: .48, clearcoat: .35 }))} />
     <PaperSheet p={[0, -.02, .56]} w={.72} h={.42} c="#ffffff" curve={.025} seed={powder ? 8 : 9} />
-    <Tag p={[0, -.02, .68]} tone={powder ? 'rose' : 'sky'}>{label}</Tag>
+    {label && <Tag p={[0, -.02, .68]} tone={powder ? 'rose' : 'sky'}>{label}</Tag>}
   </group>
 );
 
@@ -318,7 +318,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Part id="control">
         <SoilBlock p={[2.15, -2.28, -.2]} w={3.05} h={1.05} d={1.15} seed={67} grains={420} />
         {[1.35, 2.15, 2.95].map((x, i) => <Cutting key={x} p={[x, -1.72, .02]} roots={2} seed={31 + i} />)}
-        <Jar p={[3.72, -1.72, .62]} c="#0284c7" label="Nước sạch" />
+        <Jar p={[3.72, -1.72, .62]} c="#0284c7" label="" />
         <Tag show={stage === 1} p={[2.15, 1.52, 0]} tone="sky">Đối chứng nhúng nước: rễ ít, chậm</Tag>
         <Tag show={stage === 1} p={[0, 2.62, 0]} tone="slate">Cùng cành, đất, nước, sáng · chỉ khác xử lí</Tag>
         <Tag show={stage === 1} p={[0, -2.18, .55]} tone="amber">Quá liều có thể ức chế ra rễ</Tag>
