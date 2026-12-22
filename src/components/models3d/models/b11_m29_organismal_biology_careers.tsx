@@ -1,6 +1,10 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Caps, Damp, kf } from '../engine';
-import { OrgBall } from './b11_shared';
+import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { MicroscopeReal, PetriReal, DnaHelix, BarChartReal, DiagramSheet } from '../kits/c4';
+import { PlantReal, SoilBlock, GlassFlask, GlassBeaker } from '../kits/plant';
+import { SyringeReal, VaccineVial } from '../kits/c1c';
+import { StethoscopeReal, BPMonitorReal, LabBench, WaterTank } from '../kits/c1b';
+import { HeartGLB } from '../kits/organ';
 
 const parts: ModelDef['parts'] = [
   { id: 'medicine', nameVi: 'Y dược, chăm sóc sức khoẻ', nameEn: 'Medicine and healthcare', ipa: '/ˈmedsn/', color: '#dc2626', stages: [0], descVi: 'Bác sĩ, dược sĩ, điều dưỡng chẩn đoán, điều trị, phòng bệnh dựa trên sinh lí hệ cơ quan, miễn dịch, hormone.', descEn: 'Doctors, pharmacists and nurses diagnose, treat and prevent disease.' },
@@ -15,209 +19,72 @@ const parts: ModelDef['parts'] = [
   { id: 'ethics_orientation', nameVi: 'Đạo đức và định hướng nghề', nameEn: 'Ethics and career orientation', ipa: '/ˈeθɪks/', color: '#64748b', stages: [3], descVi: 'Trung thực số liệu, an toàn sinh học, bảo mật thông tin; tự đánh giá, trải nghiệm, lập kế hoạch học tập.', descEn: 'Honesty, biosafety and confidentiality; self-assessment and study planning.' },
 ];
 
-const Person: React.FC<{ p: [number, number, number]; c: string; s?: number }> = ({ p, c, s = 1 }) => (
-  <group position={p} scale={s}>
-    <Ball p={[0, 0.95, 0.3]} r={0.34} c="#fcd9b8" />
-    <OrgBall p={[0, 1.18, 0.18]} r={0.34} c="#78350f" s={[1, 0.62, 0.85]} />
-    <Caps p={[0, 0.05, 0.25]} len={1.05} r={0.38} c={c} />
-    <Caps p={[-0.55, 0.15, 0.35]} len={0.85} r={0.15} c={c} rot={[0, 0, 0.55]} />
-    <Caps p={[0.55, 0.15, 0.35]} len={0.85} r={0.15} c={c} rot={[0, 0, -0.55]} />
-    <Caps p={[-0.22, -0.95, 0.25]} len={0.8} r={0.17} c="#334155" />
-    <Caps p={[0.22, -0.95, 0.25]} len={0.8} r={0.17} c="#334155" />
-  </group>
-);
-
-const Leaf: React.FC<{ p: [number, number, number]; rot?: number; s?: number; c?: string }> = ({ p, rot = 0, s = 1, c = '#22c55e' }) => (
-  <group position={p} scale={s} rotation={[0, 0, rot]}>
-    <OrgBall r={0.5} c={c} s={[1.7, 0.6, 0.35]} />
-    <Tube pts={[[-0.8, 0, 0.16], [0, 0.04, 0.18], [0.85, 0.08, 0.14]]} r={0.03} c="#15803d" seg={28} />
-  </group>
-);
-
-const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
-  return (
-    <group>
-      <Damp exact s={w(0)}>
-        <Part id="medicine">
-          <Person p={[-2.75, -0.35, 0]} c="#f8fafc" s={1.15} />
-          <Tube pts={[[-3.05, 0.45, 0.75], [-3.25, -0.05, 0.82], [-2.9, -0.45, 0.85], [-2.55, -0.15, 0.82]]} r={0.04} c="#334155" seg={40} />
-          <Ball p={[-2.5, -0.12, 0.9]} r={0.14} c="#dc2626" />
-          <Caps p={[-2.05, 1.75, 0.55]} len={0.62} r={0.14} c="#dc2626" />
-          <Caps p={[-2.05, 1.75, 0.55]} len={0.62} r={0.14} c="#dc2626" rot={[0, 0, Math.PI / 2]} />
-          <Tag show={stage === 0} p={[-2.75, 2.65, 0]} tone="rose">Bác sĩ · dược sĩ · điều dưỡng</Tag>
-          <Tag show={stage === 0} p={[-2.75, -2.75, 0]} tone="slate">Hệ cơ quan · miễn dịch · hormone</Tag>
-        </Part>
-        <Part id="lab_tech">
-          <Person p={[0.15, -0.45, 0]} c="#c4b5fd" s={1.05} />
-          <Tube pts={[[0.95, -1.75, 0.5], [0.95, -0.75, 0.55], [0.75, -0.25, 0.6]]} r={0.11} c="#334155" seg={36} />
-          <Caps p={[0.68, -0.05, 0.68]} len={0.55} r={0.11} c="#64748b" rot={[0, 0, 0.65]} />
-          <OrgBall p={[0.95, -1.95, 0.55]} r={0.42} c="#475569" s={[1.5, 0.45, 0.85]} />
-          {[-0.35, 0, 0.35].map((dx, i) => (
-            <group key={i}>
-              <Caps p={[-0.95 + dx, -1.55, 0.65]} len={0.72} r={0.13} c="#e0f2fe" o={0.75} />
-              <Caps p={[-0.95 + dx, -1.78, 0.72]} len={0.34} r={0.105} c={['#dc2626', '#f59e0b', '#7c3aed'][i]} />
-            </group>
-          ))}
-          <Tag show={stage === 0} p={[0.15, 2.45, 0]} tone="slate">Xét nghiệm chính xác · an toàn sinh học</Tag>
-        </Part>
-        <Part id="nutrition">
-          <OrgBall p={[2.95, -0.85, 0.3]} r={0.78} c="#f8fafc" s={[1.35, 0.42, 0.9]} />
-          <Ball p={[2.55, -0.45, 0.62]} r={0.34} c="#f97316" />
-          <Ball p={[3.35, -0.5, 0.62]} r={0.3} c="#84cc16" />
-          <Ball p={[2.95, -0.28, 0.68]} r={0.28} c="#dc2626" />
-          <Leaf p={[3.15, 0.05, 0.55]} rot={-0.4} s={0.55} />
-          <Person p={[2.95, 0.95, -0.15]} c="#fbbf24" s={0.72} />
-          <Tag show={stage === 0} p={[2.95, -2.15, 0]} tone="amber">Dinh dưỡng cân đối theo trao đổi chất</Tag>
-          <Tag show={stage === 0} p={[1.55, -2.85, 0]} tone="emerald">Phục hồi chức năng · y học cá thể hoá</Tag>
-        </Part>
-      </Damp>
-
-      <Damp exact s={w(1)}>
-        <OrgBall p={[0, -2.6, -0.25]} r={0.65} c="#86efac" s={[5.2, 0.65, 0.95]} amp={0.04} />
-        <Part id="veterinary">
-          <Person p={[-3.25, -0.55, 0]} c="#38bdf8" s={0.95} />
-          {/* bò */}
-          <group position={[-1.55, -0.85, 0.25]}>
-            <OrgBall r={0.68} c="#f8fafc" s={[1.65, 0.95, 0.8]} />
-            <OrgBall p={[-0.35, 0.22, 0.48]} r={0.34} c="#78350f" s={[1.15, 0.8, 0.4]} />
-            <OrgBall p={[0.45, -0.18, 0.48]} r={0.3} c="#92400e" s={[1.1, 0.85, 0.4]} />
-            <OrgBall p={[1.25, 0.32, 0.25]} r={0.42} c="#fde68a" s={[1.05, 0.9, 0.8]} />
-            <Ball p={[1.42, 0.45, 0.62]} r={0.09} c="#0f172a" />
-            <Caps p={[1.05, 0.78, 0.35]} len={0.42} r={0.08} c="#d6a35c" rot={[0, 0, 0.8]} />
-            <Caps p={[1.48, 0.78, 0.35]} len={0.42} r={0.08} c="#d6a35c" rot={[0, 0, -0.8]} />
-            {[-0.75, -0.35, 0.55, 0.9].map((x, i) => <Caps key={i} p={[x, -0.95, 0.25]} len={0.75} r={0.13} c="#e7e5e4" />)}
-          </group>
-          <Tag show={stage === 1} p={[-2.35, 1.65, 0]} tone="sky">Thú y: phòng trị bệnh · chọn giống · sinh sản</Tag>
-        </Part>
-        <Part id="agriculture">
-          {[0.85, 1.65, 2.45].map((x, i) => (
-            <group key={i}>
-              <Tube pts={[[x, -2.15, 0.3], [x, -0.85, 0.38], [x + 0.05, 0.15, 0.42]]} r={0.065} c="#15803d" seg={36} />
-              <Leaf p={[x - 0.48, -0.35, 0.3]} rot={0.6} s={0.78} />
-              <Leaf p={[x + 0.52, 0.05, 0.3]} rot={-0.45} s={0.78} />
-              <Ball p={[x + 0.08, 0.48, 0.55]} r={0.2} c="#fbbf24" />
-            </group>
-          ))}
-          <Person p={[3.55, -0.75, 0]} c="#22c55e" s={0.9} />
-          <Tag show={stage === 1} p={[1.65, 1.55, 0]} tone="emerald">Nông học: giống · dinh dưỡng · hormone cây</Tag>
-          <Tag show={stage === 1} p={[3.45, 1.35, 0]} tone="slate">Nông nghiệp thông minh</Tag>
-        </Part>
-        <Part id="aquaculture">
-          <OrgBall p={[-2.45, -2.15, 0.45]} r={0.55} c="#38bdf8" o={0.65} s={[2.4, 0.62, 0.85]} />
-          <group position={[-2.85, -2.05, 0.75]}>
-            <OrgBall r={0.34} c="#fb923c" s={[1.7, 0.75, 0.5]} />
-            <OrgBall p={[-0.68, 0, 0]} r={0.27} c="#ea580c" s={[0.7, 1.1, 0.35]} />
-            <Ball p={[0.38, 0.1, 0.22]} r={0.07} c="#0f172a" />
-          </group>
-          <group position={[-1.75, -2.3, 0.8]} scale={0.8}>
-            <OrgBall r={0.34} c="#38bdf8" s={[1.7, 0.75, 0.5]} />
-            <OrgBall p={[0.68, 0, 0]} r={0.27} c="#0284c7" s={[0.7, 1.1, 0.35]} />
-            <Ball p={[-0.38, 0.1, 0.22]} r={0.07} c="#0f172a" />
-          </group>
-          <Tag show={stage === 1} p={[-2.35, -3.05, 0]} tone="sky">Thuỷ sản: nước · thức ăn · phòng bệnh</Tag>
-        </Part>
-        <Tag show={stage === 1} p={[1.85, -2.9, 0]} tone="amber">Phúc lợi động vật · an toàn thực phẩm</Tag>
-      </Damp>
-
-      <Damp exact s={w(2)}>
-        <Part id="biotechnology">
-          <Person p={[-3.15, -0.55, 0]} c="#f9a8d4" s={0.95} />
-          {/* bình nuôi cấy */}
-          <OrgBall p={[-1.55, -1.25, 0.4]} r={0.72} c="#e0f2fe" o={0.55} s={[1.05, 1.2, 0.8]} />
-          <OrgBall p={[-1.55, -1.55, 0.62]} r={0.52} c="#4ade80" o={0.8} s={[1.05, 0.75, 0.65]} />
-          <Caps p={[-1.55, -0.18, 0.55]} len={0.55} r={0.18} c="#bae6fd" o={0.7} />
-          <Tube pts={[[-1.55, -0.95, 0.78], [-1.5, -0.35, 0.82], [-1.42, 0.12, 0.82]]} r={0.045} c="#16a34a" seg={28} />
-          <Leaf p={[-1.85, 0.28, 0.65]} rot={0.6} s={0.55} />
-          <Leaf p={[-1.1, 0.38, 0.65]} rot={-0.45} s={0.55} />
-          {/* ống vaccine */}
-          <Caps p={[-0.15, -1.35, 0.65]} len={0.95} r={0.24} c="#e0f2fe" o={0.7} />
-          <Caps p={[-0.15, -1.62, 0.74]} len={0.5} r={0.19} c="#db2777" />
-          <Caps p={[-0.15, -0.72, 0.72]} len={0.28} r={0.2} c="#94a3b8" />
-          <Tag show={stage === 2} p={[-1.65, 1.75, 0]} tone="rose">Nuôi cấy mô · vaccine · thuốc</Tag>
-          <Tag show={stage === 2} p={[-1.55, -2.75, 0]} tone="slate">Chẩn đoán phân tử · giống mới</Tag>
-        </Part>
-        {/* chuỗi DNA */}
-        <group position={[0.85, 0.85, 0.45]}>
-          {Array.from({ length: 7 }).map((_, i) => {
-            const y = -1.05 + i * 0.35;
-            const x = Math.sin(i * 1.05) * 0.42;
-            return (
-              <React.Fragment key={i}>
-                <Ball p={[x, y, 0]} r={0.14} c="#0284c7" />
-                <Ball p={[-x, y, 0.12]} r={0.14} c="#db2777" />
-                <Tube pts={[[x, y, 0.05], [-x, y, 0.1]]} r={0.035} c="#fbbf24" seg={16} />
-              </React.Fragment>
-            );
-          })}
-        </group>
-        <Tag show={stage === 2} p={[0.85, 2.55, 0]} tone="sky">Công nghệ gen</Tag>
-        <Part id="conservation">
-          <Tube pts={[[2.85, -2.35, 0.1], [2.9, -0.85, 0.18], [2.8, 0.35, 0.22]]} r={0.13} c="#92400e" seg={36} />
-          <OrgBall p={[2.85, 1.05, 0.2]} r={0.85} c="#16a34a" s={[1.25, 1.05, 0.8]} />
-          <OrgBall p={[2.15, 0.55, 0.35]} r={0.55} c="#22c55e" />
-          <OrgBall p={[3.55, 0.6, 0.35]} r={0.55} c="#4ade80" />
-          {/* chim quý */}
-          <group position={[1.85, -1.15, 0.55]}>
-            <OrgBall r={0.38} c="#38bdf8" s={[1.35, 0.85, 0.65]} />
-            <Ball p={[0.52, 0.28, 0.25]} r={0.24} c="#0284c7" />
-            <Caps p={[0.82, 0.22, 0.35]} len={0.34} r={0.07} c="#f59e0b" rot={[0, 0, Math.PI / 2]} />
-            <OrgBall p={[-0.05, 0.32, 0.3]} r={0.34} c="#7dd3fc" s={[1.4, 0.5, 0.35]} rot={[0, 0, 0.45]} />
-            <Tube pts={[[-0.45, -0.05, 0.2], [-0.95, -0.35, 0.2]]} r={0.06} c="#0369a1" seg={20} />
-          </group>
-          <Person p={[3.65, -1.55, 0]} c="#65a30d" s={0.78} />
-          <Tag show={stage === 2} p={[2.85, 2.55, 0]} tone="emerald">Bảo tồn loài quý · nơi sống</Tag>
-          <Tag show={stage === 2} p={[2.55, -2.9, 0]} tone="slate">Theo dõi quần thể · hỗ trợ sinh sản</Tag>
-        </Part>
-      </Damp>
-
-      <Damp exact s={w(3)}>
-        <Part id="education_research">
-          <Person p={[-2.85, -0.45, 0]} c="#f59e0b" s={1.05} />
-          <OrgBall p={[-0.75, 0.85, -0.15]} r={0.85} c="#fef3c7" s={[1.85, 1.25, 0.35]} amp={0.015} />
-          <Leaf p={[-1.25, 1.05, 0.35]} rot={0.55} s={0.75} />
-          <HeartLike p={[-0.25, 1.05, 0.4]} />
-          <Tube pts={[[-1.55, 0.25, 0.4], [-0.75, 0.25, 0.42], [0.05, 0.25, 0.4]]} r={0.04} c="#b45309" seg={28} />
-          <Arrow a={[-1.95, 0.35, 0.65]} b={[-1.35, 0.75, 0.65]} c="#b45309" r={0.04} />
-          <Tag show={stage === 3} p={[-1.75, 2.55, 0]} tone="amber">Giáo viên · giảng viên · nhà nghiên cứu</Tag>
-          <Tag show={stage === 3} p={[-2.75, -2.75, 0]} tone="slate">Truyền đạt kiến thức · khám phá cơ chế sống</Tag>
-        </Part>
-        <Part id="ethics_orientation">
-          {[1.55, 2.65, 3.65].map((x, i) => (
-            <group key={i}>
-              <Arrow a={[x - 0.35, -1.85 + i * 0.75, 0.65]} b={[x + 0.35, -1.15 + i * 0.75, 0.65]} c={['#16a34a', '#0284c7', '#db2777'][i]} r={0.055} />
-              <Ball p={[x - 0.45, -1.95 + i * 0.75, 0.68]} r={0.17} c={['#4ade80', '#38bdf8', '#f472b6'][i]} />
-            </group>
-          ))}
-          <Tag show={stage === 3} p={[2.65, 1.95, 0]} tone="emerald">1. Tự đánh giá năng lực, sở thích</Tag>
-          <Tag show={stage === 3} p={[2.65, 1.15, 0]} tone="sky">2. Tìm hiểu ngành, trường, công việc</Tag>
-          <Tag show={stage === 3} p={[2.65, 0.35, 0]} tone="rose">3. Trải nghiệm · lập kế hoạch học tập</Tag>
-          <Tag show={stage === 3} p={[1.55, -2.85, 0]} tone="slate">Trung thực số liệu · bảo mật · an toàn sinh học</Tag>
-        </Part>
-        <Flow path={[[-0.45, -1.35, 0.7], [0.45, -1.05, 0.7], [1.25, -1.55, 0.7]]} n={3} c="#b45309" r={0.06} speed={0.45} />
-      </Damp>
-
-      <Label id="medicine" p={[-3.65, 1.55, 0.7]} anchor={[-2.75, 0.55, 0.8]} />
-      <Label id="lab_tech" p={[1.55, 1.55, 0.8]} anchor={[0.85, -0.45, 0.85]} onlySelected />
-      <Label id="nutrition" p={[3.65, 0.15, 0.8]} anchor={[2.95, -0.55, 0.85]} onlySelected />
-      <Label id="veterinary" p={[-3.65, 2.75, 0.7]} anchor={[-3.2, 0.35, 0.7]} />
-      <Label id="agriculture" p={[0.35, 2.75, 0.7]} anchor={[1.65, 0.25, 0.7]} onlySelected />
-      <Label id="aquaculture" p={[-3.65, -1.15, 0.85]} anchor={[-2.6, -2.1, 0.95]} onlySelected />
-      <Label id="biotechnology" p={[-3.65, 2.75, 0.7]} anchor={[-1.55, -1.05, 0.85]} />
-      <Label id="conservation" p={[3.65, 1.65, 0.7]} anchor={[2.85, 1.05, 0.7]} onlySelected />
-      <Label id="education_research" p={[-3.65, 1.85, 0.7]} anchor={[-0.85, 0.95, 0.6]} />
-      <Label id="ethics_orientation" p={[3.65, -1.85, 0.8]} anchor={[2.7, -0.65, 0.85]} onlySelected />
-    </group>
-  );
+const Scene: ModelDef['Scene'] = ({ t }) => {
+  const w = (i: number) => kf(t, [0,1,2,3].map(k => k === i ? 1 : 0));
+  return (<group>
+    <Damp exact s={w(0)}>
+      <LabBench />
+      <Part id="medicine">
+        <HeartGLB offset={[-2.9, .55, 0]} scale={1.15} beatAmp={.05} />
+        <StethoscopeReal p={[-1.15, .15, .55]} s={.95} />
+        <BPMonitorReal p={[.75, -.55, .35]} s={.95} />
+      </Part>
+      <Part id="lab_tech">
+        <MicroscopeReal p={[2.65, -.35, .3]} s={1.15} />
+        <PetriReal p={[3.7, -1.75, .7]} s={.72} />
+      </Part>
+      <Part id="nutrition"><BarChartReal p={[-3.35, -1.35, .35]} s={.72} vals={[.55, .85, .65, .4]} /></Part>
+      <Label id="medicine" p={[-2.9, 2.65, .9]} anchor={[-2.9, 1.25, .6]} />
+      <Label id="lab_tech" p={[3.15, 2.45, .9]} anchor={[2.75, .75, .6]} />
+      <Label id="nutrition" p={[-3.4, .55, .9]} anchor={[-3.35, -.85, .6]} onlySelected />
+    </Damp>
+    <Damp exact s={w(1)}>
+      <SoilBlock p={[-1.9, -2.8, -.3]} w={5.2} h={1.4} d={1.1} grains={280} />
+      <Part id="agriculture">
+        <PlantReal p={[-3.15, -1.95, 0]} s={.95} soil={false} leaves={8} seed={91} />
+        <PlantReal p={[-1.55, -1.95, .15]} s={.78} soil={false} leaves={6} seed={92} />
+        <PlantReal p={[-.15, -1.95, 0]} s={1.05} soil={false} leaves={9} seed={93} />
+      </Part>
+      <Part id="aquaculture"><WaterTank p={[2.75, -.35, -.55]} /></Part>
+      <Part id="veterinary">
+        <SyringeReal p={[1.15, 1.25, .8]} s={.85} rot={[0, 0, .7]} />
+        <VaccineVial p={[.35, .75, .8]} s={.8} />
+        <Tag p={[2.75, 2.35, .8]} tone="sky">thuỷ sản: nước · oxy · thức ăn</Tag>
+      </Part>
+      <Label id="veterinary" p={[.7, 2.75, .9]} anchor={[.85, 1.35, .8]} />
+      <Label id="agriculture" p={[-2.2, 1.65, .9]} anchor={[-1.7, -.55, .6]} />
+      <Label id="aquaculture" p={[3.55, -2.65, .9]} anchor={[2.9, -1.2, .6]} onlySelected />
+    </Damp>
+    <Damp exact s={w(2)}>
+      <LabBench />
+      <Part id="biotechnology">
+        <DnaHelix p={[-2.85, .35, .3]} s={1.05} />
+        <GlassFlask p={[-.85, -.95, .5]} s={1.15} liquidC="#22c55e" />
+        <PetriReal p={[.75, -1.8, .75]} s={.85} />
+        <GlassBeaker p={[1.85, -1.25, .45]} s={.95} />
+      </Part>
+      <Part id="conservation">
+        <PlantReal p={[3.35, -1.95, -.1]} s={1.05} soil={false} leaves={9} seed={97} />
+        <Tag p={[3.3, 1.55, .8]} tone="emerald">bảo tồn đa dạng sinh học</Tag>
+      </Part>
+      <Label id="biotechnology" p={[-2.2, 2.8, .9]} anchor={[-2.2, 1.35, .7]} />
+      <Label id="conservation" p={[3.4, 2.55, .9]} anchor={[3.35, -.4, .6]} />
+    </Damp>
+    <Damp exact s={w(3)}>
+      <Part id="education_research">
+        <DiagramSheet kind="systems" p={[-2.5, .1, 0]} s={1.05} />
+        <MicroscopeReal p={[.55, -.55, .35]} s={1.05} />
+        <BarChartReal p={[2.75, .75, .15]} s={.95} vals={[.4, .62, .8, .95]} />
+      </Part>
+      <Part id="ethics_orientation">
+        <Tag p={[2.75, -1.35, .8]} tone="amber">đạo đức nghề · an toàn sinh học</Tag>
+        <Tag p={[2.75, -2.05, .8]} tone="sky">chọn nghề theo năng lực + sở thích</Tag>
+      </Part>
+      <Label id="education_research" p={[-2.8, 2.75, .9]} anchor={[-2.5, 1.35, .5]} />
+      <Label id="ethics_orientation" p={[3.35, 2.6, .9]} anchor={[2.85, 1.45, .6]} onlySelected />
+    </Damp>
+  </group>);
 };
-
-const HeartLike: React.FC<{ p: [number, number, number] }> = ({ p }) => (
-  <group position={p} scale={0.72}>
-    <OrgBall p={[-0.28, 0.25, 0]} r={0.42} c="#ef4444" />
-    <OrgBall p={[0.28, 0.25, 0]} r={0.42} c="#dc2626" />
-    <OrgBall p={[0, -0.32, 0]} r={0.48} c="#b91c1c" s={[0.95, 1.25, 0.8]} />
-  </group>
-);
 
 const def: ModelDef = {
   id: 'b11_m29_organismal_biology_careers',
