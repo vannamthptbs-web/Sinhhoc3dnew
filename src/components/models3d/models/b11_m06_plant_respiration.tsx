@@ -1,8 +1,9 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Damp, Rod, kf } from '../engine';
-import { OrgBall, Mol, Sun, V3 } from './b11_shared';
-import { MitochondrionReal, KrebsCycleReal, EtcMembrane, AtpSynthaseReal, ProteinBlob, ETC_X } from '../kits/micro';
-import { PlantReal } from '../kits/plant';
+import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, Rod, Ball, kf } from '../engine';
+import { Mol, V3 } from './b11_shared';
+import { MitochondrionReal, KrebsCycleReal, EtcMembrane, AtpSynthaseReal, ProteinBlob, PlantCellPatch, PyruvateMol, ETC_X } from '../kits/micro';
+import { PlantReal, SoilBlock } from '../kits/plant';
+import { SunGlow, MoonCrater, RealFlower, RealSeed, GrainSeed, PotatoTuber, ColdStore, FloodWater, WiltedPlant, WovenMat } from '../kits/nature';
 
 const parts: ModelDef['parts'] = [
   { id: 'plant_resp', nameVi: 'Hô hấp ở mọi tế bào sống', nameEn: 'Respiration in all living cells', ipa: '/ˌrespəˈreɪʃn/', color: '#16a34a', stages: [0], descVi: 'Hô hấp diễn ra ở lá, thân, rễ, hoa, quả, hạt, suốt ngày đêm; mạnh ở hạt nảy mầm, hoa nở, đỉnh sinh trưởng.', descEn: 'Respiration occurs in all living cells day and night, strongest in germinating seeds and growing tips.' },
@@ -19,18 +20,24 @@ const parts: ModelDef['parts'] = [
   { id: 'storage', nameVi: 'Bảo quản nông sản', nameEn: 'Storing harvested produce', ipa: '/ˈstɔːrɪdʒ/', color: '#2563eb', stages: [3], descVi: 'Giảm hô hấp để hạn chế hao hụt: phơi sấy khô hạt, bảo quản lạnh, tăng CO₂, giảm O₂ trong kho.', descEn: 'Reduce respiration by drying, cooling, raising CO₂ and lowering O₂.' },
 ];
 
-const Plant: React.FC<{ p?: V3; s?: number; wilt?: boolean }> = ({ p = [0, 0, 0], s = 1, wilt }) => wilt ? (
-  <group position={p} scale={s}>
-    <Tube pts={[[0, -1.5, 0], [0.08, -0.4, 0], [wilt ? 0.35 : 0, 0.7, 0], [wilt ? 0.55 : 0, 1.4, 0]]} r={0.09} c="#15803d" seg={40} />
-    {[[-0.8, 1.0, wilt ? 1.15 : 0.6], [0.8, 1.25, wilt ? -1.2 : -0.55], [-0.65, 0.4, wilt ? 1.3 : 0.9], [0.7, 0.5, wilt ? -1.35 : -0.85]].map(([x, y, rz], i) => (
-      <OrgBall key={i} p={[x + (wilt ? 0.25 : 0), y - (wilt ? 0.25 : 0), 0.1]} r={0.42} c={wilt ? '#a3a380' : i % 2 ? '#22c55e' : '#16a34a'} s={[1.5, 0.6, 0.4]} rot={[0, 0, rz]} />
-    ))}
-    {[-0.5, -0.2, 0.15, 0.45].map((x, i) => (
-      <Tube key={i} pts={[[0, -1.45, 0.1], [x * 0.7, -1.85, 0.12], [x, -2.15, 0.12]]} r={0.035} c="#a16207" seg={24} />
-    ))}
-  </group>
-) : (
+const Plant: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <PlantReal p={[p[0], p[1] - 1.55 * s, p[2]]} s={s} soil={false} leaves={7} stemH={2.95} seed={11} />
+);
+
+/** Ethanol que–cầu CH3–CH2–OH (nguyên tử nhỏ) */
+const EthanolMol: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
+  <group position={p} scale={s}>
+    <Rod a={[-0.3, 0.05, 0]} b={[0.02, -0.1, 0]} r={0.04} c="#94a3b8" />
+    <Rod a={[0.02, -0.1, 0]} b={[0.34, 0.12, 0]} r={0.04} c="#94a3b8" />
+    <Rod a={[0.34, 0.12, 0]} b={[0.58, 0.3, 0.05]} r={0.03} c="#cbd5e1" />
+    {[[-0.48, 0.26, 0.08], [-0.46, -0.16, -0.1], [-0.2, 0.28, -0.12], [0.0, -0.34, 0.12], [0.14, 0.08, -0.16]].map((h, i) => (
+      <Ball key={i} p={h as V3} r={0.06} c="#f8fafc" />
+    ))}
+    <Ball p={[-0.3, 0.05, 0]} r={0.13} c="#334155" />
+    <Ball p={[0.02, -0.1, 0]} r={0.13} c="#475569" />
+    <Ball p={[0.34, 0.12, 0]} r={0.12} c="#dc2626" />
+    <Ball p={[0.62, 0.33, 0.05]} r={0.07} c="#f8fafc" />
+  </group>
 );
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
@@ -39,21 +46,15 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     <group>
       {/* Cảnh 0: khái quát hô hấp ngày – đêm */}
       <Damp exact s={w(0)}>
-        <Sun p={[-3.55, 2.3, 0]} target={[-1.6, 1.1, 0]} />
-        <Ball p={[3.7, 2.35, 0]} r={0.32} c="#fde68a" />
-        <Ball p={[3.53, 2.48, 0.18]} r={0.27} c="#d7e0e7" />
+        <SunGlow p={[-3.55, 2.3, 0]} target={[-1.6, 1.1, 0]} />
+<MoonCrater p={[3.42, 2.38, 0]} />
         <Tag show={stage === 0} p={[3.65, 1.55, 0]} tone="slate">Ban đêm vẫn hô hấp</Tag>
         <Part id="plant_resp">
           <Plant p={[0, 0.15, 0]} s={1.08} />
-          <OrgBall p={[0, -2.15, -0.15]} r={0.6} c="#92400e" s={[2.7, 0.5, 0.8]} amp={0.06} />
-          {/* hạt nảy mầm + hoa: hô hấp mạnh */}
-          <OrgBall p={[-2.15, -1.95, 0.45]} r={0.34} c="#d6a35c" s={[1, 1.3, 0.85]} rot={[0, 0, 0.5]} />
-          <Tube pts={[[-2.0, -1.65, 0.5], [-1.85, -1.25, 0.5], [-1.7, -0.95, 0.5]]} r={0.04} c="#22c55e" seg={24} />
-          {Array.from({ length: 6 }).map((_, i) => {
-            const a = (i / 6) * Math.PI * 2;
-            return <OrgBall key={i} p={[2.15 + Math.cos(a) * 0.3, 1.55 + Math.sin(a) * 0.3, 0.4]} r={0.22} c="#f472b6" s={[1.2, 0.7, 0.45]} rot={[0, 0, a]} />;
-          })}
-          <Ball p={[2.15, 1.55, 0.55]} r={0.16} c="#f59e0b" />
+          <SoilBlock p={[0, -2.32, -0.3]} w={5.4} h={1.15} d={1.0} seed={61} grains={260} />
+          {/* hạt nảy mầm + hoa thật: hô hấp mạnh */}
+          <RealSeed p={[-2.15, -1.85, 0.45]} s={0.95} sprout rot={[0, 0, 0.35]} />
+          <RealFlower p={[2.15, 1.5, 0.4]} s={1.12} rot={[0.15, -0.2, 0.1]} />
         </Part>
         <Part id="glucose_o2">
           <Mol kind="glucose" p={[-3.15, 0.35, 0.5]} s={1.6} />
@@ -72,12 +73,12 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 1: đường phân + Krebs */}
       <Damp exact s={w(1)}>
-        <OrgBall p={[-2.35, 0, -0.2]} r={0.95} c="#fef3c7" o={0.5} s={[1.25, 1.75, 0.6]} amp={0.02} />
+        <PlantCellPatch p={[-2.35, 0, -0.15]} />
         <Part id="glycolysis">
           <Mol kind="glucose" p={[-2.35, 1.65, 0.5]} s={1.8} />
           <Arrow a={[-2.35, 1.15, 0.5]} b={[-2.35, 0.45, 0.5]} c="#ea580c" r={0.05} />
-          <OrgBall p={[-2.85, -0.05, 0.5]} r={0.3} c="#fb923c" s={[1.3, 0.8, 0.7]} />
-          <OrgBall p={[-1.85, -0.05, 0.5]} r={0.3} c="#f97316" s={[1.3, 0.8, 0.7]} />
+          <PyruvateMol p={[-2.92, -0.12, 0.72]} s={0.92} rot={[0.15, -0.3, 0.25]} />
+          <PyruvateMol p={[-1.78, -0.12, 0.72]} s={0.92} rot={[-0.1, 0.35, -0.2]} />
           <Tag show={stage === 1} p={[-2.35, -0.75, 0]} tone="amber">2 pyruvate (3C)</Tag>
           <Mol kind="atp" p={[-3.25, -1.55, 0.55]} s={1.35} />
           <Tag show={stage === 1} p={[-2.1, -1.6, 0]} tone="amber">2 ATP + 2 NADH</Tag>
@@ -133,35 +134,37 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 3: lên men + bảo quản */}
       <Damp exact s={w(3)}>
         <Part id="fermentation">
-          <OrgBall p={[-2.15, -1.55, 0.15]} r={0.75} c="#38bdf8" o={0.5} s={[2.2, 0.95, 0.75]} amp={0.03} />
-          <Plant p={[-2.15, 0.35, 0]} s={0.95} wilt />
+          <SoilBlock p={[-2.15, -2.3, -0.35]} w={3.1} h={1.05} d={0.95} seed={64} grains={170} />
+          <WiltedPlant p={[-2.15, 0.35, 0]} s={0.95} />
+          <FloodWater p={[-2.15, -1.62, 0.3]} w={3.3} d={1.35} />
           <Flow path={[[-2.75, -1.9, 0.65], [-2.6, -1.25, 0.7], [-2.5, -0.7, 0.65]]} n={3} c="#e0f2fe" r={0.06} speed={0.5} />
           <Flow path={[[-1.6, -1.95, 0.65], [-1.75, -1.3, 0.7], [-1.85, -0.75, 0.65]]} n={3} c="#e0f2fe" r={0.06} speed={0.5} offset={0.35} />
           <Tag show={stage === 3} p={[-2.15, -2.75, 0]} tone="sky">Rễ ngập úng · thiếu O₂ · chỉ 2 ATP/glucose</Tag>
         </Part>
         <Part id="ethanol">
-          <Ball p={[-3.45, 0.55, 0.55]} r={0.2} c="#dc2626" />
-          <Ball p={[-3.15, 0.85, 0.55]} r={0.15} c="#f87171" />
+<EthanolMol p={[-3.45, 0.62, 0.55]} s={1.05} />
           <Mol kind="co2" p={[-3.4, 1.6, 0.55]} s={1.25} />
           <Tag show={stage === 3} p={[-3.15, -0.15, 0]} tone="rose">Ethanol + CO₂</Tag>
         </Part>
         <Part id="storage">
-          {/* đống hạt khô + lạnh + CO₂ cao */}
-          {[[-0.55, -1.85], [0, -1.95], [0.55, -1.85], [-0.3, -1.45], [0.3, -1.45], [0, -1.1]].map(([x, y], i) => (
-            <OrgBall key={i} p={[2.15 + x, y, 0.4]} r={0.34} c={i % 2 ? '#d6a35c' : '#fbbf24'} s={[0.85, 1.25, 0.8]} rot={[0, 0, i * 0.55]} />
+          {/* kho lạnh có nhiệt kế: khoai tây + hạt thóc + hạt đậu trên kệ */}
+          <ColdStore p={[1.35, 0.62, -0.25]} s={0.9}>
+            <PotatoTuber p={[-0.48, -0.18, 0.46]} s={0.6} cut />
+            <GrainSeed p={[0.42, -0.22, 0.48]} s={0.78} rot={[0, 0, 1.25]} awns={false} />
+            <RealSeed p={[0.35, 0.52, 0.48]} s={0.72} rot={[0, 0, 0.4]} />
+            <PotatoTuber p={[-0.5, 0.55, 0.46]} s={0.52} sprout />
+          </ColdStore>
+          <Tag show={stage === 3} p={[1.35, 2.15, 0]} tone="sky">Bảo quản lạnh</Tag>
+          {/* phơi sấy hạt thóc trên chiếu dưới nắng */}
+          <WovenMat p={[2.55, -2.05, 0.5]} w={2.3} d={1.1} />
+          {[[-0.62, 0.12], [-0.2, -0.14], [0.24, 0.1], [0.62, -0.12], [0.02, 0.22]].map(([x, z], i) => (
+            <GrainSeed key={i} p={[2.55 + x, -1.88, 0.5 + z]} s={0.72} rot={[Math.PI / 2.15, 0, i * 1.15]} awns={false} />
           ))}
-          <group position={[1.15, 1.15, 0.5]}>
-            {[0, 60, 120].map(a => {
-              const r = (a * Math.PI) / 180;
-              return <Rod key={a} a={[-Math.cos(r) * 0.42, -Math.sin(r) * 0.42, 0]} b={[Math.cos(r) * 0.42, Math.sin(r) * 0.42, 0]} r={0.04} c="#38bdf8" />;
-            })}
-          </group>
-          <Tag show={stage === 3} p={[1.15, 2.05, 0]} tone="sky">Bảo quản lạnh</Tag>
-          <Sun p={[3.55, 1.95, 0]} target={[2.6, 0.2, 0]} />
-          <Tag show={stage === 3} p={[3.35, 0.55, 0]} tone="amber">Phơi, sấy khô</Tag>
-          <Mol kind="co2" p={[1.05, -0.35, 0.55]} s={1.25} />
-          <Tag show={stage === 3} p={[1.0, -1.0, 0]} tone="slate">Tăng CO₂ · giảm O₂</Tag>
-          <Tag show={stage === 3} p={[2.15, -2.75, 0]} tone="emerald">Giảm hô hấp → ít hao hụt</Tag>
+          <SunGlow p={[3.6, 1.95, 0]} target={[2.55, -1.6, 0.4]} />
+          <Tag show={stage === 3} p={[3.35, 0.62, 0]} tone="amber">Phơi, sấy khô</Tag>
+          <Mol kind="co2" p={[0.15, -1.15, 0.55]} s={1.25} />
+          <Tag show={stage === 3} p={[0.15, -1.85, 0]} tone="slate">Tăng CO₂ · giảm O₂</Tag>
+          <Tag show={stage === 3} p={[2.3, -2.75, 0]} tone="emerald">Giảm hô hấp → ít hao hụt</Tag>
         </Part>
         <Tag show={stage === 3} p={[-0.15, 2.75, 0]} tone="rose">Hiếu khí khoảng 30–32 ATP · lên men 2 ATP</Tag>
       </Damp>

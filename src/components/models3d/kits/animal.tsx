@@ -92,15 +92,33 @@ function paint(geo: THREE.BufferGeometry, c: string, vary = 0): THREE.BufferGeom
   return geo;
 }
 
-/** Đoạn trụ thon nối 2 điểm (đốt chân, ngón, cành con) */
+/** Đoạn ống thon nối 2 điểm (đốt chân, ngón, vuốt) — loft tự dựng, không khối trụ trơn */
 function segGeo(a: V3, b: V3, r1: number, r2: number, c: string, radial = 10, vary = 0.08): THREE.BufferGeometry {
   const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
-  const len = va.distanceTo(vb);
-  const g = new THREE.CylinderGeometry(r2, r1, len, radial, 1, false);
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize());
-  g.applyQuaternion(q);
-  const mid = va.add(vb).multiplyScalar(0.5);
-  g.translate(mid.x, mid.y, mid.z);
+  const axis = vb.clone().sub(va).normalize();
+  const helper = Math.abs(axis.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const u = new THREE.Vector3().crossVectors(axis, helper).normalize();
+  const v = new THREE.Vector3().crossVectors(axis, u).normalize();
+  const rings: [THREE.Vector3, number][] = [[va, r1], [va.clone().lerp(vb, 0.55), (r1 + r2) / 2], [vb, r2]];
+  const pos: number[] = [], idx: number[] = [];
+  rings.forEach(([ctr, r], ri) => {
+    for (let j = 0; j < radial; j++) {
+      const th = (j / radial) * Math.PI * 2;
+      // gờ vảy nhẹ quanh đốt chân
+      const rr = r * (1 + 0.05 * Math.sin(th * 5 + ri * 2.1));
+      const pt = ctr.clone().addScaledVector(u, Math.cos(th) * rr).addScaledVector(v, Math.sin(th) * rr);
+      pos.push(pt.x, pt.y, pt.z);
+      if (ri > 0) {
+        const A = (ri - 1) * radial + j, B = (ri - 1) * radial + ((j + 1) % radial);
+        const C = ri * radial + j, D = ri * radial + ((j + 1) % radial);
+        idx.push(A, C, B, B, C, D);
+      }
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
   return paint(g, c, vary);
 }
 
@@ -111,6 +129,7 @@ const MAT = {
   beak: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, envMapIntensity: 0.85 }),
   eye: new THREE.MeshPhysicalMaterial({ color: '#17100b', roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.2 }),
   highlight: new THREE.MeshBasicMaterial({ color: '#ffffff' }),
+  eyeRing: new THREE.MeshPhysicalMaterial({ color: '#e8dcc2', roughness: 0.65, sheen: 0.5, sheenColor: new THREE.Color('#fff4e0'), envMapIntensity: 0.6 }),
   leg: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.55 }),
   bark: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.45 }),
 };
@@ -120,18 +139,18 @@ const MAT = {
  *  x: -1.05 gốc đuôi → 1.14 mặt (nơi gắn mỏ). Đầu là đoạn cuối của cùng profile:
  *  cổ thu lại, má phồng, trán dốc, mặt phẳng — liền một lưới, không ghép cầu. */
 const BODY_PROFILE: number[][] = [
-  [-1.08, 0.03, 0.13, 0.11, 0.12],
-  [-0.92, 0.05, 0.27, 0.23, 0.24],
-  [-0.62, 0.06, 0.40, 0.36, 0.34],
-  [-0.28, 0.06, 0.46, 0.45, 0.39],
-  [ 0.05, 0.07, 0.47, 0.50, 0.405],
-  [ 0.34, 0.13, 0.42, 0.42, 0.37],
-  [ 0.55, 0.24, 0.36, 0.33, 0.33],
-  [ 0.70, 0.37, 0.37, 0.32, 0.325],
-  [ 0.85, 0.48, 0.385, 0.34, 0.33],
-  [ 0.98, 0.53, 0.33, 0.30, 0.285],
-  [ 1.08, 0.48, 0.25, 0.25, 0.23],
-  [ 1.15, 0.43, 0.155, 0.17, 0.155],
+  [-1.00, 0.04, 0.15, 0.13, 0.14],
+  [-0.86, 0.05, 0.31, 0.27, 0.28],
+  [-0.56, 0.06, 0.46, 0.42, 0.40],
+  [-0.22, 0.06, 0.53, 0.52, 0.45],
+  [ 0.08, 0.07, 0.54, 0.57, 0.46],
+  [ 0.34, 0.14, 0.48, 0.48, 0.42],
+  [ 0.52, 0.26, 0.41, 0.38, 0.37],
+  [ 0.66, 0.40, 0.42, 0.37, 0.37],
+  [ 0.80, 0.51, 0.43, 0.38, 0.37],
+  [ 0.92, 0.55, 0.37, 0.33, 0.32],
+  [ 1.00, 0.50, 0.28, 0.27, 0.25],
+  [ 1.06, 0.44, 0.17, 0.18, 0.17],
 ];
 
 /** Nội suy Catmull-Rom trên profile để mặt cắt chuyển mượt */
@@ -189,12 +208,12 @@ export function bodyGeometry(pl: Plumage): THREE.BufferGeometry {
         tmp.lerp(tmp2, 0.5 * sstep(0.05, -0.7, s));
       }
       // đầu: mũ sẫm trên đỉnh, má sáng hai bên, họng nhạt
-      const headU = sstep(0.52, 0.78, x);
+      const headU = sstep(0.46, 0.70, x);
       if (headU > 0) {
         mixCol(tmp2, pl.cheek, pl.cap, sstep(0.05, 0.62, s));
         tmp.lerp(tmp2, headU * (0.35 + 0.65 * sstep(-0.55, 0.25, s)));
         // vệt sẫm qua mắt (lore/eye-stripe) hai bên mặt
-        const dEye = Math.hypot(x - 0.97, y - 0.55, Math.abs(z) - 0.24);
+        const dEye = Math.hypot(x - 0.88, y - 0.60, Math.abs(z) - 0.27);
         tmp.multiplyScalar(1 - 0.38 * sstep(0.20, 0.05, dEye));
       }
       // noise lông mịn toàn thân
@@ -217,8 +236,8 @@ export function bodyGeometry(pl: Plumage): THREE.BufferGeometry {
       if (flip) idx.push(ci, b, a); else idx.push(ci, a, b);
     }
   };
-  cap(0, -1.14, 0.03, true);
-  cap(rings.length - 1, 1.17, 0.43, false);
+  cap(0, -1.06, 0.04, true);
+  cap(rings.length - 1, 1.08, 0.44, false);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -231,11 +250,11 @@ export function bodyGeometry(pl: Plumage): THREE.BufferGeometry {
 /* ---------------- mỏ: 3 kiểu, geometry riêng ---------------- */
 const BEAK_SPEC: Record<BeakKind, { len: number; h: number; w: number; drop: number; arch: number; upperFrac: number }> = {
   // nhỏ nhọn ăn côn trùng: dài, mảnh, đầu kim
-  small:  { len: 0.56, h: 0.21, w: 0.165, drop: 0.10, arch: 0.0, upperFrac: 0.62 },
+  small:  { len: 0.64, h: 0.155, w: 0.125, drop: 0.13, arch: -0.01, upperFrac: 0.58 },
   // vừa: hình nón cân đối
-  medium: { len: 0.48, h: 0.37, w: 0.30, drop: 0.07, arch: 0.015, upperFrac: 0.60 },
+  medium: { len: 0.46, h: 0.38, w: 0.30, drop: 0.07, arch: 0.015, upperFrac: 0.60 },
   // to dày nứt hạt cứng: sâu, rộng, sống mỏ vồng rồi quặp xuống, đầu tù khoẻ
-  large:  { len: 0.53, h: 0.56, w: 0.44, drop: 0.17, arch: 0.05, upperFrac: 0.58 },
+  large:  { len: 0.50, h: 0.66, w: 0.52, drop: 0.19, arch: 0.06, upperFrac: 0.56 },
 };
 
 function beakPartGeometry(kind: BeakKind, upper: boolean): THREE.BufferGeometry {
@@ -250,9 +269,9 @@ function beakPartGeometry(kind: BeakKind, upper: boolean): THREE.BufferGeometry 
     const swell = 0.80 + 0.20 * Math.sin(Math.min(1, u * 3) * Math.PI * 0.5);
     const hTot = Math.max(0.012, sp.h * swell * (0.18 + 0.82 * taper));
     const wTot = Math.max(0.010, sp.w * swell * (0.16 + 0.84 * Math.pow(1 - u, 0.85)));
-    const cx = 1.05 + u * sp.len;
+    const cx = 0.96 + u * sp.len;
     // đường miệng: gốc y=0.43, đầu chúc xuống; sống mỏ large vồng lên trước khi quặp
-    const mouthY = 0.43 - sp.drop * u * u + (upper ? sp.arch * Math.sin(u * Math.PI * 0.85) : 0);
+    const mouthY = 0.44 - sp.drop * u * u + (upper ? sp.arch * Math.sin(u * Math.PI * 0.85) : 0);
     const hUp = hTot * sp.upperFrac, hLo = hTot * (1 - sp.upperFrac);
     for (let j = 0; j < RAD; j++) {
       const th = (j / RAD) * Math.PI * 2;
@@ -314,7 +333,7 @@ export function featherGeometry(): THREE.BufferGeometry {
       const shaft = 0.018 * Math.exp(-Math.pow((v - 0.5) * 7, 2));
       pos.push(u, camber + droop + shaft, zz);
       // gốc sẫm, đầu nhạt (viền lông), trục giữa sáng hơn — vân phiến
-      let g = lerp(0.66, 1.06, Math.pow(u, 1.3)) * (1 - 0.10 * Math.abs(v - 0.5) * 2);
+      let g = lerp(0.50, 1.14, Math.pow(u, 1.25)) * (1 - 0.16 * Math.abs(v - 0.5) * 2);
       g *= 0.96 + 0.07 * Math.sin(u * 46 + Math.abs(v - 0.5) * 9); // vân ngang mịn
       col.push(g, g, g);
       if (i > 0 && j > 0) {
@@ -351,11 +370,11 @@ export function wingInstances(pl: Plumage): FeatherInst[] {
   const out: FeatherInst[] = [];
   const rows = [
     // n, dài, rộng, gốc từ→đến (x,y), hướng, z gốc, nâng lớp, màu
-    { n: 7, len: 1.04, wid: 0.165, from: [0.00, 0.14], to: [-0.52, -0.01], dir: [-0.95, -0.27], z: 0.360, lift: 0.0, col: pl.wing, dark: 0.88 },
-    { n: 6, len: 0.80, wid: 0.175, from: [0.24, 0.26], to: [-0.16, 0.12], dir: [-0.93, -0.32], z: 0.375, lift: 0.030, col: pl.wing, dark: 0.95 },
-    { n: 7, len: 0.52, wid: 0.165, from: [0.32, 0.34], to: [-0.26, 0.15], dir: [-0.91, -0.37], z: 0.378, lift: 0.058, col: pl.wingBar, dark: 0.92 },
-    { n: 8, len: 0.34, wid: 0.155, from: [0.36, 0.40], to: [-0.18, 0.24], dir: [-0.89, -0.41], z: 0.350, lift: 0.082, col: pl.wing, dark: 1.04 },
-    { n: 8, len: 0.22, wid: 0.14, from: [0.38, 0.44], to: [-0.02, 0.34], dir: [-0.86, -0.45], z: 0.305, lift: 0.102, col: pl.back, dark: 1.0 },
+    { n: 7, len: 0.92, wid: 0.165, from: [0.02, 0.16], to: [-0.50, 0.02], dir: [-0.96, -0.21], z: 0.462, lift: 0.0, col: pl.wing, dark: 0.88 },
+    { n: 6, len: 0.72, wid: 0.175, from: [0.26, 0.28], to: [-0.14, 0.15], dir: [-0.95, -0.26], z: 0.475, lift: 0.018, col: pl.wing, dark: 0.95 },
+    { n: 7, len: 0.48, wid: 0.165, from: [0.34, 0.36], to: [-0.24, 0.19], dir: [-0.94, -0.30], z: 0.478, lift: 0.036, col: pl.wingBar, dark: 0.92 },
+    { n: 8, len: 0.32, wid: 0.155, from: [0.38, 0.42], to: [-0.16, 0.27], dir: [-0.92, -0.34], z: 0.455, lift: 0.054, col: pl.wing, dark: 1.04 },
+    { n: 8, len: 0.21, wid: 0.14, from: [0.40, 0.46], to: [0.00, 0.36], dir: [-0.90, -0.38], z: 0.408, lift: 0.072, col: pl.back, dark: 1.0 },
   ];
   for (const side of [1, -1]) {
     rows.forEach((r, ri) => {
@@ -382,8 +401,8 @@ export function tailInstances(pl: Plumage): FeatherInst[] {
     const n = layer === 0 ? 9 : 7;
     for (let i = 0; i < n; i++) {
       const u = i / (n - 1) - 0.5; // -0.5..0.5
-      const len = 0.86 + 0.13 * Math.abs(u) * 2 - layer * 0.07; // khía giữa
-      const base: V3 = [-0.94, 0.07 - layer * 0.035, u * 0.20];
+      const len = 0.56 + 0.09 * Math.abs(u) * 2 - layer * 0.05; // đuôi ngắn, khía giữa
+      const base: V3 = [-0.88, 0.07 - layer * 0.035, u * 0.20];
       const dir: V3 = [-0.97, -0.30 - layer * 0.03, u * 0.34];
       const c = new THREE.Color(pl.tail).multiplyScalar((layer ? 1.06 : 0.94) * (0.94 + 0.10 * noise(i * 2.9, layer * 7)));
       out.push({ m: featherMatrix(base, dir, [0, 1, 0.12], len, 0.135, u * 0.35), c });
@@ -393,17 +412,75 @@ export function tailInstances(pl: Plumage): FeatherInst[] {
   for (let i = 0; i < 5; i++) {
     const u = i / 4 - 0.5;
     out.push({
-      m: featherMatrix([-0.72, 0.20, u * 0.22], [-0.94, -0.24, u * 0.3], [0, 1, 0.1], 0.42, 0.15, u * 0.3),
+      m: featherMatrix([-0.68, 0.22, u * 0.24], [-0.94, -0.22, u * 0.3], [0, 1, 0.1], 0.34, 0.16, u * 0.3),
       c: new THREE.Color(pl.back).multiplyScalar(0.98),
     });
   }
   return out;
 }
 
+/* ---------------- lớp lông phủ thân: thẻ lông xếp lớp như mái ngói ----------------
+ * Hàng thẻ lông instanced ôm theo mặt cắt thân/đầu (profile loft), đầu thẻ
+ * nhạt màu tạo viền lông rõ; lưng sọc sẫm, ngực/bụng nhạt, mũ đầu sẫm.
+ * Cache theo bộ lông: mọi cá thể + bản giai đoạn dựng sẵn dùng chung. */
+const _instCache = new Map<string, FeatherInst[]>();
+function cachedInst(kind: string, pl: Plumage, make: () => FeatherInst[]): FeatherInst[] {
+  const key = kind + '|' + Object.values(pl).join('|');
+  const hit = _instCache.get(key);
+  if (hit) return hit;
+  const out = make();
+  _instCache.set(key, out);
+  return out;
+}
+function profileAt(x: number): number[] {
+  const P = BODY_PROFILE;
+  if (x <= P[0][0]) return P[0];
+  for (let i = 1; i < P.length; i++) {
+    if (x <= P[i][0]) {
+      const u = (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0]);
+      return P[i].map((v, j) => lerp(P[i - 1][j], v, u));
+    }
+  }
+  return P[P.length - 1];
+}
+export function bodyFeatherInstances(pl: Plumage): FeatherInst[] {
+  return cachedInst('body', pl, () => {
+    const out: FeatherInst[] = [];
+    const tmp = new THREE.Color(), tmp2 = new THREE.Color();
+    const rows: { x: number; len: number; wid: number; n: number }[] = [];
+    for (let i = 0; i < 13; i++) rows.push({ x: -0.80 + i * 0.108, len: 0.30, wid: 0.175, n: 13 });
+    rows.push({ x: 0.60, len: 0.24, wid: 0.15, n: 12 }, { x: 0.70, len: 0.21, wid: 0.14, n: 12 }, { x: 0.80, len: 0.18, wid: 0.13, n: 11 });
+    rows.forEach((row, ri) => {
+      const [, cy, ryT, ryB, rz] = profileAt(row.x);
+      for (let j = 0; j < row.n; j++) {
+        const th = ((j + (ri % 2) * 0.5) / row.n) * Math.PI * 2;
+        const sn = Math.sin(th), cs = Math.cos(th);
+        const ry = sn >= 0 ? ryT : ryB;
+        if (sn < -0.92) continue; // chừa khe giữa bụng dưới
+        if (row.x > 0.55 && Math.hypot(row.x - 0.88, cy + sn * ry - 0.60) < 0.17) continue; // chừa quầng mắt
+        const base: V3 = [row.x, cy + sn * ry * 0.965, cs * rz * 0.965];
+        // thẻ lông hướng về đuôi, rủ ôm theo mặt thân; pháp tuyến hướng ra ngoài
+        const dir: V3 = [-1, -0.10 - 0.30 * sn, -0.06 * cs];
+        const normal: V3 = [-0.12, sn, cs];
+        if (row.x > 0.55) mixCol(tmp, pl.cheek, pl.cap, sstep(-0.05, 0.6, sn));
+        else {
+          mixCol(tmp, pl.belly, pl.back, sstep(-0.30, 0.38, sn));
+          if (sn > 0.15 && (j + ri) % 3 === 0) tmp.multiplyScalar(0.72); // sọc lưng
+          if (sn < -0.2) { mixCol(tmp2, pl.belly, '#f7ecd4', 0.4); tmp.lerp(tmp2, 0.45); }
+        }
+        tmp.multiplyScalar(0.90 + 0.20 * noise(ri * 3.3, j * 2.7));
+        out.push({ m: featherMatrix(base, dir, normal, row.len, row.wid, cs * 0.18), c: tmp.clone() });
+      }
+    });
+    return out;
+  });
+}
+
 /* ---------------- chân: đốt + ngón quặp + vuốt ---------------- */
 const _legCache = new Map<string, THREE.BufferGeometry>();
-export function legsGeometry(pl: Plumage, gripR: number): THREE.BufferGeometry {
-  const key = `${pl.belly}|${gripR}`;
+export type FinchPose = 'branch' | 'ground' | 'rock';
+export function legsGeometry(pl: Plumage, gripR: number, pose: FinchPose = 'branch'): THREE.BufferGeometry {
+  const key = `${pl.belly}|${gripR}|${pose}`;
   const hit = _legCache.get(key);
   if (hit) return hit;
   const geos: THREE.BufferGeometry[] = [];
@@ -412,7 +489,7 @@ export function legsGeometry(pl: Plumage, gripR: number): THREE.BufferGeometry {
     const z = side * 0.17;
     const hip: V3 = [0.10, -0.34, z * 0.9];
     const ankle: V3 = [-0.10, -0.68, z];           // khớp cổ chân (intertarsal)
-    const footTop: V3 = [0.0, -0.98 + gripR * 0.92, z];
+    const footTop: V3 = pose === 'branch' ? [0.0, -0.98 + gripR * 0.92, z] : [0.02, -0.945, z];
     // đùi phủ lông (màu bụng sẫm dần) + cổ chân trần có vảy (đốt xen kẽ sáng/tối)
     geos.push(segGeo(hip, [-0.02, -0.52, z], 0.085, 0.055, pl.belly, 12, 0.05));
     geos.push(segGeo([-0.02, -0.52, z], ankle, 0.052, 0.036, skin, 10));
@@ -421,6 +498,24 @@ export function legsGeometry(pl: Plumage, gripR: number): THREE.BufferGeometry {
       const a: V3 = [lerp(ankle[0], footTop[0], i / tarsusSegs), lerp(ankle[1], footTop[1], i / tarsusSegs), z];
       const b: V3 = [lerp(ankle[0], footTop[0], (i + 1) / tarsusSegs), lerp(ankle[1], footTop[1], (i + 1) / tarsusSegs), z];
       geos.push(segGeo(a, b, 0.034 - i * 0.002, 0.032 - i * 0.002, i % 2 ? skinDark : skin, 10));
+    }
+    if (pose !== 'branch') {
+      // đứng đất/đá: bàn chân đặt phẳng, ngón xoè bám mặt, vuốt chúc xuống
+      const foot: V3 = [0.02, -0.955, z];
+      const spread = pose === 'rock' ? 0.115 : 0.085;
+      const toeFlat = (dx: number, dz: number, dy: number) => {
+        const mid: V3 = [foot[0] + dx * 0.55, -0.965 + dy * 0.4, z + dz * 0.55];
+        const tip: V3 = [foot[0] + dx, -0.985 + dy, z + dz];
+        const clawTip: V3 = [tip[0] + dx * 0.28, tip[1] - 0.035, tip[2] + dz * 0.28];
+        geos.push(segGeo(foot, mid, 0.028, 0.024, skin, 8));
+        geos.push(segGeo(mid, tip, 0.024, 0.019, skinDark, 8));
+        geos.push(segGeo(tip, clawTip, 0.016, 0.003, claw, 8, 0.03));
+      };
+      toeFlat(0.30, 0, 0);
+      toeFlat(0.24, spread, pose === 'rock' ? 0.02 : 0);
+      toeFlat(0.24, -spread, pose === 'rock' ? -0.015 : 0);
+      toeFlat(-0.20, side * 0.02, pose === 'rock' ? 0.012 : 0);
+      continue;
     }
     // ngón quặp quanh trục cành (trục z qua tâm nắm F): 3 trước + 1 sau
     const F: V3 = [0.0, -0.98, z];
@@ -453,26 +548,45 @@ export function legsGeometry(pl: Plumage, gripR: number): THREE.BufferGeometry {
   return geo;
 }
 
-/* ---------------- mắt ---------------- */
-let _eyeGeo: THREE.BufferGeometry | null = null;
-let _hlGeo: THREE.BufferGeometry | null = null;
+/* ---------------- mắt: quầng mắt + giác mạc bóng (lathe, không bi trơn) ---------------- */
+let _eyeCache: { eye: THREE.BufferGeometry; hl: THREE.BufferGeometry; ring: THREE.BufferGeometry } | null = null;
 function eyeGeometries() {
-  if (!_eyeGeo) {
-    const mk = (side: number, r: number, dx: number, dy: number, dz: number) => {
-      const g = new THREE.SphereGeometry(r, 24, 18);
-      g.deleteAttribute('uv');
-      g.translate(0.90 + dx, 0.575 + dy, side * (0.272 + dz));
-      return g;
-    };
+  if (!_eyeCache) {
     const paintWhite = (g: THREE.BufferGeometry) => {
       const n = g.attributes.position.count;
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
       return g;
     };
-    _eyeGeo = mergeGeos([paintWhite(mk(1, 0.073, 0, 0, 0)), paintWhite(mk(-1, 0.073, 0, 0, 0))]);
-    _hlGeo = mergeGeos([paintWhite(mk(1, 0.020, 0.028, 0.034, 0.052)), paintWhite(mk(-1, 0.020, 0.028, 0.034, 0.052))]);
+    // giác mạc: lathe phồng lồi ra ngoài, mép thu vào hốc mắt
+    const cornea = (side: number, r: number, cx: number, cy: number, cz: number) => {
+      const pts: THREE.Vector2[] = [];
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14; // 0 đáy hốc -> 1 đỉnh giác mạc
+        const rr = r * Math.sin(Math.PI * (0.12 + u * 0.80)) * (1 - 0.25 * u * u);
+        pts.push(new THREE.Vector2(Math.max(0.004, rr), -r * 0.55 + u * r * 1.45));
+      }
+      const g = new THREE.LatheGeometry(pts, 26);
+      g.deleteAttribute('uv');
+      g.rotateX(side > 0 ? Math.PI / 2 : -Math.PI / 2); // trục lathe -> ±z
+      g.translate(cx, cy, side * cz);
+      return paintWhite(g);
+    };
+    const ring = (side: number) => {
+      const pts = Array.from({ length: 28 }, (_, i) => {
+        const a = (i / 28) * Math.PI * 2;
+        return new THREE.Vector3(0.88 + Math.cos(a) * 0.092, 0.60 + Math.sin(a) * 0.096, side * (0.300 + 0.012 * Math.cos(a)));
+      });
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 56, 0.017, 8, true);
+      g.deleteAttribute('uv');
+      return paintWhite(g);
+    };
+    _eyeCache = {
+      eye: mergeGeos([cornea(1, 0.076, 0.88, 0.60, 0.285), cornea(-1, 0.076, 0.88, 0.60, 0.285)]),
+      hl: mergeGeos([cornea(1, 0.021, 0.905, 0.635, 0.345), cornea(-1, 0.021, 0.905, 0.635, 0.345)]),
+      ring: mergeGeos([ring(1), ring(-1)]),
+    };
   }
-  return { eye: _eyeGeo, hl: _hlGeo! };
+  return _eyeCache;
 }
 
 /* ---------------- component chim ---------------- */
@@ -492,18 +606,21 @@ const InstancedFeathers: React.FC<{ items: FeatherInst[] }> = ({ items }) => {
 
 export const FinchReal: React.FC<{
   p?: V3; s?: number; flip?: boolean; tilt?: number;
-  beak?: BeakKind; plumage?: Plumage; gripR?: number;
-}> = ({ p = [0, 0, 0], s = 0.58, flip, tilt = 0, beak = 'medium', plumage = FINCH_PLUMAGES.nau, gripR = 0.17 }) => {
-  const wing = useMemo(() => wingInstances(plumage), [plumage]);
-  const tail = useMemo(() => tailInstances(plumage), [plumage]);
+  beak?: BeakKind; plumage?: Plumage; gripR?: number; pose?: FinchPose;
+}> = ({ p = [0, 0, 0], s = 0.58, flip, tilt = 0, beak = 'medium', plumage = FINCH_PLUMAGES.nau, gripR = 0.17, pose = 'branch' }) => {
+  const body = bodyFeatherInstances(plumage);
+  const wing = cachedInst('wing', plumage, () => wingInstances(plumage));
+  const tail = cachedInst('tail', plumage, () => tailInstances(plumage));
   const eyes = eyeGeometries();
   return (
     <group position={p} scale={[flip ? -s : s, s, s]} rotation={[0, 0, tilt]}>
       <mesh geometry={bodyGeometry(plumage)} material={MAT.body} />
+      <InstancedFeathers items={body} />
       <mesh geometry={beakGeometry(beak)} material={MAT.beak} />
       <InstancedFeathers items={wing} />
       <InstancedFeathers items={tail} />
-      <mesh geometry={legsGeometry(plumage, gripR)} material={MAT.leg} />
+      <mesh geometry={legsGeometry(plumage, gripR, pose)} material={MAT.leg} />
+      <mesh geometry={eyes.ring} material={MAT.eyeRing} />
       <mesh geometry={eyes.eye} material={MAT.eye} />
       <mesh geometry={eyes.hl} material={MAT.highlight} raycast={() => null} />
     </group>

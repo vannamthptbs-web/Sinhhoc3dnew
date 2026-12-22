@@ -4,13 +4,31 @@ import React from 'react';
  *  Chỉ dùng mô hình đã xác nhận giấy phép mở; không rõ giấy phép thì không dùng. */
 const SOURCES = [
   {
-    name: 'VH_M_Heart — Tim người (Visible Human Male)',
+    name: 'VH_M_Heart + VH_M_Blood_Vasculature_Heart — Tim và mạch vành/mạch lớn (Visible Human Male)',
     author: 'HuBMAP Consortium / Human Reference Atlas (HRA) — CCF 3D Reference Object Library',
     license: 'CC BY 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/main/VH_Male/v1.2/VH_M_Heart.glb',
-    usedIn: 'Sinh học 11 – Bài 10 Tuần hoàn ở động vật (tim bốn ngăn, van tim)',
-    note: 'Đã giảm lưới và tự làm vật liệu mô (màu theo bộ phận, vân bề mặt); giữ nguyên tên nút từng bộ phận để gắn nhãn song ngữ.',
+    usedIn: 'Sinh học 11 – Bài 10 Tuần hoàn ở động vật (tim bốn ngăn cắt mở, van tim, tim thú)',
+    note: 'Tim cắt phẳng mặt trán bằng boolean ngoại tuyến, mặt cắt bịt kín thấy thành cơ; mạch lớn và động mạch vành lấy từ VH_M_Blood_Vasculature_Heart cùng hệ toạ độ; lá van mỏng và dây chằng dựng bổ sung đúng vị trí vòng van/cơ nhú gốc; đã giảm lưới, tự làm vật liệu mô.',
+  },
+  {
+    name: '3d-vh-m-lung + 3d-vh-m-trachea — Phổi và khí quản (Visible Human Male)',
+    author: 'HuBMAP Consortium / Human Reference Atlas (HRA) — CCF 3D Reference Object Library',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/main/VH_Male/v1.4/3d-vh-m-lung.glb',
+    usedIn: 'Sinh học 11 – Bài 10 Tuần hoàn ở động vật (vòng tuần hoàn nhỏ, phổi lưỡng cư/thú)',
+    note: 'Giữ phân thùy phế quản–phổi và cây phế quản chính, bỏ sụn tiểu phế quản dạng mây điểm; khí quản từ 3d-vh-m-trachea.glb; đã giảm lưới mạnh và tự làm vật liệu mô.',
+  },
+  {
+    name: 'VH_M_Skin + 3d-vh-m-blood-vasculature + VH_M_Liver + VH_M_Small_Intestine + VH_M_Kidney_L — Bóng người, hệ mạch và cơ quan bụng',
+    author: 'HuBMAP Consortium / Human Reference Atlas (HRA) — CCF 3D Reference Object Library',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/main/VH_Male/v1.4/3d-vh-m-blood-vasculature.glb',
+    usedIn: 'Sinh học 11 – Bài 10 Tuần hoàn ở động vật (vòng tuần hoàn lớn và nhỏ trong cơ thể)',
+    note: 'Da hiện trong mờ làm bóng người; hệ mạch toàn thân, gan, ruột non, thận trái và tim nguyên đặt đúng vị trí giải phẫu theo cùng hệ toạ độ HRA; mạch tay/chân và mao mạch đầu chi dựng bổ sung vì file gốc chỉ có mạch thân; đã giảm lưới mạnh, tự làm vật liệu mô.',
   },
 ];
 

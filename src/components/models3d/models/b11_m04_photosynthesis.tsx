@@ -1,7 +1,15 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Ring, Arrow, Spin, Damp, kf } from '../engine';
-import { OrgBall, CutShell, Mol, Sun, Dots, seeded, V3 } from './b11_shared';
+import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Arrow, Spin, Damp, kf } from '../engine';
+import { CutShell, Mol, Dots, seeded, V3 } from './b11_shared';
+import { LeafReal, StomaReal, StemReal } from '../kits/plant';
+import { ProteinBlob, AtpSynthaseReal } from '../kits/micro';
+import { SunGlow, MoonCrater, RealFlower } from '../kits/nature';
+
+/* Đợt 4: kit thực vật/vi mô cho cả 4 giai đoạn, bỏ trứng/bi/đĩa/capsule trơn.
+ * Mọi hình học tự dựng đều cache module dùng chung (giữ sửa khựng GĐ4 đợt 3:
+ * không tạo lưới riêng từng cá thể/bản giai đoạn), chuyển giai đoạn chỉ
+ * bật/tắt bản dựng sẵn nên không upload buffer mới. */
 
 const parts: ModelDef['parts'] = [
   { id: 'leaf', nameVi: 'Lá', nameEn: 'Leaf', ipa: '/liːf/', color: '#16a34a', stages: [0], descVi: 'Phiến lá mỏng, rộng nhận ánh sáng; tế bào mô giậu chứa nhiều lục lạp. Khí khổng trao đổi CO₂, O₂ và hơi nước.', descEn: 'The thin, broad leaf blade captures light; palisade cells are packed with chloroplasts and stomata exchange gases.' },
@@ -17,36 +25,90 @@ const parts: ModelDef['parts'] = [
   { id: 'cam', nameVi: 'Thực vật CAM', nameEn: 'CAM plant', ipa: '/kæm plɑːnt/', color: '#0d9488', stages: [3], descVi: 'Mở khí khổng ban đêm cố định CO₂ thành acid hữu cơ; ban ngày đóng khí khổng, giải phóng CO₂ cho Calvin (xương rồng, dứa…) – tiết kiệm nước.', descEn: 'Opens stomata at night to fix CO₂ into organic acid; by day stomata close and CO₂ is released for the Calvin cycle.' },
 ];
 
-/** Lá bo mềm có gân chính + gân phụ, cuống lá */
-const Leaf: React.FC = () => {
-  const geo = useMemo(() => {
-    const s = new THREE.Shape();
-    s.moveTo(0, -1.9);
-    s.bezierCurveTo(1.55, -1.5, 1.85, 0.2, 0.55, 1.55);
-    s.bezierCurveTo(0.25, 1.9, 0.05, 2.05, 0, 2.1);
-    s.bezierCurveTo(-0.05, 2.05, -0.25, 1.9, -0.55, 1.55);
-    s.bezierCurveTo(-1.85, 0.2, -1.55, -1.5, 0, -1.9);
-    return new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.06, bevelSegments: 2, curveSegments: 24 });
-  }, []);
+
+/* ---------- hình học cache dùng chung ---------- */
+let _thylakoidGeo: THREE.BufferGeometry | null = null;
+/** Túi thylakoid dẹp: lathe hai mặt màng + mép phồng gợn sóng, bán kính 1 */
+function thylakoidGeometry(): THREE.BufferGeometry {
+  if (_thylakoidGeo) return _thylakoidGeo;
+  const pts: THREE.Vector2[] = [];
+  for (let i = 0; i <= 20; i++) {
+    const u = i / 20; // 0 mặt dưới -> 1 mặt trên, qua mép túi
+    const a = u * Math.PI;
+    pts.push(new THREE.Vector2(Math.max(0.02, Math.sin(a) ** 0.62), -Math.cos(a) * 0.085));
+  }
+  const g = new THREE.LatheGeometry(pts, 44);
+  g.deleteAttribute('uv');
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    if (r > 0.55) { // mép túi gợn như màng thật
+      const w = 1 + 0.035 * Math.sin(Math.atan2(z, x) * 9 + 1.3) * (r - 0.55);
+      pos.setX(i, x * w); pos.setZ(i, z * w);
+    }
+  }
+  g.computeVertexNormals();
+  _thylakoidGeo = g;
+  return g;
+}
+let _discRimGeo: THREE.BufferGeometry | null = null;
+/** Viền mép túi thylakoid (ống cong kín) */
+function discRimGeometry(): THREE.BufferGeometry {
+  if (_discRimGeo) return _discRimGeo;
+  const pts = Array.from({ length: 40 }, (_, i) => {
+    const a = (i / 40) * Math.PI * 2;
+    const r = 0.985 * (1 + 0.018 * Math.sin(a * 9 + 1.3));
+    return new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r);
+  });
+  _discRimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 72, 0.030, 8, true);
+  _discRimGeo.deleteAttribute('uv');
+  return _discRimGeo;
+}
+/** Một đĩa thylakoid trong granum */
+const ThylakoidDisc: React.FC<{ p: V3; r: number; c: string; tilt?: number }> = ({ p, r, c, tilt = 0 }) => (
+  <group position={p} rotation={[tilt, 0, tilt * 0.7]} scale={[r, r, r * 0.88]}>
+    <mesh geometry={thylakoidGeometry()}><M c={c} r={0.48} /></mesh>
+    <mesh geometry={discRimGeometry()}><M c="#14532d" r={0.55} /></mesh>
+  </group>
+);
+/** Granum: chồng túi thylakoid + protein màng bám mặt đĩa */
+const Granum: React.FC<{ p: V3; n: number; r: number; seed?: number }> = ({ p, n, r, seed = 5 }) => {
+  const proteins = useMemo(() => {
+    const rnd = seeded(seed * 131 + n);
+    return Array.from({ length: n * 7 }, () => {
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * r * 0.82;
+      const layer = Math.floor(rnd() * n);
+      return { p: [Math.cos(a) * rr, -((n - 1) * 0.105) / 2 + layer * 0.105 + 0.055, Math.sin(a) * rr * 0.85] as V3, s: 0.6 + rnd() * 0.9 };
+    });
+  }, [n, r, seed]);
   return (
-    <group rotation={[0.12, -0.35, -0.5]}>
-      <mesh geometry={geo}><M c="#22c55e" r={0.5} /></mesh>
-      <Tube pts={[[0, -2.45, 0.05], [0, -1.2, 0.12], [0, 0.4, 0.14], [0, 1.95, 0.1]]} r={0.055} c="#15803d" seg={32} />
-      {[-1.25, -0.55, 0.2, 0.9].map((y, i) => (
-        <React.Fragment key={i}>
-          <Tube pts={[[0, y, 0.13], [0.7, y + 0.35, 0.12], [1.25 - Math.abs(y) * 0.25, y + 0.62, 0.08]]} r={0.026} c="#4ade80" seg={20} />
-          <Tube pts={[[0, y, 0.13], [-0.7, y + 0.35, 0.12], [-1.25 + Math.abs(y) * 0.25, y + 0.62, 0.08]]} r={0.026} c="#4ade80" seg={20} />
-        </React.Fragment>
+    <group position={p}>
+      {Array.from({ length: n }).map((_, k) => (
+        <ThylakoidDisc key={k}
+          p={[Math.sin(k * 2.1 + seed) * 0.035, -((n - 1) * 0.105) / 2 + k * 0.105, Math.cos(k * 1.7 + seed) * 0.03]}
+          r={r * (0.94 + 0.08 * Math.sin(k * 1.9 + seed))} c={k % 2 ? '#15803d' : '#16a34a'} tilt={Math.sin(k * 2.3 + seed) * 0.05} />
       ))}
-      {/* lục lạp nhỏ trong mô giậu lộ trên mặt lá */}
-      {[[-0.75, 0.75], [0.65, 1.05], [-0.45, -0.15], [0.8, -0.5], [-0.85, -0.95]].map(([x, y], i) => (
-        <OrgBall key={i} p={[x, y, 0.16]} r={0.21} c={i % 2 ? '#16a34a' : '#15803d'} s={[1.35, 0.75, 0.5]} rot={[0, 0, i * 0.7]} />
-      ))}
+      <Dots items={proteins} r={0.032} c="#fde68a" />
     </group>
   );
 };
 
-/** Lục lạp cắt mở: màng kép + grana + ống nối */
+/** Lá thật (kit thực vật) + khí khổng + lục lạp trong mô giậu */
+const LeafScene: React.FC = () => (
+  <group>
+    <LeafReal p={[-0.15, -1.85, 0]} rot={[0.08, -0.28, 1.22]} s={1.02} len={2.15} wid={1.05} droop={0.22} fold={0.2} variant={0} />
+    <StomaReal p={[0.53, -0.60, 0.34]} rot={[0, -0.2, 0.35]} s={0.34} open={1} />
+    {/* lục lạp nhỏ áp mặt lá: chồng đĩa thu nhỏ, không bi trơn */}
+    {[[-0.08, -1.03], [0.11, -0.45], [0.35, 0.09], [0.62, 0.30]].map(([x, y], i) => (
+      <group key={i} position={[x, y, 0.30]} rotation={[1.25, 0, i * 0.8]} scale={0.62}>
+        <Granum p={[0, 0, 0]} n={4} r={0.30} seed={20 + i} />
+      </group>
+    ))}
+  </group>
+);
+
+/** Lục lạp cắt mở: màng kép + grana thật + lamellae + stroma/ribosome/DNA/tinh bột */
 const Chloroplast: React.FC<{ calvin?: boolean }> = ({ calvin }) => {
   const grana = useMemo(() => [
     { p: [-1.3, -0.1, 0.05] as V3, n: 7, r: 0.37 },
@@ -55,27 +117,37 @@ const Chloroplast: React.FC<{ calvin?: boolean }> = ({ calvin }) => {
     { p: [1.1, 0.2, -0.1] as V3, n: 6, r: 0.31 },
     { p: [1.65, -0.25, 0.15] as V3, n: 5, r: 0.27 },
   ], []);
+  const ribosomes = useMemo(() => {
+    const rnd = seeded(904);
+    return Array.from({ length: 70 }, () => {
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd());
+      return { p: [Math.cos(a) * rr * 1.85, Math.sin(a) * rr * 0.78, 0.25 + rnd() * 0.5] as V3, s: 0.55 + rnd() * 0.8 };
+    });
+  }, []);
+  const dnaPts = useMemo(() => Array.from({ length: 26 }, (_, i) => {
+    const a = (i / 25) * Math.PI * 2;
+    return [-0.95 + Math.cos(a) * 0.34, 0.52 + Math.sin(a) * 0.20, 0.55 + Math.sin(a * 3) * 0.05] as V3;
+  }), []);
   return (
     <group>
       <Part id="chloroplast">
-        <CutShell len={2.15} rad={1.02} c="#4ade80" o={0.38} wedge={2.05} rimC="#16a34a" />
-        <CutShell len={2.06} rad={0.95} c="#22c55e" o={0.26} wedge={2.45} rimC="#15803d" />
+        <CutShell len={2.15} rad={1.02} c="#4ade80" o={0.34} wedge={2.05} rimC="#16a34a" />
+        <CutShell len={2.04} rad={0.94} c="#22c55e" o={0.22} wedge={2.45} rimC="#15803d" />
+        {/* protein vận chuyển xuyên màng kép */}
+        {[[-1.55, 0.55, 0.45], [0.2, 0.92, 0.35], [1.6, 0.5, 0.42]].map(([x, y, z], i) => (
+          <ProteinBlob key={i} p={[x, y, z]} r={0.13} c="#0d9488" c2="#5eead4" s={[0.8, 1.5, 0.8]} rot={[0.4, 0, i * 0.9 - 0.7]} seed={300 + i * 7} amp={0.18} cleft={0.3} />
+        ))}
       </Part>
       <Part id="stroma">
-        <mesh scale={[2.0, 0.92, 0.92]} raycast={() => null}>
-          <sphereGeometry args={[1, 28, 20]} /><M c="#bbf7d0" o={0.16} r={0.5} />
-        </mesh>
-        <OrgBall p={[-0.95, 0.5, 0.4]} r={0.23} c="#fef3c7" s={[1.5, 0.62, 0.8]} rot={[0, 0, 0.35]} />
+        <CutShell len={1.92} rad={0.86} c="#bbf7d0" o={0.13} wedge={2.9} rimC="#86efac" />
+        <Dots items={ribosomes} r={0.030} c="#fef3c7" />
+        <Tube pts={dnaPts} r={0.026} c="#db2777" closed seg={64} />
+        {/* hạt tinh bột dự trữ */}
+        <ProteinBlob p={[-0.95, -0.52, 0.42]} r={0.24} c="#fef3c7" c2="#fde68a" s={[1.55, 0.62, 0.8]} rot={[0, 0, 0.35]} seed={77} amp={0.10} cleft={0.08} />
+        <ProteinBlob p={[1.35, -0.58, 0.40]} r={0.17} c="#fef9c3" c2="#fde68a" s={[1.4, 0.6, 0.75]} rot={[0, 0, -0.3]} seed={78} amp={0.10} cleft={0.08} />
       </Part>
       <Part id="thylakoid">
-        {grana.map((g, gi) => (
-          <group key={gi} position={g.p}>
-            {Array.from({ length: g.n }).map((_, k) => (
-              <OrgBall key={k} p={[Math.sin(k * 2.1 + gi) * 0.035, -((g.n - 1) * 0.105) / 2 + k * 0.105, Math.cos(k * 1.7 + gi) * 0.03]}
-                r={g.r} c={k % 2 ? '#15803d' : '#16a34a'} s={[1, 0.22, 1]} amp={0.03} />
-            ))}
-          </group>
-        ))}
+        {grana.map((g, gi) => <Granum key={gi} p={g.p} n={g.n} r={g.r} seed={40 + gi * 3} />)}
         {grana.slice(0, -1).map((g, i) => {
           const nx = grana[i + 1];
           return <Tube key={i} pts={[g.p, [(g.p[0] + nx.p[0]) / 2, (g.p[1] + nx.p[1]) / 2 + 0.16, (g.p[2] + nx.p[2]) / 2], nx.p]} r={0.045} c="#22c55e" seg={20} />;
@@ -85,13 +157,18 @@ const Chloroplast: React.FC<{ calvin?: boolean }> = ({ calvin }) => {
         <Part id="calvin">
           <group position={[0.15, -0.55, 1.05]}>
             <Spin speed={-0.75}>
-              <Ring R={0.42} r={0.05} c="#059669" />
+              <Tube pts={Array.from({ length: 30 }, (_, i) => {
+                const a = (i / 29) * Math.PI * 2;
+                return [Math.cos(a) * 0.42, Math.sin(a) * 0.42, Math.sin(a * 3) * 0.03] as V3;
+              })} r={0.042} c="#059669" closed seg={72} />
               {Array.from({ length: 6 }).map((_, i) => {
                 const a = (i / 6) * Math.PI * 2;
-                return <Ball key={i} p={[Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0.04]} r={0.09} c={i % 2 ? '#34d399' : '#a7f3d0'} />;
+                return <ProteinBlob key={i} p={[Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0.05]} r={0.095}
+                  c={i % 2 ? '#059669' : '#34d399'} c2="#a7f3d0" s={[1.15, 0.9, 0.85]} rot={[0, 0, a]} seed={410 + i * 3} amp={0.2} cleft={0.32} />;
               })}
             </Spin>
-            <Ball r={0.13} c="#f59e0b" />
+            {/* Rubisco ở tâm chu trình */}
+            <ProteinBlob r={0.15} c="#d97706" c2="#fbbf24" s={[1.1, 0.95, 0.9]} seed={7} amp={0.18} cleft={0.3} />
           </group>
         </Part>
       )}
@@ -99,24 +176,32 @@ const Chloroplast: React.FC<{ calvin?: boolean }> = ({ calvin }) => {
   );
 };
 
-/** Granum phóng to cho pha sáng */
+/** Granum phóng to cho pha sáng: chồng túi + phức hệ màng + ATP synthase */
 const BigGranum: React.FC = () => {
   const proteins = useMemo(() => {
     const rnd = seeded(417);
-    return Array.from({ length: 46 }, () => {
+    return Array.from({ length: 60 }, () => {
       const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 1.05;
       const layer = Math.floor(rnd() * 6);
-      return { p: [Math.cos(a) * rr, -0.78 + layer * 0.31 + 0.14, Math.sin(a) * rr * 0.82] as V3, s: 0.7 + rnd() * 0.8 };
+      return { p: [Math.cos(a) * rr, -0.78 + layer * 0.31 + 0.15, Math.sin(a) * rr * 0.82] as V3, s: 0.7 + rnd() * 0.8 };
     });
   }, []);
   return (
     <group>
       <Part id="thylakoid">
         {Array.from({ length: 6 }).map((_, k) => (
-          <OrgBall key={k} p={[Math.sin(k * 1.9) * 0.05, -0.78 + k * 0.31, Math.cos(k * 1.6) * 0.04]}
-            r={1.28 - Math.abs(k - 2.5) * 0.07} c={k % 2 ? '#16a34a' : '#22c55e'} s={[1, 0.17, 0.86]} amp={0.025} />
+          <ThylakoidDisc key={k} p={[Math.sin(k * 1.9) * 0.05, -0.78 + k * 0.31, Math.cos(k * 1.6) * 0.04]}
+            r={1.28 - Math.abs(k - 2.5) * 0.07} c={k % 2 ? '#16a34a' : '#22c55e'} tilt={Math.sin(k * 2.1) * 0.04} />
         ))}
         <Dots items={proteins} r={0.055} c="#fde68a" />
+        {/* phức hệ quang hợp xuyên màng đĩa trên cùng */}
+        {[[-0.72, '#15803d', '#86efac'], [-0.05, '#0d9488', '#5eead4'], [0.58, '#16a34a', '#bbf7d0']].map(([x, c, c2], i) => (
+          <ProteinBlob key={i} p={[x as number, 0.82, 0.42 - i * 0.18]} r={0.21} c={c as string} c2={c2 as string}
+            s={[1.15, 0.85, 0.95]} rot={[0.3, i * 0.8, 0.2]} seed={500 + i * 11} amp={0.2} cleft={0.36} />
+        ))}
+        <group position={[1.02, 0.86, 0.30]} rotation={[Math.PI, 0, 0]}>
+          <AtpSynthaseReal s={0.42} />
+        </group>
         <Tube pts={[[-1.15, -0.95, 0.2], [-1.55, -0.2, 0.15], [-1.2, 0.75, 0.1]]} r={0.07} c="#15803d" seg={24} />
         <Tube pts={[[1.15, -0.8, 0.2], [1.55, 0.05, 0.15], [1.15, 0.85, 0.1]]} r={0.07} c="#15803d" seg={24} />
       </Part>
@@ -139,30 +224,64 @@ const BigGranum: React.FC = () => {
   );
 };
 
-/** Ô tế bào cho cảnh C3/C4/CAM — viền ống dùng geometry cache (đợt 3):
- *  trước đây mỗi ô tự tạo TubeGeometry seg 96 riêng (3 ô × 4 bản StageCopy),
- *  nay một lưới seg 56 dùng chung, hình elip vẫn mượt. */
+/** Mặt trời kit thiên nhiên + photon chảy xuống đích */
+const SunScene: React.FC<{ p: V3; target: V3 }> = ({ p, target }) => (
+  <Part id="sunlight">
+    <SunGlow p={p} scale={0.62} target={target} />
+  </Part>
+);
+
+/** Ô tế bào lá: thành/màng ống lượn + chất tế bào + lục lạp đĩa + nhân + không bào.
+ *  Viền dùng geometry cache module (giữ sửa khựng GĐ4 đợt 3). */
 let _cellRimGeo: THREE.BufferGeometry | null = null;
 function cellRimGeometry(): THREE.BufferGeometry {
   if (_cellRimGeo) return _cellRimGeo;
-  const pts = Array.from({ length: 24 }, (_, i) => {
-    const a = (i / 24) * Math.PI * 2;
-    return new THREE.Vector3(Math.cos(a) * 0.98, Math.sin(a) * 1.1, 0.3);
+  const pts = Array.from({ length: 28 }, (_, i) => {
+    const a = (i / 28) * Math.PI * 2;
+    const w = 1 + 0.03 * Math.sin(a * 5 + 0.7);
+    return new THREE.Vector3(Math.cos(a) * 0.98 * w, Math.sin(a) * 1.1 * w, 0.3);
   });
-  _cellRimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 56, 0.035, 10, true);
+  _cellRimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 72, 0.045, 10, true);
+  _cellRimGeo.deleteAttribute('uv');
   return _cellRimGeo;
 }
-const Cell: React.FC<{ p: V3; c: string; n?: number; s?: number }> = ({ p, c, n = 5, s = 1 }) => (
+const Cell: React.FC<{ p: V3; c: string; n?: number; s?: number; seed?: number }> = ({ p, c, n = 5, s = 1, seed = 1 }) => (
   <group position={p} scale={s}>
-    <OrgBall r={0.85} c={c} o={0.34} s={[1.15, 1.3, 0.62]} amp={0.02} />
-    <mesh geometry={cellRimGeometry()}><M c="#15803d" /></mesh>
+    <ProteinBlob r={0.85} c={c} c2="#f0fdf4" s={[1.15, 1.3, 0.42]} seed={seed * 17} amp={0.07} cleft={0.05} o={0.55} />
+    <mesh geometry={cellRimGeometry()}><M c="#15803d" r={0.6} /></mesh>
+    <mesh geometry={cellRimGeometry()} scale={[0.92, 0.92, 1]} position={[0, 0, 0.02]}><M c="#4ade80" r={0.55} /></mesh>
+    {/* không bào trung tâm */}
+    <ProteinBlob p={[-0.18, -0.28, 0.22]} r={0.34} c="#bae6fd" c2="#e0f2fe" s={[1.1, 1.25, 0.4]} seed={seed * 23} amp={0.08} cleft={0.04} o={0.75} />
     {Array.from({ length: n }).map((_, i) => {
       const a = (i / n) * Math.PI * 2 + 0.5;
-      return <OrgBall key={i} p={[Math.cos(a) * 0.68, Math.sin(a) * 0.82, 0.28]} r={0.17} c="#16a34a" s={[1.45, 0.62, 0.55]} rot={[0, 0, a + Math.PI / 2]} />;
+      return (
+        <group key={i} position={[Math.cos(a) * 0.68, Math.sin(a) * 0.82, 0.34]} rotation={[1.2, 0, a + Math.PI / 2]} scale={0.8}>
+          <Granum p={[0, 0, 0]} n={4} r={0.20} seed={seed * 31 + i} />
+        </group>
+      );
     })}
-    <OrgBall p={[0, 0.1, 0.3]} r={0.24} c="#f59e0b" o={0.9} />
+    {/* nhân + nhân con */}
+    <ProteinBlob p={[0.22, 0.38, 0.36]} r={0.25} c="#f59e0b" c2="#fde68a" s={[1, 1.08, 0.72]} seed={seed * 41} amp={0.12} cleft={0.14} />
+    <Ball p={[0.22, 0.38, 0.55]} r={0.09} c="#b45309" />
   </group>
 );
+
+/** Xương rồng CAM: thân kit thực vật + tay + gai + hoa thật */
+const Cactus: React.FC = () => (
+  <group>
+    <StemReal p={[0, -1.15, 0]} h={2.3} r={0.34} nodes={5} lean={0.02} />
+    <StemReal p={[0.52, -0.35, 0]} rot={[0, 0, -0.5]} h={1.05} r={0.20} nodes={3} lean={0.05} />
+    <StemReal p={[-0.50, -0.62, 0]} rot={[0, 0, 0.55]} h={0.85} r={0.18} nodes={3} lean={0.05} />
+    {Array.from({ length: 22 }).map((_, i) => {
+      const y = -0.95 + (i % 8) * 0.27;
+      const side = i % 2 ? 1 : -1;
+      return <Tube key={i} pts={[[side * 0.30, y, 0.16], [side * 0.44, y + 0.07, 0.24]]} r={0.014} c="#fef3c7" seg={6} />;
+    })}
+    <RealFlower p={[0.05, 1.28, 0.18]} scale={0.5} rot={[0.5, 0, 0.2]} stem={false} />
+    <StomaReal p={[0.30, 0.15, 0.36]} rot={[0, 0.3, 0.2]} s={0.20} open={1} />
+  </group>
+);
+
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
@@ -170,8 +289,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     <group>
       {/* Cảnh 0: lá + lục lạp phóng to */}
       <Damp exact s={w(0)}>
-        <Part id="leaf"><group position={[-1.85, -0.15, 0]} scale={1.02}><Leaf /></group></Part>
-        <Sun p={[-3.35, 2.15, 0]} target={[-1.9, 0.2, 0]} partId="sunlight" />
+        <Part id="leaf"><group position={[-1.85, -0.05, 0]} scale={1.02}><LeafScene /></group></Part>
+        <SunScene p={[-3.35, 2.15, 0]} target={[-1.9, 0.2, 0]} />
         <group position={[1.95, 0.25, 0]} scale={0.92}><Chloroplast /></group>
         <Arrow a={[-0.35, 0.75, 0.3]} b={[0.55, 0.55, 0.3]} c="#16a34a" r={0.045} />
         <Flow path={[[-3.6, -1.15, 0.4], [-3.0, -0.8, 0.45], [-2.55, -0.45, 0.4]]} n={3} c="#64748b" r={0.07} speed={0.4} />
@@ -184,7 +303,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 1: pha sáng */}
       <Damp exact s={w(1)}>
         <group position={[-0.55, -0.1, 0]}><BigGranum /></group>
-        <Sun p={[-3.1, 2.2, 0]} target={[-0.7, 0.4, 0]} partId="sunlight" />
+        <SunScene p={[-3.1, 2.2, 0]} target={[-0.7, 0.4, 0]} />
         <Tag show={stage === 1} p={[-0.55, -2.25, 0]} tone="sky">2H₂O → 4H⁺ + 4e⁻ + O₂</Tag>
         <Tag show={stage === 1} p={[2.55, 1.75, 0]} tone="amber">ATP</Tag>
         <Tag show={stage === 1} p={[2.75, -0.65, 0]} tone="slate">NADPH</Tag>
@@ -208,28 +327,25 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 3: C3 / C4 / CAM */}
       <Damp exact s={w(3)}>
         <Part id="c3">
-          <Cell p={[-2.75, 0.05, 0]} c="#86efac" />
+          <LeafReal p={[-3.55, 0.72, -0.25]} rot={[0.1, -0.3, 0.95]} s={0.52} len={1.9} wid={0.95} variant={1} />
+          <Cell p={[-2.75, -0.12, 0]} c="#86efac" seed={3} />
           <Mol kind="co2" p={[-3.75, 1.55, 0.4]} s={1.25} />
           <Arrow a={[-3.45, 1.35, 0.4]} b={[-3.0, 0.95, 0.4]} c="#64748b" r={0.04} />
           <Tag show={stage === 3} p={[-2.75, -1.7, 0]} tone="emerald">C3 · hợp chất 3C</Tag>
         </Part>
         <Part id="c4">
-          <Cell p={[-0.62, 0.05, 0]} c="#fed7aa" s={0.82} />
-          <Cell p={[0.72, 0.05, 0]} c="#fde68a" n={7} s={0.82} />
-          <Arrow a={[-0.05, 0.55, 0.5]} b={[0.45, 0.55, 0.5]} c="#ea580c" r={0.045} />
+          {/* lá ngô dài hẹp phía sau hai loại tế bào */}
+          <LeafReal p={[-0.75, 0.85, -0.35]} rot={[0.05, -0.15, 1.05]} s={0.45} len={2.6} wid={0.42} droop={0.42} variant={2} />
+          <Cell p={[-0.62, -0.12, 0]} c="#fed7aa" s={0.82} seed={5} />
+          <Cell p={[0.72, -0.12, 0]} c="#fde68a" n={7} s={0.82} seed={7} />
+          <Arrow a={[-0.05, 0.38, 0.5]} b={[0.45, 0.38, 0.5]} c="#ea580c" r={0.045} />
           <Tag show={stage === 3} p={[-0.62, 1.62, 0]} tone="amber">Mô giậu · 4C</Tag>
           <Tag show={stage === 3} p={[0.72, 1.62, 0]} tone="amber">Bao bó mạch · Calvin</Tag>
           <Tag show={stage === 3} p={[0.05, -1.7, 0]} tone="amber">C4 · cố định 2 lần</Tag>
         </Part>
         <Part id="cam">
-          <group position={[2.8, -0.15, 0]}>
-            <OrgBall r={0.62} c="#0d9488" s={[0.78, 1.85, 0.78]} amp={0.015} />
-            <OrgBall p={[0.62, 0.55, 0]} r={0.34} c="#14b8a6" s={[0.72, 1.5, 0.72]} amp={0.015} />
-            <OrgBall p={[-0.58, 0.15, 0]} r={0.3} c="#14b8a6" s={[0.72, 1.35, 0.72]} amp={0.015} />
-            {[0.75, 0.25, -0.3, -0.8].map((y, i) => <Ball key={i} p={[0.18 - (i % 2) * 0.36, y, 0.45]} r={0.07} c="#f43f5e" />)}
-          </group>
-          <Ball p={[3.85, 1.75, 0]} r={0.3} c="#fde68a" />
-          <Ball p={[3.7, 1.88, 0.16]} r={0.25} c="#d7e0e7" />
+          <group position={[2.8, -0.15, 0]}><Cactus /></group>
+          <MoonCrater p={[3.85, 1.78, -0.1]} scale={0.95} rot={[0.4, 0.3, 0]} />
           <Tag show={stage === 3} p={[3.8, 1.05, 0]} tone="slate">Đêm: mở khí khổng</Tag>
           <Tag show={stage === 3} p={[2.8, -1.7, 0]} tone="emerald">CAM · tiết kiệm nước</Tag>
         </Part>

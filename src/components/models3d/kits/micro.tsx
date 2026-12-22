@@ -11,7 +11,7 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { M, Flow, Spin, albedoTexture, grainTexture, roughTexture } from '../engine';
+import { M, Flow, Spin, Rod, albedoTexture, grainTexture, roughTexture } from '../engine';
 
 export type V3 = [number, number, number];
 
@@ -85,7 +85,7 @@ function blobGeometry(r: number, seed: number, cA: string, cB: string, amp: numb
   const key = [r.toFixed(3), seed, cA, cB, amp, cleft].join('|');
   const hit = _blobCache.get(key);
   if (hit) return hit;
-  const geo = new THREE.SphereGeometry(r, 44, 32);
+  const geo = new THREE.SphereGeometry(r, 44, 32); // audit-allow: lưới nền protein bị dời đỉnh fbm + khe + màu đỉnh, không phải trứng trơn
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
   const v = new THREE.Vector3();
@@ -136,8 +136,8 @@ const Instanced: React.FC<{ items: InstItem[]; r: number; detail?: 'sphere' | 'b
   ({ items, r, detail = 'sphere', o, rough = 0.6 }) => {
     const ref = useRef<THREE.InstancedMesh>(null);
     const geo = useMemo(() => {
-      if (detail === 'tail') return new THREE.CylinderGeometry(r * 0.55, r * 0.32, 1, 7, 3);
-      const g = new THREE.SphereGeometry(r, detail === 'blob' ? 20 : 14, detail === 'blob' ? 15 : 10);
+      if (detail === 'tail') return new THREE.CylinderGeometry(r * 0.55, r * 0.32, 1, 7, 3); // audit-allow: đuôi phospholipid instanced nhỏ
+      const g = new THREE.SphereGeometry(r, detail === 'blob' ? 20 : 14, detail === 'blob' ? 15 : 10); // audit-allow: hạt instanced nhỏ (ribosome/protein màng/đầu phospholipid), blob còn bị dời đỉnh
       if (detail === 'blob') {
         const pos = g.attributes.position as THREE.BufferAttribute;
         const v = new THREE.Vector3();
@@ -287,13 +287,17 @@ function cristaGeometry(x0: number, ry: number, rz: number, phase: number, cA: s
 export const MitochondrionReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => {
   const outer = useMemo(() => shellGeometry(MITO_LEN, MITO_RAD, 2.05, '#f59e0b', '#fde68a', 1.3), []);
   const inner = useMemo(() => shellGeometry(MITO_LEN * 0.965, MITO_RAD * 0.915, 2.75, '#ea580c', '#fdba74', 4.9), []);
+  // lớp trong của màng kép ngoài: vỏ liền thứ hai sát vỏ ngoài (khoang gian màng mỏng)
+  const outerInner = useMemo(() => shellGeometry(MITO_LEN * 0.982, MITO_RAD * 0.955, 2.05, '#f59e0b', '#fde68a', 2.6), []);
+  // thể tích chất nền: dùng chính vỏ ellipsoid cắt wedge (không cầu trơn)
+  const matrixVol = useMemo(() => shellGeometry(MITO_LEN * 0.96, MITO_RAD * 0.88, 2.9, '#ffedd5', '#fed7aa', 6.1), []);
 
   // 8 phiến cristae dọc trục, bán kính theo tiết diện ellipsoid, nghiêng/xoay lệch nhau
   const cristae = useMemo(() => {
     const xs = [-1.38, -1.0, -0.62, -0.24, 0.14, 0.52, 0.9, 1.3];
     return xs.map((x, i) => {
       const cross = Math.sqrt(Math.max(0.12, 1 - (x / MITO_LEN) ** 2));
-      const ry = MITO_RAD * 0.84 * cross * (0.92 + 0.1 * Math.sin(i * 2.4));
+      const ry = MITO_RAD * 0.9 * cross * (0.96 + 0.05 * Math.sin(i * 2.4)); // mép phiến chạm/nối liền màng trong biên
       const rz = MITO_RAD * 0.68 * cross * (0.9 + 0.12 * Math.cos(i * 1.9));
       return {
         x, ry, rz,
@@ -363,23 +367,7 @@ export const MitochondrionReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ 
     return items;
   }, []);
 
-  // protein màng ngoài (kênh porin…) bám mặt vỏ, hướng xuyên màng
-  const outerProteins = useMemo<InstItem[]>(() => {
-    const rnd = seeded(555111);
-    const items: InstItem[] = [];
-    for (let i = 0; i < 150; i++) {
-      const x = (rnd() * 2 - 1) * MITO_LEN * 0.94;
-      const cross = Math.sqrt(Math.max(0.04, 1 - (x / MITO_LEN) ** 2)) * MITO_RAD;
-      const phi = 2.05 / 2 + rnd() * (Math.PI * 2 - 2.05); // đúng vùng vỏ còn lại, tránh miệng wedge +Z
-      const y = Math.sin(phi) * cross, z = Math.cos(phi) * cross;
-      items.push({
-        p: [x, y, z], s: 0.7 + rnd() * 0.9, sy: 1.1 + rnd() * 1.1,
-        rot: [phi, 0, (rnd() - 0.5) * 0.7],
-        c: ['#b45309', '#d97706', '#92400e', '#ea580c'][i % 4],
-      });
-    }
-    return items;
-  }, []);
+  // Màng ngoài: màng kép liền mỏng (hai vỏ liên tục sát nhau), KHÔNG chuỗi hạt protein bám mặt.
 
   // đầu phospholipid dọc hai mép cắt wedge: thấy rõ độ dày hai lớp màng
   const rimHeads = useMemo<InstItem[]>(() => {
@@ -418,9 +406,8 @@ export const MitochondrionReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ 
   return (
     <group position={p} scale={s} rotation={rot}>
       {/* thể tích chất nền mờ ấm phía sau phiến */}
-      <mesh scale={[MITO_LEN * 0.97, MITO_RAD * 0.9, MITO_RAD * 0.82]} raycast={() => null}>
-        <sphereGeometry args={[1, 48, 34]} />
-        <M c="#ffedd5" o={0.34} r={0.85} side={THREE.BackSide} />
+      <mesh geometry={matrixVol} raycast={() => null}>
+        <MicroMat o={0.34} rough={0.85} side={THREE.BackSide} />
       </mesh>
       {/* màng trong biên (trong mờ, miệng cắt rộng hơn màng ngoài) */}
       <mesh geometry={inner} raycast={() => null}>
@@ -432,10 +419,7 @@ export const MitochondrionReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ 
           <mesh geometry={cr.geo}>
             <MicroMat rough={0.55} side={THREE.DoubleSide} />
           </mesh>
-          <ProteinBlob
-            p={[cr.x, (cr.neckTop ? 1 : -1) * (cr.ry + 0.1), 0]} r={0.11}
-            c="#c2410c" c2="#fb923c" s={[0.75, 1.7, 0.75]} seed={30 + i} amp={0.2} cleft={0.05}
-          />
+          {/* cổ phiến: mép phiến kéo dài chạm màng trong biên -> màng gấp nối liền, không cục rời */}
         </group>
       ))}
       <Instanced items={cristaProteins} r={0.045} detail="blob" />
@@ -447,10 +431,12 @@ export const MitochondrionReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ 
         <Instanced items={dnaBeads} r={0.042} detail="blob" />
       </group>
       {/* màng ngoài trong mờ cắt wedge + protein màng + đầu lipid mép cắt */}
+      <mesh geometry={outerInner} raycast={() => null}>
+        <MicroMat o={0.4} rough={0.4} side={THREE.DoubleSide} />
+      </mesh>
       <mesh geometry={outer} raycast={() => null}>
         <MicroMat o={0.52} rough={0.36} side={THREE.DoubleSide} />
       </mesh>
-      <Instanced items={outerProteins} r={0.05} detail="blob" />
       <Instanced items={rimHeads} r={0.042} detail="sphere" rough={0.45} />
     </group>
   );
@@ -546,7 +532,7 @@ const Complex: React.FC<{
           <ProteinBlob p={[-0.06, -bottom - 0.05, 0.04]} r={w * 0.58} c={c2} c2={c} s={[1.05, 0.8, 0.9]} seed={seed + 5 + bi} amp={0.2} cleft={0.34} />
           {cofactors.map((cc, i) => (
             <mesh key={i} position={[(i - (cofactors.length - 1) / 2) * 0.13, -bottom + 0.18 + i * ((top + bottom - 0.3) / Math.max(1, cofactors.length - 1 || 1)), w * 0.78]}>
-              <sphereGeometry args={[0.055, 18, 14]} />
+              <sphereGeometry args={[0.055, 18, 14]} />{/* audit-allow: cofactor/ion nhỏ trong khe phức hệ */}
               <M c={cc} e={0.85} r={0.25} />
             </mesh>
           ))}
@@ -557,7 +543,7 @@ const Complex: React.FC<{
         <group position={[-0.42, -0.72, 0.1]} rotation={[0, 0, 0.5]}>
           <ProteinBlob r={0.3} c={c} c2={c2} s={[1.9, 0.78, 0.85]} seed={seed + 11} amp={0.19} cleft={0.38} />
           <mesh position={[-0.48, 0.05, 0.24]}>
-            <sphereGeometry args={[0.07, 18, 14]} />
+            <sphereGeometry args={[0.07, 18, 14]} />{/* audit-allow: cofactor FMN nhỏ */}
             <M c="#fde68a" e={0.9} r={0.25} />
           </mesh>
         </group>
@@ -717,6 +703,136 @@ export const EtcMembrane: React.FC<{
           <ProteinBlob p={[0.11, 0.05, 0]} r={0.13} c="#0369a1" c2="#38bdf8" seed={302} amp={0.12} cleft={0.08} />
         </group>
       )}
+    </group>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Mảnh tế bào thực vật thật: thành cellulose, màng sinh chất, tế bào  */
+/* chất, không bào, nhân, lục lạp mờ, ribosome + sợi tế bào chất.     */
+/* Geometry cache cấp module: mọi bản preload dùng chung một lưới.     */
+/* ------------------------------------------------------------------ */
+const _patchCache = new Map<string, THREE.BufferGeometry>();
+function patchGeo(key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry {
+  let g = _patchCache.get(key);
+  if (!g) { g = make(); _patchCache.set(key, g); }
+  return g;
+}
+function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
+  const sh = new THREE.Shape();
+  sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r);
+  sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h);
+  sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r);
+  sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
+  return sh;
+}
+export const PlantCellPatch: React.FC<{ p?: V3; s?: number; scale?: number; rot?: V3 }> = ({
+  p = [0, 0, 0], s, scale, rot,
+}) => {
+  const wall = patchGeo('cell-wall', () => {
+    const sh = roundedRectShape(1.18, 1.78, 0.34);
+    sh.holes.push(roundedRectShape(1.04, 1.64, 0.28) as unknown as THREE.Path);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.34, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.045, bevelSegments: 3, curveSegments: 24 });
+    g.translate(0, 0, -0.2);
+    return g;
+  });
+  const membrane = patchGeo('cell-membrane', () => {
+    const sh = roundedRectShape(1.05, 1.65, 0.29);
+    sh.holes.push(roundedRectShape(0.99, 1.59, 0.26) as unknown as THREE.Path);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.028, bevelSegments: 2, curveSegments: 24 });
+    g.translate(0, 0, -0.17);
+    return g;
+  });
+  const cytoplasm = patchGeo('cell-cytoplasm', () => {
+    const g = new THREE.ShapeGeometry(roundedRectShape(1.0, 1.6, 0.27), 24);
+    return g;
+  });
+  const ribosomes = useMemo<InstItem[]>(() => {
+    const rnd = seeded(60606);
+    return Array.from({ length: 150 }, (_, i) => ({
+      p: [(rnd() * 2 - 1) * 0.92, (rnd() * 2 - 1) * 1.5, 0.02 + rnd() * 0.16] as V3,
+      s: 0.7 + rnd() * 0.7, rot: [rnd() * 3, rnd() * 3, 0] as V3,
+      c: i % 3 ? '#fde68a' : '#fbcfe8',
+    }));
+  }, []);
+  const grana = useMemo<InstItem[]>(() => {
+    const items: InstItem[] = [];
+    const rnd = seeded(70707);
+    [[-0.62, 1.18], [0.66, 0.92], [-0.7, -1.15]].forEach(([cx, cy]) => {
+      for (let k = 0; k < 26; k++) {
+        items.push({
+          p: [cx + (rnd() * 2 - 1) * 0.2, cy + (rnd() * 2 - 1) * 0.12, 0.16 + rnd() * 0.08],
+          s: 0.8 + rnd() * 0.6, sy: 0.45, c: k % 2 ? '#15803d' : '#22c55e',
+        });
+      }
+    });
+    return items;
+  }, []);
+  return (
+    <group position={p} rotation={rot} scale={s ?? scale ?? 1}>
+      {/* tế bào chất ấm mờ phía sau */}
+      <mesh geometry={cytoplasm} position={[0, 0, -0.16]} raycast={() => null}>
+        <meshPhysicalMaterial color="#fef3c7" transparent opacity={0.5} roughness={0.85}
+          bumpMap={grainTexture()} bumpScale={0.7} depthWrite={false} />
+      </mesh>
+      {/* không bào lớn mờ + nhân + lục lạp mờ (bào quan nền, không che đường phân) */}
+      <ProteinBlob p={[0.18, -0.72, -0.02]} r={0.62} c="#bae6fd" c2="#e0f2fe" s={[1.15, 1.35, 0.42]} seed={611} amp={0.07} cleft={0.03} o={0.42} />
+      <ProteinBlob p={[-0.55, 0.28, 0.02]} r={0.34} c="#7c3aed" c2="#c4b5fd" s={[1, 1.18, 0.55]} seed={612} amp={0.1} cleft={0.06} o={0.78} />
+      <ProteinBlob p={[-0.55, 0.34, 0.2]} r={0.13} c="#4c1d95" c2="#8b5cf6" seed={613} amp={0.12} cleft={0.1} o={0.9} />
+      {[[-0.62, 1.18], [0.66, 0.92], [-0.7, -1.15]].map(([x, y], i) => (
+        <ProteinBlob key={i} p={[x, y, 0.05]} r={0.3} c="#16a34a" c2="#86efac"
+          s={[1.35, 0.72, 0.45]} rot={[0, 0, i * 0.7 - 0.4]} seed={620 + i} amp={0.09} cleft={0.04} o={0.62} />
+      ))}
+      <Instanced items={grana} r={0.045} detail="blob" o={0.85} />
+      <Instanced items={ribosomes} r={0.03} detail="blob" rough={0.75} />
+      {/* sợi tế bào chất (dòng chảy chở bào quan) */}
+      <Flow path={[[-0.85, 1.45, 0.22], [-0.2, 1.58, 0.24], [0.55, 1.4, 0.22], [0.88, 0.8, 0.22]]} n={4} c="#fbbf24" r={0.04} speed={0.35} />
+      <Flow path={[[0.85, -1.4, 0.22], [0.1, -1.55, 0.24], [-0.7, -1.42, 0.22]]} n={3} c="#fbbf24" r={0.04} speed={0.35} offset={0.4} />
+      {/* màng sinh chất mỏng + thành cellulose dày ngoài cùng */}
+      <mesh geometry={membrane} raycast={() => null}>
+        <meshPhysicalMaterial color="#fbbf24" transparent opacity={0.55} roughness={0.4}
+          clearcoat={0.4} bumpMap={grainTexture()} bumpScale={0.5} depthWrite={false} />
+      </mesh>
+      <mesh geometry={wall}>
+        <meshPhysicalMaterial color="#a8b87a" roughness={0.82}
+          bumpMap={grainTexture()} bumpScale={1.5} roughnessMap={roughTexture()}
+          sheen={0.3} sheenColor="#d9e6b0" envMapIntensity={0.6} />
+      </mesh>
+    </group>
+  );
+};
+
+/** Pyruvate que–cầu 3C: CH3–CO–COO⁻ (nguyên tử nhỏ được phép) */
+export const PyruvateMol: React.FC<{ p?: V3; s?: number; scale?: number; rot?: V3 }> = ({
+  p = [0, 0, 0], s, scale, rot,
+}) => {
+  const atom = (pos: V3, r: number, c: string, key: number) => (
+    <mesh key={key} position={pos}>
+      <sphereGeometry args={[r, 20, 15]} />{/* audit-allow: nguyên tử que–cầu */}
+      <M c={c} r={0.32} />
+    </mesh>
+  );
+  const C1: V3 = [-0.34, 0.1, 0], C2: V3 = [-0.02, -0.08, 0], C3: V3 = [0.32, 0.1, 0];
+  return (
+    <group position={p} rotation={rot} scale={s ?? scale ?? 1}>
+      <Rod a={C1} b={C2} r={0.038} c="#94a3b8" />
+      <Rod a={C2} b={C3} r={0.038} c="#94a3b8" />
+      <Rod a={C2} b={[-0.06, -0.42, 0.05]} r={0.034} c="#94a3b8" />
+      <Rod a={C2} b={[0.08, -0.4, -0.08]} r={0.03} c="#cbd5e1" />
+      <Rod a={C3} b={[0.42, 0.42, 0.04]} r={0.034} c="#94a3b8" />
+      <Rod a={C3} b={[0.6, -0.12, -0.04]} r={0.034} c="#94a3b8" />
+      {[[-0.52, 0.32, 0.08], [-0.5, -0.08, -0.12], [-0.28, 0.3, -0.14]].map((h, i) => (
+        <group key={i}>
+          <Rod a={C1} b={h as V3} r={0.024} c="#cbd5e1" />
+          {atom(h as V3, 0.055, '#f8fafc', i)}
+        </group>
+      ))}
+      {atom(C1, 0.115, '#334155', 10)}
+      {atom(C2, 0.115, '#475569', 11)}
+      {atom(C3, 0.115, '#334155', 12)}
+      {atom([-0.06, -0.46, 0.05], 0.1, '#dc2626', 13)}
+      {atom([0.44, 0.46, 0.04], 0.1, '#ef4444', 14)}
+      {atom([0.64, -0.14, -0.04], 0.1, '#dc2626', 15)}
     </group>
   );
 };

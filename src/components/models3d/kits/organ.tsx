@@ -1,37 +1,40 @@
 /**
- * Bộ dùng chung cho cơ quan 3D thật (GLB) — đợt 3.
+ * Bộ dùng chung cho cơ quan 3D thật (GLB) + hình học loft tự dựng — đợt 3.
  *
- * - Tải lười GLB bằng GLTFLoader + MeshoptDecoder đóng gói sẵn trong three
- *   (EXT_meshopt_compression, không cần decoder ngoài/CDN như Draco).
- *   File chỉ tải khi bài học mở; cache một lần, mỗi bản giai đoạn clone
- *   dùng chung hình học/vật liệu.
- * - Vật liệu mô theo tên nút: MeshPhysicalMaterial clearcoat ẩm + sheen,
- *   loang màu/độ nhám bằng noise 3D trong shader (không cần UV),
- *   bump hạt mịn từ grainTexture của engine.
- * - Cắt mở bằng clipping plane mặt trán: bỏ nửa trước của thành ngăn,
- *   giữ nguyên van/cơ nhú bên trong để thấy 4 ngăn + van.
- * - Bọc mesh theo part id của bài (<Part>) nên bấm/hover/nhãn hoạt động;
- *   raycast của mesh bị cắt lọc theo mặt cắt (không bấm trúng phần đã cắt).
+ * GLB (public/models/*.glb.b64, giải mã base64 tại chỗ vì kênh đẩy code
+ * chỉ nhận UTF-8; tải lười khi mở bài, cache một lần, mọi bản giai đoạn
+ * dựng sẵn dùng chung hình học/vật liệu — chuyển giai đoạn không tạo
+ * geometry/material mới):
+ * - heart.glb.b64: tim HRA VH_M_Heart cắt phẳng mặt trán z = 0,046 m
+ *   bằng boolean offline (manifold3d trim_by_plane), mặt cắt bịt kín
+ *   thành nút *_cap riêng (vòng thành cơ, khoang vẫn mở); mạch lớn +
+ *   động mạch vành từ VH_M_Blood_Vasculature_Heart (cùng hệ toạ độ),
+ *   vành bị cắt theo cùng mặt phẳng; mảnh vụn đã loại. CC BY 4.0.
+ * - airway.glb.b64: phổi + khí quản HRA VH_Male v1.4, bỏ sụn tiểu
+ *   phế quản dạng mây điểm và rốn phổi chồng lớp. CC BY 4.0.
+ * - body.glb.b64: da (bóng trong mờ) + hệ mạch toàn thân + gan + ruột
+ *   non + thận trái + tim nguyên, cùng hệ toạ độ giải phẫu HRA nên
+ *   đặt chồng là đúng vị trí. CC BY 4.0.
+ * Xử lý: weld → simplify → meshopt (glTF Transform 4.5.1), mỗi file
+ * ≤ 0,6 MB trước base64. Nguồn/giấy phép: trang Nguồn mô hình 3D.
  *
- * Tim: public/models/heart.glb — VH_M_Heart, Human Reference Atlas
- * (HuBMAP), VH_Male v1.2, CC BY 4.0. Động mạch chủ/mạch phổi không có
- * trong file gốc nên dựng ống cong bổ sung (VesselTube, có vân vòng).
+ * Hình học tự dựng (Loft/Membrane/Leaflet/TissueBlob): lưới loft theo
+ * trục cong với bán kính thay đổi, màng tham số, lá van mỏng — không
+ * dùng khối nguyên thủy trơn thay vật thật. Mọi geometry đều cache
+ * theo khoá tham số, dùng chung cho các bản giai đoạn.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { Part, grainTexture } from '../engine';
+import { Part, M, grainTexture } from '../engine';
 
 export type V3 = [number, number, number];
 
 /* ------------------------------------------------------------------ */
 /* Vật liệu mô                                                         */
 /* ------------------------------------------------------------------ */
-
-/** Mặt cắt dùng chung cho cơ quan đang cắt mở trên cảnh (cập nhật mỗi khung hình) */
-const organClipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 
 let _grainClone: THREE.Texture | null = null;
 function organGrain(): THREE.Texture {
@@ -47,22 +50,26 @@ function organGrain(): THREE.Texture {
 export interface TissueOpts {
   c: string;
   rough?: number;
-  /** Bị mặt cắt mặt trán cắt bỏ nửa trước (thành ngăn), van/cơ nhú thì không */
-  clip?: boolean;
+  /** Độ mờ (bóng người, phổi, vỏ cơ thể côn trùng…) */
+  opacity?: number;
   /** Vân vòng mạch máu: hệ số sin theo uv.x (0 = không vân) */
   stripe?: number;
   /** Tần số noise loang màu theo toạ độ cục bộ của hình học */
   noiseScale?: number;
+  /** Phát sáng nền nhẹ (mặc định 0,05) */
+  emissive?: number;
 }
 
 const _tissueCache = new Map<string, THREE.MeshPhysicalMaterial>();
 
 /** Vật liệu mô ẩm: clearcoat + sheen + loang màu noise + bump hạt mịn */
 export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
-  const rough = opts.rough ?? 0.42;
+  const rough = opts.rough ?? 0.44;
   const stripe = opts.stripe ?? 0;
-  const noiseScale = opts.noiseScale ?? 150;
-  const key = [opts.c, rough, opts.clip ? 1 : 0, stripe.toFixed(2), noiseScale].join('|');
+  const noiseScale = opts.noiseScale ?? 90;
+  const opacity = opts.opacity ?? 1;
+  const emissive = opts.emissive ?? 0.045;
+  const key = [opts.c, rough, stripe.toFixed(2), noiseScale, opacity, emissive].join('|');
   const hit = _tissueCache.get(key);
   if (hit) return hit;
 
@@ -71,20 +78,21 @@ export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
     color: col,
     roughness: rough,
     metalness: 0,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.38,
-    sheen: 0.55,
-    sheenRoughness: 0.6,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.4,
+    sheen: 0.5,
+    sheenRoughness: 0.62,
     sheenColor: col.clone().lerp(new THREE.Color('#ffffff'), 0.35),
     ior: 1.38,
-    envMapIntensity: 0.85,
+    envMapIntensity: 0.8,
     bumpMap: organGrain(),
-    bumpScale: 0.4,
+    bumpScale: 0.35,
     emissive: col,
-    emissiveIntensity: 0.05,
+    emissiveIntensity: emissive,
+    transparent: opacity < 1,
+    opacity,
+    depthWrite: opacity >= 0.92,
     side: THREE.DoubleSide,
-    clippingPlanes: opts.clip ? [organClipPlane] : null,
-    clipShadows: !!opts.clip,
   });
   mat.onBeforeCompile = shader => {
     shader.uniforms.uOrganNoiseScale = { value: noiseScale };
@@ -126,11 +134,11 @@ export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
           `#include <color_fragment>
            float organN = organFbm(vOrganPos * uOrganNoiseScale);
            float organFiber = organFbm(vOrganPos * uOrganNoiseScale * 3.1 + 7.3);
-           diffuseColor.rgb *= (0.86 + 0.28 * organN) * (0.94 + 0.12 * organFiber);
+           diffuseColor.rgb *= (0.84 + 0.32 * organN) * (0.93 + 0.14 * organFiber);
            if (uOrganStripe > 0.0) {
              diffuseColor.rgb *= 0.95 + 0.05 * sin(vOrganUv.x * uOrganStripe);
            }
-           if (!gl_FrontFacing) diffuseColor.rgb *= vec3(0.82, 0.72, 0.72);`,
+           if (!gl_FrontFacing) diffuseColor.rgb *= vec3(0.8, 0.7, 0.7);`,
         )
         .replace(
           '#include <roughnessmap_fragment>',
@@ -138,7 +146,7 @@ export function tissueMaterial(opts: TissueOpts): THREE.MeshPhysicalMaterial {
            roughnessFactor = clamp(roughnessFactor + (organN - 0.5) * 0.18, 0.08, 1.0);`,
         );
   };
-  mat.customProgramCacheKey = () => 'organ-tissue-v1';
+  mat.customProgramCacheKey = () => 'organ-tissue-v2';
   _tissueCache.set(key, mat);
   return mat;
 }
@@ -155,7 +163,7 @@ function loadOrganScene(url: string): Promise<THREE.Group> {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
     // File .b64: GLB mã hoá base64 (kênh đẩy code chỉ nhận UTF-8);
-    // tải lười rồi giải mã tại chỗ, dung lượng tải ~540 KB.
+    // tải lười rồi giải mã tại chỗ.
     const load = url.endsWith('.b64')
       ? fetch(url).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
           .then(b64 => {
@@ -191,84 +199,60 @@ function loadOrganScene(url: string): Promise<THREE.Group> {
   return p;
 }
 
-function useOrganScene(url: string): { scene: THREE.Group | null; failed: boolean } {
+function useOrganScene(url: string): THREE.Group | null {
   const [scene, setScene] = useState<THREE.Group | null>(null);
-  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
     loadOrganScene(url)
       .then(s => alive && setScene(s))
-      .catch(err => {
-        console.warn('[organ] Không tải được GLB', url, err);
-        if (alive) setFailed(true);
-      });
-    return () => {
-      alive = false;
-    };
+      .catch(err => console.warn('[organ] Không tải được GLB', url, err));
+    return () => { alive = false; };
   }, [url]);
-  return { scene, failed };
+  return scene;
 }
 
 /* ------------------------------------------------------------------ */
-/* Cơ quan GLB cắt mở, bọc theo part id                                */
+/* Cơ quan GLB, bọc theo part id                                       */
 /* ------------------------------------------------------------------ */
 
 export interface OrganPartStyle {
-  /** Part id của bài học (bấm/nhãn theo id này) */
-  id: string;
+  /** Part id của bài học; null = hiện nhưng không bấm, không chặn bấm */
+  id: string | null;
   c: string;
   rough?: number;
-  clip?: boolean;
+  opacity?: number;
+  noiseScale?: number;
 }
 
 export interface OrganGLBProps {
   url: string;
-  /** Ánh xạ tên nút GLB -> bộ phận của bài; null = hiện nhưng không bấm được */
-  mapPart: (nodeName: string) => OrganPartStyle | null;
+  /** Ánh xạ tên nút GLB -> bộ phận của bài (hàm hằng, định nghĩa ngoài component) */
+  mapPart: (nodeName: string) => OrganPartStyle;
   /** Tâm hộp bao của GLB (toạ độ gốc file) để đưa về gốc cảnh */
   center: V3;
   /** Hệ số phóng từ đơn vị GLB sang đơn vị cảnh */
   scale: number;
-  /** Dịch dọc sau khi căn tâm */
-  offsetY?: number;
-  /** Vị trí mặt cắt trong toạ độ cảnh (giữ phần z <= cutZ, bỏ nửa trước) */
-  cutZ: number;
+  /** Dịch thêm sau khi căn tâm (đơn vị cảnh) */
+  offset?: V3;
+  /** Xoay toàn bộ cơ quan (radian) */
+  rotation?: V3;
   /** Nhịp đập nhẹ (biên độ co bóp, 0 = tĩnh) */
   beatAmp?: number;
+  /** Chi tiết thủ công vẽ trong toạ độ gốc GLB (van, dây chằng, lòng mạch…) */
   children?: React.ReactNode;
+  /** Gộp mọi mesh bấm được vào một part id (vd tim thú ở GĐ4 dùng id 'double'
+      thay cho atrium/ventricle của GĐ1, vì part theo giai đoạn) */
+  partOverride?: string;
 }
 
-/** Khối chờ tải: quả cầu mô mờ đập nhẹ, không chặn bấm */
-const OrganFallback: React.FC = () => {
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame(({ clock }) => {
-    const s = 1 + 0.04 * Math.pow(Math.max(0, Math.sin(clock.getElapsedTime() * 4.4)), 3);
-    ref.current?.scale.set(1.55 * s, 1.45 * s, 1.3 * s);
-  });
-  return (
-    <mesh ref={ref} position={[0, -0.3, 0]} raycast={() => null}>
-      <sphereGeometry args={[1, 40, 28]} />
-      <meshPhysicalMaterial color="#e11d48" transparent opacity={0.3} roughness={0.4} clearcoat={0.5} depthWrite={false} />
-    </mesh>
-  );
-};
-
 export const OrganGLB: React.FC<OrganGLBProps> = ({
-  url, mapPart, center, scale, offsetY = 0, cutZ, beatAmp = 0.03, children,
+  url, mapPart, center, scale, offset = [0, 0, 0], rotation = [0, 0, 0], beatAmp = 0, children, partOverride,
 }) => {
-  const { scene } = useOrganScene(url);
-  const gl = useThree(s => s.gl);
+  const scene = useOrganScene(url);
   const rootRef = useRef<THREE.Group>(null);
-  const localPlane = useMemo(
-    () => new THREE.Plane(new THREE.Vector3(0, 0, -1), cutZ),
-    [cutZ],
-  );
 
-  useEffect(() => {
-    gl.localClippingEnabled = true;
-  }, [gl]);
-
-  // Clone dùng chung hình học; tách mesh theo part id, giữ biến đổi thế giới
+  // Clone dùng chung hình học; tách mesh theo part id, giữ biến đổi thế giới.
+  // Vật liệu lấy từ cache dùng chung nên các bản giai đoạn không tạo mới.
   const partGroups = useMemo(() => {
     if (!scene) return null;
     const root = scene.clone(true);
@@ -284,28 +268,21 @@ export const OrganGLB: React.FC<OrganGLBProps> = ({
       const style = mapPart(mesh.name);
       const m = new THREE.Matrix4().multiplyMatrices(invRoot, mesh.matrixWorld);
       m.decompose(mesh.position, mesh.quaternion, mesh.scale);
-      mesh.material = tissueMaterial(
-        style
-          ? { c: style.c, rough: style.rough, clip: style.clip }
-          : { c: '#b8453f', clip: true },
-      );
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      if (style?.clip) {
-        // Bấm chuột không trúng nửa trước đã bị mặt cắt bỏ
-        mesh.raycast = (raycaster, intersects) => {
-          const tmp: THREE.Intersection[] = [];
-          THREE.Mesh.prototype.raycast.call(mesh, raycaster, tmp);
-          for (const hit of tmp) {
-            if (organClipPlane.distanceToPoint(hit.point) >= -0.02) intersects.push(hit);
-          }
-        };
-      }
-      if (style) {
-        const arr = groups.get(style.id) ?? [];
+      mesh.material = tissueMaterial({
+        c: style.c, rough: style.rough, opacity: style.opacity, noiseScale: style.noiseScale,
+      });
+      const ghost = (style.opacity ?? 1) < 0.55;
+      mesh.castShadow = !ghost;
+      mesh.receiveShadow = !ghost;
+      if (ghost) mesh.renderOrder = 6;
+      if (style.id) {
+        const gid = partOverride ?? style.id;
+        const arr = groups.get(gid) ?? [];
         arr.push(mesh);
-        groups.set(style.id, arr);
+        groups.set(gid, arr);
       } else {
+        // Bộ phận nền (da trong mờ, tim trong bóng người…): không chặn bấm
+        mesh.raycast = () => null;
         loose.push(mesh);
       }
     }
@@ -316,145 +293,655 @@ export const OrganGLB: React.FC<OrganGLBProps> = ({
 
   useFrame(({ clock }) => {
     const root = rootRef.current;
-    if (!root) return;
-    if (beatAmp > 0) {
-      const s = 1 + beatAmp * Math.pow(Math.max(0, Math.sin(clock.getElapsedTime() * 4.4)), 3);
-      root.scale.setScalar(s);
-    }
-    root.updateWorldMatrix(true, false);
-    // Bản giai đoạn dựng sẵn đang ẩn có tỉ lệ ~0: không để nó ghi đè mặt cắt
-    const ws = root.getWorldScale(new THREE.Vector3());
-    if (ws.x < 0.15) return;
-    organClipPlane.copy(localPlane).applyMatrix4(root.matrixWorld);
+    if (!root || beatAmp <= 0) return;
+    const s = 1 + beatAmp * Math.pow(Math.max(0, Math.sin(clock.getElapsedTime() * 4.4)), 3);
+    root.scale.setScalar(s);
   });
 
   return (
-    <group ref={rootRef}>
-      {partGroups ? (
-        <group
-          scale={scale}
-          position={[-center[0] * scale, -center[1] * scale + offsetY, -center[2] * scale]}
-        >
-          {partGroups.groups.map(([id, meshes]) => (
-            <Part key={id} id={id}>
-              {meshes.map(mesh => (
-                <primitive key={mesh.uuid} object={mesh} dispose={null} />
-              ))}
-            </Part>
-          ))}
-          {partGroups.loose.map(mesh => (
-            <primitive key={mesh.uuid} object={mesh} dispose={null} />
-          ))}
-        </group>
-      ) : (
-        <OrganFallback />
-      )}
-      {children}
+    <group ref={rootRef} position={offset} rotation={rotation}>
+      <group
+        scale={scale}
+        position={[-center[0] * scale, -center[1] * scale, -center[2] * scale]}
+      >
+        {partGroups?.groups.map(([id, meshes]) => (
+          <Part key={id} id={id}>
+            {meshes.map(mesh => (
+              <primitive key={mesh.uuid} object={mesh} dispose={null} />
+            ))}
+          </Part>
+        ))}
+        {partGroups?.loose.map(mesh => (
+          <primitive key={mesh.uuid} object={mesh} dispose={null} />
+        ))}
+        {children}
+      </group>
     </group>
   );
 };
 
 /* ------------------------------------------------------------------ */
-/* Ống mạch máu cong có vân vòng, đầu bo tròn                          */
+/* Hình học loft tự dựng (cache dùng chung)                            */
 /* ------------------------------------------------------------------ */
 
-export const VesselTube: React.FC<{
+const _geoCache = new Map<string, THREE.BufferGeometry>();
+function cachedGeo(key: string, build: () => THREE.BufferGeometry): THREE.BufferGeometry {
+  const hit = _geoCache.get(key);
+  if (hit) return hit;
+  const geo = build();
+  _geoCache.set(key, geo);
+  return geo;
+}
+
+/** Nhiễu hữu cơ xác định theo vị trí (không dùng Math.random) */
+function organNoise3(x: number, y: number, z: number, seed: number): number {
+  return (
+    Math.sin(x * 3.1 + seed + y * 2.3) * 0.5 +
+    Math.sin(y * 4.7 - seed + z * 3.9) * 0.3 +
+    Math.sin(z * 6.3 + x * 2.9 + seed * 1.7) * 0.2
+  );
+}
+
+export interface LoftProps {
+  /** Điểm trục cong */
   pts: V3[];
-  r: number;
+  /** Bán kính tại từng điểm trục: số (tròn) hoặc [ngang, dọc] (elip) */
+  radii: (number | [number, number])[];
   c: string;
+  o?: number;
+  rough?: number;
+  /** Số đoạn dọc trục */
   seg?: number;
-}> = ({ pts, r, c, seg = 64 }) => {
-  const { geo, mat, capMat } = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    const geo = new THREE.TubeGeometry(curve, seg, r, 20, false);
-    // Vân vòng cách nhau ~0,16 đơn vị cảnh dọc theo ống
-    const stripe = (curve.getLength() / 0.16) * Math.PI * 2;
-    return {
-      geo,
-      mat: tissueMaterial({ c, rough: 0.34, stripe, noiseScale: 2.4 }),
-      capMat: tissueMaterial({ c, rough: 0.34, noiseScale: 2.4 }),
-    };
+  /** Số đoạn quanh trục */
+  radial?: number;
+  /** Góc bắt đầu / độ dài cung quanh trục (mặc định trọn vòng);
+      cung hở = vỏ cắt mở nhìn vào khoang, mép cắt có viền thành */
+  thetaStart?: number;
+  thetaLength?: number;
+  capStart?: boolean;
+  capEnd?: boolean;
+  /** Biên độ sóng hữu cơ bề mặt (tỉ lệ bán kính) */
+  noise?: number;
+  seed?: number;
+  /** Gợn phân đốt dọc trục: biên độ + số gợn */
+  ridge?: [number, number];
+  /** Màu viền mép cắt (khi cung hở) */
+  rimC?: string;
+  /** Vân vòng mạch máu */
+  stripe?: number;
+}
+
+function loftGeometry(p: LoftProps): { body: THREE.BufferGeometry; rims: THREE.BufferGeometry[] } {
+  const seg = p.seg ?? 56;
+  const radial = p.radial ?? 22;
+  const thetaStart = p.thetaStart ?? 0;
+  const thetaLength = p.thetaLength ?? Math.PI * 2;
+  const closed = thetaLength >= Math.PI * 2 - 0.001;
+  const curve = new THREE.CatmullRomCurve3(p.pts.map(q => new THREE.Vector3(...q)));
+  const radii = p.radii.map(r => (Array.isArray(r) ? r : [r, r] as [number, number]));
+  const radiusAt = (u: number): [number, number] => {
+    const x = u * (radii.length - 1);
+    const i = Math.min(radii.length - 2, Math.floor(x));
+    const f = x - i;
+    const s = f * f * (3 - 2 * f);
+    return [
+      radii[i][0] + (radii[i + 1][0] - radii[i][0]) * s,
+      radii[i][1] + (radii[i + 1][1] - radii[i][1]) * s,
+    ];
+  };
+  // Khung song song dọc trục (parallel transport) để mặt cắt không xoắn
+  const frames: { c: THREE.Vector3; n: THREE.Vector3; b: THREE.Vector3; t: THREE.Vector3 }[] = [];
+  let normal = new THREE.Vector3(0, 0, 1);
+  for (let i = 0; i <= seg; i++) {
+    const u = i / seg;
+    const c = curve.getPointAt(u);
+    const t = curve.getTangentAt(u).normalize();
+    normal = normal.clone().sub(t.clone().multiplyScalar(normal.dot(t)));
+    if (normal.lengthSq() < 1e-6) normal = new THREE.Vector3(0, 1, 0).sub(t.clone().multiplyScalar(t.y));
+    normal.normalize();
+    const b = new THREE.Vector3().crossVectors(t, normal).normalize();
+    frames.push({ c, n: normal.clone(), b, t });
+  }
+  const ringPts: THREE.Vector3[][] = [];
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const cols = closed ? radial : radial + 1;
+  for (let i = 0; i <= seg; i++) {
+    const u = i / seg;
+    const { c, n, b } = frames[i];
+    let [rx, ry] = radiusAt(u);
+    if (p.ridge) {
+      const g = 1 + p.ridge[0] * Math.sin(u * p.ridge[1] * Math.PI * 2);
+      rx *= g; ry *= g;
+    }
+    const ring: THREE.Vector3[] = [];
+    for (let j = 0; j < cols; j++) {
+      const th = thetaStart + (j / radial) * thetaLength;
+      const dir = n.clone().multiplyScalar(Math.cos(th)).add(b.clone().multiplyScalar(Math.sin(th)));
+      const rr = 1 + (p.noise ?? 0) * organNoise3(c.x * 2 + Math.cos(th), c.y * 2 + Math.sin(th), c.z * 2 + u * 3, p.seed ?? 1);
+      const v = c.clone()
+        .add(n.clone().multiplyScalar(Math.cos(th) * rx * rr))
+        .add(b.clone().multiplyScalar(Math.sin(th) * ry * rr));
+      ring.push(v);
+      positions.push(v.x, v.y, v.z);
+      uvs.push(u * Math.max(1, curve.getLength() * 2.2), j / radial);
+      void dir;
+    }
+    ringPts.push(ring);
+  }
+  const index: number[] = [];
+  for (let i = 0; i < seg; i++) {
+    for (let j = 0; j < radial; j++) {
+      const a = i * cols + j;
+      const b2 = i * cols + ((j + 1) % cols);
+      const c2 = (i + 1) * cols + j;
+      const d = (i + 1) * cols + ((j + 1) % cols);
+      index.push(a, c2, b2, b2, c2, d);
+    }
+  }
+  // Nắp đầu/cuối: quạt về điểm tâm lùi nhẹ vào trong (đầu bo, không đĩa phẳng)
+  const addCap = (ring: THREE.Vector3[], center: THREE.Vector3, tangent: THREE.Vector3, flip: boolean) => {
+    const base = positions.length / 3;
+    const apex = center.clone().add(tangent);
+    positions.push(apex.x, apex.y, apex.z);
+    uvs.push(0, 0.5);
+    ring.forEach(v => { positions.push(v.x, v.y, v.z); uvs.push(0, 0); });
+    for (let j = 0; j < radial; j++) {
+      const a = base + 1 + j;
+      const b2 = base + 1 + ((j + 1) % cols);
+      if (flip) index.push(base, b2, a); else index.push(base, a, b2);
+    }
+  };
+  if (p.capStart !== false && closed) {
+    const f0 = frames[0];
+    addCap(ringPts[0], f0.c, f0.t.clone().multiplyScalar(-radiusAt(0)[0] * 0.55), true);
+  }
+  if (p.capEnd !== false && closed) {
+    const f1 = frames[seg];
+    addCap(ringPts[seg], f1.c, f1.t.clone().multiplyScalar(radiusAt(1)[0] * 0.55), false);
+  }
+  const body = new THREE.BufferGeometry();
+  body.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  body.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  body.setIndex(index);
+  body.computeVertexNormals();
+
+  // Viền mép cắt: ống mỏng chạy dọc hai mép cung hở (thấy độ dày thành)
+  const rims: THREE.BufferGeometry[] = [];
+  if (!closed) {
+    for (const j of [0, radial]) {
+      const edge = ringPts.map(ring => ring[j]);
+      const rimCurve = new THREE.CatmullRomCurve3(edge);
+      const rimR = Math.max(0.012, radiusAt(0.5)[0] * 0.09);
+      rims.push(new THREE.TubeGeometry(rimCurve, seg, rimR, 8, false));
+    }
+  }
+  return { body, rims };
+}
+
+/** Ống/vỏ loft theo trục cong: mạch máu loe đầu, thân động vật, chân đốt,
+    tim cá/ếch cắt mở (thetaLength < 2π), ruột, khí quản tự dựng… */
+export const Loft: React.FC<LoftProps> = props => {
+  const key = useMemo(() => 'loft|' + JSON.stringify([
+    props.pts, props.radii, props.seg, props.radial, props.thetaStart,
+    props.thetaLength, props.capStart, props.capEnd, props.noise, props.seed, props.ridge,
+  ]), [JSON.stringify(props.pts), JSON.stringify(props.radii), props.seg, props.radial,
+    props.thetaStart, props.thetaLength, props.capStart, props.capEnd, props.noise, props.seed,
+    JSON.stringify(props.ridge)]);
+  const { body, rims } = useMemo(() => {
+    const hit = _geoCache.get(key);
+    if (hit) return hit as unknown as { body: THREE.BufferGeometry; rims: THREE.BufferGeometry[] };
+    const built = loftGeometry(props);
+    _geoCache.set(key, built as unknown as THREE.BufferGeometry);
+    return built;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(pts), r, c, seg]);
-  useEffect(() => () => geo.dispose(), [geo]);
+  }, [key]);
+  const mat = tissueMaterial({
+    c: props.c, rough: props.rough ?? 0.46, opacity: props.o ?? 1,
+    stripe: props.stripe ?? 0, noiseScale: 2.6,
+  });
+  const rimMat = tissueMaterial({ c: props.rimC ?? props.c, rough: 0.6, noiseScale: 2.6 });
   return (
     <group>
-      <mesh geometry={geo} material={mat} castShadow receiveShadow />
-      {[pts[0], pts[pts.length - 1]].map((p, i) => (
-        <mesh key={i} position={p} material={capMat} castShadow receiveShadow>
-          <sphereGeometry args={[r, 24, 18]} />
-        </mesh>
+      <mesh geometry={body} material={mat} castShadow={(props.o ?? 1) > 0.55} receiveShadow />
+      {rims.map((g, i) => (
+        <mesh key={i} geometry={g} material={rimMat} castShadow receiveShadow />
       ))}
     </group>
   );
 };
 
+/** Màng tham số mỏng: cánh, vây, lá mang, màng phổi tự dựng */
+export const Membrane: React.FC<{
+  origin: V3;
+  axisU: V3;
+  axisV: V3;
+  width: number;
+  length: number;
+  c: string;
+  o?: number;
+  rough?: number;
+  /** Thu hẹp dần về đầu xa (0–1) */
+  taper?: number;
+  /** Độ cong phồng giữa màng */
+  curl?: number;
+  /** Độ uốn dọc chiều dài */
+  bend?: number;
+  seed?: number;
+}> = props => {
+  const key = 'membrane|' + JSON.stringify(props);
+  const geo = cachedGeo(key, () => {
+    const U = new THREE.Vector3(...props.axisU).normalize();
+    const V = new THREE.Vector3(...props.axisV).normalize();
+    const N = new THREE.Vector3().crossVectors(U, V).normalize();
+    const O = new THREE.Vector3(...props.origin);
+    const nu = 18, nv = 14;
+    const positions: number[] = []; const uvs: number[] = []; const index: number[] = [];
+    for (let j = 0; j <= nv; j++) {
+      const v = j / nv;
+      const w = props.width * (1 - (props.taper ?? 0) * v) * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, v * 1.15)));
+      for (let i = 0; i <= nu; i++) {
+        const u = i / nu;
+        const p = O.clone()
+          .add(U.clone().multiplyScalar((u - 0.5) * w))
+          .add(V.clone().multiplyScalar(v * props.length))
+          .add(N.clone().multiplyScalar(
+            (props.curl ?? 0.06) * Math.sin(Math.PI * u) * Math.sin(Math.PI * v * 0.72) +
+            (props.bend ?? 0) * v * v +
+            0.012 * organNoise3(u * 3, v * 3, props.seed ?? 2, props.seed ?? 2),
+          ));
+        positions.push(p.x, p.y, p.z);
+        uvs.push(u * 2, v * 2);
+      }
+    }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+      const a = j * (nu + 1) + i, b = a + 1, c2 = a + nu + 1, d = c2 + 1;
+      index.push(a, c2, b, b, c2, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    return g;
+  });
+  const mat = tissueMaterial({ c: props.c, rough: props.rough ?? 0.5, opacity: props.o ?? 1, noiseScale: 3.2 });
+  return <mesh geometry={geo} material={mat} castShadow={(props.o ?? 1) > 0.55} receiveShadow />;
+};
+
+/** Lá van mỏng: quạt từ vòng van về mép tự do, phồng nhẹ như lá van thật */
+export const Leaflet: React.FC<{
+  center: V3;
+  axisU: V3;
+  axisV: V3;
+  radius: number;
+  angleStart: number;
+  angleEnd: number;
+  /** Mép tự do lùi về phía thất (theo pháp tuyến vòng van) */
+  depth: number;
+  c?: string;
+  o?: number;
+}> = props => {
+  const key = 'leaflet|' + JSON.stringify(props);
+  const geo = cachedGeo(key, () => {
+    const U = new THREE.Vector3(...props.axisU).normalize();
+    const V = new THREE.Vector3(...props.axisV).normalize();
+    const N = new THREE.Vector3().crossVectors(U, V).normalize();
+    const C = new THREE.Vector3(...props.center);
+    const na = 16, nr = 8;
+    const positions: number[] = []; const uvs: number[] = []; const index: number[] = [];
+    for (let j = 0; j <= nr; j++) {
+      const r = j / nr; // 0 = vòng van, 1 = mép tự do gần tâm
+      for (let i = 0; i <= na; i++) {
+        const a = props.angleStart + (i / na) * (props.angleEnd - props.angleStart);
+        const rad = props.radius * (1 - r * 0.92);
+        const p = C.clone()
+          .add(U.clone().multiplyScalar(Math.cos(a) * rad))
+          .add(V.clone().multiplyScalar(Math.sin(a) * rad))
+          .add(N.clone().multiplyScalar(-props.depth * r * r + props.radius * 0.07 * Math.sin(Math.PI * r) * Math.sin(Math.PI * (i / na))));
+        positions.push(p.x, p.y, p.z);
+        uvs.push(i / na, r);
+      }
+    }
+    for (let j = 0; j < nr; j++) for (let i = 0; i < na; i++) {
+      const a = j * (na + 1) + i, b = a + 1, c2 = a + na + 1, d = c2 + 1;
+      index.push(a, b, c2, b, d, c2);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    return g;
+  });
+  const mat = tissueMaterial({ c: props.c ?? '#dfc491', rough: 0.34, opacity: props.o ?? 0.96, noiseScale: 14 });
+  return <mesh geometry={geo} material={mat} castShadow receiveShadow />;
+};
+
+/** Khối mô hữu cơ nhỏ (mỡ quanh tim, thể mỡ côn trùng, mắt kép):
+    lưới tham số biến dạng nhiễu + dẹt bất đối xứng, không phải bi trơn */
+export const TissueBlob: React.FC<{
+  p: V3;
+  r: number;
+  c: string;
+  o?: number;
+  s?: V3;
+  rot?: V3;
+  seed?: number;
+  rough?: number;
+}> = props => {
+  const seed = props.seed ?? 3;
+  const key = `blob|${props.r}|${seed}`;
+  const geo = cachedGeo(key, () => {
+    const nu = 26, nv = 18;
+    const positions: number[] = []; const uvs: number[] = []; const index: number[] = [];
+    for (let j = 0; j <= nv; j++) {
+      const phi = (j / nv) * Math.PI;
+      for (let i = 0; i <= nu; i++) {
+        const th = (i / nu) * Math.PI * 2;
+        const dir = new THREE.Vector3(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th));
+        const rr = props.r * (1 + 0.16 * organNoise3(dir.x * 1.6, dir.y * 1.6, dir.z * 1.6, seed));
+        const p = dir.multiplyScalar(rr);
+        positions.push(p.x, p.y, p.z);
+        uvs.push(i / nu * 3, j / nv * 3);
+      }
+    }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+      const a = j * (nu + 1) + i, b = a + 1, c2 = a + nu + 1, d = c2 + 1;
+      index.push(a, c2, b, b, c2, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    return g;
+  });
+  const mat = tissueMaterial({ c: props.c, rough: props.rough ?? 0.52, opacity: props.o ?? 1, noiseScale: 3.4 });
+  return (
+    <mesh geometry={geo} material={mat} position={props.p} scale={props.s} rotation={props.rot}
+      castShadow={(props.o ?? 1) > 0.55} receiveShadow />
+  );
+};
+
+/** Đầu mạch cắt hở: vành thành mạch + lòng mạch lõm tối bên trong */
+export const Lumen: React.FC<{
+  center: V3;
+  normal: V3;
+  radius: number;
+  wallC: string;
+  lumenC: string;
+}> = props => {
+  const key = 'lumen|' + JSON.stringify(props);
+  const geo = cachedGeo(key, () => {
+    const N = new THREE.Vector3(...props.normal).normalize();
+    const U = new THREE.Vector3(0, 1, 0).cross(N).lengthSq() < 0.01
+      ? new THREE.Vector3(1, 0, 0)
+      : new THREE.Vector3(0, 1, 0).cross(N).normalize();
+    const V = new THREE.Vector3().crossVectors(N, U).normalize();
+    const C = new THREE.Vector3(...props.center);
+    // Hồ sơ mặt cắt: vành ngoài -> mép trong -> lòng lõm dần về tâm
+    const profile: [number, number][] = [
+      [1.06, -0.34], [1.0, 0], [0.84, -0.1], [0.62, -0.34], [0.34, -0.52], [0.02, -0.6],
+    ];
+    const na = 28;
+    const positions: number[] = []; const uvs: number[] = []; const index: number[] = [];
+    profile.forEach(([rr, dd], j) => {
+      for (let i = 0; i <= na; i++) {
+        const a = (i / na) * Math.PI * 2;
+        const p = C.clone()
+          .add(U.clone().multiplyScalar(Math.cos(a) * rr * props.radius))
+          .add(V.clone().multiplyScalar(Math.sin(a) * rr * props.radius))
+          .add(N.clone().multiplyScalar(dd * props.radius));
+        positions.push(p.x, p.y, p.z);
+        uvs.push(i / na, j / (profile.length - 1));
+      }
+    });
+    for (let j = 0; j < profile.length - 1; j++) for (let i = 0; i < na; i++) {
+      const a = j * (na + 1) + i, b = a + 1, c2 = a + na + 1, d = c2 + 1;
+      index.push(a, b, c2, b, d, c2);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    return g;
+  });
+  const mat = tissueMaterial({ c: props.lumenC, rough: 0.58, noiseScale: 18 });
+  const rimMat = tissueMaterial({ c: props.wallC, rough: 0.5, noiseScale: 18 });
+  void rimMat;
+  return <mesh geometry={geo} material={mat} castShadow={false} receiveShadow />;
+};
+
+/** Dây chằng van tim / sợi mảnh: nhiều sợi loft thuôn nối hai điểm, võng nhẹ */
+export const Strands: React.FC<{
+  pairs: [V3, V3][];
+  r?: number;
+  c?: string;
+  sag?: number;
+}> = ({ pairs, r = 0.012, c = '#f3e5c3', sag = 0.02 }) => (
+  <group>
+    {pairs.map(([a, b], i) => {
+      const mid: V3 = [
+        (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - sag, (a[2] + b[2]) / 2 + sag * 0.4,
+      ];
+      return (
+        <Loft key={i} pts={[a, mid, b]} radii={[r * 0.7, r, r * 0.7]}
+          c={c} rough={0.4} seg={18} radial={7} noise={0.04} seed={i + 5} />
+      );
+    })}
+  </group>
+);
+
 /* ------------------------------------------------------------------ */
-/* Tim người (HRA VH_M_Heart) + mạch lớn dựng bổ sung                  */
+/* Tim cắt mở (GĐ1 + thú GĐ4)                                          */
 /* ------------------------------------------------------------------ */
 
-/** Tên nút GLB -> bộ phận Bài 11. Phải bệnh nhân ở bên trái hình. */
-function heartPart(name: string): OrganPartStyle | null {
+/** Màu mô tự nhiên; xanh/đỏ chỉ phủ nhẹ để phân biệt máu nghèo/giàu O₂ */
+function heartPart(name: string): OrganPartStyle {
   const n = name.toLowerCase();
-  if (n.includes('valve')) return { id: 'valve', c: '#eed9a4', rough: 0.32 };
-  if (n.includes('papillary')) return { id: 'ventricle', c: '#9e2f2f', rough: 0.46 };
-  if (n.includes('septum')) return { id: 'ventricle', c: '#df8f7d', rough: 0.44, clip: true };
-  if (n.includes('right_cardiac_atrium')) return { id: 'atrium', c: '#6683c2', rough: 0.44, clip: true };
-  if (n.includes('left_cardiac_atrium')) return { id: 'atrium', c: '#d9776f', rough: 0.44, clip: true };
-  if (n.includes('right_ventricle')) return { id: 'ventricle', c: '#4668b4', rough: 0.46, clip: true };
-  if (n.includes('left_ventricle')) return { id: 'ventricle', c: '#c23e38', rough: 0.46, clip: true };
-  return null;
+  const cap = n.endsWith('_cap');
+  if (n.includes('papillary')) return { id: 'ventricle', c: '#8f443c', rough: 0.5, noiseScale: 160 };
+  if (n.includes('right_cardiac_atrium')) return { id: 'atrium', c: cap ? '#b9786c' : '#7e4f58', rough: cap ? 0.66 : 0.46, noiseScale: 130 };
+  if (n.includes('left_cardiac_atrium')) return { id: 'atrium', c: cap ? '#c47a62' : '#96463c', rough: cap ? 0.66 : 0.46, noiseScale: 130 };
+  if (n.includes('right_ventricle')) return { id: 'ventricle', c: cap ? '#bc7568' : '#8a554e', rough: cap ? 0.66 : 0.48, noiseScale: 130 };
+  if (n.includes('left_ventricle')) return { id: 'ventricle', c: cap ? '#c97e5e' : '#8e3a34', rough: cap ? 0.66 : 0.48, noiseScale: 130 };
+  if (n.includes('septum')) return { id: 'ventricle', c: cap ? '#cb8264' : '#96463c', rough: cap ? 0.66 : 0.48, noiseScale: 130 };
+  if (n.includes('pulmonary_trunk') || n.includes('pulmonary_artery'))
+    return { id: 'pulmonary_vessels', c: '#7183ad', rough: 0.4, noiseScale: 150 };
+  if (n.includes('pulmonary_vein'))
+    return { id: 'pulmonary_vessels', c: '#b05146', rough: 0.4, noiseScale: 150 };
+  if (n.includes('vena_cava'))
+    return { id: 'pulmonary_vessels', c: '#6276a8', rough: 0.42, noiseScale: 150 };
+  if (n.includes('coronary_sinus') || n.includes('cardiac_vein') || n.includes('vein_of_left'))
+    return { id: 'ventricle', c: '#7d6d9e', rough: 0.44, noiseScale: 220 };
+  if (n.includes('coronary') || n.includes('descending_artery') || n.includes('marginal_branch') || n.includes('diagonal'))
+    return { id: 'ventricle', c: '#c05a4a', rough: 0.42, noiseScale: 220 };
+  // Động mạch chủ + cung + ba nhánh + động mạch chủ xuống
+  return { id: 'aorta', c: '#b84a42', rough: 0.4, noiseScale: 150 };
 }
 
-/**
- * Mạch lớn nối đúng vị trí van (toạ độ cảnh, tim đã căn tâm/phóng ×30):
- * van động mạch chủ ≈ (-0,26; 0,33), van động mạch phổi ≈ (-0,02; 0,66).
- * Cung động mạch chủ vòng ra sau–sang trái bệnh nhân (phải hình);
- * thân động mạch phổi ở trước, chẻ hai nhánh dưới cung.
- */
-const HeartVessels: React.FC = () => (
-  <>
-    <Part id="aorta">
-      <VesselTube
-        pts={[[-0.26, 0.25, -0.28], [-0.22, 1.05, -0.32], [0.05, 1.78, -0.38], [0.62, 2.08, -0.45], [1.12, 1.78, -0.5], [1.25, 1.0, -0.55]]}
-        r={0.3} c="#d63a30" seg={80}
-      />
-      {/* ba nhánh cung: thân cánh tay–đầu, cảnh chung trái, dưới đòn trái */}
-      <VesselTube pts={[[0.28, 1.98, -0.42], [0.22, 2.72, -0.45]]} r={0.105} c="#e05247" seg={24} />
-      <VesselTube pts={[[0.62, 2.06, -0.45], [0.68, 2.78, -0.48]]} r={0.105} c="#e05247" seg={24} />
-      <VesselTube pts={[[0.95, 1.95, -0.48], [1.12, 2.66, -0.5]]} r={0.105} c="#e05247" seg={24} />
+/** Van lá mỏng + dây chằng nối cơ nhú, toạ độ gốc GLB (mét).
+    Tâm vòng van lấy từ lưới van HRA gốc; lá van dựng mỏng thay khối đặc. */
+const HeartValves: React.FC<{ partId?: string }> = ({ partId }) => (
+  <Part id={partId ?? 'valve'}>
+    {/* Van ba lá (phải): 3 lá, dây chằng về cơ nhú trước/giữa/sau */}
+    {[0.3, 2.4, 4.5].map((a, i) => (
+      <Leaflet key={'t' + i} center={[-0.0024, 0.462, 0.0466]} axisU={[1, 0, 0.25]} axisV={[0.1, 0.35, 1]}
+        radius={0.0145} angleStart={a} angleEnd={a + 1.95} depth={0.008} />
+    ))}
+    <Strands r={0.00055} sag={0.0012} pairs={[
+      [[-0.012, 0.452, 0.055], [0.014, 0.458, 0.072]],
+      [[0.004, 0.450, 0.058], [0.020, 0.459, 0.073]],
+      [[-0.006, 0.448, 0.040], [0.023, 0.446, 0.054]],
+      [[0.008, 0.452, 0.038], [0.024, 0.447, 0.055]],
+      [[-0.014, 0.456, 0.038], [0.012, 0.436, 0.058]],
+      [[0.002, 0.446, 0.052], [0.013, 0.437, 0.059]],
+    ]} />
+    {/* Van hai lá (trái): 2 lá lớn, dây chằng về cơ nhú trước–bên/sau–giữa */}
+    {[0.5, 3.6].map((a, i) => (
+      <Leaflet key={'m' + i} center={[0.0261, 0.477, 0.0145]} axisU={[1, 0.1, 0.2]} axisV={[0, 0.4, 1]}
+        radius={0.013} angleStart={a} angleEnd={a + 2.85} depth={0.0085} />
+    ))}
+    <Strands r={0.00055} sag={0.0012} pairs={[
+      [[0.018, 0.466, 0.022], [0.046, 0.481, 0.040]],
+      [[0.030, 0.464, 0.026], [0.050, 0.482, 0.042]],
+      [[0.036, 0.468, 0.008], [0.048, 0.480, 0.036]],
+      [[0.016, 0.468, 0.006], [0.044, 0.463, 0.038]],
+      [[0.028, 0.462, 0.012], [0.046, 0.464, 0.040]],
+      [[0.038, 0.472, 0.020], [0.047, 0.462, 0.036]],
+    ]} />
+    {/* Van động mạch chủ + van động mạch phổi: 3 lá bán nguyệt */}
+    {[0, 2.1, 4.2].map((a, i) => (
+      <Leaflet key={'a' + i} center={[0.0089, 0.502, 0.0279]} axisU={[1, 0, 0.15]} axisV={[0, 0.3, 1]}
+        radius={0.009} angleStart={a} angleEnd={a + 1.95} depth={0.005} />
+    ))}
+    {[0.6, 2.7, 4.8].map((a, i) => (
+      <Leaflet key={'p' + i} center={[0.0179, 0.513, 0.0432]} axisU={[1, 0, 0.1]} axisV={[0, 0.35, 1]}
+        radius={0.009} angleStart={a} angleEnd={a + 1.95} depth={0.005} />
+    ))}
+  </Part>
+);
+
+/** Đầu mạch cắt hở thấy lòng mạch + mỡ mặt ngoài quanh rãnh nhĩ–thất */
+const HeartDetails: React.FC<{ partId?: string }> = ({ partId }) => (
+  <group>
+    <Part id={partId ?? 'aorta'}>
+      <Lumen center={[-0.0088, 0.578, 0.0231]} normal={[-0.25, 1, 0.05]} radius={0.0042} wallC="#b84a42" lumenC="#5e1f1c" />
+      <Lumen center={[0.0113, 0.583, 0.0185]} normal={[0.15, 1, -0.1]} radius={0.0028} wallC="#b84a42" lumenC="#5e1f1c" />
+      <Lumen center={[0.0169, 0.584, 0.0044]} normal={[0.3, 1, -0.15]} radius={0.0034} wallC="#b84a42" lumenC="#5e1f1c" />
+      <Lumen center={[0.0132, 0.4025, -0.0231]} normal={[0, -1, -0.12]} radius={0.0082} wallC="#b84a42" lumenC="#5e1f1c" />
     </Part>
-    <Part id="pulmonary_vessels">
-      {/* thân + hai nhánh động mạch phổi (xanh: máu nghèo O₂) */}
-      <VesselTube pts={[[-0.02, 0.6, 0.16], [-0.18, 1.25, 0.12], [-0.42, 1.62, 0.02]]} r={0.27} c="#4668b4" seg={48} />
-      <VesselTube pts={[[-0.42, 1.62, 0.0], [-1.25, 1.72, -0.12], [-2.0, 1.66, -0.16]]} r={0.18} c="#5578c4" seg={48} />
-      <VesselTube pts={[[-0.42, 1.62, 0.0], [0.35, 1.82, -0.18], [1.15, 1.86, -0.28], [1.95, 1.72, -0.35]]} r={0.18} c="#5578c4" seg={64} />
-      {/* tĩnh mạch phổi (đỏ) về tâm nhĩ trái phía sau */}
-      <VesselTube pts={[[-2.05, 0.95, -0.3], [-1.45, 0.8, -0.28]]} r={0.15} c="#d63a30" seg={32} />
-      <VesselTube pts={[[2.05, 0.85, -0.35], [0.8, 0.62, -0.32]]} r={0.15} c="#d63a30" seg={40} />
-      {/* tĩnh mạch chủ trên/dưới (xanh) về tâm nhĩ phải */}
-      <VesselTube pts={[[-1.35, 2.55, 0.05], [-1.32, 1.75, 0.02], [-1.26, 1.15, 0.0]]} r={0.21} c="#4668b4" seg={40} />
-      <VesselTube pts={[[-1.55, -2.5, -0.05], [-1.44, -1.75, -0.02], [-1.36, -1.3, 0.0]]} r={0.21} c="#4668b4" seg={40} />
+    <Part id={partId ?? 'pulmonary_vessels'}>
+      <Lumen center={[-0.0224, 0.564, 0.0262]} normal={[-0.1, 1, 0.15]} radius={0.0105} wallC="#6276a8" lumenC="#26335c" />
+      <Lumen center={[-0.0252, 0.4018, -0.0129]} normal={[0, -1, -0.1]} radius={0.0105} wallC="#6276a8" lumenC="#26335c" />
+      <Lumen center={[0.0555, 0.521, -0.0141]} normal={[1, 0.1, -0.2]} radius={0.0085} wallC="#7183ad" lumenC="#2c3a63" />
+      <Lumen center={[-0.0245, 0.5239, 0.0038]} normal={[-1, 0.1, 0]} radius={0.0075} wallC="#7183ad" lumenC="#2c3a63" />
+      <Lumen center={[-0.0309, 0.4921, -0.0129]} normal={[-1, 0, -0.1]} radius={0.0068} wallC="#b05146" lumenC="#5e1f1c" />
+      <Lumen center={[-0.0372, 0.493, 0.0042]} normal={[-1, 0.05, 0]} radius={0.006} wallC="#b05146" lumenC="#5e1f1c" />
+      <Lumen center={[0.0413, 0.4905, -0.0145]} normal={[1, 0, -0.1]} radius={0.0058} wallC="#b05146" lumenC="#5e1f1c" />
+      <Lumen center={[0.046, 0.5224, 0.0067]} normal={[1, 0.15, 0]} radius={0.0058} wallC="#b05146" lumenC="#5e1f1c" />
     </Part>
-  </>
+    {/* Mỡ mặt ngoài: thùy mỡ vàng sẫm dọc rãnh nhĩ–thất, nép ở mép ngoài */}
+    {([
+      [[-0.034, 0.488, 0.032], 0.0075, [1.4, 0.6, 0.75]],
+      [[-0.014, 0.498, 0.036], 0.0068, [1.5, 0.58, 0.7]],
+      [[0.010, 0.502, 0.034], 0.0062, [1.4, 0.6, 0.75]],
+      [[0.034, 0.496, 0.030], 0.0068, [1.35, 0.6, 0.75]],
+      [[0.056, 0.484, 0.026], 0.0062, [1.2, 0.65, 0.8]],
+      [[-0.042, 0.466, 0.030], 0.0065, [0.9, 1.1, 0.75]],
+      [[0.064, 0.442, 0.026], 0.0055, [1.1, 0.85, 0.8]],
+    ] as [V3, number, V3][]).map(([p, r, s], i) => (
+      <TissueBlob key={i} p={p} r={r} s={s} c="#c9a85e" seed={i + 11} rough={0.66} />
+    ))}
+  </group>
 );
 
 /**
- * Tim 4 ngăn cắt mở mặt trán: mặt cắt z = 0,034 (toạ độ GLB) đi qua
- * cả hai tâm nhĩ, hai tâm thất và vách liên thất; van hai lá/ba lá,
- * van bán nguyệt và cơ nhú giữ nguyên bên trong.
- * Hộp bao GLB: tâm (0,0187; 0,4761; 0,0376), phóng ×30, hạ 0,3.
+ * Tim bốn ngăn cắt phẳng mặt trán, bịt kín mặt cắt (boolean offline):
+ * thành thất trái dày rõ hơn thất phải, van lá mỏng + dây chằng,
+ * mạch lớn thật loe nối liền tim, vành + mỡ mặt ngoài.
+ * Hộp bao gồm mạch: tâm (0,019; 0,492; 0,020).
  */
-export const HeartGLB: React.FC = () => (
+export const HeartGLB: React.FC<{ scale?: number; offset?: V3; rotation?: V3; beatAmp?: number; partOverride?: string }> = ({
+  scale = 30, offset = [0, 0, 0], rotation = [0, 0, 0], beatAmp = 0.026, partOverride,
+}) => (
   <OrganGLB
     url={`${import.meta.env.BASE_URL}models/heart.glb.b64`}
     mapPart={heartPart}
-    center={[0.0187, 0.4761, 0.0376]}
-    scale={30}
-    offsetY={-0.3}
-    cutZ={(0.034 - 0.0376) * 30}
-    beatAmp={0.03}
+    center={[0.019, 0.492, 0.02]}
+    scale={scale}
+    offset={offset}
+    rotation={rotation}
+    beatAmp={beatAmp}
+    partOverride={partOverride}
   >
-    <HeartVessels />
+    <HeartValves partId={partOverride} />
+    <HeartDetails partId={partOverride} />
   </OrganGLB>
 );
+
+/* ------------------------------------------------------------------ */
+/* Bóng người + hệ mạch + cơ quan bụng (GĐ2) và phổi–khí quản          */
+/* ------------------------------------------------------------------ */
+
+function bodyPart(name: string): OrganPartStyle {
+  const n = name.toLowerCase();
+  if (n.includes('skin')) return { id: null, c: '#e6bd97', rough: 0.38, opacity: 0.15, noiseScale: 6 };
+  if (n.includes('liver') || n.includes('falciform')) return { id: 'systemic_circuit', c: '#7c3a34', rough: 0.42, noiseScale: 26 };
+  if (n.includes('ileum') || n.includes('jejunum') || n.includes('duodenum'))
+    return { id: 'systemic_circuit', c: '#c98a76', rough: 0.48, noiseScale: 30 };
+  if (n.includes('kidney') || n.includes('hilum_of_kidney'))
+    return { id: 'systemic_circuit', c: '#93504e', rough: 0.44, noiseScale: 40 };
+  if (n.includes('atrium') || n.includes('ventricle') || n.includes('septum'))
+    return { id: null, c: '#a83e36', rough: 0.44, noiseScale: 60 };
+  if (n.includes('pulmonary_trunk') || n.includes('pulmonary_artery'))
+    return { id: 'pulmonary_circuit', c: '#7183ad', rough: 0.4, noiseScale: 60 };
+  if (n.includes('pulmonary_vein'))
+    return { id: 'pulmonary_circuit', c: '#b05146', rough: 0.4, noiseScale: 60 };
+  if (n.includes('vein') || n.includes('vena_cava'))
+    return { id: 'systemic_circuit', c: '#6276a8', rough: 0.42, noiseScale: 60 };
+  // Động mạch hệ thống + vành
+  return { id: 'systemic_circuit', c: '#b84a42', rough: 0.4, noiseScale: 60 };
+}
+
+function airwayPart(name: string): OrganPartStyle {
+  const n = name.toLowerCase();
+  if (n.includes('trachea') || n.includes('carina'))
+    return { id: null, c: '#e0cdb2', rough: 0.5, noiseScale: 70 };
+  if (n.includes('bronchus') || n.includes('bronchi'))
+    return { id: 'lungs', c: '#d9c3a5', rough: 0.52, noiseScale: 80 };
+  // Nhu mô phổi theo phân thùy phế quản–phổi
+  return { id: 'lungs', c: n.includes('_l') || n.includes('left') ? '#cf8a7c' : '#d69584', rough: 0.48, noiseScale: 55 };
+}
+
+/** Tỉ lệ bóng người GĐ2: cao 1,83 m × 3,35 ≈ 6,1 đơn vị cảnh */
+export const BODY_SCALE = 3.35;
+
+/** Bóng người trong mờ + hệ mạch thật + gan/ruột/thận/tim đúng vị trí giải phẫu */
+export const BodyGLB: React.FC = () => (
+  <OrganGLB
+    url={`${import.meta.env.BASE_URL}models/body.glb.b64`}
+    mapPart={bodyPart}
+    center={[0, 0, 0]}
+    scale={BODY_SCALE}
+  />
+);
+
+/** Phổi + khí quản thật; GĐ2 chồng đúng toạ độ cơ thể, GĐ4 thu nhỏ riêng */
+export const AirwayGLB: React.FC<{ scale?: number; offset?: V3; rotation?: V3; partOverride?: string }> = ({
+  scale = BODY_SCALE, offset = [0, 0, 0], rotation = [0, 0, 0], partOverride,
+}) => (
+  <OrganGLB
+    url={`${import.meta.env.BASE_URL}models/airway.glb.b64`}
+    mapPart={airwayPart}
+    center={scale === BODY_SCALE ? [0, 0, 0] : [0.0047, 0.52, 0.0026]}
+    scale={scale}
+    offset={offset}
+    rotation={rotation}
+    partOverride={partOverride}
+  />
+);
+
+/** Ống mạch tự dựng có vân vòng + đầu loe (mạch nối bổ sung GĐ2–GĐ4) */
+export const VesselLoft: React.FC<{
+  pts: V3[];
+  r: number;
+  c: string;
+  flare?: number;
+  o?: number;
+}> = ({ pts, r, c, flare = 1.35, o }) => {
+  const radii = pts.map((_, i) => {
+    const end = i === 0 || i === pts.length - 1;
+    return r * (end ? flare : 1);
+  });
+  const len = pts.reduce((s, p, i) => (i === 0 ? 0 : s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1], p[2] - pts[i - 1][2])), 0);
+  return (
+    <Loft pts={pts} radii={radii} c={c} o={o} rough={0.38} seg={Math.max(24, Math.round(len * 26))}
+      radial={16} noise={0.015} seed={7} stripe={Math.max(6, len * 34)} />
+  );
+};
+
+// M giữ lại cho component dùng vật liệu engine khi cần highlight chọn
+export { M };

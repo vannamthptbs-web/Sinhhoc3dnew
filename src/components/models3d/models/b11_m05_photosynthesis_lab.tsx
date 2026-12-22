@@ -1,6 +1,12 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Ring, Damp, Cyl, Rod, Bob, kf } from '../engine';
-import { OrgBall, Mol, Sun, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Ball, Flow, Tag, Arrow, Damp, Rod, kf } from '../engine';
+import { Mol } from './b11_shared';
+import { SunGlow, MoonCrater } from '../kits/nature';
+import {
+  LeafReal, EpidermisPatch, MicroscopeField, SlideGlass, GlassFlask, GlassJar,
+  PaperSheet, PigmentBand, GlassBeaker, PotReal, StemReal, LeafStain,
+  PondweedShoot, FunnelGlass, GasCollectTube, FlameReal, DarkCover,
+} from '../kits/plant';
 
 const parts: ModelDef['parts'] = [
   { id: 'chloroplast_view', nameVi: 'Lục lạp trong tế bào', nameEn: 'Chloroplasts in cells', ipa: '/ˈklɒrəplɑːsts/', color: '#16a34a', stages: [0], descVi: 'Biểu bì lá rong mái chèo dưới kính hiển vi 10×, 40×: lục lạp màu xanh lục, hình bầu dục, chuyển động theo dòng tế bào chất.', descEn: 'Green oval chloroplasts moving with cytoplasmic streaming under the microscope.' },
@@ -16,40 +22,6 @@ const parts: ModelDef['parts'] = [
   { id: 'glowing_splint', nameVi: 'Que đóm tàn đỏ bùng cháy', nameEn: 'Glowing splint relights', ipa: '/ˈɡləʊɪŋ splɪnt/', color: '#f59e0b', stages: [3], descVi: 'Đưa que đóm còn tàn đỏ vào miệng ống nghiệm, que bùng cháy chứng tỏ khí thu được là oxygen.', descEn: 'A glowing splint relights in the collected gas, proving it is oxygen.' },
 ];
 
-const Beaker: React.FC<{ p?: V3; liquidC?: string; s?: number }> = ({ p = [0, 0, 0], liquidC = '#38bdf8', s = 1 }) => (
-  <group position={p} scale={s}>
-    <Cyl rt={0.85} rb={0.75} h={1.9} c="#bae6fd" o={0.26} open />
-    <OrgBall p={[0, -0.95, 0]} r={0.76} c="#bae6fd" o={0.28} s={[1, 0.3, 1]} amp={0.01} />
-    <Ring p={[0, 0.95, 0]} R={0.85} r={0.04} c="#7dd3fc" rot={[Math.PI / 2, 0, 0]} />
-    <Cyl p={[0, -0.3, 0]} rt={0.78} rb={0.7} h={1.3} c={liquidC} o={0.45} />
-    <OrgBall p={[0, 0.35, 0]} r={0.78} c={liquidC} o={0.6} s={[1, 0.14, 1]} amp={0.01} />
-  </group>
-);
-
-/** Cành rong: thân cong + lá nhỏ vòng quanh */
-const Pondweed: React.FC<{ p?: V3 }> = ({ p = [0, 0, 0] }) => (
-  <group position={p}>
-    <Tube pts={[[0, -0.85, 0], [0.12, -0.2, 0.05], [-0.05, 0.55, 0]]} r={0.045} c="#15803d" seg={28} />
-    {[-0.55, -0.15, 0.25, 0.6].map((y, i) => (
-      <React.Fragment key={i}>
-        <OrgBall p={[-0.32, y, 0.12]} r={0.22} c="#22c55e" s={[1.5, 0.5, 0.4]} rot={[0, 0, 0.55]} />
-        <OrgBall p={[0.34, y + 0.14, 0.12]} r={0.22} c="#16a34a" s={[1.5, 0.5, 0.4]} rot={[0, 0, -0.55]} />
-      </React.Fragment>
-    ))}
-  </group>
-);
-
-/** Lá lớn cho thí nghiệm tinh bột */
-const BigLeaf: React.FC<{ p?: V3; covered?: boolean; iodine?: boolean }> = ({ p = [0, 0, 0], covered, iodine }) => (
-  <group position={p}>
-    <OrgBall r={0.85} c={iodine ? '#fef3c7' : '#22c55e'} s={[1.55, 1.05, 0.3]} rot={[0, 0, -0.2]} />
-    {iodine && <OrgBall p={[0.55, 0.05, 0.22]} r={0.62} c="#3730a3" s={[1.05, 1.15, 0.28]} rot={[0, 0, -0.2]} amp={0.03} />}
-    {covered && <OrgBall p={[-0.55, 0.12, 0.28]} r={0.55} c="#1e293b" s={[1.05, 1.2, 0.22]} rot={[0, 0, -0.2]} amp={0.01} />}
-    <Tube pts={[[-1.25, 0.28, 0.3], [0, 0.05, 0.34], [1.3, -0.2, 0.28]]} r={0.035} c={iodine ? '#d6a35c' : '#15803d'} seg={32} />
-    <Tube pts={[[-1.3, 0.3, 0.05], [-1.75, 0.55, 0], [-2.05, 0.95, 0]]} r={0.05} c="#15803d" seg={24} />
-  </group>
-);
-
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
@@ -57,47 +29,16 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 0: lục lạp dưới kính hiển vi */}
       <Damp exact s={w(0)}>
         <Part id="leaf_sample">
-          <group position={[-2.7, -0.35, 0]} rotation={[0, 0, -0.35]}>
-            <OrgBall r={0.8} c="#4ade80" s={[1.9, 0.62, 0.3]} />
-            <Tube pts={[[-1.45, 0, 0.25], [0, 0.05, 0.28], [1.5, 0, 0.22]]} r={0.035} c="#15803d" seg={32} />
-            <OrgBall p={[0.75, 0.28, 0.32]} r={0.4} c="#bbf7d0" o={0.75} s={[1.3, 0.75, 0.18]} amp={0.01} />
-          </group>
+          <SlideGlass p={[-2.65, -0.55, 0.1]} rot={[0, 0, -0.18]} />
+          <LeafReal p={[-3.55, -0.15, 0.3]} rot={[-0.4, 0.1, 0.35]} s={0.95} len={1.9} wid={0.8} variant={1} droop={0.2} />
           <Rod a={[-1.15, 1.15, 0.45]} b={[-1.85, 0.35, 0.45]} r={0.035} c="#94a3b8" />
           <Tag show={stage === 0} p={[-2.7, -1.85, 0]} tone="emerald">Bóc biểu bì lá rong · lam kính + nước cất</Tag>
           <Arrow a={[-1.15, -0.15, 0.4]} b={[-0.35, -0.05, 0.4]} c="#0f766e" r={0.045} />
         </Part>
         <Part id="chloroplast_view">
-          <group position={[1.75, 0.25, 0.2]}>
-            <OrgBall r={1.55} c="#ecfdf5" s={[1, 1, 0.28]} amp={0.012} />
-            {/* lưới tế bào biểu bì xếp khít: mỗi tế bào có thành bao quanh,
-                lục lạp nằm gọn bên trong từng tế bào */}
-            {([
-              [-0.48, 0.86], [0.48, 0.86],
-              [-0.95, 0.29], [0, 0.29], [0.95, 0.29],
-              [-0.95, -0.29], [0, -0.29], [0.95, -0.29],
-              [-0.48, -0.86], [0.48, -0.86],
-            ] as [number, number][]).map(([cx, cy], ci) => (
-              <group key={ci} position={[cx, cy, 0]}>
-                {/* chất tế bào nhạt màu lấp đầy ô */}
-                <OrgBall p={[0, 0, 0.34]} r={0.5} c={ci % 2 ? '#dcfce7' : '#bbf7d0'} s={[0.92, 0.55, 0.18]} amp={0.01} />
-                {/* thành tế bào: viền bo góc khép kín quanh ô */}
-                <Tube closed seg={72} r={0.03} c="#15803d"
-                  pts={Array.from({ length: 20 }, (_, i) => {
-                    const a = (i / 20) * Math.PI * 2;
-                    const px = Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 0.55) * 0.46;
-                    const py = Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), 0.55) * 0.275;
-                    return [px, py, 0.46] as V3;
-                  })} />
-                {/* lục lạp bầu dục trong tế bào, trôi nhẹ theo dòng tế bào chất */}
-                {[[-0.25, 0.1], [0.02, -0.11], [0.25, 0.09], [-0.04, 0.11]].map(([dx, dy], i) => (
-                  <Bob key={i} amp={0.025} speed={1.1} phase={ci * 0.9 + i * 0.8}>
-                    <OrgBall p={[dx, dy, 0.48]} r={0.11} c={(ci + i) % 2 ? '#16a34a' : '#22c55e'} s={[1.5, 0.72, 0.5]} rot={[0, 0, ((ci + i) % 3 - 1) * 0.45]} />
-                  </Bob>
-                ))}
-              </group>
-            ))}
-            <Ring R={1.55} r={0.09} c="#0f766e" />
-          </group>
+          <MicroscopeField p={[1.75, 0.25, 0.05]} r={1.55} c="#ecfdf5" />
+          <EpidermisPatch p={[1.75, 0.25, 0.24]} w={3.0} h={3.0} seed={57} roundR={1.55}
+            chloroplasts tintA="#cdeec9" tintB="#b7e3b0" />
           <Tag show={stage === 0} p={[1.75, -2.05, 0]} tone="emerald">Trường kính hiển vi · vật kính 40×</Tag>
         </Part>
       </Damp>
@@ -105,31 +46,21 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 1: sắc kí giấy */}
       <Damp exact s={w(1)}>
         <Part id="pigment_extract">
-          <group position={[-2.85, -0.75, 0]}>
-            <Cyl rt={0.34} rb={0.78} h={1.55} c="#bae6fd" o={0.3} open />
-            <Cyl p={[0, 0.95, 0]} rt={0.34} h={0.55} c="#bae6fd" o={0.3} open />
-            <Cyl p={[0, -0.35, 0]} rt={0.55} rb={0.72} h={0.85} c="#15803d" o={0.75} />
-            <OrgBall p={[0, -0.82, 0]} r={0.72} c="#bae6fd" o={0.3} s={[1, 0.28, 1]} amp={0.01} />
-            {[-0.3, 0.05, 0.35].map((x, i) => <OrgBall key={i} p={[x, 0.28 + (i % 2) * 0.18, 0.45]} r={0.2} c="#22c55e" s={[1.4, 0.55, 0.4]} rot={[0, 0, i * 0.7]} />)}
-          </group>
+          <GlassFlask p={[-2.85, -0.75, 0]} liquidC="#15803d" />
+          <LeafReal p={[-3.25, -0.55, 0.5]} rot={[-0.3, 0.2, 0.9]} s={0.42} len={1.5} wid={0.7} variant={0} droop={0.3} petiole={0.15} />
+          <LeafReal p={[-2.55, -0.95, 0.55]} rot={[0.2, -0.3, 2.4]} s={0.38} len={1.5} wid={0.7} variant={2} droop={0.3} petiole={0.15} />
           <Tag show={stage === 1} p={[-2.85, -2.15, 0]} tone="emerald">Lá + acetone 80% · khoảng 1 giờ</Tag>
           <Arrow a={[-1.95, 0.15, 0.4]} b={[-1.15, 0.35, 0.4]} c="#15803d" r={0.045} />
         </Part>
         <Part id="chromatography">
-          <group position={[0.75, -0.15, 0]}>
-            <Cyl rt={1.0} rb={0.92} h={3.3} c="#bae6fd" o={0.22} open />
-            <OrgBall p={[0, -1.65, 0]} r={0.92} c="#bae6fd" o={0.25} s={[1, 0.28, 1]} amp={0.01} />
-            <OrgBall p={[0, 1.72, 0]} r={1.02} c="#0f766e" s={[1, 0.22, 1]} amp={0.01} />
-            <Cyl p={[0, -1.38, 0]} rt={0.88} rb={0.84} h={0.5} c="#fde68a" o={0.65} />
-            {/* giấy sắc kí */}
-            <OrgBall p={[0, 0.15, 0.35]} r={0.62} c="#ffffff" s={[0.78, 2.35, 0.1]} amp={0.008} />
-          </group>
+          <GlassJar p={[0.75, -0.15, 0]} />
+          <PaperSheet p={[0.75, 0.12, 0.35]} w={0.92} h={2.75} c="#ffffff" curve={0.05} seed={93} />
           <Tag show={stage === 1} p={[0.75, -2.45, 0]} tone="amber">Dung môi · vệt sắc tố không chạm dung dịch</Tag>
         </Part>
         <Part id="pigment_bands">
           {([[-0.95, '#84cc16', 'Diệp lục b'], [-0.25, '#16a34a', 'Diệp lục a'], [0.5, '#eab308', 'Xanthophyll'], [1.2, '#f97316', 'Carotene']] as [number, string, string][]).map(([y, c, tx], i) => (
             <React.Fragment key={i}>
-              <OrgBall p={[0.75, y, 0.52]} r={0.34} c={c} s={[1.25, 0.5, 0.22]} amp={0.02} />
+              <PigmentBand p={[0.75, y, 0.52]} w={0.82} c={c} />
               <Tag show={stage === 1} p={[2.75, y, 0.5]} tone="slate">{tx}</Tag>
               <Rod a={[1.25, y, 0.5]} b={[1.95, y, 0.5]} r={0.02} c={c} />
             </React.Fragment>
@@ -141,18 +72,22 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 2: tinh bột trong quang hợp */}
       <Damp exact s={w(2)}>
-        <Sun p={[-3.6, 2.35, 0]} target={[-2.2, 1.0, 0]} />
+        <SunGlow p={[-3.6, 2.35, 0]} scale={1} />
+        <Flow path={[[-3.25, 2.15, 0.3], [-2.75, 1.75, 0.35], [-2.35, 1.4, 0.35]]} n={3} c="#fbbf24" r={0.05} speed={0.5} />
         <Part id="covered_leaf">
-          <Tube pts={[[-2.15, -1.85, 0], [-2.1, -0.7, 0], [-2.15, 0.15, 0]]} r={0.08} c="#15803d" seg={28} />
-          <OrgBall p={[-2.15, -2.05, -0.1]} r={0.55} c="#b45309" s={[1.5, 0.75, 0.8]} amp={0.03} />
-          <BigLeaf p={[-2.0, 0.85, 0.2]} covered />
+          <PotReal p={[-2.15, -1.75, -0.1]} s={1.15} />
+          <StemReal p={[-2.15, -1.25, 0]} h={1.5} r={0.07} nodes={2} />
+          <LeafReal p={[-2.85, 0.55, 0.25]} rot={[-0.45, 0.1, 0.32]} s={1.25} len={2.0} wid={1.25} variant={0} droop={0.24} />
+          <PaperSheet p={[-2.62, 0.95, 0.62]} rot={[-0.2, 0.05, 0.3]} w={0.95} h={1.05} c="#1e293b" curve={0.1} seed={95} />
+          <LeafReal p={[-2.05, 0.15, 0.1]} rot={[0.1, 2.8, 0.7]} s={0.8} len={1.8} wid={1.0} variant={2} droop={0.3} />
           <Tag show={stage === 2} p={[-2.35, -2.85, 0]} tone="slate">Để tối 2 ngày · bịt giấy đen · nắng 4–6 giờ</Tag>
         </Part>
         <Arrow a={[-0.45, 0.75, 0.4]} b={[0.35, 0.75, 0.4]} c="#7c3aed" r={0.05} />
         <Tag show={stage === 2} p={[-0.05, 1.35, 0]} tone="slate">Đun cồn cách thuỷ · rửa nước ấm</Tag>
         <Part id="starch_test">
-          <Beaker p={[1.95, -1.35, 0]} liquidC="#7c3aed" s={1.05} />
-          <BigLeaf p={[1.95, 0.95, 0.35]} iodine />
+          <GlassBeaker p={[1.95, -1.35, 0]} liquidC="#7c3aed" s={1.35} />
+          <LeafReal p={[1.05, 0.75, 0.35]} rot={[-0.45, 0.05, 0.28]} s={1.25} len={2.0} wid={1.25} variant={3} droop={0.22} />
+          <LeafStain p={[1.85, 1.02, 0.62]} rot={[-0.25, 0, 0.25]} s={1.05} c="#3730a3" />
           <Flow path={[[3.35, 2.15, 0.55], [3.05, 1.65, 0.6], [2.8, 1.25, 0.6]]} n={3} c="#7c3aed" r={0.06} speed={0.5} />
           <Ball p={[3.5, 2.35, 0.5]} r={0.16} c="#7c3aed" />
           <Tag show={stage === 2} p={[3.35, 2.8, 0]} tone="slate">Iodine</Tag>
@@ -163,16 +98,13 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 3: thải oxygen */}
       <Damp exact s={w(3)}>
-        <Sun p={[-3.65, 2.4, 0]} target={[-2.3, 0.8, 0]} />
+        <SunGlow p={[-3.65, 2.4, 0]} scale={1} />
+        <Flow path={[[-3.3, 2.2, 0.3], [-2.85, 1.7, 0.35], [-2.5, 1.25, 0.35]]} n={3} c="#fbbf24" r={0.05} speed={0.5} />
         <Part id="pondweed">
-          <Beaker p={[-2.15, -1.05, 0]} s={1.25} />
-          <Pondweed p={[-2.15, -1.15, 0.35]} />
-          {/* phễu úp + ống nghiệm úp ngược */}
-          <Cyl p={[-2.15, -0.35, 0.45]} rt={0.16} rb={0.62} h={0.85} c="#bae6fd" o={0.35} open />
-          <Cyl p={[-2.15, 0.85, 0.45]} rt={0.34} h={1.55} c="#bae6fd" o={0.3} open />
-          <OrgBall p={[-2.15, 1.63, 0.45]} r={0.34} c="#bae6fd" o={0.3} s={[1, 0.5, 1]} amp={0.01} />
-          <Cyl p={[-2.15, 0.55, 0.45]} rt={0.29} h={0.95} c="#38bdf8" o={0.5} />
-          <OrgBall p={[-2.15, 1.35, 0.45]} r={0.29} c="#e0f2fe" o={0.9} s={[1, 0.85, 1]} amp={0.01} />
+          <GlassBeaker p={[-2.15, -1.05, 0]} s={1.55} liquidFrac={0.78} />
+          <PondweedShoot p={[-2.15, -1.15, 0.35]} />
+          <FunnelGlass p={[-2.15, -0.35, 0.45]} />
+          <GasCollectTube p={[-2.15, 0.95, 0.45]} gasFrac={0.42} />
           <Tag show={stage === 3} p={[-2.15, -2.75, 0]} tone="sky">Ngoài sáng · khoảng 30 phút</Tag>
         </Part>
         <Part id="oxygen_bubbles">
@@ -185,19 +117,16 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="glowing_splint">
           <Rod a={[-0.15, 0.55, 0.6]} b={[-1.55, 1.35, 0.6]} r={0.035} c="#a16207" />
           <Ball p={[-1.62, 1.4, 0.6]} r={0.11} c="#f97316" />
-          <OrgBall p={[-1.75, 1.58, 0.6]} r={0.2} c="#fbbf24" o={0.75} s={[0.75, 1.35, 0.6]} rot={[0, 0, 0.5]} />
+          <FlameReal p={[-1.68, 1.42, 0.6]} rot={[0, 0, 0.55]} s={0.85} />
           <Tag show={stage === 3} p={[0.15, 0.05, 0]} tone="amber">Que đóm tàn đỏ bùng cháy</Tag>
         </Part>
         <Part id="dark_control">
-          <Beaker p={[2.55, -1.05, 0]} liquidC="#64748b" s={1.25} />
-          <Pondweed p={[2.55, -1.15, 0.35]} />
-          <Cyl p={[2.55, -0.35, 0.45]} rt={0.16} rb={0.62} h={0.85} c="#bae6fd" o={0.35} open />
-          <Cyl p={[2.55, 0.85, 0.45]} rt={0.34} h={1.55} c="#bae6fd" o={0.3} open />
-          <OrgBall p={[2.55, 1.63, 0.45]} r={0.34} c="#bae6fd" o={0.3} s={[1, 0.5, 1]} amp={0.01} />
-          <Cyl p={[2.55, 0.85, 0.45]} rt={0.29} h={1.5} c="#38bdf8" o={0.5} />
-          <OrgBall p={[2.55, 0.35, -0.35]} r={1.05} c="#1e293b" o={0.32} s={[1.25, 1.85, 0.55]} amp={0.01} />
-          <Ball p={[3.75, 2.3, 0]} r={0.3} c="#fde68a" />
-          <Ball p={[3.6, 2.43, 0.18]} r={0.25} c="#334155" />
+          <GlassBeaker p={[2.55, -1.05, 0]} liquidC="#64748b" s={1.55} liquidFrac={0.78} />
+          <PondweedShoot p={[2.55, -1.15, 0.35]} />
+          <FunnelGlass p={[2.55, -0.35, 0.45]} />
+          <GasCollectTube p={[2.55, 0.95, 0.45]} gasFrac={0.04} />
+          <DarkCover p={[2.55, -0.15, -0.1]} s={1.05} />
+          <MoonCrater p={[3.75, 2.35, 0]} scale={0.8} />
           <Tag show={stage === 3} p={[2.55, -2.75, 0]} tone="slate">Trong tối: không bọt khí</Tag>
         </Part>
       </Damp>

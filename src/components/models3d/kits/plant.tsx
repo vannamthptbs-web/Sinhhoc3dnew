@@ -86,20 +86,21 @@ function loftGeometry(
 }
 
 /** Gộp nhiều geometry (position/normal/uv, màu đỉnh tùy chọn) thành một mesh */
-function mergeGeos(parts: { geo: THREE.BufferGeometry; color?: (u: number) => THREE.Color }[]): THREE.BufferGeometry {
+function mergeGeos(parts: { geo: THREE.BufferGeometry; color?: (u: number) => THREE.Color; tint?: THREE.Color }[]): THREE.BufferGeometry {
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], col: number[] = [], idx: number[] = [];
   let base = 0;
-  for (const { geo, color } of parts) {
+  for (const { geo, color, tint } of parts) {
     const p = geo.attributes.position, n = geo.attributes.normal, t = geo.attributes.uv;
-    const index = geo.index!;
+    const index = geo.index;
     for (let i = 0; i < p.count; i++) {
       pos.push(p.getX(i), p.getY(i), p.getZ(i));
       nor.push(n.getX(i), n.getY(i), n.getZ(i));
       uv.push(t ? t.getX(i) : 0, t ? t.getY(i) : 0);
-      const c = color ? color(t ? clamp01(t.getY(i)) : 0) : new THREE.Color(1, 1, 1);
+      const c = tint ?? (color ? color(t ? clamp01(t.getY(i)) : 0) : new THREE.Color(1, 1, 1));
       col.push(c.r, c.g, c.b);
     }
-    for (let i = 0; i < index.count; i++) idx.push(base + index.getX(i));
+    if (index) { for (let i = 0; i < index.count; i++) idx.push(base + index.getX(i)); }
+    else { for (let i = 0; i < p.count; i++) idx.push(base + i); }
     base += p.count;
   }
   const g = new THREE.BufferGeometry();
@@ -135,6 +136,95 @@ function composeMtx(p: V3, dir: THREE.Vector3, scale: V3, roll = 0): THREE.Matri
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
   if (roll) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), roll));
   return new THREE.Matrix4().compose(new THREE.Vector3(...p), q, new THREE.Vector3(...scale));
+}
+
+/** Đĩa mặt cắt hơi vồng (nhiều vòng đỉnh, UV 0..1 cho texture mô), mặt +z */
+function discGeo(r: number, dome = 0.1, seg = 44, rings = 5): THREE.BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= rings; i++) {
+    const f = i / rings;
+    for (let j = 0; j <= seg; j++) {
+      const a = (j / seg) * Math.PI * 2;
+      const x = Math.cos(a) * r * f, y = Math.sin(a) * r * f;
+      pos.push(x, y, dome * r * (1 - f * f));
+      uv.push(0.5 + x / (2 * r), 0.5 + y / (2 * r));
+    }
+  }
+  for (let i = 0; i < rings; i++) for (let j = 0; j < seg; j++) {
+    const a = i * (seg + 1) + j, b = a + seg + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Khối hữu cơ méo tự nhiên (icosahedron chia nhỏ + nhiễu) – thay cầu trơn */
+function blobGeo(amp = 0.07, freq = 2.6, detail = 3): THREE.BufferGeometry {
+  return organic(new THREE.IcosahedronGeometry(1, detail), amp, freq);
+}
+const _blobCache = new Map<string, THREE.BufferGeometry>();
+function sharedBlob(amp: number, freq: number, detail = 3): THREE.BufferGeometry {
+  const k = `${amp}|${freq}|${detail}`;
+  let g = _blobCache.get(k);
+  if (!g) { g = blobGeo(amp, freq, detail); _blobCache.set(k, g); }
+  return g;
+}
+
+/** Ô tế bào thực vật: đa giác viền lượn sóng (ghép răng cưa) đùn có độ dày + bevel */
+function wavyCellGeo(w: number, h: number, depth: number, seed = 1, wobble = 0.16): THREE.BufferGeometry {
+  const rnd = seeded(seed * 7919 + 13);
+  const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
+  const shape = new THREE.Shape();
+  const N = 40;
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    // siêu ellipse bo góc + sóng răng cưa quanh viền
+    const px = Math.sign(ca) * Math.pow(Math.abs(ca), 0.62) * (w / 2);
+    const py = Math.sign(sa) * Math.pow(Math.abs(sa), 0.62) * (h / 2);
+    const wob = 1 + wobble * 0.32 * Math.sin(a * 5 + ph[0]) + wobble * 0.2 * Math.sin(a * 9 + ph[1]);
+    const x = px * wob, y = py * wob;
+    i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y);
+  }
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: true, bevelThickness: depth * 0.32,
+    bevelSize: Math.min(w, h) * 0.07, bevelSegments: 2, curveSegments: 6,
+  });
+  g.translate(0, 0, -depth / 2);
+  return g;
+}
+
+/** Tấm mỏng viền lượn (giấy, cutin, vệt sắc tố) đùn mỏng, uốn cong nhẹ theo x */
+function sheetGeo(w: number, h: number, thick = 0.03, seed = 5, curve = 0): THREE.BufferGeometry {
+  const g = wavyCellGeo(w, h, thick, seed, 0.05);
+  if (curve) {
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      pos.setZ(i, pos.getZ(i) + curve * (x / (w / 2)) ** 2);
+    }
+    g.computeVertexNormals();
+  }
+  return g;
+}
+
+/** Vật thuỷ tinh/thân tròn xoay từ profile (bán kính, cao) – lathe */
+function latheGeo(pts: [number, number][], seg = 44): THREE.BufferGeometry {
+  return new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y)), seg);
+}
+
+/** Vành khăn có độ dày (mặt cắt vòng mô, miệng bình, đai Caspary nổi) trục y */
+function annulusGeo(rOut: number, rIn: number, depth: number, seg = 48): THREE.BufferGeometry {
+  const b = Math.min(depth, (rOut - rIn)) * 0.3;
+  return latheGeo([
+    [rIn, -depth / 2 + b], [rIn + b * 0.4, -depth / 2], [rOut - b * 0.4, -depth / 2],
+    [rOut, -depth / 2 + b], [rOut, depth / 2 - b], [rOut - b * 0.4, depth / 2],
+    [rIn + b * 0.4, depth / 2], [rIn, depth / 2 - b], [rIn, -depth / 2 + b],
+  ], seg);
 }
 
 /* ------------------------------------------------------------------ */
@@ -200,7 +290,8 @@ function leafTextures(variant: number, underside: boolean) {
   const key = `leaf-${variant}-${underside ? 'u' : 't'}`;
   const map = canvasTex(key, 512, (ctx, S) => {
     const rnd = seeded(1000 + variant * 131);
-    const base = underside ? ['#7fae4e', '#93bd5c', '#6f9c42'] : ['#2e7d32', '#388e3c', '#27682c'];
+    const base = variant >= 3 ? ['#e9dfba', '#f2e9c8', '#ddd0a2']
+      : underside ? ['#7fae4e', '#93bd5c', '#6f9c42'] : ['#2e7d32', '#388e3c', '#27682c'];
     const g = ctx.createLinearGradient(0, 0, S, 0);
     g.addColorStop(0, base[1]); g.addColorStop(0.55, base[0]); g.addColorStop(1, base[2]);
     ctx.fillStyle = g;
@@ -220,7 +311,7 @@ function leafTextures(variant: number, underside: boolean) {
     edge.addColorStop(0.84, 'rgba(8,45,14,0)'); edge.addColorStop(1, 'rgba(8,45,14,0.35)');
     ctx.fillStyle = edge;
     ctx.fillRect(0, 0, S, S);
-    drawVeins(ctx, S, underside ? '#cfe6a8' : '#a9d67e', underside ? 1.25 : 1, underside ? 0.95 : 0.8);
+    drawVeins(ctx, S, variant >= 3 ? '#b39b5e' : underside ? '#cfe6a8' : '#a9d67e', underside ? 1.25 : 1, underside ? 0.95 : 0.8);
   });
   const bump = canvasTex(`${key}-bump`, 512, (ctx, S) => {
     ctx.fillStyle = '#808080';
@@ -490,14 +581,14 @@ export const LeafReal: React.FC<LeafRealProps> = ({
     return { blade, midrib, stalk };
   }, [len, wid, droop, fold, twist, variant, petiole]);
 
-  const top = leafTextures(variant % 3, false);
-  const under = leafTextures(variant % 3, true);
-  const topMat = sharedMat(`leaf-top-${variant % 3}`, () => phys({
+  const top = leafTextures(variant, false);
+  const under = leafTextures(variant, true);
+  const topMat = sharedMat(`leaf-top-${variant}`, () => phys({
     map: top.map, bumpMap: top.bump, bumpScale: 0.6,
     roughness: 0.52, clearcoat: 0.35, clearcoatRoughness: 0.5,
     sheen: 0.4, sheenColor: new THREE.Color('#9ccc65'), side: THREE.FrontSide,
   }));
-  const underMat = sharedMat(`leaf-under-${variant % 3}`, () => phys({
+  const underMat = sharedMat(`leaf-under-${variant}`, () => phys({
     map: under.map, bumpMap: under.bump, bumpScale: 0.9,
     roughness: 0.78, sheen: 0.5, sheenColor: new THREE.Color('#c5e1a5'), side: THREE.BackSide,
   }));
@@ -605,12 +696,8 @@ export const StemReal: React.FC<StemRealProps> = ({
       {cut && parts.pith && <mesh geometry={parts.pith}><M c="#e9e2c8" r={0.9} /></mesh>}
       {cut && parts.innerCore && <mesh geometry={parts.innerCore} material={coreMat} />}
       {/* nắp cắt ngang hai đầu thân (vòng mô đồng tâm) */}
-      <mesh position={[lean * h, h, 0]} rotation={[-Math.PI / 2, 0, 0]} material={capMat}>
-        <circleGeometry args={[parts.rTop, 36]} />
-      </mesh>
-      <mesh position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} material={capMat}>
-        <circleGeometry args={[parts.rBottom, 36]} />
-      </mesh>
+      <mesh position={[lean * h, h, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={discGeo(parts.rTop, 0.06, 36)} material={capMat} />
+      <mesh position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} geometry={discGeo(parts.rBottom, 0.06, 36)} material={capMat} />
       {cut && bundles && (
         <>
           <VascularBundles kind="xylem" h={h} r={r} lean={lean} />
@@ -670,14 +757,12 @@ export const VascularBundles: React.FC<{
     <group>
       <mesh geometry={tubes} material={mat} />
       {lumens.map((l, i) => (
-        <mesh key={i} position={l.p} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[l.r, 20]} />
+        <mesh key={i} position={l.p} rotation={[-Math.PI / 2, 0, 0]} geometry={discGeo(l.r, -0.25, 20, 3)}>
           <meshBasicMaterial color={kind === 'xylem' ? '#075985' : '#9a3412'} side={THREE.DoubleSide} />
         </mesh>
       ))}
       {companions.map((cp, i) => (
-        <mesh key={`c${i}`} position={cp}>
-          <sphereGeometry args={[r * 0.085, 16, 12]} />
+        <mesh key={`c${i}`} position={cp} geometry={sharedBlob(0.06, 3, 2)} scale={[r * 0.085, r * 0.13, r * 0.085]}>
           <M c="#f59e0b" r={0.6} />
         </mesh>
       ))}
@@ -774,11 +859,10 @@ export const RootSystemReal: React.FC<RootSystemRealProps> = ({
     vertexColors: true, roughness: 0.78,
     sheen: 0.45, sheenColor: new THREE.Color('#e8d5a8'),
   }));
-  const hairGeo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.0016, 0.0052, 1, 5, 1);
-    g.translate(0, 0.5, 0);
-    return g;
-  }, []);
+  const hairGeo = useMemo(
+    () => loftGeometry([[0, 0, 0], [0.012, 0.5, 0], [0.03, 1, 0]], u => lerp(0.0052, 0.0016, u), { radial: 5, segs: 8 }),
+    [],
+  );
   const hairMat = sharedMat('root-hair', () => phys({
     color: '#fdf3d0', roughness: 0.55, transparent: true, opacity: 0.92,
     sheen: 0.6, sheenColor: new THREE.Color('#fff8e1'),
@@ -868,8 +952,8 @@ export const SoilBlock: React.FC<SoilBlockProps> = ({
       <mesh geometry={block} material={mats6} />
       <Instances geo={grainGeo} mat={grainMat} mats={mats} colors={colors} />
       {stones.map((st, i) => (
-        <mesh key={i} position={st.p} rotation={st.rot} scale={[1, 0.72, 0.5]}>
-          <sphereGeometry args={[st.r, 18, 14]} />
+        <mesh key={i} position={st.p} rotation={st.rot} geometry={sharedBlob(0.14, 2.4, 2)}
+          scale={[st.r, st.r * 0.72, st.r * 0.5]}>
           <M c={st.c} r={0.9} />
         </mesh>
       ))}
@@ -885,10 +969,12 @@ export const SoilBlock: React.FC<SoilBlockProps> = ({
 export interface StomaRealProps {
   p?: V3; rot?: V3; s?: number;
   open?: number | boolean;
+  /** false = chỉ 2 tế bào bảo vệ + lỗ (khi đã có mảng biểu bì riêng) */
+  epidermis?: boolean;
 }
-export const StomaReal: React.FC<StomaRealProps> = ({ p = [0, 0, 0], rot, s = 1, open = 1 }) => {
+export const StomaReal: React.FC<StomaRealProps> = ({ p = [0, 0, 0], rot, s = 1, open = 1, epidermis: showEpi = true }) => {
   const openAmt = typeof open === 'boolean' ? (open ? 1 : 0) : clamp01(open);
-  const { cells, walls, chloros, epidermis } = useMemo(() => {
+  const { cells, walls, chloros, epidermis, pore } = useMemo(() => {
     const rnd = seeded(88);
     const bow = lerp(0.24, 0.47, openAmt); // trương nước -> cong ra, lỗ mở
     const cellGeos: THREE.BufferGeometry[] = [];
@@ -918,23 +1004,31 @@ export const StomaReal: React.FC<StomaRealProps> = ({ p = [0, 0, 0], rot, s = 1,
           [0.075, 0.115, 0.04], rnd() * Math.PI));
       }
     }
-    // tế bào biểu bì lát phẳng quanh khí khổng (hình ghép lượn sóng)
-    const epidermis: { p: V3; s: V3; rot: number }[] = [];
+    // tế bào biểu bì ghép răng cưa lát khít quanh khí khổng (không cánh hoa)
+    const epiGeos: { geo: THREE.BufferGeometry; tint: THREE.Color }[] = [];
     const ring: [number, number][] = [
-      [-0.95, 0.55], [-1.0, -0.35], [-0.62, -1.05], [0.15, -1.18], [0.85, -0.85],
-      [1.02, 0.1], [0.8, 0.85], [0.05, 1.2], [-0.7, 1.05],
+      [-0.98, 0.52], [-1.02, -0.38], [-0.6, -1.08], [0.18, -1.2], [0.88, -0.85],
+      [1.04, 0.08], [0.82, 0.88], [0.05, 1.22], [-0.72, 1.06],
     ];
-    for (const [x, y] of ring) {
-      epidermis.push({
-        p: [x + (rnd() - 0.5) * 0.1, y + (rnd() - 0.5) * 0.1, -0.22],
-        s: [0.52 + rnd() * 0.22, 0.46 + rnd() * 0.2, 0.16],
-        rot: rnd() * Math.PI,
-      });
-    }
+    ring.forEach(([x, y], i) => {
+      const g = wavyCellGeo(0.86 + rnd() * 0.24, 0.78 + rnd() * 0.2, 0.17, 40 + i, 0.3);
+      g.applyMatrix4(new THREE.Matrix4().compose(
+        new THREE.Vector3(x + (rnd() - 0.5) * 0.08, y + (rnd() - 0.5) * 0.08, -0.24),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rnd() * Math.PI)),
+        new THREE.Vector3(1, 1, 1),
+      ));
+      epiGeos.push({ geo: g, tint: new THREE.Color(i % 2 ? '#a9d68a' : '#98c978') });
+    });
+    // lỗ khí: khối khe tối thuôn hai đầu (loft dọc y), vệt khép khi đóng
+    const pore = loftGeometry(
+      [[0, -0.78, -0.05], [0, -0.3, -0.02], [0, 0.3, -0.02], [0, 0.78, -0.05]],
+      u => (0.02 + 0.16 * Math.sin(u * Math.PI) ** 0.8) * (0.25 + openAmt * 0.95),
+      { radial: 14, segs: 36 },
+    );
     return {
       cells: mergeGeos(cellGeos.map(geo => ({ geo }))),
       walls: mergeGeos(wallGeos.map(geo => ({ geo }))),
-      chloros, epidermis,
+      chloros, epidermis: mergeGeos(epiGeos), pore,
     };
   }, [openAmt]);
 
@@ -942,35 +1036,25 @@ export const StomaReal: React.FC<StomaRealProps> = ({ p = [0, 0, 0], rot, s = 1,
     color: '#43a047', roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.45,
     transparent: true, opacity: 0.8, sheen: 0.5, sheenColor: new THREE.Color('#a5d6a7'),
   }));
-  const chloroGeo = useMemo(() => organic(new THREE.SphereGeometry(1, 14, 10), 0.05, 3), []);
+  const chloroGeo = sharedBlob(0.05, 3, 2);
   const chloroMat = sharedMat('chloroplast', () => phys({
     color: '#1b8a2e', roughness: 0.5, clearcoat: 0.3, emissive: '#14532d', emissiveIntensity: 0.25,
   }));
-  const epiGeo = useMemo(() => organic(new THREE.SphereGeometry(1, 22, 16), 0.05, 2.4), []);
+  const epiMat = sharedMat('epidermis-jigsaw', () => phys({
+    vertexColors: true, roughness: 0.68, clearcoat: 0.25, clearcoatRoughness: 0.5,
+    sheen: 0.4, sheenColor: new THREE.Color('#c5e1a5'),
+  }));
   return (
     <group position={p} rotation={rot} scale={[s, s, s * 0.78]}>
-      {epidermis.map((c, i) => (
-        <mesh key={i} geometry={epiGeo} position={c.p} rotation={[0, 0, c.rot]} scale={c.s}>
-          <M c={i % 2 ? '#a9d68a' : '#98c978'} r={0.72} />
-        </mesh>
-      ))}
-      {/* lỗ khí: khe tối khi mở, vệt khép khi đóng */}
-      {openAmt > 0.04 ? (
-        <mesh position={[0, 0, -0.06]} scale={[0.34 * openAmt + 0.03, 1.55, 0.16]}>
-          <sphereGeometry args={[0.34, 24, 18]} />
-          <meshBasicMaterial color="#0d3318" />
-        </mesh>
-      ) : (
-        <mesh position={[0, 0, 0.16]}>
-          <capsuleGeometry args={[0.026, 1.05, 6, 12]} />
-          <meshBasicMaterial color="#14532d" />
-        </mesh>
-      )}
+      {showEpi && <mesh geometry={epidermis} material={epiMat} />}
+      {/* lỗ khí: khe tối thuôn khi mở, vệt khép mảnh khi đóng */}
+      <mesh geometry={pore} scale={[1, 1, 0.55]}>
+        <meshBasicMaterial color={openAmt > 0.04 ? '#0d3318' : '#14532d'} />
+      </mesh>
       <mesh geometry={cells} material={cellMat} />
       {([-1, 1] as const).map(side => ([-0.74, 0.74] as const).map(y => (
-        <mesh key={`${side}-${y}`} position={[side * 0.1, y, 0]} material={cellMat}>
-          <sphereGeometry args={[0.152, 18, 14]} />
-        </mesh>
+        <mesh key={`${side}-${y}`} position={[side * 0.1, y, 0]} material={cellMat}
+          geometry={sharedBlob(0.03, 3, 2)} scale={[0.152, 0.17, 0.14]} />
       )))}
       <mesh geometry={walls}><M c="#2e7d32" r={0.55} /></mesh>
       <Instances geo={chloroGeo} mat={chloroMat} mats={chloros} />
@@ -1009,7 +1093,10 @@ export const PlantReal: React.FC<PlantRealProps> = ({
       };
     });
   }, [leaves, seed, stemH]);
-  const budGeo = useMemo(() => organic(new THREE.SphereGeometry(0.13, 20, 16), 0.02, 3), []);
+  const budGeo = useMemo(() => loftGeometry(
+    [[0, -0.16, 0], [0.015, -0.02, 0], [0.03, 0.14, 0], [0.045, 0.3, 0]],
+    u => 0.028 + 0.085 * Math.sin(Math.min(1, u * 1.12) * Math.PI) ** 0.75, { radial: 16, segs: 32 },
+  ), []);
   return (
     <group position={p} rotation={rot} scale={s}>
       {soil && <SoilBlock p={[0, -0.78, -0.28]} w={soilW} h={1.55} d={1.05} seed={seed + 40} grains={340} />}
@@ -1025,10 +1112,971 @@ export const PlantReal: React.FC<PlantRealProps> = ({
       ))}
       {/* chồi ngọn + lá non cuộn */}
       <group position={[0.04 * stemH, stemH + 0.1, 0]} rotation={[0, 0, -0.12]}>
-        <mesh geometry={budGeo} scale={[0.72, 1.55, 0.72]}><M c="#7cb342" r={0.55} /></mesh>
+        <mesh geometry={budGeo}><M c="#7cb342" r={0.55} /></mesh>
         <LeafReal p={[0.02, 0.08, 0]} rot={[0, 0.7, 0.95]} s={0.42} len={1.5} wid={0.7} droop={0.1} variant={1} petiole={0.22} />
         <LeafReal p={[-0.02, 0.05, 0]} rot={[0, -2.2, 0.8]} s={0.36} len={1.5} wid={0.7} droop={0.08} variant={2} petiole={0.2} />
       </group>
     </group>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Đợt 3 bổ sung: lát cắt rễ/lá, biểu bì răng cưa, nốt sần, thuỷ     */
+/* tinh phòng thí nghiệm, giấy, hoa đổi màu, rong, cây con...        */
+/* Mọi hình là loft/lathe/đùn tế bào/blob méo + texture vẽ canvas.    */
+/* ------------------------------------------------------------------ */
+
+const glassMat = () => sharedMat('lab-glass', () => phys({
+  color: '#cfeaf7', transparent: true, opacity: 0.3, roughness: 0.08,
+  clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide, depthWrite: false,
+}));
+const liquidMat = (c: string, o = 0.62) => sharedMat(`liquid-${c}-${o}`, () => phys({
+  color: c, transparent: true, opacity: o, roughness: 0.15, clearcoat: 0.7,
+  clearcoatRoughness: 0.2, side: THREE.DoubleSide,
+}));
+const chloroMatShared = () => sharedMat('chloroplast', () => phys({
+  color: '#1b8a2e', roughness: 0.5, clearcoat: 0.3, emissive: '#14532d', emissiveIntensity: 0.25,
+}));
+
+/** Mặt cắt ngang rễ vẽ canvas: biểu bì, vỏ (tế bào), nội bì + đai
+ *  Caspary chấm nâu, trụ giữa: mạch gỗ hình sao, mạch rây xen kẽ. */
+const rootCrossTexture = () => canvasTex('root-cross', 512, (ctx, S) => {
+  const rnd = seeded(60221);
+  const cx = S / 2, cy = S / 2;
+  const ring = (r: number, c: string) => {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r * S / 2, 0, Math.PI * 2); ctx.fill();
+  };
+  ring(1, '#c8a165');        // biểu bì
+  ring(0.93, '#e8dcc0');     // vỏ
+  // tế bào vỏ: ô bo góc xếp vòng, thành mỏng
+  for (let layer = 0; layer < 4; layer++) {
+    const rr = (0.86 - layer * 0.105) * S / 2;
+    const n = 26 - layer * 3;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + layer * 0.24;
+      const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      ctx.fillStyle = layer % 2 ? 'rgba(244,234,205,0.95)' : 'rgba(232,216,178,0.95)';
+      ctx.strokeStyle = 'rgba(165,138,92,0.75)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, S * 0.045, S * 0.04, a, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+  ring(0.5, '#d9c49a');      // trụ giữa
+  // nội bì: vòng tế bào nhỏ + đai Caspary chấm nâu đậm trên thành xuyên tâm
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * Math.PI * 2;
+    const x = cx + Math.cos(a) * 0.515 * S / 2, y = cy + Math.sin(a) * 0.515 * S / 2;
+    ctx.fillStyle = '#e6cf9e'; ctx.strokeStyle = 'rgba(140,105,55,0.8)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(x, y, S * 0.03, S * 0.024, a, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const bx = cx + Math.cos(a + 0.105) * 0.515 * S / 2, by = cy + Math.sin(a + 0.105) * 0.515 * S / 2;
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath(); ctx.ellipse(bx, by, S * 0.016, S * 0.01, a + Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+  }
+  // mạch gỗ hình sao 4 cánh + mạch rây cam xen giữa các cánh
+  ctx.fillStyle = '#b7d3e8';
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    const rr = (0.16 + 0.24 * Math.pow(Math.abs(Math.cos(a * 2)), 1.6)) * S / 2;
+    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(70,110,150,0.65)'; ctx.lineWidth = 2.4; ctx.stroke();
+  for (let k = 0; k < 4; k++) { // lòng mạch gỗ lớn ở đầu cánh sao
+    const a = k * Math.PI / 2 + 0.2;
+    for (const f of [0.34, 0.24, 0.14]) {
+      ctx.fillStyle = '#eaf4fb'; ctx.strokeStyle = 'rgba(70,110,150,0.8)';
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * f * S / 2, cy + Math.sin(a) * f * S / 2, S * (0.018 + f * 0.05), 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    const pa = a + Math.PI / 4; // cụm mạch rây giữa hai cánh
+    for (let j = 0; j < 7; j++) {
+      const rr = (0.3 + rnd() * 0.13) * S / 2, aa = pa + (rnd() - 0.5) * 0.34;
+      ctx.fillStyle = j % 2 ? '#e8a15c' : '#f2bc82';
+      ctx.strokeStyle = 'rgba(170,95,35,0.7)'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr, S * 0.02, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+  ring(0.09, '#e9e2c8'); // ruột giữa
+});
+
+/**
+ * RootCrossSection – lát cắt ngang rễ thật có độ dày: mặt cắt texture mô,
+ * đai Caspary nổi vòng nâu, mạch gỗ sao nổi + lòng mạch, mạch rây nổi,
+ * lông hút tua quanh biểu bì. Mặt cắt hướng +z, bán kính ~1.
+ */
+export const RootCrossSection: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const { body, hairs, xylemArms, phloemBumps, lumens } = useMemo(() => {
+    const rnd = seeded(777);
+    const body = latheGeo([[0.001, -0.16], [0.82, -0.16], [0.97, -0.1], [1, 0.02], [0.98, 0.1], [0.9, 0.14]], 56);
+    const hairGeos: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < 46; i++) {
+      const a = (i / 46) * Math.PI * 2 + rnd() * 0.1;
+      const r0 = 0.97, r1 = 1.14 + rnd() * 0.14;
+      hairGeos.push(loftGeometry(
+        [[Math.cos(a) * r0, Math.sin(a) * r0, 0.02], [Math.cos(a) * (r0 + r1) / 2, Math.sin(a) * (r0 + r1) / 2, 0.05],
+         [Math.cos(a + 0.05) * r1, Math.sin(a + 0.05) * r1, 0.07]],
+        u => lerp(0.016, 0.005, u), { radial: 6, segs: 10 },
+      ));
+    }
+    const armGeos: THREE.BufferGeometry[] = [];
+    const lumens: { p: V3; r: number }[] = [];
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2 + 0.2;
+      const dir: V3 = [Math.cos(a), Math.sin(a), 0];
+      armGeos.push(loftGeometry(
+        [[dir[0] * 0.04, dir[1] * 0.04, 0.16], [dir[0] * 0.22, dir[1] * 0.22, 0.19], [dir[0] * 0.38, dir[1] * 0.38, 0.17]],
+        u => 0.075 + 0.045 * Math.sin(u * Math.PI * 0.8), { radial: 14, segs: 24 },
+      ));
+      lumens.push({ p: [dir[0] * 0.34, dir[1] * 0.34, 0.245], r: 0.052 });
+      lumens.push({ p: [dir[0] * 0.2, dir[1] * 0.2, 0.26], r: 0.04 });
+    }
+    const phloemBumps: THREE.Matrix4[] = [];
+    for (let k = 0; k < 4; k++) {
+      const pa = k * Math.PI / 2 + 0.2 + Math.PI / 4;
+      for (let j = 0; j < 6; j++) {
+        const rr = 0.3 + rnd() * 0.12, aa = pa + (rnd() - 0.5) * 0.3;
+        phloemBumps.push(composeMtx(
+          [Math.cos(aa) * rr, Math.sin(aa) * rr, 0.17],
+          new THREE.Vector3(0, 0, 1), [0.042, 0.042, 0.03], rnd() * 3,
+        ));
+      }
+    }
+    return {
+      body, hairs: mergeGeos(hairGeos.map(geo => ({ geo }))),
+      xylemArms: mergeGeos(armGeos.map(geo => ({ geo }))), phloemBumps, lumens,
+    };
+  }, []);
+  const faceMat = sharedMat('root-cross-face', () => phys({ map: rootCrossTexture(), roughness: 0.8 }));
+  const sideMat = sharedMat('root-cross-side', () => phys({ color: '#c8a165', roughness: 0.85 }));
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={body} rotation={[Math.PI / 2, 0, 0]} material={sideMat} />
+      <mesh geometry={discGeo(0.985, 0.05, 56)} position={[0, 0, 0.135]} material={faceMat} />
+      {/* đai Caspary nổi ở nội bì */}
+      <mesh geometry={annulusGeo(0.545, 0.49, 0.07, 56)} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.16]}>
+        <M c="#b45309" r={0.5} e={0.18} />
+      </mesh>
+      <mesh geometry={xylemArms}><M c="#9fc6e2" r={0.5} /></mesh>
+      {lumens.map((l, i) => (
+        <mesh key={i} position={l.p} geometry={discGeo(l.r, -0.3, 20, 3)}>
+          <meshBasicMaterial color="#075985" side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+      <Instances geo={sharedBlob(0.05, 3, 2)} mat={sharedMat('phloem-bump', () => phys({ color: '#e8873a', roughness: 0.6 }))}
+        mats={phloemBumps} />
+      <mesh geometry={hairs}><M c="#f3e2b8" r={0.7} /></mesh>
+    </group>
+  );
+};
+
+/**
+ * EpidermisPatch – mảng biểu bì nhìn từ trên: tế bào ghép răng cưa lát khít,
+ * khí khổng (2 tế bào bảo vệ + lỗ) chèn vào, tuỳ chọn lục lạp trong tế bào.
+ */
+export interface EpidermisPatchProps {
+  p?: V3; rot?: V3; s?: number;
+  w?: number; h?: number; seed?: number;
+  stomata?: { x: number; y: number; open?: number; rot?: number; s?: number }[];
+  chloroplasts?: boolean;
+  /** cắt mảng theo vòng tròn kính hiển vi */
+  roundR?: number;
+  tintA?: string; tintB?: string;
+}
+export const EpidermisPatch: React.FC<EpidermisPatchProps> = ({
+  p = [0, 0, 0], rot, s = 1, w = 2.4, h = 1.8, seed = 9,
+  stomata = [], chloroplasts = false, roundR, tintA = '#a9d68a', tintB = '#98c978',
+}) => {
+  const { cells, chloros, nuclei } = useMemo(() => {
+    const rnd = seeded(seed * 331 + 7);
+    const cols = Math.max(3, Math.round(w / 0.52)), rows = Math.max(3, Math.round(h / 0.44));
+    const cw = w / cols, ch = h / rows;
+    const geos: { geo: THREE.BufferGeometry; tint: THREE.Color }[] = [];
+    const chloros: THREE.Matrix4[] = [];
+    const nuclei: THREE.Matrix4[] = [];
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      const cx = -w / 2 + (i + 0.5) * cw + (j % 2 ? cw * 0.22 : -cw * 0.1) + (rnd() - 0.5) * 0.05;
+      const cy = -h / 2 + (j + 0.5) * ch + (rnd() - 0.5) * 0.05;
+      if (roundR && Math.hypot(cx, cy) > roundR - 0.18) continue;
+      if (stomata.some(st => Math.hypot(cx - st.x, cy - st.y) < 0.34 * (st.s ?? 1))) continue;
+      const g = wavyCellGeo(cw * 1.12, ch * 1.14, 0.13, seed * 100 + i * 17 + j * 31, 0.34);
+      g.applyMatrix4(new THREE.Matrix4().compose(
+        new THREE.Vector3(cx, cy, 0),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, (rnd() - 0.5) * 0.5)),
+        new THREE.Vector3(1, 1, 1),
+      ));
+      geos.push({ geo: g, tint: new THREE.Color((i + j) % 2 ? tintA : tintB).multiplyScalar(0.92 + rnd() * 0.16) });
+      if (chloroplasts) {
+        const n = 5 + Math.floor(rnd() * 3);
+        for (let k = 0; k < n; k++) {
+          chloros.push(composeMtx(
+            [cx + (rnd() - 0.5) * cw * 0.72, cy + (rnd() - 0.5) * ch * 0.66, 0.1],
+            new THREE.Vector3((rnd() - 0.5) * 0.6, 1, (rnd() - 0.5) * 0.6),
+            [0.055, 0.085, 0.032], rnd() * Math.PI,
+          ));
+        }
+        if (rnd() > 0.45) nuclei.push(composeMtx(
+          [cx + (rnd() - 0.5) * cw * 0.5, cy + (rnd() - 0.5) * ch * 0.5, 0.1],
+          new THREE.Vector3(0, 0, 1), [0.07, 0.07, 0.04], rnd() * 3,
+        ));
+      }
+    }
+    return { cells: mergeGeos(geos), chloros, nuclei };
+  }, [w, h, seed, chloroplasts, roundR, tintA, tintB, JSON.stringify(stomata)]);
+  const cellMat = sharedMat('epidermis-jigsaw', () => phys({
+    vertexColors: true, roughness: 0.68, clearcoat: 0.25, clearcoatRoughness: 0.5,
+    sheen: 0.4, sheenColor: new THREE.Color('#c5e1a5'),
+  }));
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={cells} material={cellMat} />
+      {chloros.length > 0 && <Instances geo={sharedBlob(0.05, 3, 2)} mat={chloroMatShared()} mats={chloros} />}
+      {nuclei.length > 0 && (
+        <Instances geo={sharedBlob(0.04, 3, 2)}
+          mat={sharedMat('cell-nucleus', () => phys({ color: '#d9a441', roughness: 0.55 }))}
+          mats={nuclei} />
+      )}
+      {stomata.map((st, i) => (
+        <StomaReal key={i} p={[st.x, st.y, 0.05]} rot={[0, 0, st.rot ?? 0]}
+          s={0.34 * (st.s ?? 1)} open={st.open ?? 1} epidermis={false} />
+      ))}
+    </group>
+  );
+};
+
+/**
+ * LeafBlock – khối lát cắt ngang lá thật (rộng ~5.8, cao ~2.3, dày ~0.85):
+ * cutin bóng trên cùng, biểu bì trên, mô giậu cột xếp khít đầy lục lạp,
+ * mô xốp thưa khoang khí, gân lá (bó mạch: gỗ trên, rây dưới, bao bó mạch),
+ * biểu bì dưới có khí khổng + khoang dưới khí khổng. Mặt cắt hướng +z.
+ */
+export const LeafBlock: React.FC<{ p?: V3; rot?: V3; s?: number; veinX?: number }> = ({
+  p = [0, 0, 0], rot, s = 1, veinX = 1.55,
+}) => {
+  const W = 5.8;
+  const built = useMemo(() => {
+    const rnd = seeded(424242);
+    const cellGeos: { geo: THREE.BufferGeometry; tint: THREE.Color }[] = [];
+    const chloros: THREE.Matrix4[] = [];
+    const addCell = (x: number, y: number, w: number, h: number, depth: number, tint: string, seed: number, wob = 0.14, rotZ = 0) => {
+      const g = wavyCellGeo(w, h, depth, seed, wob);
+      g.applyMatrix4(new THREE.Matrix4().compose(
+        new THREE.Vector3(x, y, 0),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rotZ)),
+        new THREE.Vector3(1, 1, 1),
+      ));
+      cellGeos.push({ geo: g, tint: new THREE.Color(tint).multiplyScalar(0.93 + rnd() * 0.14) });
+    };
+    const addChloros = (x: number, y: number, w: number, h: number, n: number, z = 0.4) => {
+      for (let k = 0; k < n; k++) {
+        const edge = rnd();
+        const cx = x + (edge < 0.72 ? (rnd() > 0.5 ? 1 : -1) * w * (0.3 + rnd() * 0.14) : (rnd() - 0.5) * w * 0.7);
+        chloros.push(composeMtx(
+          [cx, y + (rnd() - 0.5) * h * 0.82, z + (rnd() - 0.5) * 0.08],
+          new THREE.Vector3((rnd() - 0.5) * 0.5, 1, (rnd() - 0.5) * 0.5),
+          [0.052, 0.082, 0.03], rnd() * Math.PI,
+        ));
+      }
+    };
+    // biểu bì trên (y ~0.92): ô dẹt, không lục lạp
+    for (let i = 0; i < 13; i++) {
+      const x = -W / 2 + 0.24 + i * 0.45;
+      if (Math.abs(x - veinX) < 0.42) continue;
+      addCell(x, 0.92, 0.47, 0.3, 0.8, i % 2 ? '#b5d99a' : '#a5cf87', 100 + i, 0.2);
+    }
+    // mô giậu: 2 hàng cột đứng xếp khít, đầy lục lạp
+    for (let i = 0; i < 16; i++) {
+      const x = -W / 2 + 0.2 + i * 0.355;
+      if (Math.abs(x - veinX) < 0.45) continue;
+      addCell(x, 0.42, 0.36, 0.72, 0.8, i % 2 ? '#3f9e4d' : '#359145', 200 + i, 0.1);
+      addChloros(x, 0.42, 0.36, 0.72, 9);
+    }
+    for (let i = 0; i < 16; i++) {
+      const x = -W / 2 + 0.38 + i * 0.355;
+      if (Math.abs(x - veinX) < 0.45) continue;
+      addCell(x, -0.08, 0.35, 0.34, 0.78, i % 2 ? '#4cab58' : '#41a04e', 300 + i, 0.12);
+      addChloros(x, -0.08, 0.35, 0.34, 5);
+    }
+    // mô xốp: tế bào bất định thưa, khoang khí lớn giữa các tế bào
+    for (let i = 0; i < 26; i++) {
+      const x = -W / 2 + 0.3 + rnd() * (W - 0.6);
+      const y = -0.62 + rnd() * 0.42;
+      if (Math.abs(x - veinX) < 0.55 && y > -0.75) continue;
+      if (Math.abs(x + 1.55) < 0.4 || Math.abs(x - 0.35) < 0.4) continue; // chừa khoang dưới khí khổng
+      addCell(x, y, 0.4 + rnd() * 0.22, 0.3 + rnd() * 0.16, 0.72,
+        i % 2 ? '#79c46e' : '#68b85e', 400 + i, 0.3, (rnd() - 0.5) * 0.9);
+      addChloros(x, y, 0.42, 0.3, 3, 0.36);
+    }
+    // biểu bì dưới (y ~-0.95) chừa khe khí khổng tại x=-1.55 và x=0.35
+    for (let i = 0; i < 13; i++) {
+      const x = -W / 2 + 0.24 + i * 0.45;
+      if (Math.abs(x + 1.55) < 0.34 || Math.abs(x - 0.35) < 0.34 || Math.abs(x - veinX) < 0.42) continue;
+      addCell(x, -0.95, 0.47, 0.28, 0.8, i % 2 ? '#a5cf87' : '#97c578', 500 + i, 0.2);
+    }
+    return { cells: mergeGeos(cellGeos), chloros };
+  }, [veinX]);
+  const cellMat = sharedMat('leaf-block-cells', () => phys({
+    vertexColors: true, roughness: 0.58, clearcoat: 0.3, clearcoatRoughness: 0.45,
+    sheen: 0.35, sheenColor: new THREE.Color('#a5d6a7'),
+  }));
+  const vein = useMemo(() => {
+    const vessels: { p: V3; r: number }[] = [];
+    const phloem: THREE.Matrix4[] = [];
+    const rnd = seeded(99);
+    [[-0.16, 0.34, 0.13], [0.05, 0.42, 0.15], [0.22, 0.3, 0.11], [-0.02, 0.14, 0.1]].forEach(([dx, y, r]) =>
+      vessels.push({ p: [veinX + dx, y, 0.42], r }));
+    for (let j = 0; j < 9; j++) {
+      phloem.push(composeMtx(
+        [veinX + (rnd() - 0.5) * 0.5, -0.28 - rnd() * 0.3, 0.4],
+        new THREE.Vector3(0, 0, 1), [0.075, 0.075, 0.05], rnd() * 3,
+      ));
+    }
+    return { vessels, phloem };
+  }, [veinX]);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      {/* nền khoang khí nhạt phía sau */}
+      <mesh geometry={sheetGeo(W, 2.24, 0.1, 61)} position={[0, 0, -0.44]}>
+        <M c="#e6f3d2" r={0.9} />
+      </mesh>
+      <mesh geometry={built.cells} material={cellMat} />
+      <Instances geo={sharedBlob(0.05, 3, 2)} mat={chloroMatShared()} mats={built.chloros} />
+      {/* cutin: lớp sáp bóng mỏng trên biểu bì trên */}
+      <mesh geometry={sheetGeo(W, 0.13, 0.84, 62, 0.02)} position={[0, 1.13, 0]}>
+        <meshPhysicalMaterial color="#d7e98a" roughness={0.18} clearcoat={1}
+          clearcoatRoughness={0.15} transparent opacity={0.92} />
+      </mesh>
+      {/* gân lá: bao bó mạch + mạch gỗ (lòng ống) phía trên, mạch rây phía dưới */}
+      <group>
+        <mesh geometry={annulusGeo(0.52, 0.42, 0.8, 40)} rotation={[Math.PI / 2, 0, 0]} position={[veinX, -0.02, 0]}>
+          <M c="#8fbf6a" r={0.65} />
+        </mesh>
+        {vein.vessels.map((v, i) => (
+          <group key={i}>
+            <mesh geometry={annulusGeo(v.r, v.r * 0.62, 0.84, 24)} rotation={[Math.PI / 2, 0, 0]}
+              position={[v.p[0], v.p[1], 0]}>
+              <M c="#b7d3e8" r={0.45} />
+            </mesh>
+            <mesh position={v.p} geometry={discGeo(v.r * 0.62, -0.3, 20, 3)}>
+              <meshBasicMaterial color="#075985" side={THREE.DoubleSide} />
+            </mesh>
+          </group>
+        ))}
+        <Instances geo={sharedBlob(0.05, 3, 2)}
+          mat={sharedMat('phloem-bump', () => phys({ color: '#e8873a', roughness: 0.6 }))}
+          mats={vein.phloem} />
+      </group>
+      {/* khí khổng mặt dưới (cắt ngang): 2 tế bào bảo vệ + lỗ + khoang dưới */}
+      {[-1.55, 0.35].map((x, i) => (
+        <group key={i} position={[x, -0.95, 0.18]}>
+          {[-1, 1].map(side => (
+            <mesh key={side} position={[side * 0.17, 0.02, 0.22]} rotation={[0, 0, side * -0.35]}
+              geometry={sharedBlob(0.04, 3, 2)} scale={[0.13, 0.19, 0.16]}>
+              <M c="#43a047" r={0.45} />
+            </mesh>
+          ))}
+          <mesh position={[0, -0.05, 0.24]} geometry={discGeo(0.055, 0.1, 16, 2)}>
+            <meshBasicMaterial color="#0d3318" side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+};
+
+/**
+ * RootNodule – nốt sần rễ họ Đậu: u sần sùi nhiều múi bám rễ;
+ * cut=true cắt mở thấy lòng hồng leghemoglobin + chấm vi khuẩn.
+ */
+export const RootNodule: React.FC<{ p?: V3; rot?: V3; s?: number; cut?: boolean }> = ({
+  p = [0, 0, 0], rot, s = 1, cut = false,
+}) => {
+  const { body, bumps } = useMemo(() => {
+    const rnd = seeded(cut ? 5150 : 4242);
+    const geos: { geo: THREE.BufferGeometry; tint: THREE.Color }[] = [];
+    const lobes: [number, number, number, number][] = cut
+      ? [[0, 0, -0.12, 0.52], [-0.34, 0.22, -0.2, 0.3], [0.36, -0.18, -0.2, 0.32], [0.1, 0.42, -0.24, 0.26]]
+      : [[0, 0, 0, 0.34], [-0.26, 0.18, 0.05, 0.24], [0.27, -0.14, 0.04, 0.25],
+         [0.05, 0.34, -0.03, 0.2], [-0.12, -0.3, 0.02, 0.21], [0.3, 0.22, -0.06, 0.18]];
+    for (const [x, y, z, r] of lobes) {
+      const g = blobGeo(0.1, 2.8, 3);
+      g.applyMatrix4(new THREE.Matrix4().compose(
+        new THREE.Vector3(x, y, z),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 3, rnd() * 3, rnd() * 3)),
+        new THREE.Vector3(r, r * 1.18, r * 0.9),
+      ));
+      geos.push({ geo: g, tint: new THREE.Color('#c97b63').multiplyScalar(0.88 + rnd() * 0.24) });
+    }
+    const bumps: THREE.Matrix4[] = [];
+    for (let i = 0; i < 60; i++) {
+      const a = rnd() * Math.PI * 2, e = (rnd() - 0.5) * 1.9;
+      const rr = cut ? 0.5 : 0.36;
+      bumps.push(composeMtx(
+        [Math.cos(a) * Math.cos(e) * rr, Math.sin(e) * rr * 1.15, Math.sin(a) * Math.cos(e) * rr * 0.85 + (cut ? -0.05 : 0.08)],
+        new THREE.Vector3(Math.cos(a), Math.sin(e), Math.sin(a)),
+        [0.035 + rnd() * 0.03, 0.045 + rnd() * 0.035, 0.035], rnd() * 3,
+      ));
+    }
+    return { body: mergeGeos(geos), bumps };
+  }, [cut]);
+  const skinMat = sharedMat('nodule-skin', () => phys({
+    vertexColors: true, roughness: 0.72, sheen: 0.4, sheenColor: new THREE.Color('#e8b4a0'),
+  }));
+  const fleshTex = canvasTex('nodule-flesh', 256, (ctx, S) => {
+    const rnd = seeded(8181);
+    const g = ctx.createRadialGradient(S / 2, S / 2, 8, S / 2, S / 2, S / 2);
+    g.addColorStop(0, '#f48fb1'); g.addColorStop(0.62, '#ec6a9a'); g.addColorStop(1, '#c94f78');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 900; i++) { // tế bào chứa vi khuẩn cố định đạm
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * S * 0.46;
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,205,220,0.55)' : 'rgba(170,40,85,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(S / 2 + Math.cos(a) * rr, S / 2 + Math.sin(a) * rr,
+        2 + rnd() * 4.5, 1.6 + rnd() * 3.4, rnd() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={body} material={skinMat} />
+      <Instances geo={sharedBlob(0.08, 3, 2)}
+        mat={sharedMat('nodule-bump', () => phys({ color: '#b96a52', roughness: 0.8 }))}
+        mats={bumps} />
+      {cut && (
+        <>
+          <mesh geometry={discGeo(0.46, 0.16, 44)} position={[0, 0, 0.3]}
+            material={sharedMat('nodule-flesh-mat', () => phys({ map: fleshTex, roughness: 0.5, clearcoat: 0.4 }))} />
+          <mesh geometry={annulusGeo(0.52, 0.45, 0.12, 44)} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.28]}>
+            <M c="#a85a44" r={0.75} />
+          </mesh>
+        </>
+      )}
+    </group>
+  );
+};
+
+/** Ống nghiệm thuỷ tinh đáy tròn (lathe, miệng loe), dung dịch + lớp dầu + vạch mức */
+export const GlassTube: React.FC<{
+  p?: V3; rot?: V3; s?: number;
+  waterY?: number; waterC?: string; oil?: boolean; markY?: number;
+}> = ({ p = [0, 0, 0], rot, s = 1, waterY = 0, waterC = '#38bdf8', oil = false, markY = 0.55 }) => {
+  const glass = useMemo(() => latheGeo([
+    [0.001, -1.35], [0.18, -1.34], [0.33, -1.26], [0.41, -1.08], [0.42, -0.8],
+    [0.42, 1.24], [0.45, 1.33], [0.46, 1.4], [0.42, 1.42],
+  ], 44), []);
+  const liquid = useMemo(() => latheGeo([
+    [0.001, -1.3], [0.2, -1.29], [0.34, -1.18], [0.375, -0.95], [0.375, waterY - 0.02],
+    [0.36, waterY], [0.001, waterY],
+  ], 40), [waterY]);
+  const oilGeo = useMemo(() => latheGeo([
+    [0.001, waterY + 0.005], [0.37, waterY + 0.005], [0.375, waterY + 0.055], [0.001, waterY + 0.065],
+  ], 40), [waterY]);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={liquid} material={liquidMat(waterC, 0.6)} />
+      {oil && <mesh geometry={oilGeo} material={liquidMat('#f59e0b', 0.92)} />}
+      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={annulusGeo(0.445, 0.42, 0.045, 44)} position={[0, markY, 0]}>
+        <M c="#dc2626" r={0.5} e={0.15} />
+      </mesh>
+    </group>
+  );
+};
+
+/** Ống nghiệm úp ngược thu khí: miệng dưới, túi khí trên, mực nước hạ */
+export const GasCollectTube: React.FC<{ p?: V3; rot?: V3; s?: number; gasFrac?: number }> = ({
+  p = [0, 0, 0], rot, s = 1, gasFrac = 0.35,
+}) => {
+  const glass = useMemo(() => latheGeo([
+    [0.34, -0.78], [0.345, 0.5], [0.32, 0.68], [0.2, 0.78], [0.001, 0.8],
+  ], 40), []);
+  const surfY = lerp(0.62, -0.55, gasFrac);
+  const liquid = useMemo(() => latheGeo([
+    [0.001, -0.8], [0.3, -0.8], [0.3, surfY], [0.001, surfY + 0.015],
+  ], 36), [surfY]);
+  const gas = useMemo(() => latheGeo([
+    [0.001, surfY + 0.02], [0.295, surfY + 0.02], [0.3, 0.48], [0.24, 0.66], [0.001, 0.74],
+  ], 36), [surfY]);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={liquid} material={liquidMat('#38bdf8', 0.5)} />
+      <mesh geometry={gas} material={liquidMat('#e0f2fe', 0.85)} />
+      <mesh geometry={glass} material={glassMat()} />
+    </group>
+  );
+};
+
+/** Cốc thuỷ tinh có miệng rót + vạch chia, dung dịch tuỳ mức */
+export const GlassBeaker: React.FC<{
+  p?: V3; rot?: V3; s?: number; liquidC?: string; liquidFrac?: number;
+}> = ({ p = [0, 0, 0], rot, s = 1, liquidC = '#38bdf8', liquidFrac = 0.62 }) => {
+  const glass = useMemo(() => latheGeo([
+    [0.001, -0.68], [0.42, -0.68], [0.55, -0.6], [0.6, -0.42], [0.62, 0.55],
+    [0.66, 0.66], [0.67, 0.72], [0.62, 0.73],
+  ], 48), []);
+  const topY = lerp(-0.55, 0.55, liquidFrac);
+  const liquid = useMemo(() => latheGeo([
+    [0.001, -0.63], [0.44, -0.63], [0.54, -0.52], [0.56, topY - 0.02], [0.54, topY], [0.001, topY],
+  ], 44), [topY]);
+  const ticks = useMemo(() => {
+    const geos: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < 5; i++) {
+      const g = sheetGeo(i % 2 ? 0.12 : 0.2, 0.022, 0.012, 70 + i);
+      g.applyMatrix4(new THREE.Matrix4().makeTranslation(0.34, -0.4 + i * 0.24, 0.52));
+      geos.push(g);
+    }
+    return mergeGeos(geos.map(geo => ({ geo })));
+  }, []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={liquid} material={liquidMat(liquidC, 0.58)} />
+      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={ticks}><M c="#e2e8f0" r={0.5} /></mesh>
+    </group>
+  );
+};
+
+/** Bình tam giác (Erlenmeyer) chiết sắc tố */
+export const GlassFlask: React.FC<{ p?: V3; rot?: V3; s?: number; liquidC?: string }> = ({
+  p = [0, 0, 0], rot, s = 1, liquidC = '#15803d',
+}) => {
+  const glass = useMemo(() => latheGeo([
+    [0.001, -0.82], [0.6, -0.82], [0.76, -0.72], [0.78, -0.58], [0.36, 0.42],
+    [0.34, 0.95], [0.38, 1.02], [0.38, 1.1], [0.33, 1.1],
+  ], 48), []);
+  const liquid = useMemo(() => latheGeo([
+    [0.001, -0.77], [0.58, -0.77], [0.71, -0.66], [0.62, -0.32], [0.001, -0.3],
+  ], 44), []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={liquid} material={liquidMat(liquidC, 0.78)} />
+      <mesh geometry={glass} material={glassMat()} />
+    </group>
+  );
+};
+
+/** Bình sắc kí: thân thuỷ tinh, dung môi đáy, nắp đậy kín */
+export const GlassJar: React.FC<{ p?: V3; rot?: V3; s?: number; solventC?: string }> = ({
+  p = [0, 0, 0], rot, s = 1, solventC = '#fde68a',
+}) => {
+  const glass = useMemo(() => latheGeo([
+    [0.001, -1.65], [0.78, -1.65], [0.92, -1.52], [0.95, -1.3], [0.95, 1.45], [0.98, 1.55],
+  ], 52), []);
+  const solvent = useMemo(() => latheGeo([
+    [0.001, -1.58], [0.8, -1.58], [0.88, -1.44], [0.88, -1.14], [0.001, -1.12],
+  ], 44), []);
+  const lid = useMemo(() => latheGeo([
+    [0.001, 1.78], [0.55, 1.78], [0.92, 1.7], [1.02, 1.58], [1.02, 1.44], [0.96, 1.4],
+  ], 52), []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={solvent} material={liquidMat(solventC, 0.65)} />
+      <mesh geometry={glass} material={glassMat()} />
+      <mesh geometry={lid}><M c="#0f766e" r={0.45} /></mesh>
+    </group>
+  );
+};
+
+/** Phễu thuỷ tinh úp trên rong */
+export const FunnelGlass: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const geo = useMemo(() => latheGeo([
+    [0.62, -0.42], [0.6, -0.34], [0.34, 0.08], [0.17, 0.3], [0.15, 0.72], [0.17, 0.78],
+  ], 44), []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={geo} material={glassMat()} />
+    </group>
+  );
+};
+
+/** Bể thuỷ canh: thành trong, dung dịch dinh dưỡng, gờ miệng */
+export const HydroTank: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const glass = useMemo(() => latheGeo([
+    [0.001, -0.85], [0.8, -0.85], [0.96, -0.72], [1.02, -0.4], [1.05, 0.72], [1.1, 0.82], [1.1, 0.9], [1.02, 0.9],
+  ], 52), []);
+  const liquid = useMemo(() => latheGeo([
+    [0.001, -0.78], [0.82, -0.78], [0.95, -0.6], [0.97, 0.42], [0.001, 0.45],
+  ], 48), []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={liquid} material={liquidMat('#38bdf8', 0.5)} />
+      <mesh geometry={glass} material={glassMat()} />
+    </group>
+  );
+};
+
+/** Giấy/tấm mỏng có vân sợi, uốn nhẹ (giấy cobalt, sắc kí, giấy đen) */
+export const PaperSheet: React.FC<{
+  p?: V3; rot?: V3; s?: number; w?: number; h?: number; c: string; o?: number; curve?: number; seed?: number;
+}> = ({ p = [0, 0, 0], rot, s = 1, w = 0.9, h = 0.7, c, o, curve = 0.06, seed = 5 }) => {
+  const geo = useMemo(() => sheetGeo(w, h, 0.028, seed, curve), [w, h, seed, curve]);
+  const tex = canvasTex('paper-fiber', 256, (ctx, S) => {
+    const rnd = seeded(31415);
+    ctx.fillStyle = '#f4f1e8'; ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 1600; i++) {
+      ctx.strokeStyle = rnd() > 0.5 ? 'rgba(180,170,150,0.35)' : 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = 1;
+      const x = rnd() * S, y = rnd() * S, a = rnd() * Math.PI;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); ctx.stroke();
+    }
+  });
+  return (
+    <mesh position={p} rotation={rot} scale={s} geometry={geo}
+      material={sharedMat(`paper-${c}-${o ?? 1}`, () => phys({
+        map: tex, color: c, roughness: 0.92, side: THREE.DoubleSide,
+        transparent: o !== undefined, opacity: o ?? 1,
+      }))} />
+  );
+};
+
+/** Vệt sắc tố trên giấy sắc kí: dải màu viền loang */
+export const PigmentBand: React.FC<{ p?: V3; rot?: V3; s?: number; w?: number; c: string }> = ({
+  p = [0, 0, 0], rot, s = 1, w = 0.82, c,
+}) => {
+  const geo = useMemo(() => sheetGeo(w, 0.3, 0.02, 91, 0.03), [w]);
+  return (
+    <mesh position={p} rotation={rot} scale={s} geometry={geo}>
+      <meshPhysicalMaterial color={c} roughness={0.75} transparent opacity={0.94}
+        sheen={0.4} sheenColor={new THREE.Color(c)} />
+    </mesh>
+  );
+};
+
+/** Mặt cắt cành: vỏ, vỏ sơ cấp, vòng bó mạch nổi nhuộm màu dung dịch, ruột */
+export const StemCutDisc: React.FC<{ p?: V3; rot?: V3; s?: number; dyeC?: string }> = ({
+  p = [0, 0, 0], rot, s = 1, dyeC = '#e11d48',
+}) => {
+  const bumps = useMemo(() => {
+    const mats: THREE.Matrix4[] = [];
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      mats.push(composeMtx([Math.cos(a) * 0.24, Math.sin(a) * 0.24, 0.09],
+        new THREE.Vector3(0, 0, 1), [0.07, 0.07, 0.045], a));
+    }
+    mats.push(composeMtx([0, 0, 0.09], new THREE.Vector3(0, 0, 1), [0.06, 0.06, 0.04], 0));
+    return mats;
+  }, []);
+  const body = useMemo(() => latheGeo([[0.001, -0.09], [0.36, -0.09], [0.42, -0.03], [0.42, 0.05], [0.38, 0.09]], 44), []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={body} rotation={[Math.PI / 2, 0, 0]}>
+        <M c="#7a5a38" r={0.85} />
+      </mesh>
+      <mesh geometry={discGeo(0.4, 0.06, 44)} position={[0, 0, 0.085]}
+        material={sharedMat('stem-disc-face', () => phys({ map: stemCapTexture(), roughness: 0.85 }))} />
+      <Instances geo={sharedBlob(0.05, 3, 2)}
+        mat={sharedMat(`stem-dye-${dyeC}`, () => phys({ color: dyeC, roughness: 0.5, emissive: dyeC, emissiveIntensity: 0.18 }))}
+        mats={bumps} />
+    </group>
+  );
+};
+
+/** Trường kính hiển vi tròn: nền sáng, vành kim loại, vòng tối mép */
+export const MicroscopeField: React.FC<{ p?: V3; rot?: V3; s?: number; r?: number; c?: string }> = ({
+  p = [0, 0, 0], rot, s = 1, r = 1.1, c = '#eef7e6',
+}) => (
+  <group position={p} rotation={rot} scale={s}>
+    <mesh geometry={discGeo(r, 0.03, 56)} material={sharedMat(`micro-field-${c}`, () => phys({ color: c, roughness: 0.9 }))} />
+    <mesh geometry={annulusGeo(r + 0.09, r - 0.02, 0.14, 56)} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.03]}>
+      <M c="#0f766e" r={0.4} />
+    </mesh>
+  </group>
+);
+
+/** Cây con: thân loft cong, rễ chùm loft phân nhánh, lá thật (tuỳ chọn ngắt lá) */
+export const SeedlingReal: React.FC<{
+  p?: V3; rot?: V3; s?: number; leaves?: boolean; rootLen?: number; seed?: number;
+}> = ({ p = [0, 0, 0], rot, s = 1, leaves = true, rootLen = 0.85, seed = 17 }) => {
+  const { stem, roots } = useMemo(() => {
+    const rnd = seeded(seed * 613 + 3);
+    const stem = loftGeometry([[0, -rootLen * 0.55, 0], [0.04, 0.15, 0], [0.01, 0.72, 0], [0, 1.05, 0]],
+      u => lerp(0.055, 0.03, u), { radial: 12, segs: 36 });
+    const rootGeos: THREE.BufferGeometry[] = [];
+    const grow = (start: V3, dir: THREE.Vector3, len: number, r0: number, dep: number) => {
+      const pts: V3[] = [start];
+      const cur = new THREE.Vector3(...start);
+      const d = dir.clone().normalize();
+      for (let i = 1; i <= 5; i++) {
+        d.x += (rnd() - 0.5) * 0.4; d.y -= 0.14; d.z += (rnd() - 0.5) * 0.25; d.normalize();
+        cur.addScaledVector(d, len / 5);
+        pts.push(cur.toArray() as V3);
+      }
+      rootGeos.push(loftGeometry(pts, u => lerp(r0, r0 * 0.3, u), { radial: 7, segs: 22 }));
+      if (dep >= 2) return;
+      for (let k = 0; k < 2; k++) {
+        const base = pts[2 + Math.floor(rnd() * 3)];
+        grow(base, new THREE.Vector3((rnd() - 0.5) * 1.6, -0.8, (rnd() - 0.5) * 0.7),
+          len * 0.55, r0 * 0.55, dep + 1);
+      }
+    };
+    for (let i = 0; i < 5; i++) {
+      const f = i / 4 - 0.5;
+      grow([f * 0.05, -rootLen * 0.5, 0], new THREE.Vector3(f * 1.5, -1, (rnd() - 0.5) * 0.5),
+        rootLen * (0.85 + rnd() * 0.3), 0.03, 0);
+    }
+    return { stem, roots: mergeGeos(rootGeos.map(geo => ({ geo }))) };
+  }, [rootLen, seed]);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={roots}><M c="#d9b878" r={0.8} /></mesh>
+      <mesh geometry={stem}><M c="#4c9a45" r={0.6} /></mesh>
+      {leaves && (
+        <>
+          <LeafReal p={[0.02, 0.78, 0]} rot={[0.1, 0.4, 2.72]} s={0.52} len={1.7} wid={0.85} variant={0} droop={0.3} petiole={0.3} />
+          <LeafReal p={[0.02, 0.92, 0]} rot={[-0.08, -0.5, 0.42]} s={0.56} len={1.7} wid={0.85} variant={1} droop={0.34} petiole={0.3} />
+          <LeafReal p={[0, 1.05, 0]} rot={[0, 2.6, 0.95]} s={0.4} len={1.5} wid={0.75} variant={2} droop={0.18} petiole={0.24} />
+        </>
+      )}
+    </group>
+  );
+};
+
+/** Cành rong đuôi chó: thân cong + lá nhỏ mọc vòng quanh đốt */
+export const PondweedShoot: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const stem = useMemo(() => loftGeometry(
+    [[0, -0.9, 0], [0.13, -0.25, 0.04], [-0.04, 0.4, 0], [0.05, 0.85, 0]],
+    u => lerp(0.05, 0.028, u), { radial: 10, segs: 36 },
+  ), []);
+  const whorls = [-0.62, -0.28, 0.06, 0.38, 0.66];
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={stem}><M c="#2e7d32" r={0.6} /></mesh>
+      {whorls.map((y, wi) => (
+        <group key={wi} position={[Math.sin(wi * 1.7) * 0.07, y, 0]}>
+          {[0, 1, 2, 3].map(k => (
+            <group key={k} rotation={[0, (k / 4) * Math.PI * 2 + wi * 0.7, 0]}>
+              <LeafReal rot={[0, 0, 0.72]} s={0.34} len={1.5} wid={0.42} variant={wi % 3} droop={0.42} petiole={0.06} />
+            </group>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+};
+
+/** Cánh hoa: tấm cong cúp, gân toả từ gốc, viền lượn */
+function petalGeo(len: number, wid: number, seed: number): THREE.BufferGeometry {
+  const NU = 20, NV = 12;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= NU; i++) {
+    const u = i / NU;
+    const halfW = (wid / 2) * Math.sin(Math.PI * Math.pow(u, 0.75)) ** 0.8
+      * (1 + 0.05 * Math.sin(u * 22 + seed));
+    for (let j = 0; j <= NV; j++) {
+      const v = (j / NV) * 2 - 1;
+      const x = u * len;
+      const y = v * halfW;
+      const z = 0.16 * len * Math.sin(u * Math.PI * 0.72) + 0.1 * wid * v * v
+        + 0.02 * Math.sin(u * 18 + v * 3 + seed) * Math.abs(v);
+      pos.push(x, y, z);
+      uv.push(u, (v + 1) / 2);
+    }
+  }
+  for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+    const a = i * (NV + 1) + j, b = a + NV + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+const petalTexture = () => canvasTex('petal-vein', 256, (ctx, S) => {
+  const rnd = seeded(2468);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 26; i++) { // gân toả từ gốc cánh
+    const y1 = S / 2 + (i / 25 - 0.5) * S * 0.96;
+    ctx.strokeStyle = `rgba(150,130,140,${0.16 + rnd() * 0.2})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, S / 2);
+    ctx.quadraticCurveTo(S * 0.5, S / 2 + (y1 - S / 2) * 0.55, S, y1);
+    ctx.stroke();
+  }
+  const g = ctx.createLinearGradient(0, 0, S, 0);
+  g.addColorStop(0, 'rgba(120,90,60,0.28)'); g.addColorStop(0.35, 'rgba(120,90,60,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+});
+
+/**
+ * FlowerReal – cành hoa: thân, lá thật, cánh cúp có gân đổi màu theo
+ * dung dịch nhuộm, nhuỵ giữa nhiều hoa nhỏ. Hoa hướng +z.
+ */
+export const FlowerReal: React.FC<{
+  p?: V3; rot?: V3; s?: number; petalC?: string; stemC?: string;
+}> = ({ p = [0, 0, 0], rot, s = 1, petalC = '#ffffff', stemC = '#3f8f3a' }) => {
+  const { stem, petals, florets } = useMemo(() => {
+    const rnd = seeded(1357);
+    const stem = loftGeometry([[0, -1.2, 0], [0.06, -0.3, 0], [0, 0.55, 0], [0, 0.95, 0.02]],
+      u => lerp(0.055, 0.035, u), { radial: 11, segs: 36 });
+    const petalGeos: THREE.BufferGeometry[] = [];
+    for (let ringI = 0; ringI < 2; ringI++) {
+      const n = ringI === 0 ? 8 : 6;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + ringI * 0.4;
+        const g = petalGeo(ringI === 0 ? 0.62 : 0.46, ringI === 0 ? 0.4 : 0.32, k * 3 + ringI);
+        const m = new THREE.Matrix4()
+          .makeTranslation(0, 1.18, ringI === 0 ? 0.02 : 0.12)
+          .multiply(new THREE.Matrix4().makeRotationZ(a))
+          .multiply(new THREE.Matrix4().makeRotationY(ringI === 0 ? -0.34 : -0.62));
+        g.applyMatrix4(m);
+        petalGeos.push(g);
+      }
+    }
+    const florets: THREE.Matrix4[] = [];
+    for (let i = 0; i < 42; i++) {
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 0.15;
+      florets.push(composeMtx(
+        [Math.cos(a) * rr, 1.18 + Math.sin(a) * rr, 0.2 + (0.15 - rr) * 0.35],
+        new THREE.Vector3(0, 0, 1), [0.032, 0.032, 0.04], rnd() * 3,
+      ));
+    }
+    return { stem, petals: mergeGeos(petalGeos.map(geo => ({ geo }))), florets };
+  }, []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={stem}><M c={stemC} r={0.6} /></mesh>
+      <LeafReal p={[0.03, -0.05, 0]} rot={[0.1, 0.3, 2.8]} s={0.5} len={1.6} wid={0.8} variant={0} droop={0.32} petiole={0.26} />
+      <LeafReal p={[0.03, 0.32, 0]} rot={[-0.08, -0.4, 0.45]} s={0.46} len={1.6} wid={0.8} variant={1} droop={0.36} petiole={0.24} />
+      {/* đài hoa xanh ôm gốc cánh */}
+      <mesh geometry={latheGeo([[0.02, 0.82], [0.13, 0.92], [0.17, 1.06], [0.13, 1.16]], 28)}>
+        <M c="#43a047" r={0.6} />
+      </mesh>
+      <mesh geometry={petals}
+        material={sharedMat(`petal-${petalC}`, () => phys({
+          map: petalTexture(), color: petalC, roughness: 0.55, side: THREE.DoubleSide,
+          sheen: 0.6, sheenColor: new THREE.Color(petalC), clearcoat: 0.2,
+        }))} />
+      <Instances geo={sharedBlob(0.06, 3, 2)}
+        mat={sharedMat('floret', () => phys({ color: '#f2a81d', roughness: 0.6, emissive: '#92400e', emissiveIntensity: 0.2 }))}
+        mats={florets} />
+    </group>
+  );
+};
+
+/** Chậu cây đất nung: thành lathe, gờ miệng, mặt đất texture */
+export const PotReal: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const pot = useMemo(() => latheGeo([
+    [0.001, -0.55], [0.42, -0.55], [0.5, -0.46], [0.62, 0.28], [0.7, 0.34],
+    [0.72, 0.48], [0.64, 0.52], [0.58, 0.42],
+  ], 48), []);
+  const tx = soilTextures();
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={pot}><M c="#b45f3c" r={0.85} /></mesh>
+      <mesh geometry={discGeo(0.58, 0.08, 40)} position={[0, 0.44, 0]} rotation={[-Math.PI / 2, 0, 0]}
+        material={sharedMat('pot-soil', () => phys({ map: tx.top, bumpMap: tx.bump, bumpScale: 1.1, roughness: 0.98 }))} />
+    </group>
+  );
+};
+
+/** Ngọn lửa que đóm: giọt loft gradient cam→vàng phát sáng + lõi sáng */
+export const FlameReal: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const outer = useMemo(() => mergeGeos([{
+    geo: loftGeometry([[0, 0, 0], [0.03, 0.22, 0], [0.09, 0.46, 0], [0.17, 0.68, 0]],
+      u => 0.02 + 0.13 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.8, { radial: 18, segs: 36 }),
+    color: (u: number) => new THREE.Color('#f97316').lerp(new THREE.Color('#fde047'), u),
+  }]), []);
+  const inner = useMemo(() => loftGeometry([[0, 0.02, 0], [0.02, 0.18, 0], [0.06, 0.36, 0]],
+    u => 0.015 + 0.07 * Math.sin(Math.min(1, u * 1.2) * Math.PI) ** 0.8, { radial: 14, segs: 28 }), []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={outer}>
+        <meshPhysicalMaterial vertexColors transparent opacity={0.88} roughness={0.4}
+          emissive="#f59e0b" emissiveIntensity={0.85} />
+      </mesh>
+      <mesh geometry={inner}>
+        <meshBasicMaterial color="#fef9c3" transparent opacity={0.95} />
+      </mesh>
+    </group>
+  );
+};
+
+/** Sương phun khí canh: hàng trăm giọt nhỏ instancing lơ lửng quanh rễ */
+export const MistCloud: React.FC<{ p?: V3; rot?: V3; s?: number; seed?: number }> = ({
+  p = [0, 0, 0], rot, s = 1, seed = 23,
+}) => {
+  const mats = useMemo(() => {
+    const rnd = seeded(seed * 977 + 5);
+    return Array.from({ length: 260 }, () => {
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd());
+      const gs = 0.016 + rnd() * 0.04;
+      return composeMtx(
+        [Math.cos(a) * rr * 0.95, (rnd() - 0.5) * 1.5, Math.sin(a) * rr * 0.42 + 0.18],
+        new THREE.Vector3(0, 1, 0), [gs, gs * 1.35, gs], rnd() * 3,
+      );
+    });
+  }, [seed]);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <Instances geo={sharedBlob(0.03, 3, 1)}
+        mat={sharedMat('mist-drop', () => phys({
+          color: '#a7f3ea', transparent: true, opacity: 0.55, roughness: 0.1, clearcoat: 1,
+        }))}
+        mats={mats} />
+    </group>
+  );
+};
+
+/** Chuông úp tối cho đối chứng trong tối */
+export const DarkCover: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => {
+  const geo = useMemo(() => latheGeo([
+    [1.18, -1.5], [1.2, -0.4], [1.16, 0.7], [0.98, 1.35], [0.6, 1.72], [0.001, 1.84],
+  ], 48), []);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={geo}
+        material={sharedMat('dark-cover', () => phys({
+          color: '#1e293b', transparent: true, opacity: 0.34, roughness: 0.35,
+          side: THREE.DoubleSide, depthWrite: false,
+        }))} />
+    </group>
+  );
+};
+
+/** Lam kính + giọt nước + lamen cho mẫu biểu bì */
+export const SlideGlass: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0, 0, 0], rot, s = 1 }) => (
+  <group position={p} rotation={rot} scale={s}>
+    <mesh geometry={sheetGeo(2.3, 0.78, 0.045, 71, 0)} material={glassMat()} />
+    <mesh geometry={sheetGeo(0.72, 0.72, 0.025, 72, 0)} position={[0.25, 0, 0.07]} material={glassMat()} />
+    <mesh geometry={sharedBlob(0.03, 3, 2)} position={[0.25, 0, 0.045]} scale={[0.3, 0.3, 0.05]}>
+      <meshPhysicalMaterial color="#bae6fd" transparent opacity={0.65} roughness={0.08} clearcoat={1} />
+    </mesh>
+  </group>
+);
+
+/** Vệt nhuộm hình nửa lá (iodine xanh tím trên lá đã tẩy diệp lục) */
+export const LeafStain: React.FC<{ p?: V3; rot?: V3; s?: number; c?: string }> = ({
+  p = [0, 0, 0], rot, s = 1, c = '#3730a3',
+}) => {
+  const geo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.15, -0.62);
+    shape.bezierCurveTo(0.55, -0.66, 1.02, -0.3, 1.12, 0.08);
+    shape.bezierCurveTo(1.0, 0.52, 0.5, 0.78, -0.05, 0.72);
+    shape.bezierCurveTo(-0.28, 0.4, -0.3, -0.25, -0.15, -0.62);
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.03, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.035, bevelSegments: 2, curveSegments: 24,
+    });
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      pos.setZ(i, pos.getZ(i) + 0.1 * Math.sin(x * 1.6) + 0.06 * y * y);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  return (
+    <mesh position={p} rotation={rot} scale={s} geometry={geo}>
+      <meshPhysicalMaterial color={c} roughness={0.6} transparent opacity={0.94}
+        sheen={0.35} sheenColor={new THREE.Color(c)} />
+    </mesh>
   );
 };

@@ -1,6 +1,9 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Ring, Damp, Cyl, Rod, kf } from '../engine';
-import { OrgBall, Mol, V3 } from './b11_shared';
+import * as THREE from 'three';
+import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Damp, Rod, kf } from '../engine';
+import { Mol, V3 } from './b11_shared';
+import { RealSeed, ThermometerReal } from '../kits/nature';
+import { PlantReal, SoilBlock } from '../kits/plant';
 
 const parts: ModelDef['parts'] = [
   { id: 'soaking', nameVi: 'Ngâm hạt nước ấm khoảng 40 °C', nameEn: 'Soaking seeds in warm water', ipa: '/ˈsəʊkɪŋ/', color: '#f59e0b', stages: [0], descVi: 'Khoảng 5 g hạt chắc ngâm nước ấm khoảng 40 °C trong khoảng 2 giờ: hạt hút nước nhanh, vỏ mềm, enzyme hoạt hoá.', descEn: 'About 5 g of seeds soaked in warm water at about 40 °C for about 2 hours.' },
@@ -16,57 +19,148 @@ const parts: ModelDef['parts'] = [
   { id: 'why_not_plant', nameVi: 'Vì sao không dùng cây xanh?', nameEn: 'Why not use a green plant?', ipa: '/ɡriːn plɑːnt/', color: '#0f766e', stages: [3], descVi: 'Cây xanh quang hợp hấp thụ CO₂ khi có sáng làm nhiễu kết quả và cồng kềnh khó bố trí trong chuông.', descEn: 'A green plant would absorb CO₂ in photosynthesis and is bulky under a bell jar.' },
 ];
 
-/** Hạt đậu bo mềm có rễ mầm, chồi mầm */
+/* Thủy tinh phòng thí nghiệm tự dựng bằng lathe (thành có độ dày, miệng
+ * loe, đáy dày) — geometry/material cache cấp module dùng chung mọi bản
+ * giai đoạn preload, chuyển cảnh không tạo mới. */
+const _glassGeo = new Map<string, THREE.BufferGeometry>();
+function lathe(key: string, profile: [number, number][], seg = 48): THREE.BufferGeometry {
+  let g = _glassGeo.get(key);
+  if (!g) {
+    g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(Math.max(0.012, r), y)), seg);
+    _glassGeo.set(key, g);
+  }
+  return g;
+}
+/** Đĩa gợn sóng tự dựng (mặt nước, giấy thấm, váng kết tủa, huy hiệu) */
+function wavyDisc(key: string, r: number, wobble = 0.015): THREE.BufferGeometry {
+  let g = _glassGeo.get(key);
+  if (g) return g;
+  const NR = 9, NS = 40;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= NR; i++) {
+    const rr = (i / NR) * r;
+    for (let j = 0; j <= NS; j++) {
+      const a = (j / NS) * Math.PI * 2;
+      const edge = i === NR ? 1 + 0.025 * Math.sin(a * 7 + 1.2) : 1;
+      pos.push(Math.cos(a) * rr * edge, wobble * Math.sin(a * 5 + rr * 10) * (rr / r), Math.sin(a) * rr * edge);
+      uv.push(0.5 + Math.cos(a) * rr / (2 * r), 0.5 + Math.sin(a) * rr / (2 * r));
+    }
+  }
+  for (let i = 0; i < NR; i++) for (let j = 0; j < NS; j++) {
+    const a = i * (NS + 1) + j, b = a + NS + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  _glassGeo.set(key, g);
+  return g;
+}
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: '#bae6fd', transparent: true, opacity: 0.28, roughness: 0.12, metalness: 0,
+  clearcoat: 0.9, clearcoatRoughness: 0.15, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1,
+});
+const waterMat = new THREE.MeshPhysicalMaterial({
+  color: '#38bdf8', transparent: true, opacity: 0.45, roughness: 0.18, metalness: 0,
+  clearcoat: 0.8, side: THREE.DoubleSide, depthWrite: false,
+});
+const limeClearMat = new THREE.MeshPhysicalMaterial({
+  color: '#e0f2fe', transparent: true, opacity: 0.55, roughness: 0.25, metalness: 0,
+  clearcoat: 0.6, side: THREE.DoubleSide, depthWrite: false,
+});
+const limeCloudyMat = new THREE.MeshPhysicalMaterial({
+  color: '#f8fafc', transparent: true, opacity: 0.94, roughness: 0.65, metalness: 0,
+  clearcoat: 0.15, side: THREE.DoubleSide,
+});
+const paperMat = new THREE.MeshPhysicalMaterial({
+  color: '#fef9c3', roughness: 0.92, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.55,
+});
+const coverPaperMat = new THREE.MeshPhysicalMaterial({ color: '#fef9c3', transparent: true, opacity: 0.62, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false });
+const checkBadgeMat = new THREE.MeshPhysicalMaterial({ color: '#22c55e', roughness: 0.45, clearcoat: 0.4 });
+const benchMat = new THREE.MeshPhysicalMaterial({
+  color: '#e7e5e4', roughness: 0.7, metalness: 0, clearcoat: 0.1, envMapIntensity: 0.6,
+});
+
+/** Hạt đậu thật (kit nature): vỏ, rốn hạt, rễ mầm + chồi mầm */
 const Seed: React.FC<{ p?: V3; s?: number; sprout?: boolean; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, sprout, rot }) => (
-  <group position={p} scale={s} rotation={rot}>
-    <OrgBall r={0.34} c="#d6a35c" s={[0.88, 1.28, 0.8]} amp={0.03} />
-    <OrgBall p={[0.12, 0.18, 0.24]} r={0.16} c="#fbbf24" s={[0.7, 1.1, 0.45]} amp={0.02} />
-    {sprout && (
-      <>
-        <Tube pts={[[0.05, -0.4, 0.1], [0.18, -0.75, 0.12], [0.3, -1.05, 0.1]]} r={0.045} c="#fef3c7" seg={24} />
-        <Tube pts={[[0.02, 0.42, 0.1], [-0.08, 0.75, 0.12], [-0.18, 1.0, 0.1]]} r={0.04} c="#22c55e" seg={24} />
-        <OrgBall p={[-0.38, 1.12, 0.15]} r={0.2} c="#22c55e" s={[1.45, 0.55, 0.4]} rot={[0, 0, 0.55]} />
-        <OrgBall p={[0.05, 1.2, 0.15]} r={0.2} c="#16a34a" s={[1.45, 0.55, 0.4]} rot={[0, 0, -0.45]} />
-      </>
-    )}
-  </group>
+  <RealSeed p={p} s={s} sprout={sprout} rot={rot} />
 );
 
-/** Chuông thuỷ tinh úp */
+/** Chuông thuỷ tinh úp: vòm lathe thành dày + núm cầm */
 const BellJar: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>
-    <Cyl p={[0, -0.55, 0]} rt={1.08} rb={1.15} h={2.1} c="#bae6fd" o={0.2} open />
-    <OrgBall p={[0, 0.5, 0]} r={1.08} c="#bae6fd" o={0.2} s={[1, 0.78, 1]} amp={0.008} />
-    <Ring p={[0, -1.6, 0]} R={1.15} r={0.05} c="#7dd3fc" rot={[Math.PI / 2, 0, 0]} />
-    <Ball p={[0, 1.42, 0]} r={0.16} c="#7dd3fc" />
+    <mesh geometry={lathe('bell-jar', [
+      [1.18, -1.62], [1.16, -1.5], [1.1, -0.6], [1.08, 0.25], [1.0, 0.78], [0.82, 1.12],
+      [0.55, 1.32], [0.26, 1.42], [0.13, 1.46], [0.11, 1.56], [0.17, 1.64], [0.16, 1.76],
+      [0.08, 1.84], [0.02, 1.85],
+    ])} material={glassMat} raycast={() => null} />
+    <mesh geometry={lathe('bell-rim', [[1.1, -1.66], [1.2, -1.64], [1.21, -1.56], [1.12, -1.52]])}
+      material={glassMat} raycast={() => null} />
   </group>
 );
 
-/** Cốc nước vôi: trong hoặc đục */
+/** Cốc nước vôi: cốc thủy tinh lathe + dung dịch + mặt thoáng/váng đục */
 const LimeCup: React.FC<{ p?: V3; cloudy?: boolean; s?: number }> = ({ p = [0, 0, 0], cloudy, s = 1 }) => (
   <group position={p} scale={s}>
-    <Cyl rt={0.52} rb={0.45} h={0.95} c="#bae6fd" o={0.3} open />
-    <OrgBall p={[0, -0.48, 0]} r={0.46} c="#bae6fd" o={0.3} s={[1, 0.3, 1]} amp={0.01} />
-    <Ring p={[0, 0.48, 0]} R={0.52} r={0.035} c="#7dd3fc" rot={[Math.PI / 2, 0, 0]} />
-    <Cyl p={[0, -0.16, 0]} rt={0.47} rb={0.42} h={0.62} c={cloudy ? '#f1f5f9' : '#e0f2fe'} o={cloudy ? 0.92 : 0.55} />
-    <OrgBall p={[0, 0.16, 0]} r={0.47} c={cloudy ? '#ffffff' : '#bae6fd'} o={cloudy ? 0.98 : 0.7} s={[1, 0.16, 1]} amp={cloudy ? 0.06 : 0.01} />
-    {cloudy && [[-0.25, 0.28], [0.05, 0.34], [0.3, 0.26], [-0.05, 0.2]].map(([x, y], i) => (
+    <mesh geometry={lathe('lime-cup', [
+      [0.02, -0.5], [0.4, -0.5], [0.46, -0.42], [0.52, 0.42], [0.55, 0.5], [0.5, 0.53],
+      [0.47, 0.42], [0.42, -0.36], [0.36, -0.42], [0.02, -0.42],
+    ])} material={glassMat} raycast={() => null} />
+    <mesh geometry={lathe('lime-liquid', [
+      [0.02, -0.4], [0.38, -0.4], [0.44, -0.3], [0.47, 0.14], [0.02, 0.14],
+    ])} material={cloudy ? limeCloudyMat : limeClearMat} raycast={() => null} />
+    <mesh geometry={wavyDisc(cloudy ? 'lime-film' : 'lime-surface', 0.47, cloudy ? 0.03 : 0.008)}
+      position={[0, 0.16, 0]} material={cloudy ? limeCloudyMat : limeClearMat} raycast={() => null} />
+    {cloudy && [[-0.25, 0.24], [0.05, 0.3], [0.3, 0.22], [-0.05, 0.18]].map(([x, y], i) => (
       <Ball key={i} p={[x, y, 0.3]} r={0.09} c="#ffffff" />
     ))}
   </group>
 );
 
-/** Đĩa petri hạt nảy mầm */
+/** Đĩa petri: đĩa thủy tinh lathe + giấy thấm ẩm + hạt nảy mầm thật */
 const PetriSeeds: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>
-    <Cyl rt={0.85} rb={0.8} h={0.22} c="#bae6fd" o={0.35} open />
-    <OrgBall p={[0, -0.1, 0]} r={0.8} c="#fef9c3" s={[1, 0.18, 1]} amp={0.02} />
-    <Ring p={[0, 0.11, 0]} R={0.85} r={0.04} c="#7dd3fc" rot={[Math.PI / 2, 0, 0]} />
+    <mesh geometry={lathe('petri-dish', [
+      [0.02, -0.14], [0.72, -0.14], [0.84, -0.08], [0.88, 0.1], [0.9, 0.16], [0.84, 0.17],
+      [0.8, 0.08], [0.74, -0.05], [0.02, -0.06],
+    ])} material={glassMat} raycast={() => null} />
+    <mesh geometry={wavyDisc('petri-paper', 0.78, 0.02)} position={[0, -0.02, 0]} material={paperMat} />
     {[[-0.45, 0.25], [-0.1, 0.42], [0.3, 0.3], [-0.35, -0.15], [0.05, -0.05], [0.45, -0.2], [-0.05, -0.45]].map(([x, z], i) => (
-      <Seed key={i} p={[x, 0.22, z]} s={0.62} sprout={i % 2 === 0} rot={[Math.PI / 2.3, 0, i * 0.8]} />
+      <Seed key={i} p={[x, 0.16, z]} s={0.52} sprout={i % 2 === 0} rot={[Math.PI / 2.3, 0, i * 0.8]} />
     ))}
   </group>
 );
+
+/** Bàn thí nghiệm: mặt bàn bo góc + chân */
+const Bench: React.FC<{ p?: V3; w?: number }> = ({ p = [0, 0, 0], w = 7.2 }) => {
+  const top = (() => {
+    const key = `bench|${w}`;
+    let g = _glassGeo.get(key);
+    if (!g) {
+      const sh = new THREE.Shape();
+      const hw = w / 2, hh = 0.14, r = 0.12;
+      sh.moveTo(-hw + r, -hh); sh.lineTo(hw - r, -hh); sh.quadraticCurveTo(hw, -hh, hw, -hh + r);
+      sh.lineTo(hw, hh - r); sh.quadraticCurveTo(hw, hh, hw - r, hh);
+      sh.lineTo(-hw + r, hh); sh.quadraticCurveTo(-hw, hh, -hw, hh - r);
+      sh.lineTo(-hw, -hh + r); sh.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+      g = new THREE.ExtrudeGeometry(sh, { depth: 1.15, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+      g.translate(0, 0, -0.58);
+      _glassGeo.set(key, g);
+    }
+    return g;
+  })();
+  return (
+    <group position={p}>
+      <mesh geometry={top} material={benchMat} />
+      {[-w / 2 + 0.45, w / 2 - 0.45].map((x, i) => (
+        <mesh key={i} geometry={lathe('bench-leg', [[0.09, -0.85], [0.11, -0.8], [0.09, 0], [0.07, 0.05]])}
+          position={[x, -0.12, 0]} material={benchMat} />
+      ))}
+    </group>
+  );
+};
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
@@ -76,18 +170,18 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(0)}>
         <Part id="soaking">
           <group position={[-2.35, -0.85, 0]}>
-            <Cyl rt={0.95} rb={0.82} h={1.85} c="#bae6fd" o={0.28} open />
-            <OrgBall p={[0, -0.93, 0]} r={0.83} c="#bae6fd" o={0.3} s={[1, 0.3, 1]} amp={0.01} />
-            <Ring p={[0, 0.93, 0]} R={0.95} r={0.045} c="#7dd3fc" rot={[Math.PI / 2, 0, 0]} />
-            <Cyl p={[0, -0.28, 0]} rt={0.86} rb={0.76} h={1.25} c="#38bdf8" o={0.5} />
-            <OrgBall p={[0, 0.35, 0]} r={0.86} c="#7dd3fc" o={0.65} s={[1, 0.14, 1]} amp={0.01} />
+            <mesh geometry={lathe('soak-beaker', [
+              [0.02, -0.95], [0.74, -0.95], [0.84, -0.84], [0.94, 0.82], [0.99, 0.95], [0.93, 0.99],
+              [0.88, 0.84], [0.79, -0.76], [0.7, -0.86], [0.02, -0.86],
+            ])} material={glassMat} raycast={() => null} />
+            <mesh geometry={lathe('soak-water', [
+              [0.02, -0.84], [0.7, -0.84], [0.8, -0.6], [0.87, 0.34], [0.02, 0.34],
+            ])} material={waterMat} raycast={() => null} />
+            <mesh geometry={wavyDisc('soak-surface', 0.87, 0.012)} position={[0, 0.36, 0]} material={waterMat} raycast={() => null} />
             {[[-0.45, -0.55], [-0.05, -0.7], [0.4, -0.5], [-0.25, -0.15], [0.25, -0.1]].map(([x, y], i) => (
-              <Seed key={i} p={[x, y, 0.45]} s={0.85} rot={[0, 0, i * 0.7]} />
+              <Seed key={i} p={[x, y, 0.45]} s={0.72} rot={[0.3, i * 0.6, i * 0.7]} />
             ))}
-            {/* nhiệt kế */}
-            <Rod a={[0.72, 1.55, 0.4]} b={[0.45, 0.15, 0.4]} r={0.045} c="#e2e8f0" />
-            <Ball p={[0.43, 0.05, 0.42]} r={0.11} c="#dc2626" />
-            <Rod a={[0.68, 1.35, 0.46]} b={[0.5, 0.35, 0.46]} r={0.025} c="#dc2626" />
+            <ThermometerReal p={[0.62, 0.95, 0.42]} s={1.15} rot={[0, 0, -0.22]} level={0.72} />
           </group>
           <Tag show={stage === 0} p={[-2.35, -2.55, 0]} tone="amber">Ngâm khoảng 2 giờ · nước ấm khoảng 40 °C</Tag>
           <Flow path={[[-3.15, 0.65, 0.55], [-3.0, 1.15, 0.55], [-2.9, 1.6, 0.5]]} n={3} c="#fb923c" r={0.055} speed={0.45} />
@@ -95,7 +189,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Arrow a={[-1.05, -0.35, 0.4]} b={[-0.2, -0.35, 0.4]} c="#16a34a" r={0.05} />
         <Part id="petri_seeds">
           <PetriSeeds p={[1.65, -1.15, 0]} s={1.35} />
-          <OrgBall p={[1.65, -0.35, 0.15]} r={0.9} c="#fef9c3" o={0.55} s={[1.25, 0.22, 0.95]} amp={0.03} />
+          <mesh geometry={wavyDisc('petri-cover', 1.02, 0.06)} position={[1.65, -0.32, 0.15]} rotation={[0.06, 0, -0.04]}
+            material={coverPaperMat} raycast={() => null} />
           <Tag show={stage === 0} p={[1.65, -2.55, 0]} tone="emerald">Giấy thấm ẩm · 30–35 °C · 1–2 ngày</Tag>
           <Seed p={[3.35, 0.65, 0.4]} s={1.25} sprout rot={[0, 0, -0.4]} />
           <Tag show={stage === 0} p={[3.3, 2.35, 0]} tone="emerald">Hạt nảy mầm</Tag>
@@ -104,7 +199,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 1: bố trí chuông A – B */}
       <Damp exact s={w(1)}>
-        <OrgBall p={[0, -2.15, -0.2]} r={0.7} c="#e7e5e4" s={[4.8, 0.42, 0.9]} amp={0.02} />
+        <Bench p={[0, -2.02, -0.2]} w={7.4} />
         <Part id="jar_a">
           <BellJar p={[-2.15, -0.35, 0]} s={1.12} />
           <PetriSeeds p={[-2.7, -1.75, 0.45]} s={0.82} />
@@ -140,17 +235,19 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="clear_control">
           <LimeCup p={[2.65, -0.85, 0.4]} s={1.55} />
           <Tag show={stage === 2} p={[2.65, -2.65, 0]} tone="sky">Chuông B: vẫn trong</Tag>
-          <Ball p={[3.7, 1.35, 0.5]} r={0.3} c="#22c55e" />
-          <Rod a={[3.5, 1.15, 0.65]} b={[3.65, 0.95, 0.65]} r={0.05} c="#ffffff" />
-          <Rod a={[3.65, 0.95, 0.65]} b={[3.95, 1.5, 0.65]} r={0.05} c="#ffffff" />
+          <mesh geometry={lathe('check-badge', [[0.02, -0.05], [0.26, -0.05], [0.31, 0], [0.26, 0.06], [0.02, 0.06]])}
+            position={[3.7, 1.3, 0.5]} rotation={[Math.PI / 2, 0, 0]}
+            material={checkBadgeMat} />
+          <Rod a={[3.52, 1.32, 0.62]} b={[3.66, 1.14, 0.62]} r={0.045} c="#ffffff" />
+          <Rod a={[3.66, 1.14, 0.62]} b={[3.92, 1.52, 0.62]} r={0.045} c="#ffffff" />
         </Part>
       </Damp>
 
       {/* Cảnh 3: giải thích */}
       <Damp exact s={w(3)}>
         <Part id="germinating_seed">
-          <Seed p={[-2.15, 0.1, 0.3]} s={2.15} sprout rot={[0, 0, -0.35]} />
-          <OrgBall p={[-2.5, -0.15, 0.75]} r={0.42} c="#fde68a" o={0.85} s={[0.9, 1.3, 0.5]} rot={[0, 0, -0.35]} />
+          <Seed p={[-2.15, 0.1, 0.3]} s={1.95} sprout rot={[0, -0.25, -0.35]} />
+          <RealSeed p={[-2.62, -0.42, 0.78]} s={0.95} c="#f3d9a4" c2="#fef3c7" rot={[0.4, 0.5, -0.5]} />
           <Tag show={stage === 3} p={[-2.85, -1.35, 0]} tone="amber">Chất dự trữ</Tag>
         </Part>
         <Part id="embryo">
@@ -169,12 +266,13 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="why_not_plant">
           <group position={[2.75, -0.35, 0]}>
-            <Tube pts={[[0, -1.35, 0], [0.05, -0.3, 0], [0, 0.75, 0]]} r={0.08} c="#15803d" seg={32} />
-            <OrgBall p={[-0.7, 1.05, 0.1]} r={0.42} c="#22c55e" s={[1.55, 0.6, 0.4]} rot={[0, 0, 0.55]} />
-            <OrgBall p={[0.72, 1.3, 0.1]} r={0.42} c="#16a34a" s={[1.55, 0.6, 0.4]} rot={[0, 0, -0.5]} />
-            <OrgBall p={[0, -1.65, -0.1]} r={0.5} c="#b45309" s={[1.5, 0.7, 0.8]} amp={0.03} />
-            <Ring R={0.85} r={0.06} c="#dc2626" />
-            <Rod a={[-0.6, -0.6, 0.55]} b={[0.6, 0.6, 0.55]} r={0.055} c="#dc2626" />
+            <SoilBlock p={[0, -1.85, -0.25]} w={2.3} h={0.85} d={0.9} seed={73} grains={130} />
+            <PlantReal p={[0, -1.42, 0]} s={0.78} soil={false} leaves={6} stemH={2.6} seed={19} />
+            <Tube pts={Array.from({ length: 33 }, (_, i) => {
+              const a = (i / 32) * Math.PI * 2;
+              return [Math.cos(a) * 0.92, 0.25 + Math.sin(a) * 0.92, 0.62] as V3;
+            })} r={0.055} c="#dc2626" seg={72} />
+            <Rod a={[-0.65, -0.4, 0.66]} b={[0.65, 0.9, 0.66]} r={0.055} c="#dc2626" />
           </group>
           <Mol kind="co2" p={[1.55, 1.65, 0.55]} s={1.2} />
           <Flow path={[[1.85, 1.45, 0.6], [2.25, 1.2, 0.6], [2.6, 1.05, 0.55]]} n={3} c="#64748b" r={0.06} speed={0.45} />
