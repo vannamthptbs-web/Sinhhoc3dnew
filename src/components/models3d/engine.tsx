@@ -1416,7 +1416,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     const transSec = def.transitionSec || 4;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // __dtMax: chỉ đặt khi thử tự động trên máy không có card đồ hoạ, để hoạt cảnh không bị trễ
+      const dt = Math.min((window as unknown as { __dtMax?: number }).__dtMax ?? 0.05, (now - last) / 1000);
       last = now;
       /* Đoạn chuyển cảnh sạch chạy nhanh hơn: chỉ mờ dần/hiện dần, không
          cần 4s như đoạn quá trình thật nội suy liên tục. Sinh 11/12 (đợt 2)

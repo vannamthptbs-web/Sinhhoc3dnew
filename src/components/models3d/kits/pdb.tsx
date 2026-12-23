@@ -112,17 +112,16 @@ const shrink = (g0: THREE.BufferGeometry, M: THREE.Matrix4, d: number) => { cons
 const coreCache = new Map<string, THREE.Material>();
 const darkCore = (m: THREE.Material) => { let c = coreCache.get(m.uuid); if (!c) { c = m.clone(); const k = c as THREE.MeshStandardMaterial; if (k.color) k.color.multiplyScalar(0.55); c.transparent = false; c.opacity = 1; coreCache.set(m.uuid, c); } return c; };
 
-/** Ribosome 70S thật: tiểu đơn vị bé tím, lớn xanh ngọc (đục), 3 tRNA
- *  A/P/E và mRNA ở giữa; tách nhẹ hai tiểu đơn vị để thấy tRNA bên trong. */
-export const RibosomePdb: React.FC<{ p: [number, number, number]; split?: number }> = ({ p, split = 0 }) => {
-  const offsets = useMemo(() => ({
-    small: [-28 - split * 55, -18 - split * 30, -48 - split * 40] as [number, number, number],
-    large: [24 + split * 45, 14 + split * 35, 42 + split * 35] as [number, number, number],
-  }), [split]);
-  const opacity = useMemo(() => ({ large: 0.4, small: 1 }), []);
+/** Ribosome 70S thật, xoay theo đúng vị trí E – P – A từ trái sang phải: tiểu đơn vị bé (tím) ở dưới ôm mRNA,
+ *  tiểu đơn vị lớn (xanh ngọc) ở trên; cả hai nhìn xuyên để thấy tRNA và mRNA bên trong.
+ *  lift: tiểu đơn vị lớn nhấc lên; away: lớn rời hẳn sang phải (kết thúc dịch mã). */
+const UP = [0.127, 0.558, 0.82], RIGHT = [0.028, 0.825, -0.565];
+export const RibosomePdb: React.FC<{ p: [number, number, number]; lift?: number; away?: number; hide?: string[] }> = ({ p, lift = 0, away = 0, hide }) => {
+  const offsets = useMemo(() => { const mk = (u: number, r: number) => UP.map((v, k) => v * u + RIGHT[k] * r) as [number, number, number]; return { small: mk(-10, 0), large: mk(14 + 62 * lift + 78 * away, 70 * away) }; }, [lift, away]);
+  const opacity = useMemo(() => ({ large: 0.36, small: 0.5 }), []);
   return (
     <PdbModel grain={5.2} file="pdb-ribosome70s.glb.b64" scale={0.0099} position={p}
-      rotation={[0, 0, -1.25]} nodeOffsets={offsets} nodeOpacity={opacity} />
+      rotation={[-1.68, -0.602, -1.538]} nodeOffsets={offsets} nodeOpacity={opacity} hideNodes={hide} />
   );
 };
 

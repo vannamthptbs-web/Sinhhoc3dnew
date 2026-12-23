@@ -66,6 +66,10 @@ export const RnaPolymeraseReal: React.FC<{ p: V3 }> = ({ p }) => (
   </group>
 );
 
+/** Màu base dùng chung với bài 1 và bài 4: A xanh dương, U hồng, G lục, C vàng */
+export const RNA_C: Record<string, string> = { A: '#38bdf8', U: '#f472b6', G: '#34d399', C: '#fbbf24' };
+/** 9 codon mã hoá đúng Met–Lys–Ser–Leu–Asp–Phe–Ala–Thr–Val của chuỗi polypeptide trong cảnh, rồi codon kết thúc UAA */
+export const MRNA_SEQ = 'AUGAAAUCUCUGGAUUUCGCAACCGUUUAA';
 /** mRNA: xương sống cong + từng codon là bộ ba nucleotide màu base. */
 export const MrnaReal: React.FC<{ x0?: number; x1?: number; y?: number; z?: number; codons?: number }> =
   ({ x0 = -4.1, x1 = 4.15, y = -0.9, z = 0, codons = 10 }) => {
@@ -73,7 +77,7 @@ export const MrnaReal: React.FC<{ x0?: number; x1?: number; y?: number; z?: numb
       const x = x0 + ((x1 - x0) * i) / 40;
       return [x, y + Math.sin(i * 0.55) * 0.07, z + Math.cos(i * 0.4) * 0.05] as V3;
     });
-    const n = codons * 3, items: NucItem[] = Array.from({ length: n }, (_, i) => { const c = Math.floor(i / 3), b = i % 3, x = x0 + 0.55 + c * ((x1 - x0 - 1.1) / Math.max(1, codons - 1)) + (b - 1) * 0.2, u = (x - x0) / (x1 - x0), k = u * 40; return { p: [x, y - 0.06 + Math.sin(k * 0.55) * 0.07, z + 0.02 + Math.cos(k * 0.4) * 0.05] as V3, q: [0, 0, -Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: BASE_C[(c + b) % 4], s: 1.12 }; });
+    const n = codons * 3, items: NucItem[] = Array.from({ length: n }, (_, i) => { const c = Math.floor(i / 3), b = i % 3, x = x0 + 0.55 + c * ((x1 - x0 - 1.1) / Math.max(1, codons - 1)) + (b - 1) * 0.2, u = (x - x0) / (x1 - x0), k = u * 40; return { p: [x, y - 0.06 + Math.sin(k * 0.55) * 0.07, z + 0.02 + Math.cos(k * 0.4) * 0.05] as V3, q: [0, 0, -Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: RNA_C[MRNA_SEQ[(c * 3 + b) % MRNA_SEQ.length]], s: 1.12 }; });
     return (
       <group>
         <Tube pts={pts} r={0.045} c="#3a8ea6" seg={110} />

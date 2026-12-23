@@ -1,7 +1,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Bob, kf } from '../engine';
-import { MrnaReal, PolypeptideReal, ReleaseFactorReal, V3 } from '../kits/c5-bai02';
+import { MrnaReal, PolypeptideReal, ReleaseFactorReal, V3, RNA_C } from '../kits/c5-bai02';
 import { InstancedBonds, InstancedNucleotides, type NucItem } from '../kits/c5-bai01';
 import { RibosomePdb, RnaPolymerasePdb, TrnaPdb } from '../kits/pdb';
 import { AminoAcid } from '../kits/phan-tu';
@@ -27,7 +27,7 @@ const parts: ModelDef['parts'] = [
   { id: 'release', nameVi: 'Codon kết thúc – yếu tố giải phóng', nameEn: 'Stop codon and release factor', ipa: '/stɒp ˈkəʊdɒn/', color: '#dc2626', stages: [5], descVi: 'Khi ribosome gặp codon kết thúc, yếu tố giải phóng gắn vào, chuỗi polypeptide tách ra và hai tiểu đơn vị ribosome rời nhau.', descEn: 'At a stop codon, a release factor binds, the polypeptide is released and the ribosomal subunits separate.' },
 ];
 
-const AA_COLORS = ['#f59e0b', '#db2777', '#16a34a', '#0284c7', '#7c3aed', '#ea580c', '#0d9488', '#dc2626'];
+const AA_COLORS = ['#f59e0b', '#db2777', '#16a34a', '#0284c7', '#7c3aed', '#ea580c', '#0d9488', '#dc2626', '#65a30d'];
 
 
 /** DNA xoắn kép dùng lại kiểu bai01: nucleotide instanced (base phiến,
@@ -147,76 +147,74 @@ const GeneScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
 
 /* GĐ3–6 dịch mã: ribosome trượt liên tục dọc mRNA */
 const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
-  const rx = kf(t, [-2.1, -0.85, 0.55, 1.85]);
-  const chainN = [1, 3, 6, 8];
+  // Vị trí P đứng đúng codon của amino acid mới nhất; kết thúc khi UAA vào vị trí A
+  const px = (c: number) => -3.55 + 0.794 * c, chainN = [1, 3, 6, 9];
+  const rx = kf(t, chainN.map(n => px(n - 1) - 0.08));
   const rel = kf(t, [0, 0, 0, 1]);
-  const chainPos = (i: number): V3 => [
-    rx - 0.15 - i * 0.32 - rel * 0.7,
-    1.5 + i * 0.21 + Math.sin(i * 1.2) * 0.09 + rel * 0.6,
-    0.75,
-  ];
-  const chainPts = AA_COLORS
-    .map((_, i) => ({ i, grow: kf(t, chainN.map(n => (i < n ? 1 : 0.001))) }))
-    .filter(x => x.grow > 0.5)
-    .map(x => chainPos(x.i));
+  // i = 0: sát cửa hầm thoát trên đỉnh tiểu đơn vị lớn. Met mở đầu luôn ở đầu xa nhất, amino acid mới nối vào phía ribosome
+  const chainPos = (i: number): V3 => [rx + 0.04 - Math.max(0, i) * 0.33 - rel * 0.75, 1.28 + i * (i < 0 ? 0.39 : 0.17) + Math.sin(i * 1.2) * (i < 0 ? 0 : 0.08) + rel * 0.35, i < 0 ? 0.3 + i * 0.13 : 0.3 + Math.min(1, i) * 0.35];
+  // Lúc mở đầu Met còn ở đầu tRNA tại vị trí P (chỉ số âm), sau đó đi qua hầm thoát ra đỉnh tiểu đơn vị lớn
+  const nAA = Math.max(1, Math.ceil(kf(t, chainN) - 0.02)), count = kf(t, [-2, 3, 6, 9]);
+  const ACOD = ['UAC', 'GAC', 'CGU'][stage - 2] ?? '';
+  const chainPts = Array.from({ length: nAA }, (_, k) => chainPos(count - 1 - k));
   return (
     <group>
       <Part id="mrna">
         <MrnaReal y={-0.9} codons={10} />
-        <Arrow a={[-4.0, -1.6, 0.2]} b={[3.9, -1.6, 0.2]} c="#0284c7" r={0.035} />
+        <Arrow a={[-3.7, -2.08, 0.2]} b={[3.05, -2.08, 0.2]} c="#0284c7" r={0.03} />
       </Part>
-      <Tag p={[-3.9, -2.05, 0.2]} tone="sky">5′</Tag>
-      <Tag p={[3.95, -2.05, 0.2]} tone="sky">3′ · mRNA</Tag>
-      {stage === 2 && <Tag p={[-3.55, -0.2, 0.3]} tone="rose">AUG mở đầu</Tag>}
-      {stage === 5 && <Tag p={[3.45, -0.2, 0.3]} tone="rose">UAA kết thúc</Tag>}
+      <Tag p={[-4.15, -2.08, 0.2]} tone="sky">5′</Tag>
+      <Tag p={[4.2, -2.08, 0.2]} tone="sky">3′ · mRNA</Tag>
+      {stage === 2 && <Tag p={[px(0), -2.6, 0.3]} tone="rose">AUG mở đầu</Tag>}
+      {stage === 5 && <Tag p={[px(9), -2.6, 0.3]} tone="rose">UAA kết thúc</Tag>}
 
       <Part id="ribosome">
-        <RibosomePdb p={[rx, 0.15, 0]} split={rel} />
+        <RibosomePdb p={[rx, -0.46, 0]} lift={kf(t, [1, 0, 0, 0])} away={rel} hide={stage === 2 || stage === 5 ? ['trnaA', 'trnaE'] : undefined} />
       </Part>
       {(stage === 3 || stage === 4) && (
         <group>
-          <Tag p={[rx - 0.36, -2.1, 0.4]} tone="slate">E</Tag>
-          <Tag p={[rx, -2.1, 0.4]} tone="amber">P</Tag>
-          <Tag p={[rx + 0.36, -2.1, 0.4]} tone="emerald">A</Tag>
+          <Tag p={[rx - 0.71, -2.6, 0.3]} tone="slate">E</Tag>
+          <Tag p={[rx + 0.08, -2.6, 0.3]} tone="amber">P</Tag>
+          <Tag p={[rx + 0.87, -2.6, 0.3]} tone="emerald">A</Tag>
         </group>
       )}
-      {stage === 2 && <Tag p={[rx, -2.1, 0.4]} tone="amber">P · tRNA mở đầu (Met)</Tag>}
+      {stage === 2 && <Tag p={[-1.15, -2.6, 0.3]} tone="amber">Vị trí P: tRNA mở đầu mang Met</Tag>}
 
-      <Part id="trna">
+      {stage !== 5 && <Part id="trna">
         <Bob amp={0.07} speed={1.1}>
           <group>
             <TrnaPdb p={[3.15, 1.55, 0.2]} s={0.95} rotZ={0.25} />
             <AminoAcid code="Lys" tint="#5fb37a" p={[3.62, 2.32, 0.35]} k={0.075} />
           </group>
         </Bob>
-      </Part>
+      </Part>}
 
-      {/* codon–anticodon khớp tại vị trí A */}
-      <Part id="codon" position={[rx + 0.36, -0.68, 0.72]}>
-        <InstancedNucleotides items={[0, 1, 2].map(i => ({ p: [-0.2 + i * 0.2, 0.2, 0] as V3, q: [0, 0, Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: ['#f472b6', '#38bdf8', '#34d399'][i], s: 0.95 }))} />
-      </Part>
+      {/* anticodon khớp codon: tại P lúc mở đầu (AUG–UAC), tại A khi kéo dài */}
+      {ACOD && <Part id="codon" position={[rx + 0.08 + kf(t, [0, 0.794, 0.794, 0.794]), -0.3, 0.05]}>
+        <InstancedNucleotides items={[0, 1, 2].map(i => ({ p: [-0.2 + i * 0.2, 0.2, 0] as V3, q: [0, 0, Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: RNA_C[ACOD[i]], s: 0.95 }))} />
+      </Part>}
 
       <Part id="polypeptide">
-        <Tube pts={[[rx + 0.05, 0.85, 0.65], [rx - 0.05, 1.2, 0.75], chainPos(0)]}
-          r={0.055} c="#bbf7d0" o={Math.max(0.001, 1 - rel)} seg={36} />
+        {stage !== 2 && <Tube pts={[[rx + 0.08, 0.1, -0.2], [rx + 0.04, 0.7, 0.05], chainPos(0)]}
+          r={0.05} c="#bcd9c6" o={Math.max(0.001, 1 - rel)} seg={36} />}
         <PolypeptideReal pts={chainPts} colors={AA_COLORS} />
       </Part>
       {(stage === 3 || stage === 4) && (
-        <Flow path={[[rx + 0.95, 1.2, 0.65], [rx + 0.4, 1.55, 0.75], [rx - 0.2, 1.8, 0.75]]} n={3} c="#fbbf24" r={0.055} speed={0.45} />
+        <Flow path={[[2.6, 1.2, 0.5], [(2.6 + rx) / 2 + 0.5, 0.95, 0.5], [rx + 0.95, 0.25, 0.3]]} n={3} c="#fbbf24" r={0.055} speed={0.45} />
       )}
 
       {stage === 5 && (
         <Part id="release">
-          <ReleaseFactorReal p={[rx + 0.36, kf(t, [2.6, 2.6, 2.6, 0.3]), 0.55]} />
+          <ReleaseFactorReal p={[rx + 0.85, kf(t, [2.6, 2.6, 2.6, 0.0]), 0.05]} />
         </Part>
       )}
 
-      <Label id="mrna" p={[-3.35, 0.75, 0]} anchor={[-3.45, -0.72, 0.2]} />
-      <Label id="ribosome" p={[rx + 1.6, 3.0, 0]} anchor={[rx + 0.35, 1.05, 0.3]} />
-      <Label id="trna" p={[3.15, 3.05, 0.2]} anchor={[3.15, 2.25, 0.3]} />
+      <Label id="mrna" p={stage === 2 || stage === 3 ? [1.55, 0.55, 0] : [-3.35, 0.75, 0]} anchor={stage === 2 || stage === 3 ? [1.3, -0.72, 0.2] : [-3.45, -0.72, 0.2]} />
+      <Label id="ribosome" p={[rx + (stage === 5 ? -2.3 : 1.7), stage === 5 ? 0.55 : 2.6, 0]} anchor={[rx + (stage === 5 ? -0.55 : 0.45), stage === 5 ? -1.0 : 0.6, 0.4]} />
+      {stage !== 5 && <Label id="trna" p={[3.15, 3.05, 0.2]} anchor={[3.15, 2.25, 0.3]} />}
       <Label id="codon" p={[rx + 1.85, -1.4, 0.6]} anchor={[rx + 0.45, -0.75, 0.7]} onlySelected />
-      <Label id="polypeptide" p={[rx - 2.0, 3.45, 0.4]} anchor={[chainPos(3)[0], chainPos(3)[1], 0.75]} />
-      {stage === 5 && <Label id="release" p={[rx + 1.95, 1.2, 0.5]} anchor={[rx + 0.45, 0.4, 0.55]} />}
+      {stage !== 2 && <Label id="polypeptide" p={[Math.max(-4.1, rx - 1.6), 3.35, 0.4]} anchor={[chainPos(Math.min(2, count - 1))[0], chainPos(Math.min(2, count - 1))[1] + 0.1, 0.65]} />}
+      {stage === 5 && <Label id="release" p={[rx + 1.2, 2.6, 0.5]} anchor={[rx + 0.85, 0.35, 0.3]} />}
     </group>
   );
 };

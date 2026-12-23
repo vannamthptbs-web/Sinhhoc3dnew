@@ -9,8 +9,7 @@ import type { V3 } from '../kits/micro';
  * - Xoắn kép B-DNA: hai khung đường–phosphate lệch góc ~129° nên có rãnh
  *   lớn (major groove) và rãnh nhỏ (minor groove) thật, base A–T/G–C bắt cặp
  *   bằng liên kết hydrogen ở giữa.
- * - Chạc tái bản mở dần: helicase vòng 6 tiểu đơn vị tháo xoắn, SSB giữ
- *   mạch đơn, primase tạo mồi RNA.
+ * - Chạc tái bản mở dần: helicase tháo xoắn, primase tạo mồi RNA.
  * - Mạch dẫn đầu mọc liên tục 5′→3′ đuổi theo chạc; mạch chậm mọc ngược
  *   hướng mở chạc thành đoạn Okazaki (mồi ở đầu 5′ phía chạc, polymerase
  *   chạy ra xa chạc), ligase nối vết nick ở giai đoạn cuối.
@@ -101,9 +100,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const activeFrag = frags[frags.length - 1];
 
   const tubePts = (pts: { p: V3 }[]): V3[] => pts.map(pt => pt.p);
-  // Protein bám mạch đơn chỉ còn ở đoạn chưa có mạch mới
-  const covered = (x: number) => frags.some(f => x <= f.xRight + 0.2 && x >= f.tipX - 0.45);
-  const ssbAt = (x: number, upper: boolean) => sep(x) > 0.75 && x < fork - 0.7 && stage < 3 && (upper ? x > leadTip + 0.7 : !covered(x));
 
   return (
     <group>
@@ -123,20 +119,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage <= 1} p={[-3.9, 1.72, 0.2]} tone="sky">Mạch khuôn 3′ → 5′</Tag>
       <Tag show={stage <= 1} p={[-3.9, -1.78, 0.2]} tone="sky">Mạch khuôn 5′ → 3′</Tag>
 
-      {/* Helicase vòng quanh DNA tại chạc + SSB giữ mạch đơn */}
+      {/* Helicase vòng quanh DNA tại chạc */}
       <Part id="helicase" position={[fork + 0.15, 0, 0.05]}>
         <EnzymeReal kind="helicase" s={0.92} />
       </Part>
-      {xs.filter((x, i) => i % 5 === 2 && ssbAt(x, true)).map((x, i) => (
-        <Part key={`ssbu${i}`} id="helicase" position={[x, 1.18, 0.3]}>
-          <EnzymeReal kind="primase" s={0.55} />
-        </Part>
-      ))}
-      {xs.filter((x, i) => i % 5 === 4 && ssbAt(x, false)).map((x, i) => (
-        <Part key={`ssbl${i}`} id="helicase" position={[x, -1.18, 0.3]}>
-          <EnzymeReal kind="primase" s={0.55} />
-        </Part>
-      ))}
 
       {/* Primase + mồi RNA mạch dẫn đầu */}
       {stage === 0 && <Part id="primase" position={[-3.3, 0.5, 0.5]}>

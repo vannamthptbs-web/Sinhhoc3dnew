@@ -501,7 +501,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="open_system" p={[-2.35, 2.28, 0]} anchor={[-2.35, 0.62, 0.35]} />
       <Label id="closed_system" p={[2.35, 2.28, 0]} anchor={[2.35, 0.85, 0.35]} />
       <Label id="single" p={[-2.8, 2.42, 0]} anchor={[-3.3, 0.45, 0.3]} />
-      <Label id="amphibian" p={[0, 2.42, 0]} anchor={[-0.22, 0.55, 0.4]} />
+      <Label id="amphibian" p={[0, 2.42, 0]} anchor={[0.3, -0.62, 0.45]} />
       <Label id="double" p={[2.8, 2.42, 0]} anchor={[2.66, -0.35, 0.5]} />
     </group>
   );

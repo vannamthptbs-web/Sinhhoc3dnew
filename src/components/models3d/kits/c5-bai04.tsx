@@ -6,6 +6,7 @@
  * Hồng cầu đĩa lõm hai mặt mịn; hồng cầu liềm cong mềm liền một lưới.
  */
 import React, { useMemo } from 'react';
+import { VesselOpen } from './cam-ung';
 import * as THREE from 'three';
 import { Rod, Tag, Tube, albedoTexture, grainTexture } from '../engine';
 import { InstancedBonds, InstancedNucleotides, type NucItem } from './c5-bai01';
@@ -150,41 +151,19 @@ function rbcNormalGeo(): THREE.BufferGeometry {
   return geo;
 }
 
+/** Hồng cầu hình liềm: cong lưỡi liềm, hai đầu nhọn, mặt có gân dọc do sợi hemoglobin S đẩy lên */
 function rbcSickleGeo(): THREE.BufferGeometry {
-  // Lưỡi liềm cong mềm liền một lưới: loft mặt cắt elip bo tròn dọc cung
-  // cong nhẹ, thuôn dần hai đầu — không mảnh sừng nhọn.
-  const SEG = 44, RAD = 20;
-  const pos: number[] = []; const col: number[] = []; const idx: number[] = [];
-  const cA = new THREE.Color('#991b1b'); const cB = new THREE.Color('#e11d48'); const tmp = new THREE.Color();
+  const SEG = 90, RAD = 40, pos: number[] = [], col: number[] = [], idx: number[] = [], cA = new THREE.Color('#a5221d'), cB = new THREE.Color('#d8443a'), tmp = new THREE.Color();
   for (let i = 0; i <= SEG; i++) {
-    const u = i / SEG, w = 2 * u - 1;
-    const cx = 1.05 * w;
-    const cy = 0.52 * (w * w - 0.34);
-    const taper = Math.pow(Math.max(0.02, 1 - Math.pow(Math.abs(w), 3.2)), 0.55);
-    const ry = 0.035 + 0.27 * taper;
-    const rz = 0.025 + 0.115 * taper;
-    // pháp tuyến của đường cong trong mặt phẳng xy
-    const slope = 2 * 0.52 * w / 1.05;
-    const inv = 1 / Math.hypot(1, slope);
-    const nx = -slope * inv, ny = inv;
+    const w = (2 * i) / SEG - 1, th = w * 1.32, R = 0.92, k = Math.pow(Math.max(0, 1 - w * w), 0.82), cx = Math.sin(th) * R * 1.12, cy = -Math.cos(th) * R + 0.62, nx = -Math.sin(th), ny = Math.cos(th), ry = 0.004 + 0.265 * k, rz = 0.004 + 0.15 * k;
     for (let j = 0; j <= RAD; j++) {
-      const a = (j / RAD) * Math.PI * 2;
-      const off = Math.cos(a) * ry;
-      pos.push(cx + nx * off, cy + ny * off, Math.sin(a) * rz);
-      tmp.copy(cA).lerp(cB, 0.45 + 0.35 * Math.sin(u * 9 + a * 2));
-      col.push(tmp.r, tmp.g, tmp.b);
+      const a = (j / RAD) * Math.PI * 2, rib = 1 + 0.014 * Math.sin(a * 9 + 0.8 * Math.sin(w * 5)) * k, off = Math.cos(a) * ry * rib, lom = 1 - 0.22 * k * Math.exp(-((Math.cos(a) / 0.5) ** 2));
+      pos.push(cx + nx * off, cy + ny * off, Math.sin(a) * rz * rib * lom);
+      tmp.copy(cA).lerp(cB, 0.42 + 0.1 * Math.sin(a * 9 + 0.8 * Math.sin(w * 5)) * k + 0.3 * k); col.push(tmp.r, tmp.g, tmp.b);
     }
   }
-  for (let i = 0; i < SEG; i++) for (let j = 0; j < RAD; j++) {
-    const a = i * (RAD + 1) + j, b = a + RAD + 1;
-    idx.push(a, b, a + 1, b, b + 1, a + 1);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return geo;
+  for (let i = 0; i < SEG; i++) for (let j = 0; j < RAD; j++) { const a = i * (RAD + 1) + j, b = a + RAD + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); geo.setIndex(idx); geo.computeVertexNormals(); return geo;
 }
 
 const CellMat: React.FC<{ vertexColors?: boolean }> = ({ vertexColors }) => (
@@ -203,32 +182,20 @@ export const RedCellNormal: React.FC<{ p: V3; s?: number; rot?: V3 }> = ({ p, s 
 
 export const RedCellSickle: React.FC<{ p: V3; s?: number; rotZ?: number }> = ({ p, s = 1, rotZ = 0.5 }) => {
   const geo = useMemo(rbcSickleGeo, []);
-  return <mesh geometry={geo} position={p} scale={s} rotation={[0.12, 0, rotZ]}><CellMat vertexColors /></mesh>;
+  return <mesh geometry={geo} position={p} scale={s} rotation={[0.12, 0, rotZ]}><meshPhysicalMaterial vertexColors roughness={0.36} clearcoat={0.6} clearcoatRoughness={0.3} side={THREE.DoubleSide} /></mesh>;
 };
 
-/** Mao mạch trong mờ bị hồng cầu liềm làm tắc. */
-export const CapillaryClog: React.FC<{ p: V3 }> = ({ p }) => {
-  const geo = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-2.1, 0.25, 0), new THREE.Vector3(-0.9, -0.05, 0),
-      new THREE.Vector3(0.4, 0.05, 0), new THREE.Vector3(1.7, -0.3, 0),
-    ]);
-    return new THREE.TubeGeometry(curve, 56, 0.52, 24, false);
-  }, []);
-  return (
-    <group position={p}>
-      <mesh geometry={geo}>
-        <meshPhysicalMaterial color="#fda4af" transparent opacity={0.32} roughness={0.25}
-          clearcoat={0.7} side={THREE.DoubleSide} depthWrite={false} />
-      </mesh>
-      <RedCellNormal p={[-1.75, 0.18, 0]} s={0.72} rot={[0.4, 1.2, 0.2]} />
-      <RedCellNormal p={[-1.05, -0.02, 0.05]} s={0.72} rot={[1.1, 0.4, 0.5]} />
-      <RedCellSickle p={[0.05, 0.02, 0]} s={0.78} rotZ={1.15} />
-      <RedCellSickle p={[0.75, -0.12, -0.05]} s={0.7} rotZ={0.35} />
-      <RedCellNormal p={[1.55, -0.28, 0]} s={0.66} rot={[0.8, 0.9, 0.1]} />
-    </group>
-  );
-};
+/** Mao mạch cắt mở: hồng cầu liềm mắc ngang lòng mạch, hồng cầu thường dồn lại phía trước chỗ tắc. */
+export const CapillaryClog: React.FC<{ p: V3 }> = ({ p }) => (
+  <group position={p}>
+    <VesselOpen bare r={0.56} pts={[[-2.3, 0.2, 0], [-1.0, -0.06, 0], [0.5, 0.05, 0], [2.0, -0.22, 0]]} />
+    {([[-1.95, 0.28, 0.05, 0.4, 1.0, 0.2], [-1.62, -0.1, 0.1, 1.2, 0.3, 0.5], [-1.3, 0.2, 0.0, 0.7, 0.9, -0.4], [-0.98, -0.18, 0.12, 1.0, -0.5, 0.3], [-0.78, 0.16, 0.1, 0.3, 0.8, 0.9]] as const).map(([x, y, z, a, b, c], i) => <RedCellNormal key={i} p={[x, y, z]} s={0.33} rot={[a, b, c]} />)}
+    <RedCellSickle p={[-0.28, 0.0, 0.12]} s={0.44} rotZ={1.35} />
+    <RedCellSickle p={[0.12, -0.02, 0.18]} s={0.46} rotZ={1.75} />
+    <RedCellSickle p={[0.45, 0.1, 0.05]} s={0.42} rotZ={0.7} />
+    <RedCellNormal p={[1.55, -0.12, 0.05]} s={0.3} rot={[0.9, 0.6, 0.2]} />
+  </group>
+);
 
 /** Cụm protein biến dạng kết tụ (hậu quả dịch khung). */
 export const ProteinAggregate: React.FC<{ p: V3 }> = ({ p }) => (
