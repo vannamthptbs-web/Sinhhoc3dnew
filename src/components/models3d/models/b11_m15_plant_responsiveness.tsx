@@ -8,6 +8,8 @@ import {
 import { DarkBoxReal, MimosaLeaf, PulvinusSection, FingerTouch } from '../kits/c2c';
 import { Mass } from '../kits/c1c';
 
+import { MimosaLeaf as MimosaLeaf2, MimosaStem, PulvinusCut } from '../kits/thuc-hanh-2';
+import { ForearmHandReal } from '../kits/c1b';
 const parts: ModelDef['parts'] = [
   { id: 'phototropism', nameVi: 'Hướng sáng', nameEn: 'Phototropism', ipa: '/ˌfəʊtəʊˈtrəʊpɪzəm/', color: '#f59e0b', stages: [0], descVi: 'Ngọn, thân hướng về phía ánh sáng (hướng sáng dương) để lá nhận nhiều ánh sáng quang hợp.', descEn: 'Shoots grow towards light to maximise photosynthesis.' },
   { id: 'auxin_shade', nameVi: 'Auxin ở phía tối', nameEn: 'Auxin on the shaded side', ipa: '/ˈɔːksɪn/', color: '#db2777', stages: [0], descVi: 'Chiếu sáng một phía làm auxin tập trung ở phía tối của ngọn, kích thích tế bào phía tối kéo dài nhanh hơn.', descEn: 'Auxin accumulates on the shaded side and promotes cell elongation there.' },
@@ -127,37 +129,30 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 2: trinh nữ lá kép cụp khi chạm + thể gối + khí khổng */}
       <Damp exact s={w(2)}>
-        <PotReal p={[-2.7, -2.35, 0]} s={1.1} />
-        <Tube pts={[[-2.7, -1.9, 0], [-2.66, -0.9, 0.05], [-2.6, -0.15, 0.08]]} r={0.07} c="#5d7a3a" seg={48} />
-        {/* gai nhỏ trên thân trinh nữ */}
-        {[[-2.72, -1.55], [-2.62, -1.1], [-2.7, -0.6]].map(([x, y], i) => (
-          <Tube key={i} pts={[[x, y, 0.12], [x - 0.16, y + 0.1, 0.16]]} r={0.022} c="#8a6b4a" seg={12} />
-        ))}
+        <PotReal p={[-2.9, -2.35, 0]} s={1.1} />
+        <MimosaStem p={[-2.9, -1.95, 0]} s={1.05} />
         <Part id="nastic">
-          <MimosaLeaf p={[-2.62, -0.2, 0.1]} rotZ={2.45} s={1.05} fold={0} />
-          <MimosaLeaf p={[-2.58, 0.05, 0.15]} rotZ={0.62} s={1.05} fold={1} />
-          <MimosaLeaf p={[-2.64, -0.75, 0.05]} rotZ={2.9} s={0.85} fold={0.08} />
-          <FingerTouch p={[-0.82, 0.58, 0.45]} rotZ={0.9} s={0.95} />
-          <Arrow a={[-1.05, 1.05, 0.55]} b={[-1.3, 0.72, 0.55]} c="#7c3aed" r={0.04} />
-          <Tag show={stage === 2} p={[-3.55, 1.35, 0]} tone="emerald">Chưa chạm: lá kép xoè</Tag>
-          <Tag show={stage === 2} p={[-0.75, 2.55, 0]} tone="rose">Chạm nhẹ: lá chét cụp, cuống rũ</Tag>
+          <MimosaLeaf2 base={[-2.85, 0.0, 0.05]} dir={2.6} s={0.95} seed={2} /><MimosaLeaf2 base={[-2.87, -0.85, 0.02]} dir={2.95} s={0.8} seed={5} />
+          <MimosaLeaf2 base={[-2.8, 0.0, 0.1]} dir={0.75} s={1.0} fold={0.95} seed={3} />
+          <group position={[-0.5, 0.05, 0.5]} rotation={[0, 0, 0.42]} scale={0.45}><ForearmHandReal flip sleeve="long" plain /></group>
+          <Tag show={stage === 2} p={[-4.1, 1.35, 0]} tone="emerald">Chưa chạm: lá kép xoè</Tag>
+          <Tag show={stage === 2} p={[-1.5, -1.45, 0.5]} tone="rose">Chạm nhẹ: lá chét cụp, cuống rũ</Tag>
         </Part>
         <Part id="pulvinus">
-          <PulvinusSection p={[0.55, -1.55, 0.3]} s={0.95} turgid />
-          <PulvinusSection p={[2.05, -1.55, 0.3]} s={0.95} turgid={false} />
-          <Arrow a={[1.28, -1.55, 0.6]} b={[1.62, -1.55, 0.6]} c="#7c3aed" r={0.04} />
-          <Flow path={[[2.05, -2.05, 0.65], [2.15, -2.55, 0.65], [2.3, -2.95, 0.6]]} n={3} c="#38bdf8" r={0.055} speed={0.55} />
-          <Tag show={stage === 2} p={[0.55, -2.75, 0]} tone="emerald">Thể gối: tế bào trương nước</Tag>
-          <Tag show={stage === 2} p={[2.15, -3.3, 0]} tone="rose">Mất K⁺, mất nước → xẹp</Tag>
+          <PulvinusCut p={[0.95, -1.5, 0.3]} s={1.05} turgid />
+          <PulvinusCut p={[3.3, -1.5, 0.3]} s={1.05} turgid={false} />
+          <Arrow a={[1.85, -1.5, 0.5]} b={[2.4, -1.5, 0.5]} c="#7c3aed" r={0.04} />
+          <Flow path={[[3.5, -1.95, 0.6], [3.85, -2.3, 0.65], [4.3, -2.55, 0.6]]} n={3} c="#38bdf8" r={0.055} speed={0.55} />
+          <Tag show={stage === 2} p={[0.95, -2.6, 0]} tone="emerald">Thể gối: tế bào trương nước</Tag>
+          <Tag show={stage === 2} p={[3.3, -2.8, 0]} tone="rose">Mất K⁺, mất nước → xẹp</Tag>
         </Part>
         {/* khí khổng trên phiến lá thật bên phải */}
-        <LeafReal p={[1.55, 0.55, -0.25]} rot={[0.35, -0.25, 0.5]} s={1.5} len={2.1} wid={1.15} variant={0} droop={0.18} />
         <Part id="guard_cells">
-          <StomaReal p={[2.35, 1.15, 0.35]} rot={[0, -0.15, 0.4]} s={0.62} open={1} />
-          <StomaReal p={[3.45, 0.1, 0.35]} rot={[0, -0.15, 0.4]} s={0.62} open={0} />
-          <Flow path={[[2.35, 1.35, 0.6], [2.3, 1.95, 0.6], [2.2, 2.4, 0.55]]} n={3} c="#38bdf8" r={0.055} speed={0.5} />
-          <Tag show={stage === 2} p={[2.3, 2.85, 0]} tone="emerald">Trương nước: khí khổng mở</Tag>
-          <Tag show={stage === 2} p={[3.5, -0.85, 0]} tone="rose">Mất nước: đóng</Tag>
+          <StomaReal p={[2.95, 1.15, 0.1]} rot={[0, -0.1, 0.2]} s={0.56} open={1} />
+          <StomaReal p={[4.6, 1.15, 0.1]} rot={[0, -0.1, 0.2]} s={0.56} open={0} />
+          <Flow path={[[2.95, 1.15, 0.5], [2.95, 1.45, 0.9], [2.9, 1.8, 1.2]]} n={3} c="#38bdf8" r={0.055} speed={0.5} />
+          <Tag show={stage === 2} p={[2.6, 2.35, 0]} tone="emerald">Trương nước: khí khổng mở</Tag>
+          <Tag show={stage === 2} p={[4.85, 2.35, 0]} tone="rose">Mất nước: đóng</Tag>
         </Part>
       </Damp>
 
@@ -204,8 +199,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="root_tip" p={[-3.5, -3.15, 0.4]} anchor={[-2.02, -2.68, 0.55]} />
       <Label id="hydrotropism" p={[3.35, 0.05, 0.4]} anchor={[3.0, -1.95, 0.6]} onlySelected />
       <Label id="nastic" p={[-2.35, 2.95, 0.4]} anchor={[-1.45, 0.75, 0.5]} onlySelected />
-      <Label id="pulvinus" p={[1.3, -0.35, 0.5]} anchor={[1.3, -1.35, 0.6]} />
-      <Label id="guard_cells" p={[3.15, 2.2, 0.5]} anchor={[2.45, 1.35, 0.6]} />
+      <Label id="pulvinus" p={[2.6, -0.4, 0.4]} anchor={[1.3, -1.0, 0.4]} />
+      <Label id="guard_cells" p={[3.7, 3.0, 0.4]} anchor={[3.05, 1.5, 0.4]} />
       <Label id="gibberellin" p={[-3.15, 2.7, 0.5]} anchor={[-3.0, 1.9, 0.6]} />
       <Label id="cytokinin" p={[-3.55, -2.55, 0.5]} anchor={[-3.3, -3.2, 0.65]} onlySelected />
       <Label id="aba_ethylene" p={[3.15, 2.85, 0.5]} anchor={[3.1, 1.95, 0.6]} />

@@ -3,9 +3,10 @@ import { ModelDef, Part, Label, Ball, Flow, Tag, Arrow, Damp, kf } from '../engi
 import { Mol } from './b11_shared';
 import { SunGlow } from '../kits/nature';
 import {
-  LeafReal, StemReal, VascularBundles, RootSystemReal, SoilBlock, PlantReal,
-  RootCrossSection, LeafBlock, EpidermisPatch, RootNodule,
+  LeafReal, StemReal, RootSystemReal, SoilBlock, PlantReal, StomaReal,
 } from '../kits/plant';
+import { RootSlice, StemSlab, Nodules, NoduleCut } from '../kits/than-re';
+import { LeafSlab } from '../kits/la-cay';
 
 const parts: ModelDef['parts'] = [
   { id: 'root_hair', nameVi: 'Lông hút của rễ', nameEn: 'Root hairs', ipa: '/ruːt heəz/', color: '#a16207', stages: [0], descVi: 'Tế bào lông hút thành mỏng, không bào lớn, len giữa hạt đất, tăng diện tích hấp thụ nước và khoáng.', descEn: 'Thin-walled root hair cells with large vacuoles absorb water and minerals.' },
@@ -55,10 +56,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="caspary">
           {/* lát cắt ngang rễ: biểu bì, vỏ, nội bì đai Caspary, gỗ sao, rây */}
-          <RootCrossSection p={[2.72, 0.78, 0.55]} s={0.8} />
-          <Arrow a={[1.45, 0.78, 0.75]} b={[1.95, 0.78, 0.75]} c="#b45309" r={0.04} />
-          <Flow path={[[2.05, 0.78, 0.85], [2.45, 0.8, 0.9], [2.72, 0.82, 0.9]]} n={3} c="#38bdf8" r={0.055} speed={0.45} />
-          <Tag show={stage === 0} p={[2.72, 1.95, 0.55]} tone="amber">Nội bì · đai Caspary</Tag>
+          <RootSlice p={[2.85, 0.85, 0.55]} s={0.86} rot={[-0.06, -0.16, 0]} />
+          <Arrow a={[1.2, 0.85, 0.75]} b={[1.7, 0.85, 0.75]} c="#b45309" r={0.04} />
+          <Flow path={[[1.95, 0.85, 0.8], [2.4, 0.87, 0.82], [2.85, 0.87, 0.82]]} n={3} c="#38bdf8" r={0.055} speed={0.45} />
+          <Tag show={stage === 0} p={[2.85, 2.2, 0.55]} tone="amber">Rễ cắt ngang · đai Caspary: vạch đỏ</Tag>
         </Part>
       </Damp>
 
@@ -67,28 +68,22 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <SoilBlock p={[0, -2.5, -0.3]} w={5.4} h={1.05} d={1.0} seed={97} grains={300} />
         <RootSystemReal p={[0, -1.92, 0.28]} s={0.46} spread={1.5} depth={1.55} seed={97} hairCount={380} />
         {/* thân cắt dọc mở nêm trước: ruột, gỗ, tầng sinh, rây, vỏ */}
-        <StemReal p={[0, -1.85, -0.1]} h={3.7} r={0.82} nodes={3} lean={0.02} cut bundles={false} />
+        <StemSlab p={[0, -1.85, 0.1]} h={3.7} rot={[0.05, 0, 0]} />
         <Part id="xylem">
-          <group position={[0, -1.85, -0.1]}>
-            <VascularBundles kind="xylem" h={3.7} r={0.82} lean={0.02} />
-          </group>
-          {[-0.2, 0, 0.2].map((x, i) => (
+          {[-0.3, 0.3].map((x, i) => (
             <Flow key={i} path={[[x, -1.65, 0.52], [x, 0.1, 0.55], [x, 1.65, 0.5]]} n={4} c="#0284c7" r={0.07} speed={0.5} offset={i * 0.25} />
           ))}
           <Tag show={stage === 1} p={[-1.85, 0.9, 0]} tone="sky">Nước + khoáng ↑</Tag>
         </Part>
         <Part id="phloem">
-          <group position={[0, -1.85, -0.1]}>
-            <VascularBundles kind="phloem" h={3.7} r={0.82} lean={0.02} />
-          </group>
-          {[-0.48, 0.48].map((x, i) => (
+          {[-0.55, 0.55].map((x, i) => (
             <Flow key={i} path={[[x, 1.6, 0.54], [x, 0.1, 0.56], [x, -1.6, 0.52]]} n={4} c="#ea580c" r={0.07} speed={0.42} offset={i * 0.4} />
           ))}
           <Tag show={stage === 1} p={[2.0, 0.9, 0]} tone="amber">Chất hữu cơ nguồn → đích</Tag>
           <Mol kind="glucose" p={[2.35, 1.85, 0.5]} s={1.45} />
         </Part>
-        <LeafReal p={[-0.08, 1.78, 0]} rot={[0.16, 0, 2.78]} s={0.98} variant={2} droop={0.2} />
-        <LeafReal p={[0.14, 1.95, 0]} rot={[-0.12, 0, 0.4]} s={1.0} variant={0} droop={0.26} />
+        <LeafReal p={[-0.6, 1.85, -0.35]} rot={[0.16, 0, 2.78]} s={0.98} variant={2} droop={0.2} />
+        <LeafReal p={[0.6, 1.9, -0.35]} rot={[-0.12, 0, 0.4]} s={1.0} variant={0} droop={0.26} />
         <SunGlow p={[-3.55, 2.35, 0]} scale={1} />
         <Flow path={[[-3.2, 2.15, 0.3], [-2.6, 2.0, 0.35], [-2.0, 1.9, 0.35]]} n={3} c="#fbbf24" r={0.05} speed={0.5} />
         <Part id="xylem_forces">
@@ -102,24 +97,23 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 2: thoát hơi nước, khí khổng */}
       <Damp exact s={w(2)}>
         {/* phiến lá thật phía sau + khối lát cắt lá thật phía trước */}
-        <LeafReal p={[-3.3, 1.55, -0.9]} rot={[-0.52, 0, 0.05]} s={1.25} len={2.25} wid={1.15} variant={1} droop={0.16} />
-        <LeafBlock p={[-1.25, -0.5, 0]} s={0.8} />
+        <LeafReal p={[-3.3, 1.9, -0.9]} rot={[-0.52, 0, 0.05]} s={1.25} len={2.25} wid={1.15} variant={1} droop={0.16} />
+        <LeafSlab kind="c3" water w={3.2} d={0.8} p={[-1.6, 0.0, 0]} s={1.32} rot={[0.08, 0.06, 0]} />
         {/* khí khổng nhìn từ trên: biểu bì ghép răng cưa, mở / đóng */}
         <Part id="guard_cells">
-          <EpidermisPatch p={[2.62, 0.62, 0.25]} w={2.15} h={1.95} seed={21}
-            stomata={[{ x: -0.52, y: 0.18, open: 1, rot: 0.25 }, { x: 0.55, y: -0.32, open: 0, rot: -0.4 }]} />
+          <StomaReal p={[2.35, 0.75, 0.1]} s={0.56} open={1} /><StomaReal p={[4.05, 0.75, 0.1]} s={0.56} open={0} />
         </Part>
         <Part id="stomata">
-          <Tag show={stage === 2} p={[2.1, -0.72, 0]} tone="emerald">Mở: trương nước</Tag>
-          <Tag show={stage === 2} p={[3.2, -0.72, 0]} tone="rose">Đóng: mất nước</Tag>
+          <Tag show={stage === 2} p={[2.35, -0.55, 0]} tone="emerald">Mở: trương nước</Tag>
+          <Tag show={stage === 2} p={[4.05, -0.55, 0]} tone="rose">Đóng: mất nước</Tag>
         </Part>
         <Part id="transpiration">
-          <Flow path={[[-2.49, -1.15, 0.65], [-2.62, -0.25, 0.7], [-2.85, 0.75, 0.65], [-3.05, 1.6, 0.6]]} n={5} c="#38bdf8" r={0.075} speed={0.5} />
-          <Mol kind="h2o" p={[-3.2, 1.95, 0.6]} s={1.4} />
-          <Mol kind="co2" p={[1.35, 1.95, 0.6]} s={1.3} />
-          <Flow path={[[1.15, 1.65, 0.6], [0.75, 0.95, 0.6], [0.35, 0.3, 0.55]]} n={3} c="#64748b" r={0.065} speed={0.45} offset={0.3} />
-          <Tag show={stage === 2} p={[1.35, 2.5, 0]} tone="slate">CO₂ vào quang hợp</Tag>
-          <Tag show={stage === 2} p={[-1.35, 1.35, 0]} tone="sky">Hơi nước thoát ra · làm mát lá</Tag>
+          <Flow path={[[-1.6, -0.05, 0.62], [-2.3, -0.35, 0.65], [-2.78, -0.72, 0.65], [-2.8, -1.25, 0.72], [-3.0, -1.75, 0.8], [-3.35, -2.15, 0.8]]} n={5} c="#38bdf8" r={0.075} speed={0.5} />
+          <Mol kind="h2o" p={[-3.65, -2.3, 0.8]} s={1.4} />
+          <Mol kind="co2" p={[0.55, -2.2, 0.8]} s={1.3} />
+          <Flow path={[[0.3, -2.0, 0.8], [-0.1, -1.6, 0.75], [-0.33, -1.15, 0.7], [-0.35, -0.65, 0.65], [-0.6, -0.1, 0.62]]} n={3} c="#64748b" r={0.065} speed={0.45} offset={0.3} />
+          <Tag show={stage === 2} p={[1.65, -1.75, 0.6]} tone="slate">CO₂ vào qua khí khổng</Tag>
+          <Tag show={stage === 2} p={[-1.75, -2.45, 0.6]} tone="sky">Hơi nước thoát ra, làm mát lá</Tag>
         </Part>
         <SunGlow p={[3.7, 2.5, 0]} scale={0.95} />
         <Flow path={[[3.35, 2.3, 0.3], [2.9, 1.85, 0.35], [2.55, 1.5, 0.35]]} n={3} c="#fbbf24" r={0.05} speed={0.5} />
@@ -140,13 +134,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="nitrogen">
           {/* nốt sần rễ họ Đậu: u sần sùi bám rễ + nốt cắt lòng hồng */}
-          <RootSystemReal p={[-2.45, -1.12, 0.34]} s={0.52} spread={0.75} depth={1.65} seed={55} primaries={3} hairCount={130} />
-          <RootNodule p={[-2.28, -1.68, 0.52]} s={0.62} />
-          <RootNodule p={[-2.72, -2.05, 0.5]} s={0.55} rot={[0, 0, 0.7]} />
-          <RootNodule p={[-2.32, -2.42, 0.52]} s={0.58} rot={[0.3, 0, -0.5]} />
-          <RootNodule p={[-3.25, 0.28, 0.5]} s={0.95} cut />
-          <Arrow a={[-3.05, -0.35, 0.6]} b={[-2.72, -1.25, 0.6]} c="#db2777" r={0.035} />
-          <Tag show={stage === 3} p={[-2.5, -0.65, 0.4]} tone="emerald">Nốt sần họ Đậu · cố định N₂</Tag>
+          <Nodules p={[-2.35, -1.95, 0.5]} s={0.72} />
+          <NoduleCut p={[-4.35, -1.15, 0.5]} s={0.62} rot={[0, 0.25, 0]} />
+          <Arrow a={[-2.62, -1.85, 0.75]} b={[-3.6, -1.4, 0.65]} c="#db2777" r={0.035} />
+          <Tag show={stage === 3} p={[-4.2, -2.15, 0.6]} tone="emerald">Nốt sần họ Đậu cắt đôi: cố định N₂</Tag>
           <Ball p={[2.55, -1.85, 0.55]} r={0.17} c="#2563eb" />
           <Tag show={stage === 3} p={[2.55, -1.38, 0.55]} tone="sky">NH₄⁺ · NO₃⁻</Tag>
           <Flow path={[[2.35, -1.95, 0.55], [1.7, -2.05, 0.5], [1.1, -2.05, 0.45]]} n={3} c="#60a5fa" r={0.06} speed={0.45} />
@@ -157,15 +148,15 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       </Damp>
 
       <Label id="root_hair" p={[-2.9, 1.65, 0]} anchor={[-1.5, -1.2, 0.4]} />
-      <Label id="osmosis" p={[2.95, 1.85, 0]} anchor={[1.6, -1.35, 0.5]} />
+      <Label id="osmosis" p={[4.55, -0.35, 0.5]} anchor={[2.2, -1.45, 0.5]} />
       <Label id="mineral_uptake" p={[kf(t, [0.2, 5.5, 5.5, -1.35]), kf(t, [2.9, 0, 0, 2.75]), 0.5]} anchor={[kf(t, [-2.6, 5.5, 5.5, -2.85]), kf(t, [-1.7, 0, 0, 1.95]), 0.6]} onlySelected={stage === 3} />
       <Label id="caspary" p={[-0.35, 2.75, 0.55]} anchor={[2.35, 1.35, 0.75]} onlySelected />
-      <Label id="xylem" p={[-1.85, -0.55, 0]} anchor={[-0.3, -0.55, 0.45]} />
-      <Label id="phloem" p={[2.05, -0.55, 0]} anchor={[0.75, -0.55, 0.45]} />
+      <Label id="xylem" p={[-1.85, -0.55, 0]} anchor={[-0.3, -0.55, 0.2]} />
+      <Label id="phloem" p={[2.05, -0.55, 0]} anchor={[0.55, -0.55, 0.2]} />
       <Label id="xylem_forces" p={[0, 2.95, 0]} anchor={[-1.8, 2.1, 0.4]} onlySelected />
-      <Label id="guard_cells" p={[2.62, 2.05, 0.55]} anchor={[2.15, 0.85, 0.55]} />
-      <Label id="stomata" p={[-3.15, -1.9, 0.55]} anchor={[-2.49, -1.3, 0.55]} onlySelected />
-      <Label id="transpiration" p={[-0.6, 2.55, 0]} anchor={[-2.85, 0.9, 0.6]} />
+      <Label id="guard_cells" p={[3.0, 2.15, 0.5]} anchor={[2.5, 1.1, 0.4]} />
+      <Label id="stomata" p={[-4.4, -1.4, 0.55]} anchor={[-2.8, -1.0, 0.6]} onlySelected />
+      <Label id="transpiration" p={[-4.5, -0.6, 0.6]} anchor={[-2.9, -1.4, 0.75]} />
       <Label id="minerals" p={[-2.9, 2.85, 0]} anchor={[-2.85, 2.05, 0.5]} />
       <Label id="nitrogen" p={[2.85, 2.75, 0]} anchor={[2.55, -1.65, 0.55]} />
     </group>

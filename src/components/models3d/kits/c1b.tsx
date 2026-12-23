@@ -1047,7 +1047,7 @@ export const ForearmHandReal: React.FC<{
       r={0.03} c="#7d94b8" flare={0.8} taperTo={0.7} /></>}
     {/* tay áo: phủ bắp tay kéo tới mép khung (cắt gọn), gấu áo + đường may rõ;
         xắn gọn thì dồn nếp phía trên, chừa bắp tay trần cho vòng bít */}
-    {sleeve === 'long' ? <Cloth pts={[[-4.4, 0.1, -0.02], [-3.3, 0.07, 0], [-2.02, 0.05, 0]]} r0={[0.62, 0.66]} r1={[0.55, 0.59]} c="#e6ebf0" /> : <Cloth pts={[[-4.4, 0.1, -0.02], [-3.6, 0.08, 0], [-2.68, 0.05, 0]]} r0={[0.62, 0.66]} r1={[0.61, 0.65]} c="#e6ebf0" seed={4} />}
+    {sleeve === 'long' ? <Cloth pts={[[-4.4, 0.08, 0.05], [-3.2, 0.12, 0.12], [-1.75, 0.2, 0.14]]} r0={[0.64, 0.74]} r1={[0.6, 0.74]} c="#e6ebf0" /> : <Cloth pts={[[-4.4, 0.1, -0.02], [-3.6, 0.08, 0], [-2.68, 0.05, 0]]} r0={[0.62, 0.66]} r1={[0.61, 0.65]} c="#e6ebf0" seed={4} />}
   </group>
 );
 
@@ -1141,23 +1141,11 @@ export const StopwatchReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = 
 /** Bao đo huyết áp quấn quanh cánh tay: vải, mép may, miếng dán, vạch động mạch */
 export const CuffReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>
-    {/* vòng bít PHẲNG bản rộng ôm sát bắp tay: bán kính chỉ nhỉnh hơn bắp tay,
-        mặt vải phẳng, không phồng thành vòng tròn rời */}
-    <Loft pts={[[-0.58, 0, 0], [0, 0.005, 0], [0.58, 0, 0]]}
-      radii={[[0.535, 0.575], [0.545, 0.585], [0.535, 0.575]]}
-      c="#2456a6" rough={0.82} seg={36} radial={30} noise={0.008} seed={401} />
-    {/* mép vải + đường may hai đầu vòng bít */}
-    {[-0.55, 0.55].map((x, i) => (
-      <Loft key={'edge' + i} pts={[[x, 0.5, 0.28], [x, 0.08, 0.565], [x, -0.4, 0.4]]}
-        radii={[0.028, 0.032, 0.028]} c="#1b4076" rough={0.85} seg={36} radial={10} seed={403 + i} />
-    ))}
-    <Strands r={0.012} sag={0.004} c="#bcd2ea" pairs={[
-      [[-0.48, 0.44, 0.36], [-0.48, -0.3, 0.5]],
-      [[0.48, 0.44, 0.36], [0.48, -0.3, 0.5]],
-    ]} />
-    {/* miếng dán velcro phẳng áp mặt trước + vạch chỉ động mạch cánh tay */}
-    <RoundedSlab p={[0.2, 0.16, 0.55]} s={[0.66, 0.62, 0.045]} c="#2f6bc0" rough={0.9} rot={[0.18, 0, 0.03]} r={0.04} />
-    <RoundedSlab p={[-0.3, -0.05, 0.565]} s={[0.08, 0.72, 0.04]} c="#f2f5f8" rough={0.7} rot={[0.12, 0, 0]} r={0.025} />
+    {/* vòng bít vải: mép viền hai đầu, miếng dán, vạch chỉ động mạch */}
+    <Cloth pts={[[-0.6, 0.08, 0.13], [0, 0.09, 0.14], [0.6, 0.08, 0.13]]} r0={[0.62, 0.76]} r1={[0.62, 0.76]} c="#2c5590" cuff={false} seed={12} />
+    {[-0.6, 0.6].map(x => <mesh key={x} position={[x, 0.08, 0.13]} rotation={[0, Math.PI / 2, 0]} scale={[1.27, 1.03, 1]} castShadow><torusGeometry args={[0.6, 0.026, 12, 80]} /><meshStandardMaterial color="#1c3b66" roughness={0.8} /></mesh>)}
+    <RoundedSlab p={[-0.22, 0.02, 0.955]} s={[0.07, 0.42, 0.012]} c="#f2f5f8" rough={0.7} rot={[0, 0, 0]} r={0.02} />
+    <RoundedSlab p={[0.2, 0.05, 0.95]} s={[0.4, 0.22, 0.012]} c="#e6ebf0" rough={0.7} rot={[0, 0, 0]} r={0.03} />
     {/* đầu nối ống khí */}
     <Loft pts={[[0.42, -0.42, 0.38], [0.62, -0.66, 0.46]]} radii={[0.07, 0.055]}
       c="#334155" rough={0.5} seg={20} radial={12} seed={406} />

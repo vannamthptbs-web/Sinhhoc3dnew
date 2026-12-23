@@ -19,6 +19,9 @@ import { ProteinBlob } from '../kits/micro';
 
 type V3 = [number, number, number];
 
+import { DroopPlant } from '../kits/la-cay';
+import { Beads } from '../kits/noi-tang-cat';
+import { DnaAtoms } from '../kits/dna-that';
 const parts: ModelDef['parts'] = [
   { id: 'growth', nameVi: 'Sinh trưởng', nameEn: 'Growth', ipa: '/ɡrəʊθ/', color: '#16a34a', stages: [0], descVi: 'Tăng kích thước, khối lượng do tăng số lượng và kích thước tế bào.', descEn: 'Increase in size and mass from more and larger cells.' },
   { id: 'development', nameVi: 'Phát triển', nameEn: 'Development', ipa: '/dɪˈveləpmənt/', color: '#db2777', stages: [0, 2], descVi: 'Biến đổi cấu trúc, chức năng trong vòng đời: biệt hoá, tạo cơ quan, chuyển giai đoạn.', descEn: 'Changes in structure and function throughout the life cycle.' },
@@ -555,7 +558,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <TomatoFruit p={[2.05, -1.05, 0.3]} s={1.1} />
           <RealSeed p={[2.85, -1.72, 0.45]} s={0.72} rot={[0.4, 0.3, 1.2]} />
           <RealSeed p={[3.2, -1.8, 0.3]} s={0.62} rot={[-0.3, 0.8, 1.5]} />
-          <WiltedPlant p={[3.85, -0.75, -0.1]} s={0.82} />
+          <DroopPlant p={[3.75, -0.85, -0.05]} s={0.72} />
           {[-3.05, -1.72, -0.05, 1.45, 3.05].map((x, i) => (
             <Arrow key={i} a={[x, -0.55, 0.55]} b={[x + 0.42, -0.55, 0.55]} c="#0d9488" r={0.04} />
           ))}
@@ -578,25 +581,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <FlowerReal p={[1.35, 0.75, 0.3]} s={0.95} petalC="#f472b6" />
         <Part id="hormone_gene">
           {/* chuỗi xoắn kép DNA: hai mạch + bậc thang cặp base */}
-          {[0, 1].map(strand => (
-            <Tube key={strand} pts={Array.from({ length: 41 }, (_, i) => {
-              const u = i / 40, a = u * Math.PI * 5 + strand * Math.PI;
-              return [-3.35 + Math.cos(a) * 0.34, -1.35 + u * 3.3, 0.35 + Math.sin(a) * 0.34] as V3;
-            })} r={0.055} c={strand ? '#e879f9' : '#c026d3'} seg={120} />
-          ))}
-          {Array.from({ length: 11 }, (_, i) => {
-            const u = 0.05 + (i / 11) * 0.9, a = u * Math.PI * 5;
-            return (
-              <Tube key={i} pts={[
-                [-3.35 + Math.cos(a) * 0.34, -1.35 + u * 3.3, 0.35 + Math.sin(a) * 0.34],
-                [-3.35 - Math.cos(a) * 0.34, -1.35 + u * 3.3, 0.35 - Math.sin(a) * 0.34],
-              ]} r={0.032} c={i % 2 ? '#fbbf24' : '#38bdf8'} seg={8} />
-            );
-          })}
+          <DnaAtoms p={[-3.35, 0.25, 0.2]} rot={[0, 0.4, 0.08]} />
           {/* phân tử hormone bề mặt gồ ghề trôi về cây */}
-          <ProteinBlob p={[-2.15, 1.55, 0.45]} r={0.3} c="#c026d3" c2="#f0abfc" seed={7} />
-          <ProteinBlob p={[-1.7, 0.75, 0.5]} r={0.24} c="#a21caf" c2="#e879f9" seed={13} />
-          <ProteinBlob p={[-2.3, -0.15, 0.45]} r={0.27} c="#d946ef" c2="#f5d0fe" seed={19} />
+          <Beads at={[[-2.2, 1.6, 0.5], [-1.95, 1.2, 0.5], [-2.35, 0.95, 0.5], [-1.75, 0.8, 0.5], [-2.3, 0.35, 0.5], [-1.9, 0.2, 0.5]]} r={0.075} c="#c23fc0" />
           <Flow path={[[-1.95, 1.3, 0.6], [-1.05, 1.05, 0.6], [-0.25, 0.85, 0.6]]}
             n={3} c="#c026d3" r={0.06} speed={0.45} />
           <Tag show={stage === 3} p={[-2.75, -2.5, 0]} tone="rose">Gene: giới hạn · Hormone: nhịp</Tag>

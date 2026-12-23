@@ -1,9 +1,11 @@
 import React from 'react';
+import { AntibodyY, WombCut } from '../kits/nang-cap';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
-import {
-  CellReal, BacteriumReal, VirusReal, AntibodyY, SkinBarrier, VesselInflamed,
-  SyringeReal, VaccineVial, Mass, Tube1, V3,
-} from '../kits/c1c';
+import { ImmuneCell, EnvelopedVirus, Syringe, MedVial } from '../kits/mien-dich';
+import { RodBacterium } from '../kits/noi-tang-cat';
+import { SkinCut } from '../kits/phan-xa';
+import { VesselOpen } from '../kits/cam-ung';
+import { VertEmbryo } from '../kits/tien-hoa';
 import { ThermometerReal } from '../kits/nature';
 
 const parts: ModelDef['parts'] = [
@@ -26,90 +28,89 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     <group>
       <Damp exact s={w(0)}>
         <Part id="barrier">
-          <SkinBarrier p={[-3.25, -0.25, -0.15]} s={0.92} />
-          <BacteriumReal p={[-4.05, 2.05, 0.55]} s={0.5} rot={[0, 0, -0.5]} seed={7} flagellaWave />
-          <BacteriumReal p={[-2.4, 2.3, 0.5]} s={0.42} rot={[0, 0, 2.6]} c="#93b355" seed={8} flagellaWave />
-          <Arrow a={[-3.75, 1.72, 0.7]} b={[-3.35, 1.45, 0.7]} c="#dc2626" r={0.04} />
-          <Tube1 pts={[[-3.55, 1.28, 0.78], [-3.3, 1.52, 0.8], [-3.05, 1.28, 0.78], [-3.3, 1.05, 0.8], [-3.55, 1.28, 0.78]]}
-            r={0.035} c="#dc2626" seg={48} radial={8} seed={12} />
-          <Tag show={stage === 0} p={[-3.25, -2.55, 0]} tone="amber">Da, niêm mạc chặn mầm bệnh</Tag>
+          <SkinCut p={[-3.55, 0.95, -0.1]} s={1.05} rot={[0.06, 0.14, 0]} />
+          <RodBacterium p={[-4.1, 1.75, 0.35]} s={0.42} L={0.62} rot={[0.2, 0.3, -0.35]} seed={7} /><RodBacterium p={[-2.75, 1.95, 0.3]} s={0.38} L={0.62} rot={[0.2, -0.3, 0.3]} seed={9} />
+          <Arrow a={[-3.55, 1.75, 0.6]} b={[-3.55, 1.12, 0.6]} c="#dc2626" r={0.03} />
+          <Tag show={stage === 0} p={[-3.55, -1.65, 0.4]} tone="amber">Da, niêm mạc chặn mầm bệnh</Tag>
         </Part>
         <Part id="phagocyte">
-          <CellReal kind="macrophage" p={[-0.55, 0.3, 0]} s={1.02} seed={21} reach={[1, -0.12, 0.25]} engulf />
-          <BacteriumReal p={[1.35, 0.05, 0.55]} s={0.72} rot={[0, -0.35, 0.25]} seed={22} flagellaWave />
-          <CellReal kind="neutrophil" p={[-1.15, -1.65, 0.25]} s={0.58} seed={23} reach={[0.8, 0.5, 0.2]} engulf />
-          <Tag show={stage === 0} p={[0.35, -2.35, 0]} tone="sky">Đại thực bào nuốt vi khuẩn</Tag>
+          <ImmuneCell kind="macro" p={[-0.65, 0.35, 0]} s={0.95} c="#c9b6dd" nuc="#6d4fa0" seed={3} cup={[1, -0.12, 0.3]} gap={0.85} />
+          <RodBacterium p={[0.95, 0.1, 0.45]} s={0.5} L={0.62} rot={[0.2, 0.2, 0.2]} tail={false} seed={5} />
+          <ImmuneCell kind="neutro" p={[-1.0, -1.75, 0.2]} s={0.55} c="#d9c4d8" nuc="#7a4f9c" seed={5} />
+          <Tag show={stage === 0} p={[-0.4, 2.0, 0]} tone="sky">Đại thực bào vươn chân giả ôm vi khuẩn</Tag>
         </Part>
         <Part id="inflammation">
-          <VesselInflamed p={[3.05, -0.95, -0.1]} s={0.92} rot={[0, -0.12, 0.18]} />
+          <VesselOpen pts={[[1.35, -1.75, 0], [2.5, -1.3, 0.1], [3.6, -0.95, 0.1], [4.9, -0.35, 0]]} r={0.48} n={26} />
+          <ImmuneCell kind="neutro" p={[2.75, -1.12, 0.3]} s={0.3} c="#d9c4d8" nuc="#7a4f9c" seed={8} /><ImmuneCell kind="neutro" p={[2.55, -0.3, 0.35]} s={0.32} c="#d9c4d8" nuc="#7a4f9c" seed={11} />
+          <Arrow a={[2.72, -0.85, 0.75]} b={[2.6, -0.62, 0.7]} c="#7a4f9c" r={0.02} />
           <ThermometerReal p={[4.15, 1.35, 0.3]} s={1.9} level={0.88} />
-          <Tag show={stage === 0} p={[3.05, -2.6, 0]} tone="rose">Viêm: sưng, nóng, đỏ, đau</Tag>
+          <Tag show={stage === 0} p={[3.3, -2.15, 0]} tone="rose">Viêm: mạch giãn, bạch cầu chui ra; sưng, nóng, đỏ, đau</Tag>
           <Tag show={stage === 0} p={[3.55, 2.5, 0]} tone="rose">Sốt ức chế mầm bệnh</Tag>
         </Part>
       </Damp>
 
       <Damp exact s={w(1)}>
         <Part id="antigen">
-          <BacteriumReal p={[-2.75, 0.25, 0.2]} s={1.28} rot={[0, 2.75, 0.12]} seed={31} />
-          <Tag show={stage === 1} p={[-2.75, -1.85, 0]} tone="rose">Kháng nguyên trên bề mặt mầm bệnh</Tag>
+          <RodBacterium p={[-2.95, 0.2, 0]} s={1.12} L={0.8} rot={[0, 0, 0.1]} seed={3} />
+          {([[-3.7, 0.72, 0.1], [-3.15, 0.86, 0.15], [-2.45, 0.92, 0.15], [-2.0, 0.66, 0.15], [-3.95, -0.05, 0.3], [-3.4, -0.46, 0.2], [-2.7, -0.4, 0.2], [-2.0, -0.12, 0.25]] as number[][]).map(([x, y, z], i) => <mesh key={i} position={[x, y, z]} castShadow><icosahedronGeometry args={[0.085, 3]} /><meshPhysicalMaterial color="#cf3a33" roughness={0.4} clearcoat={0.5} /></mesh>)}
+          <Tag show={stage === 1} p={[-2.75, -1.85, 0]} tone="rose">Đỏ: kháng nguyên trên bề mặt vi khuẩn</Tag>
         </Part>
         <Part id="b_cell">
-          <CellReal kind="bcell" p={[0.55, 1.0, 0.1]} s={0.92} seed={32} />
-          <CellReal kind="plasma" p={[1.75, -1.05, 0.15]} s={0.95} seed={33} />
-          <Arrow a={[-1.05, 0.75, 0.65]} b={[-0.35, 0.95, 0.65]} c="#0284c7" r={0.04} />
+          <ImmuneCell kind="lympho" p={[0.4, 1.0, 0.1]} s={0.88} c="#b7cbe4" nuc="#6a63b5" rec="bcr" seed={2} />
+          <ImmuneCell kind="plasma" p={[1.6, -1.15, 0.1]} s={0.92} c="#c5d3ea" nuc="#7a5bb0" seed={4} gap={1.12} />
+          <Arrow a={[-1.35, 0.75, 0.55]} b={[-0.75, 0.9, 0.55]} c="#0284c7" r={0.04} />
           <Arrow a={[0.95, 0.35, 0.65]} b={[1.35, -0.35, 0.65]} c="#0284c7" r={0.04} />
           <Tag show={stage === 1} p={[0.55, 2.5, 0]} tone="sky">Lympho B nhận diện kháng nguyên</Tag>
-          <Tag show={stage === 1} p={[1.75, -2.55, 0]} tone="sky">Tương bào tiết kháng thể</Tag>
+          <Tag show={stage === 1} p={[1.75, -2.55, 0]} tone="sky">Tương bào: lưới nội chất hạt dày đặc, tiết kháng thể</Tag>
         </Part>
         <Part id="antibody">
-          <AntibodyY p={[-3.1, 0.62, 0.9]} s={0.72} />
-          <AntibodyY p={[-3.95, -0.35, 0.9]} s={0.7} rot={[0, 0, 1.35]} />
-          <AntibodyY p={[-2.15, -0.62, 0.9]} s={0.7} rot={[0, 0, -2.2]} />
+          <AntibodyY p={[-3.15, 1.35, 0.2]} s={0.6} rot={[0, 0, 3.1416]} />
+          <AntibodyY p={[-4.45, -0.15, 0.35]} s={0.6} rot={[0, 0, -1.5]} />
+          <AntibodyY p={[-2.7, -0.9, 0.25]} s={0.6} />
           <AntibodyY p={[3.35, 0.95, 0.6]} s={1.0} />
           <AntibodyY p={[4.0, -0.35, 0.6]} s={0.86} rot={[0, 0, -0.5]} />
           <AntibodyY p={[3.0, -1.55, 0.65]} s={0.8} rot={[0, 0, 0.65]} />
-          <Flow path={[[2.55, -0.75, 0.85], [1.35, -0.25, 0.9], [0.1, 0.1, 0.9], [-1.2, 0.25, 0.9]]} n={5} c="#2563eb" r={0.065} speed={0.45} />
-          <Tag show={stage === 1} p={[3.55, -2.55, 0]} tone="sky">Kháng thể gắn khớp kháng nguyên</Tag>
+          <Flow path={[[2.5, -0.5, 0.85], [1.5, 0.0, 0.95], [0.1, -0.2, 0.95], [-1.4, 0.1, 0.8]]} n={5} c="#2563eb" r={0.065} speed={0.45} />
+          <Tag show={stage === 1} p={[-2.95, -2.45, 0]} tone="sky">Kháng thể gắn khớp kháng nguyên</Tag>
           <Tag show={stage === 1} p={[3.55, 2.45, 0]} tone="sky">Trung hoà · đánh dấu thực bào</Tag>
         </Part>
       </Damp>
 
       <Damp exact s={w(2)}>
         <Part id="antigen">
-          <CellReal kind="infected" p={[-2.85, 0.05, 0]} s={1.12} seed={41} />
-          <VirusReal p={[-4.15, 1.55, 0.5]} s={0.55} seed={42} />
+          <ImmuneCell kind="infected" p={[-2.95, 0.05, 0]} s={1.08} c="#e3c3b4" nuc="#8a6fb0" rec="mhc" seed={6} gap={1.1} /><EnvelopedVirus p={[-2.35, -0.52, 0.62]} s={0.2} seed={3} /><EnvelopedVirus p={[-3.55, -0.6, 0.55]} s={0.2} seed={5} /><EnvelopedVirus p={[-3.72, 0.35, 0.5]} s={0.18} seed={7} /><EnvelopedVirus p={[-2.45, 0.72, 0.55]} s={0.18} seed={9} />
+          <EnvelopedVirus p={[-4.4, 1.7, 0.4]} s={0.52} seed={2} />
           <Tag show={stage === 2} p={[-2.85, -1.95, 0]} tone="rose">Tế bào nhiễm virus trình kháng nguyên</Tag>
         </Part>
         <Part id="t_killer">
-          <CellReal kind="tcell" p={[0.05, 0.85, 0.15]} s={0.98} c="#b8e6c4" nc="#15803d" seed={43} />
-          <Flow path={[[-0.85, 0.6, 0.85], [-1.4, 0.4, 0.9], [-1.9, 0.2, 0.85]]} n={4} c="#16a34a" r={0.07} speed={0.55} />
+          <ImmuneCell p={[-0.1, 0.75, 0.1]} s={0.9} c="#b5d8c4" nuc="#4f7fb0" rec="tcr" seed={3} />
+          <Flow path={[[-0.95, 0.55, 0.7], [-1.3, 0.42, 0.75], [-1.75, 0.3, 0.8]]} n={4} c="#16a34a" r={0.07} speed={0.55} />
           <Tag show={stage === 2} p={[0.05, 2.55, 0]} tone="emerald">T độc tiết chất diệt tế bào đích</Tag>
         </Part>
         <Part id="t_helper">
-          <CellReal kind="tcell" p={[2.55, 1.05, 0.1]} s={0.9} c="#a8e0d8" nc="#0f766e" seed={44} />
-          <VirusReal p={[3.85, 0.15, 0.55]} s={0.48} seed={45} />
-          <Arrow a={[1.75, 1.0, 0.7]} b={[0.95, 0.9, 0.7]} c="#0f766e" r={0.038} />
+          <ImmuneCell p={[2.6, 1.0, 0.1]} s={0.86} c="#c4d2ec" nuc="#7c62b8" rec="tcr" seed={8} />
+          <EnvelopedVirus p={[4.05, 0.25, 0.45]} s={0.45} c="#9fb58f" spike="#d98a2e" seed={4} />
+          <Arrow a={[1.5, 0.9, 0.6]} b={[1.05, 0.85, 0.6]} c="#0f766e" r={0.038} />
           <Tag show={stage === 2} p={[2.7, 2.55, 0]} tone="emerald">T hỗ trợ điều phối B và T độc</Tag>
           <Tag show={stage === 2} p={[3.7, -0.85, 0]} tone="rose">HIV tấn công T hỗ trợ</Tag>
         </Part>
         <Part id="memory_cell">
-          <CellReal kind="memory" p={[1.15, -1.45, 0.2]} s={0.8} seed={46} />
-          <CellReal kind="memory" p={[2.75, -1.6, 0.2]} s={0.72} seed={47} />
+          <ImmuneCell p={[0.95, -1.5, 0.1]} s={0.66} c="#e6d3a6" nuc="#9a6fa8" rec="bcr" seed={5} />
+          <ImmuneCell p={[2.6, -1.55, 0.1]} s={0.66} c="#e6d3a6" nuc="#9a6fa8" rec="tcr" seed={7} />
           <Tag show={stage === 2} p={[1.95, -2.75, 0]} tone="amber">Tế bào nhớ sống lâu</Tag>
         </Part>
       </Damp>
 
       <Damp exact s={w(3)}>
         <Part id="vaccine">
-          <SyringeReal p={[-3.35, 0.85, 0.35]} s={0.95} rot={[0, 0, -0.62]} />
-          <VaccineVial p={[-4.15, -1.55, 0.3]} s={0.92} />
-          <BacteriumReal p={[-1.85, -1.15, 0.4]} s={0.78} rot={[0, -0.3, 0.2]} c="#a8c46a" seed={51} flagella={false} />
-          <Tube1 pts={[[-2.55, -1.7, 0.95], [-1.85, -0.45, 0.98]]} r={0.045} c="#16a34a" seg={20} radial={8} seed={52} />
-          <Tag show={stage === 3} p={[-2.2, -2.5, 0]} tone="emerald">Kháng nguyên yếu, bất hoạt</Tag>
-          <Tag show={stage === 3} p={[-3.35, 2.6, 0]} tone="emerald">Tiêm vaccine</Tag>
+          <Syringe p={[-3.35, 1.2, 0.2]} s={0.92} rot={[0, 0, -0.62]} />
+          <MedVial p={[-4.35, -1.1, 0.2]} s={0.95} rot={[0, 0.1, 0]} />
+          <group position={[-2.25, -1.15, 0.2]}><RodBacterium s={0.72} L={0.6} rot={[0.1, 0.1, 0.1]} tail={false} seed={4} /></group>
+          <Tag show={stage === 3} p={[-2.9, -2.45, 0]} tone="emerald">Vi khuẩn đã làm yếu hoặc bất hoạt</Tag>
+          <Tag show={stage === 3} p={[-1.9, 2.55, 0]} tone="emerald">Tiêm vaccine</Tag>
         </Part>
         <Part id="memory_cell">
-          <CellReal kind="memory" p={[0.45, 0.9, 0.15]} s={0.95} seed={53} />
+          <ImmuneCell p={[0.35, 0.9, 0.1]} s={0.9} c="#e6d3a6" nuc="#9a6fa8" rec="bcr" seed={5} />
           <AntibodyY p={[0.05, -0.85, 0.65]} s={0.9} />
           <AntibodyY p={[1.1, -1.05, 0.65]} s={0.8} rot={[0, 0, -0.4]} />
           <Arrow a={[-0.95, -0.55, 0.7]} b={[-0.3, 0.35, 0.7]} c="#d97706" r={0.04} />
@@ -117,18 +118,19 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 3} p={[0.5, -2.5, 0]} tone="amber">Chủ động: bảo vệ lâu dài</Tag>
         </Part>
         <Part id="passive">
-          <Mass p={[3.15, 0.75, 0]} r={1.0} c="#fbcfe8" c2="#fce7f3" s={[0.95, 1.18, 0.75]} seed={54} amp={0.08} o={0.55} rough={0.3} />
-          <AntibodyY p={[2.85, 0.55, 0.7]} s={0.85} c="#db2777" />
-          <AntibodyY p={[3.55, 1.1, 0.7]} s={0.75} rot={[0, 0, 0.45]} c="#ec4899" />
-          <AntibodyY p={[3.3, -0.15, 0.65]} s={0.62} rot={[0, 0, -0.7]} c="#f472b6" />
-          <Flow path={[[3.15, -0.35, 0.7], [3.1, -1.0, 0.72], [3.05, -1.6, 0.7]]} n={3} c="#db2777" r={0.06} speed={0.45} />
-          <Tag show={stage === 3} p={[3.15, 2.55, 0]} tone="rose">Kháng thể có sẵn từ mẹ, huyết thanh</Tag>
-          <Tag show={stage === 3} p={[3.15, -2.5, 0]} tone="rose">Bị động: nhanh, ngắn, không nhớ</Tag>
+          <WombCut p={[3.25, 0.7, 0]} s={0.92}><VertEmbryo p={[0.05, -0.28, 0.1]} s={0.56} kind="human" /></WombCut>
+          <AntibodyY p={[2.2, 1.95, 0.5]} s={0.42} c="#db2777" />
+          <AntibodyY p={[2.35, 1.2, 0.75]} s={0.38} rot={[0, 0, 0.45]} c="#ec4899" />
+          <AntibodyY p={[4.55, 1.75, 0.5]} s={0.42} rot={[0, 0, -0.7]} c="#f472b6" />
+          <Flow path={[[2.85, 1.75, 0.6], [2.6, 1.2, 0.75], [2.8, 0.75, 0.75], [3.1, 0.5, 0.7]]} n={3} c="#db2777" r={0.06} speed={0.45} />
+          <Tag show={stage === 3} p={[3.3, 2.75, 0]} tone="rose">Kháng thể từ mẹ qua nhau thai sang con</Tag>
+          <Tag show={stage === 3} p={[3.15, -2.5, 0]} tone="rose">Bị động (hoặc tiêm huyết thanh): nhanh, ngắn</Tag>
         </Part>
       </Damp>
 
-      <Label id="barrier" p={[-4.35, 0.4, 0]} anchor={[-3.7, 0.9, 0.6]} />
-      <Label id="phagocyte" p={[-0.55, 2.35, 0]} anchor={[-0.55, 1.3, 0.7]} />
+      <Label id="barrier" p={[-4.4, -0.95, 0.8]} anchor={[-4.0, 0.3, 0.6]} />
+      <Label id="phagocyte" p={[-0.4, 2.65, 0]} anchor={[-0.7, 1.3, 0.4]} />
+      <Tag show={stage === 0} p={[-1.0, -2.6, 0.4]} tone="slate">Bạch cầu trung tính: nhân chia thuỳ</Tag>
       <Label id="inflammation" p={[4.45, -0.15, 0]} anchor={[3.8, -0.55, 0.6]} onlySelected />
       <Label id="antigen" p={[kf(t, [5.6, -2.75, -2.85, 5.6]), kf(t, [0, 2.15, 2.05, 0]), 0]} anchor={[kf(t, [5.6, -2.75, -2.85, 5.6]), kf(t, [0, 1.15, 1.15, 0]), 0.9]} />
       <Label id="b_cell" p={[0.55, 3.05, 0]} anchor={[0.65, 1.85, 0.7]} onlySelected />
@@ -136,7 +138,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="t_killer" p={[0.05, 3.05, 0]} anchor={[0.05, 1.8, 0.8]} onlySelected />
       <Label id="t_helper" p={[2.65, 3.05, 0]} anchor={[2.6, 1.9, 0.7]} onlySelected />
       <Label id="memory_cell" p={[kf(t, [5.6, 5.6, 0.15, 0.5]), kf(t, [0, 0, -1.45, 3.05]), 0]} anchor={[kf(t, [5.6, 5.6, 0.65, 0.5]), kf(t, [0, 0, -1.35, 1.8]), 0.8]} onlySelected />
-      <Label id="vaccine" p={[-4.4, 1.9, 0]} anchor={[-3.7, 1.55, 0.7]} />
+      <Label id="vaccine" p={[-4.75, 1.4, 0]} anchor={[-3.7, 1.2, 0.4]} />
       <Label id="passive" p={[4.45, 0.75, 0]} anchor={[3.9, 1.15, 0.7]} onlySelected />
     </group>
   );
