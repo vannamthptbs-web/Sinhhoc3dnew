@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng, tubeG, tint, woodTex } from './canh-that';
+import { LeafReal } from './plant';
 
 /** Bộ hình sinh trưởng, phát triển: trứng cắt dọc, phôi, xương đùi thật, bể nuôi, sổ quan sát. */
 type V3 = [number, number, number];
@@ -91,7 +92,7 @@ export const EggCut: React.FC<Base & { embryo?: 0 | 1 }> = ({ p = [0, 0, 0], s =
       <mesh geometry={g.outer} castShadow receiveShadow><meshPhysicalMaterial color="#d9a679" roughness={0.62} clearcoat={0.12} side={THREE.DoubleSide} /></mesh>
       <mesh geometry={g.inner} receiveShadow><meshStandardMaterial color="#f7efe6" {...white} /></mesh>
       <mesh geometry={g.rim}><meshStandardMaterial color="#e8cbb0" {...white} /></mesh>
-      <mesh geometry={g.alb} renderOrder={2}><meshPhysicalMaterial color="#f6ecc4" transparent opacity={0.3} roughness={0.08} clearcoat={1} depthWrite={false} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={g.alb} renderOrder={2}><meshPhysicalMaterial color="#f3e6b0" transparent opacity={0.5} roughness={0.08} clearcoat={1} depthWrite={false} side={THREE.DoubleSide} /></mesh>
       <mesh geometry={g.yolk}><meshPhysicalMaterial vertexColors roughness={0.26} clearcoat={1} clearcoatRoughness={0.1} envMapIntensity={1.15} emissive="#a34a00" emissiveIntensity={0.12} /></mesh>
       <mesh geometry={g.ch}><meshPhysicalMaterial color="#fdf9ec" roughness={0.3} clearcoat={0.7} transparent opacity={0.92} /></mesh>
       {embryo === 0 && <group position={[0.06, 0.05, 0.588]}>
@@ -143,6 +144,13 @@ export const EggsOnLeaf: React.FC<Base & { at: V3[]; r?: number }> = ({ p = [0, 
   const g = useMemo(() => { const x = new THREE.SphereGeometry(1, 36, 26), P = x.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), n = 1 + 0.008 * Math.sin(P.getX(i) * 26) * Math.sin(P.getZ(i) * 26); P.setXYZ(i, P.getX(i) * n, (y < -0.6 ? -0.6 + (y + 0.6) * 0.35 : y) * n, P.getZ(i) * n); } x.computeVertexNormals(); return x; }, []);
   return <group position={p} scale={s}>{at.map((q, i) => <mesh key={i} geometry={g} position={q} scale={r * (0.94 + 0.06 * ((i * 7) % 3))} castShadow><meshPhysicalMaterial color="#efe08a" roughness={0.3} clearcoat={0.8} clearcoatRoughness={0.25} sheen={0.4} sheenColor="#fff7c9" /></mesh>)}</group>;
 };
+
+/** Lá mang trứng bướm, trứng dính sát mặt lá */
+export const LeafWithEggs: React.FC<Base> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0] }) => {
+  const len = 2.2, at = ([[0.3, 0.12], [0.45, -0.2], [0.55, 0.16], [0.68, -0.06]] as [number, number][]).map(([u, y]): V3 => [0.42 + u * len, y + Math.sin(u * Math.PI) * 0.03 * len, (Math.sin(u * Math.PI * 0.85) * 0.16 - 0.32 * u * u) * len + 0.075]);
+  return <group position={p} scale={s} rotation={rot}><LeafReal len={len} wid={1.2} /><group><EggsOnLeafZ at={at} /></group></group>;
+};
+const EggsOnLeafZ: React.FC<{ at: V3[] }> = ({ at }) => <>{at.map((q, i) => <group key={i} position={q} rotation={[Math.PI / 2, 0, 0]}><EggsOnLeaf at={[[0, 0, 0]]} r={0.085} /></group>)}</>;
 
 /* ---------- Bể kính, hộp nuôi, thước, sổ ---------- */
 const glass = (k = 0.12) => <meshPhysicalMaterial color="#e3f3fa" transparent opacity={k} roughness={0.03} clearcoat={1} depthWrite={false} envMapIntensity={1.3} side={THREE.DoubleSide} />;
@@ -204,7 +212,7 @@ export const FieldBook: React.FC<Base> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0
       <mesh position={[0, 0, -0.05]} castShadow><boxGeometry args={[3.1, 2.16, 0.07]} /><meshStandardMaterial map={woodTex()} color="#c79a6a" roughness={0.6} /></mesh>
       <mesh position={[0, -0.03, 0.0]}><boxGeometry args={[2.92, 2.0, 0.03]} /><meshStandardMaterial color="#fbf8ef" /></mesh>
       <mesh position={[0, -0.03, 0.017]}><planeGeometry args={[2.92, 2.0]} /><meshStandardMaterial map={tex} roughness={0.9} /></mesh>
-      <mesh position={[0, 1.03, 0.03]} castShadow><boxGeometry args={[0.8, 0.14, 0.09]} /><meshPhysicalMaterial color="#c3c9ce" metalness={0.95} roughness={0.25} /></mesh>
+      <mesh position={[0, 1.03, 0.03]} castShadow><boxGeometry args={[0.8, 0.14, 0.09]} /><meshPhysicalMaterial color="#cfd5da" metalness={0.55} roughness={0.25} /></mesh>
     </group>
   );
 };

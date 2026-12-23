@@ -1,8 +1,9 @@
 import React from 'react';
+import { REAL_ANIMAL_SOURCES } from '../components/models3d/kits/animals-sources';
 
 /** Nguồn mô hình 3D dùng trong BIOGEN (đợt 3): ghi tên, tác giả, giấy phép, link.
  *  Chỉ dùng mô hình đã xác nhận giấy phép mở; không rõ giấy phép thì không dùng. */
-const SOURCES = [
+const BASE_SOURCES = [
   {
     name: 'VH_M_Heart + VH_M_Blood_Vasculature_Heart — Tim và mạch vành/mạch lớn (Visible Human Male)',
     author: 'HuBMAP Consortium / Human Reference Atlas (HRA) — CCF 3D Reference Object Library',
@@ -149,13 +150,45 @@ const SOURCES = [
   },
 ];
 
+const EXTRA_SOURCES = [
+  {
+    name: 'FMA24474 — Xương đùi',
+    author: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/main/assets/BodyParts3D_data/stl/FMA24474.stl',
+    usedIn: 'Sinh học 11 – Bài 22 (hormone sinh trưởng làm xương dài ra)',
+    note: 'Đã giảm lưới, làm mượt, tô màu xương; bản xương trẻ tô thêm vệt xanh chỉ vị trí đĩa sụn tăng trưởng.',
+  },
+  {
+    name: 'EZ-Tree — Cây sồi, cây tần bì, cây lá kim, bụi cây',
+    author: 'Daniel Greenheck; ảnh vỏ cây: ambientCG',
+    license: 'MIT; ảnh vỏ cây CC0 1.0',
+    licenseUrl: 'https://github.com/dgreenheck/ez-tree/blob/main/LICENSE',
+    url: 'https://github.com/dgreenheck/ez-tree',
+    usedIn: 'Các bài có cảnh ngoài trời, sinh thái',
+    note: 'Dựng sẵn thành mô hình tĩnh, rút nhỏ ảnh bề mặt.',
+  },
+  ...REAL_ANIMAL_SOURCES.map(a => ({
+    name: `${a.title} — ${a.nameVi}`,
+    author: a.author,
+    license: a.license,
+    licenseUrl: a.license === 'CC0 1.0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : 'https://creativecommons.org/licenses/by/4.0/',
+    url: a.url,
+    usedIn: 'Các bài về động vật (thư viện con vật thật dùng chung)',
+    note: `Đã giảm lưới và rút nhỏ ảnh bề mặt để mở nhanh. ${a.note && !/hướng/.test(a.note) ? a.note : ''}`.trim(),
+  })),
+];
+
+const SOURCES = [...BASE_SOURCES, ...EXTRA_SOURCES];
+
+
 export const ModelSourcesPage: React.FC = () => (
   <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-10">
     <h1 className="text-2xl font-extrabold text-slate-900">Nguồn mô hình 3D</h1>
     <p className="mt-3 text-sm leading-relaxed text-slate-600">
-      Các mô hình cơ quan người trong BIOGEN lấy từ thư viện mô hình tham chiếu mở,
-      giấy phép đã được kiểm tra trước khi dùng. Mô hình còn lại (thực vật, động vật,
-      vi mô) do BIOGEN tự dựng bằng kỹ thuật hình học trong mã nguồn.
+      Cơ quan người, con vật, cây trong BIOGEN lấy từ các thư viện mô hình mở, giấy phép
+      đã được kiểm tra trước khi dùng. Mô hình còn lại do BIOGEN tự dựng trong mã nguồn.
     </p>
     <div className="mt-6 space-y-4">
       {SOURCES.map(s => (

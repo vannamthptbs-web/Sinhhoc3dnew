@@ -358,9 +358,9 @@ export const HandBell: React.FC<Base> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0]
   }), []);
   return (
     <group position={p} scale={s} rotation={rot}>
-      <mesh geometry={g.body} castShadow><meshPhysicalMaterial color="#d9a83f" metalness={1} roughness={0.2} clearcoat={0.4} envMapIntensity={1.6} /></mesh>
+      <mesh geometry={g.body} castShadow><meshPhysicalMaterial color="#e9b94a" metalness={0.62} roughness={0.26} clearcoat={0.7} envMapIntensity={2.2} emissive="#6b4408" emissiveIntensity={0.35} /></mesh>
       <mesh geometry={g.inner}><meshStandardMaterial color="#8a6420" metalness={0.9} roughness={0.45} side={THREE.BackSide} /></mesh>
-      {[-0.5, -0.36, 0.1].map(y => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[y === -0.5 ? 0.545 : y === -0.36 ? 0.488 : 0.372, 0.012, 8, 72]} /><meshStandardMaterial color="#a87a22" metalness={1} roughness={0.3} /></mesh>)}
+      {[-0.5, -0.36, 0.1].map(y => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[y === -0.5 ? 0.545 : y === -0.36 ? 0.488 : 0.372, 0.012, 8, 72]} /><meshStandardMaterial color="#c2912f" metalness={0.6} roughness={0.3} /></mesh>)}
       <mesh geometry={g.handle} castShadow><meshPhysicalMaterial map={woodTex()} color="#9c6b45" roughness={0.4} clearcoat={0.6} /></mesh>
       <mesh position={[0.08, -0.56, 0]}><sphereGeometry args={[0.1, 24, 18]} /><meshStandardMaterial color="#7d7f82" metalness={1} roughness={0.35} /></mesh>
     </group>
@@ -377,7 +377,7 @@ export const FoodBowl: React.FC<Base> = ({ p = [0, 0, 0], s = 1 }) => {
   }, []);
   return (
     <group position={p} scale={s}>
-      <mesh geometry={g.bowl} castShadow receiveShadow><meshPhysicalMaterial color="#cfd4d8" metalness={1} roughness={0.22} envMapIntensity={1.5} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={g.bowl} castShadow receiveShadow><meshPhysicalMaterial color="#dfe4e8" metalness={0.55} roughness={0.24} envMapIntensity={2} clearcoat={0.5} side={THREE.DoubleSide} /></mesh>
       <instancedMesh ref={ref} args={[g.kib, undefined, N]} castShadow><meshStandardMaterial roughness={0.9} /></instancedMesh>
     </group>
   );
@@ -385,7 +385,7 @@ export const FoodBowl: React.FC<Base> = ({ p = [0, 0, 0], s = 1 }) => {
 /** Hộp thí nghiệm ấn cần nhận thức ăn: vách kính, cần ấn, đèn, máng thức ăn */
 export const LeverChamber: React.FC<Base & { children?: React.ReactNode }> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0], children }) => {
   const W = 2.9, H = 1.75, D = 1.35;
-  const steel = <meshPhysicalMaterial color="#b9c0c6" metalness={0.9} roughness={0.34} envMapIntensity={1.2} />;
+  const steel = <meshPhysicalMaterial color="#c6cdd3" metalness={0.5} roughness={0.36} envMapIntensity={1.7} />;
   return (
     <group position={p} scale={s} rotation={rot}>
       <mesh position={[0, -0.09, 0]} castShadow receiveShadow><boxGeometry args={[W + 0.16, 0.14, D + 0.16]} /><meshStandardMaterial color="#4b5560" roughness={0.6} /></mesh>

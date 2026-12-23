@@ -230,12 +230,13 @@ const StudioLighting: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
         intensity={theme === 'daylight' ? 3.4 : 3.0}
         color={theme === 'microscope' ? '#e6eef0' : '#fdf3e3'}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-7}
         shadow-camera-right={7}
         shadow-camera-top={7}
         shadow-camera-bottom={-7}
         shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
         shadow-radius={4}
       />
       {/* Cool Rim / Backlight */}

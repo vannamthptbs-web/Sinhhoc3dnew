@@ -4,7 +4,7 @@ import { LeafReal } from '../kits/plant';
 import { RealFlower } from '../kits/nature';
 import { RealAnimal } from '../kits/animals-real';
 import { Branch, RealPlant } from '../kits/canh-that';
-import { EggsOnLeaf, WaterTank, RearingCage, Ruler, FieldBook } from '../kits/phat-trien';
+import { LeafWithEggs, WaterTank, RearingCage, Ruler, FieldBook } from '../kits/phat-trien';
 
 const parts: ModelDef['parts'] = [
   { id: 'caterpillar', nameVi: 'Sâu bướm ăn lá', nameEn: 'Caterpillar feeding', ipa: '/ˈkætəpɪlə/', color: '#22c55e', stages: [0], descVi: 'Ấu trùng ăn lá cây chủ, lột xác, lớn dần; ghi chiều dài, lượng ăn mỗi ngày.', descEn: 'Larva feeding on host leaves, moulting and growing.' },
@@ -28,8 +28,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="host_plant">
           <RearingCage p={[0, -2.35, -0.6]} w={8.2} h={4.9} d={2.5} />
           <RealPlant id="bush" h={3.3} p={[2.7, -2.3, -0.75]} rotY={0.6} />
-          <LeafReal p={[-3.4, -2.1, -0.1]} rot={[-1.0, 0.2, 0.3]} s={1.2} len={2.2} wid={1.15} />
-          <EggsOnLeaf p={[-3.45, -1.35, 0.4]} r={0.085} at={[[0, 0, 0], [0.32, 0.2, -0.12], [-0.25, 0.3, -0.18]]} />
+          <LeafWithEggs p={[-4.0, -1.95, 0.1]} s={0.85} rot={[-0.35, 0, 0.45]} />
         </Part>
         <Part id="caterpillar">
           <RealAnimal id="caterpillar" size={3.5} position={[-0.9, 0.1, 0.35]} ground={false} />
@@ -43,8 +42,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* GĐ2: nhộng treo cành bằng đai tơ */}
       <Damp exact s={w(1)}>
         <Branch p={[-1.55, 0.1, -0.35]} len={5.6} r={0.15} rot={[0, 0, -0.12]} />
-        <LeafReal p={[-1.5, 1.7, -0.2]} rot={[0.3, -0.3, 0.9]} s={0.95} len={2.2} wid={1.1} variant={3} />
-        <LeafReal p={[-1.25, -1.6, -0.25]} rot={[0.3, 0.3, -1.9]} s={0.85} len={2.0} wid={1.0} variant={5} />
+        <LeafReal p={[-1.5, 1.7, -0.2]} rot={[0, 0.15, 0.95]} s={0.95} len={2.2} wid={1.1} />
+        <LeafReal p={[-1.2, -1.75, -0.25]} rot={[0, -0.15, 0.5]} s={0.85} len={2.0} wid={1.0} />
         <Part id="pupa"><RealAnimal id="chrysalis" size={3.7} position={[-2.2, -0.05, 0.35]} ground={false} /></Part>
         <RealAnimal id="caterpillar" size={1.7} position={[1.55, 0.9, 0]} ground={false} />
         <Arrow a={[2.15, 0.9, 0.3]} b={[2.6, 0.9, 0.3]} c="#7c3aed" r={0.04} />
@@ -58,18 +57,18 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* GĐ3: bướm trưởng thành; nòng nọc và ếch */}
       <Damp exact s={w(2)}>
         <Part id="butterfly">
-          <RealFlower p={[-3.0, -2.65, -0.1]} s={1.75} c="#f472b6" petals={6} />
-          <RealAnimal id="swallowtail" size={3.4} position={[-2.85, 0.95, 0.35]} rotation={[-0.35, 0.3, -0.1]} ground={false} />
+          <RealFlower p={[-2.9, -2.0, -0.35]} s={1.8} c="#f472b6" petals={6} />
+          <RealAnimal id="swallowtail" size={3.4} position={[-2.9, 0.55, 0.45]} rotation={[-0.35, 0.3, -0.1]} ground={false} />
         </Part>
         <Part id="tadpole_frog">
           <WaterTank p={[2.15, -2.45, -0.1]} w={4.7} h={2.5} d={2.1} level={0.6}>
             <RealAnimal id="tadpole" size={1.35} position={[-1.35, 0.85, 0.45]} rotation={[0, -0.25, 0]} ground={false} />
             <RealAnimal id="tadpole" size={1.05} position={[-0.55, 0.5, -0.25]} rotation={[0, 2.6, 0.1]} ground={false} />
-            <Branch p={[1.15, 0.9, -0.05]} len={2.8} r={0.2} rot={[0, 0.3, H - 0.62]} />
-            <RealAnimal id="frog" size={1.35} position={[1.45, 1.42, 0.05]} rotation={[0, -1.1, 0]} />
+            <Branch p={[0.6, 0.85, -0.05]} len={2.5} r={0.2} rot={[0, -0.2, 0.62 - H]} />
+            <RealAnimal id="frog" size={1.35} position={[1.3, 1.3, 0.02]} rotation={[0, -1.0, 0]} />
           </WaterTank>
         </Part>
-        <Tag show={stage === 2} p={[-2.9, 2.95, 0]} tone="rose">Bướm mới nở: chờ cánh khô, không chạm cánh</Tag>
+        <Tag show={stage === 2} p={[-2.9, 2.6, 0]} tone="rose">Bướm mới nở: chờ cánh khô, không chạm cánh</Tag>
         <Tag show={stage === 2} p={[0.9, -2.85, 0.8]} tone="sky">Nòng nọc: có đuôi, thở bằng mang</Tag>
         <Tag show={stage === 2} p={[3.35, 0.95, 0.3]} tone="emerald">Ếch: có chân, thở bằng phổi và da</Tag>
       </Damp>
@@ -77,11 +76,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* GĐ4: đối chiếu châu chấu; sổ ghi; thả về tự nhiên */}
       <Damp exact s={w(3)}>
         <Part id="grasshopper_nymph">
-          <LeafReal p={[-4.5, 0.55, -0.2]} rot={[-1.1, 0, -0.1]} s={1.25} len={2.2} wid={1.15} />
-          <RealAnimal id="grasshopper_nymph" size={1.35} position={[-3.95, 0.45, 0.2]} rotation={[0, 0.15, 0]} />
+          <Branch p={[-3.95, 0.38, -0.2]} len={2.0} r={0.08} rot={[0, 0, H]} />
+          <RealAnimal id="grasshopper_nymph" size={1.35} position={[-3.95, 0.36, 0.05]} rotation={[0, 0.15, 0]} />
           <Arrow a={[-3.1, 0.85, 0.4]} b={[-2.6, 0.85, 0.4]} c="#65a30d" r={0.04} />
           <Branch p={[-1.0, 0.38, -0.2]} len={3.3} r={0.09} rot={[0, 0, H]} />
-          <RealAnimal id="grasshopper" size={2.5} position={[-0.95, 0.5, 0]} rotation={[0, 0.12, 0]} />
+          <RealAnimal id="grasshopper" size={2.5} position={[-0.95, 0.4, 0]} rotation={[0, 0.12, 0]} />
         </Part>
         <Part id="record"><FieldBook p={[2.95, 1.0, 0]} s={0.98} rot={[-0.08, -0.12, 0]} /></Part>
         <Part id="humane_safety">
@@ -102,7 +101,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="tadpole_frog" p={[0.7, 1.0, 0.4]} anchor={[0.85, -1.5, 0.6]} />
       <Label id="grasshopper_nymph" p={[-3.9, 2.1, 0.4]} anchor={[-3.8, 1.0, 0.4]} />
       <Label id="record" p={[2.9, 2.85, 0.4]} anchor={[2.95, 1.9, 0.2]} />
-      <Label id="humane_safety" p={[0.95, -2.75, 0.4]} anchor={[-0.1, -1.4, 0.4]} />
+      <Label id="humane_safety" p={[1.2, -2.6, 0.4]} anchor={[-0.1, -1.4, 0.4]} />
     </group>
   );
 };

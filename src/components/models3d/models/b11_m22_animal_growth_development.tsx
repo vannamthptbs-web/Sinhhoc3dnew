@@ -2,9 +2,8 @@ import React from 'react';
 import { ModelDef, Part, Label, Arrow, Flow, Tag, Damp, kf } from '../engine';
 import { RealAnimal } from '../kits/animals-real';
 import { Meadow, Branch } from '../kits/canh-that';
-import { EggCut, CleavageEmbryo, EggsOnLeaf, Femur } from '../kits/phat-trien';
+import { EggCut, CleavageEmbryo, LeafWithEggs, Femur } from '../kits/phat-trien';
 import { OrganGLB, OrganPartStyle } from '../kits/organ';
-import { LeafReal } from '../kits/plant';
 import { RealFlower } from '../kits/nature';
 
 const parts: ModelDef['parts'] = [
@@ -51,34 +50,32 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <RealAnimal id="chicken" size={2.95} position={[-1.7, -2.2, 0]} />
         </Part>
         <Part id="incomplete">
-          <LeafReal p={[1.0, -1.35, -0.25]} rot={[-1.05, 0, -0.12]} s={1.25} len={2.3} wid={1.2} />
-          <RealAnimal id="grasshopper_nymph" size={1.35} position={[1.6, -1.55, 0.25]} rotation={[0, 0.2, 0]} />
-          <Arrow a={[2.35, -0.95, 0.6]} b={[2.75, -0.75, 0.6]} c="#65a30d" r={0.04} />
-          <Branch p={[3.55, -1.3, -0.2]} len={3.2} r={0.09} rot={[0, 0, H + 0.12]} />
-          <RealAnimal id="grasshopper" size={2.45} position={[3.6, -1.02, 0]} rotation={[0, 0.12, 0.1]} />
+          <Branch p={[2.65, -1.62, -0.12]} len={5.0} r={0.13} rot={[0, 0, H]} />
+          <RealAnimal id="grasshopper_nymph" size={1.35} position={[1.05, -1.6, 0.05]} rotation={[0, 0.15, 0]} />
+          <Arrow a={[1.95, -0.95, 0.6]} b={[2.4, -0.95, 0.6]} c="#65a30d" r={0.04} />
+          <RealAnimal id="grasshopper" size={2.6} position={[3.75, -1.55, 0.05]} rotation={[0, 0.12, 0]} />
         </Part>
         <Tag show={stage === 1} p={[-2.6, 1.15, 0]} tone="sky">Gà con giống gà lớn, chỉ khác kích thước, lông</Tag>
-        <Tag show={stage === 1} p={[1.35, -2.75, 0.4]} tone="slate">Con non: chỉ có mầm cánh ngắn</Tag>
-        <Tag show={stage === 1} p={[3.6, 0.95, 0]} tone="emerald">Lột xác nhiều lần → cánh dài phủ bụng</Tag>
+        <Tag show={stage === 1} p={[1.15, -2.35, 0.4]} tone="slate">Con non: chỉ có mầm cánh ngắn</Tag>
+        <Tag show={stage === 1} p={[3.5, 0.6, 0]} tone="emerald">Lột xác nhiều lần → cánh dài phủ bụng</Tag>
       </Damp>
 
       <Damp exact s={w(2)}>
         <Part id="complete">
-          <LeafReal p={[-4.3, -1.2, -0.1]} rot={[-0.75, 0, 0.12]} s={1.35} len={2.1} wid={1.15} />
-          <EggsOnLeaf p={[-4.0, -0.5, 0.3]} r={0.12} at={[[0, 0, 0], [0.42, 0.34, -0.2], [-0.34, 0.42, -0.24], [0.3, -0.42, 0.22]]} />
-          <Arrow a={[-2.95, -0.2, 0.5]} b={[-2.5, -0.2, 0.5]} c="#7c3aed" r={0.04} />
+          <LeafWithEggs p={[-4.85, -1.15, 0]} s={0.95} rot={[-0.2, 0, 0.62]} />
+          <Arrow a={[-2.85, -0.2, 0.5]} b={[-2.4, -0.2, 0.5]} c="#7c3aed" r={0.04} />
           <RealAnimal id="caterpillar" size={3.1} position={[-1.65, -0.25, 0]} ground={false} />
           <Arrow a={[-0.85, -0.2, 0.5]} b={[-0.4, -0.2, 0.5]} c="#7c3aed" r={0.04} />
           <Branch p={[1.0, -0.2, -0.32]} len={4.6} r={0.09} rot={[0, 0, -0.1]} />
           <RealAnimal id="chrysalis" size={2.0} position={[0.72, -0.25, 0.12]} ground={false} />
           <Arrow a={[1.45, -0.2, 0.5]} b={[1.9, -0.2, 0.5]} c="#7c3aed" r={0.04} />
-          <RealFlower p={[3.55, -2.6, -0.1]} s={1.35} c="#e88ca0" c2="#f7d774" />
-          <RealAnimal id="swallowtail" size={2.9} position={[3.5, 0.5, 0.25]} rotation={[-0.35, -0.3, 0.12]} ground={false} />
+          <RealFlower p={[3.6, -1.75, -0.35]} s={1.5} c="#e88ca0" c2="#f7d774" />
+          <RealAnimal id="swallowtail" size={2.9} position={[3.45, 0.35, 0.35]} rotation={[-0.35, -0.3, 0.12]} ground={false} />
         </Part>
-        <Tag show={stage === 2} p={[-4.05, -2.35, 0]} tone="amber">Trứng</Tag>
+        <Tag show={stage === 2} p={[-4.05, -2.35, 0]} tone="amber">Trứng đẻ trên lá</Tag>
         <Tag show={stage === 2} p={[-1.75, -2.35, 0]} tone="emerald">Sâu ăn lá, lột xác lớn dần</Tag>
         <Tag show={stage === 2} p={[0.85, -2.8, 0]} tone="amber">Nhộng: cơ thể tái cấu trúc</Tag>
-        <Tag show={stage === 2} p={[3.55, -2.35, 0.6]} tone="rose">Bướm hút mật, sinh sản</Tag>
+        <Tag show={stage === 2} p={[3.6, -2.75, 0.6]} tone="rose">Bướm hút mật, sinh sản</Tag>
       </Damp>
 
       <Damp exact s={w(3)}>
@@ -106,14 +103,14 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Arrow a={[3.6, 0.4, 0.4]} b={[3.6, -0.35, 0.4]} c="#c026d3" r={0.04} />
           <RealAnimal id="frog" size={2.0} position={[3.6, -1.95, 0]} rotation={[0, -1.15, 0]} />
         </Part>
-        <Tag show={stage === 3} p={[-3.6, -2.95, 0]} tone="amber">Côn trùng: Juvenile giữ dạng sâu, ecdysone gây lột xác</Tag>
+        <Tag show={stage === 3} p={[-3.6, -2.95, 0]} tone="amber">Côn trùng: juvenile hormone giữ dạng sâu, ecdysone gây lột xác</Tag>
         <Tag show={stage === 3} p={[0.2, -2.95, 0]} tone="emerald">GH: sụn tăng trưởng (xanh) làm xương dài ra</Tag>
         <Tag show={stage === 3} p={[3.65, -2.4, 0]} tone="rose">Thyroxine: nòng nọc → ếch</Tag>
       </Damp>
 
       <Label id="embryo" p={[1.35, 2.75, 0.4]} anchor={[3.15, 0.4, 1.2]} />
       <Label id="direct" p={[-3.9, 0.35, 0.4]} anchor={[-4.3, -1.3, 0.5]} />
-      <Label id="incomplete" p={[1.4, 0.35, 0.4]} anchor={[1.75, -0.95, 0.5]} />
+      <Label id="incomplete" p={[1.35, 0.1, 0.4]} anchor={[1.2, -1.0, 0.4]} />
       <Label id="complete" p={[0.6, 2.6, 0.4]} anchor={[0.72, 0.6, 0.35]} />
       <Label id="ecdysone" p={[-3.0, 2.75, 0.4]} anchor={[-3.42, 1.75, 0.5]} />
       <Label id="juvenile_hormone" p={[-5.0, 2.55, 0.4]} anchor={[-4.85, 1.8, 0.5]} />

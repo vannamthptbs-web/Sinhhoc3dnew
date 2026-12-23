@@ -47,7 +47,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Drops pts={[[-2.88, -1.02, 0.02], [-2.86, -1.22, 0.02], [-2.88, -1.45, 0.02]]} /></Part>
         <Part id="reward"><FoodBowl p={[-3.7, -2.18, 0.35]} s={0.72} />
           <LeverChamber p={[2.65, -1.55, 0]} s={1.18}>
-            <RealAnimal id="mouse" size={2.0} position={[-0.02, 0.04, 0.16]} rotation={[0, 0.06, 0]} />
+            <RealAnimal id="mouse" size={2.0} position={[0.06, 0.04, 0.2]} rotation={[0, 0.05, 0]} />
           </LeverChamber></Part>
         <Tag show={stage === 1} p={[-2.1, 2.55, 0]} tone="amber">Chuông + thức ăn, lặp lại nhiều lần</Tag>
         <Tag show={stage === 1} p={[-1.9, -2.9, 0.6]} tone="rose">Chỉ nghe chuông → đã tiết nước bọt</Tag>
@@ -78,11 +78,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
             <Bob key={i} amp={0.07} speed={1.6 + i * 0.13} phase={i * 1.3}><RealAnimal id="butterfly" size={sz} position={[x, y, z]} rotation={[-0.25, 0.35 + r, -0.35 + r * 0.6]} ground={false} /></Bob>))}
           <Arrow a={[-0.4, 0.62, 0.3]} b={[3.6, 0.62, 0.3]} c="#0369a1" r={0.035} /></Part>
         <Part id="social"><HoneyFrame p={[-3.05, -0.9, -0.1]} s={0.98} w={3.0} h={2.1} rot={[0, 0.16, 0]} />
-          <RealAnimal id="bee" size={0.62} position={[-3.5, -0.95, 0.2]} rotation={[H, 0.6, 0]} ground={false} />
-          <RealAnimal id="bee" size={0.62} position={[-2.75, -0.35, 0.28]} rotation={[H, -0.8, 0]} ground={false} />
-          <RealAnimal id="bee" size={0.62} position={[-2.35, -1.35, 0.32]} rotation={[H, 2.2, 0]} ground={false} />
-          <RealAnimal id="bee" size={0.62} position={[-3.95, -0.3, 0.12]} rotation={[H, 2.9, 0]} ground={false} />
-          <RealAnimal id="bee" size={0.72} position={[-1.35, -0.1, 0.75]} rotation={[0.1, -0.7, 0]} ground={false} /></Part>
+          {([[-3.65, -1.25, 0.2, 0.6], [-3.2, -0.75, 0.24, -0.8], [-2.75, -0.3, 0.28, 2.2], [-2.4, -1.4, 0.33, 2.9], [-4.05, -0.35, 0.13, 1.4], [-2.95, -1.5, 0.26, -2.3], [-3.5, -0.2, 0.2, -1.6], [-2.2, -0.75, 0.35, 0.2]] as number[][]).map(([x, y, z, r], i) => (
+            <RealAnimal key={i} id="bee" size={0.44} position={[x, y, z]} rotation={[H, r, 0]} ground={false} />))}
+          <Bob amp={0.09} speed={3}><RealAnimal id="bee" size={0.55} position={[-1.35, 0.25, 0.75]} rotation={[0.1, 2.6, 0.1]} ground={false} /></Bob></Part>
         <Part id="territorial"><RealPlant id="oak" h={4.4} p={[4.35, -2.45, -1.1]} rotY={1.2} />
           <RealAnimal id="dog" size={2.3} position={[2.35, -2.45, 0.35]} /></Part>
         <Tag show={stage === 3} p={[1.2, 3.1, 0]} tone="sky">Bướm vua bay di cư theo mùa</Tag>
