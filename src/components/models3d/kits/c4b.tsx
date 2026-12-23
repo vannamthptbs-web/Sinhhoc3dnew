@@ -19,7 +19,7 @@ function reproStyle(mode: string) {
     if (n.includes('ovary')) return { id: 'ovary', c: '#e59a7d', rough: .42, noiseScale: 80 };
     if (n.includes('fallopian') || n.includes('uterine_tube') || n.includes('fimbria') || n.includes('ampulla') || n.includes('isthmus') || n.includes('infundibulum'))
       return { id: 'ovary', c: '#d97b8c', rough: .44, noiseScale: 75 };
-    if (n.includes('anterior_wall')) return { id: 'ovary', c: '#b85c6e', rough: .46, opacity: .16, noiseScale: 70 };
+    if (n.includes('anterior_wall')) return { id: 'ovary', c: '#d3848f', rough: .44, noiseScale: 70 };
     if (n.includes('posterior_wall')) return { id: 'ovary', c: '#e8a0a8', rough: .48, noiseScale: 70 };
     if (n.includes('cervix') || n.includes('cervical')) return { id: 'ovary', c: '#c46a7d', rough: .46, noiseScale: 70 };
     return { id: 'ovary', c: '#cf7185', rough: .45, noiseScale: 70 };
@@ -51,9 +51,6 @@ export const FemaleOrgansReal: React.FC<{ p?: V3; s?: number; follicles?: boolea
     <group position={p} scale={s}>
       <OrganGLB url={`${import.meta.env.BASE_URL}models/repro27.glb.b64`} mapPart={mapFemale}
         center={[-0.01, 0.045, -0.05]} scale={40} />
-      {/* khoang tử cung + niêm mạc dày mặt trong */}
-      <Tube r={.34} c="#f6c9d4" o={.82} seg={48} pts={[[0, .78, .48], [-.08, .18, .58], [.02, -.55, .52], [0, -1.18, .42]]} />
-      <Tube r={.17} c="#fff1f2" o={.9} seg={48} pts={[[0, .72, .72], [-.05, .1, .8], [.02, -.62, .72], [0, -1.15, .6]]} />
       {follicles && <>
         <Granules p={[-2.42, .68, .42]} n={26} spread={[.34, .42, .1]} r={.11} c1="#fef3c7" c2="#f59e0b" seed={272} />
         <Granules p={[2.18, .68, .42]} n={22} spread={[.32, .4, .1]} r={.1} c1="#fde68a" c2="#d97706" seed={273} />

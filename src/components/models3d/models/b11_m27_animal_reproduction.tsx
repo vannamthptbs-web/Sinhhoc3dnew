@@ -1,11 +1,14 @@
 import React from 'react';
-import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
-import { SpermReal, OvumReal, Granules } from '../kits/c4';
-import { TestisCutReal, FemaleOrgansReal, PlacentaUterusReal } from '../kits/c4b';
-import { EggEmbryoReal, FrogReal } from '../kits/c3-growth';
-import { FishGillReal } from '../kits/c1b';
+import { ModelDef, Part, Label, Tag, Damp, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { rng } from '../kits/canh-that';
+import { CurveArrow } from '../kits/sinh-thai';
+import { WaterTank } from '../kits/phat-trien';
+import { VertEmbryo } from '../kits/tien-hoa';
+import { Sperm, Ovum, TestisCut, OvaryCut, WombCut } from '../kits/nang-cap';
+import { EggCut } from '../kits/phat-trien';
 import { HypothalamusPituitaryGLB } from '../kits/c1c';
-import { WaterTank } from '../kits/c1b';
+import { FemaleOrgansReal } from '../kits/c4b';
 
 const parts: ModelDef['parts'] = [
   { id: 'testis', nameVi: 'Tinh hoàn – testosterone', nameEn: 'Testis and testosterone', ipa: '/teˈstɒstəroʊn/', color: '#0284c7', stages: [0, 1], descVi: 'Tạo tinh trùng và tiết testosterone kích thích tạo tinh trùng, đặc điểm sinh dục thứ cấp ở con đực.', descEn: 'Produces sperm and testosterone in males.' },
@@ -20,59 +23,41 @@ const parts: ModelDef['parts'] = [
   { id: 'placenta', nameVi: 'Nhau thai – đẻ con', nameEn: 'Placenta and live birth', ipa: '/pləˈsentə/', color: '#e11d48', stages: [3], descVi: 'Thú đẻ con: phôi trong tử cung nhận dinh dưỡng, oxygen từ mẹ qua nhau thai.', descEn: 'In live-bearing mammals the embryo is fed through the placenta.' },
 ];
 
-const Scene: ModelDef['Scene'] = ({ t }) => {
-  const w = (i: number) => kf(t, [0,1,2,3].map(k => k === i ? 1 : 0));
-  return (<group>
-    <Damp exact s={w(0)}>
-      <Part id="testis"><TestisCutReal p={[-2.55, -.15, 0]} s={.92} /></Part>
-      <Part id="ovary"><FemaleOrgansReal p={[2.15, .05, 0]} s={.82} /></Part>
-      <SpermReal p={[-2.5, -2.35, .8]} s={.62} />
-      <OvumReal p={[2.0, -2.25, .8]} s={.5} />
-      <Tag p={[-2.55, 2.55, .8]} tone="sky">ống sinh tinh · mào tinh</Tag>
-      <Tag p={[2.15, 2.55, .8]} tone="rose">nang trứng · thể vàng · niêm mạc tử cung</Tag>
-      <Label id="testis" p={[-3.55, -2.75, .9]} anchor={[-2.7, -1.2, .7]} />
-      <Label id="ovary" p={[3.65, -2.75, .9]} anchor={[2.7, -.8, .7]} />
-    </Damp>
-    <Damp exact s={w(1)}>
-      <Part id="gnrh"><HypothalamusPituitaryGLB scale={.95} offset={[0, 1.95, 0]} rotation={[0, .35, 0]} /></Part>
-      <Part id="testis"><TestisCutReal p={[-2.75, -1.15, 0]} s={.62} /></Part>
-      <Part id="ovary"><FemaleOrgansReal p={[2.45, -.85, 0]} s={.62} /></Part>
-      <Arrow a={[-.45, 1.55, .8]} b={[-2.35, .25, .8]} c="#7c3aed" r={.05} />
-      <Arrow a={[.45, 1.55, .8]} b={[2.25, .35, .8]} c="#db2777" r={.05} />
-      <Part id="feedback">
-        <Arrow a={[-3.25, -.35, .85]} b={[-.85, 1.75, .85]} c="#0d9488" r={.04} />
-        <Arrow a={[3.35, -.2, .85]} b={[.85, 1.75, .85]} c="#0d9488" r={.04} />
-      </Part>
-      <Tag p={[0, 3.0, .9]} tone="rose">GnRH → FSH · LH</Tag>
-      <Tag p={[-2.75, .62, .9]} tone="sky">testosterone</Tag>
-      <Tag p={[2.45, .78, .9]} tone="rose">estrogen · progesterone</Tag>
-      <Label id="gnrh" p={[-2.9, 2.75, .9]} anchor={[-.35, 2.15, .7]} />
-      <Label id="fsh_lh" p={[2.9, 2.75, .9]} anchor={[.35, 1.95, .7]} />
-      <Label id="feedback" p={[0, -2.85, .9]} anchor={[0, -1.2, .8]} onlySelected />
-    </Damp>
-    <Damp exact s={w(2)}>
-      <Part id="external_fert">
-        <group position={[-2.45, .25, -.45]} scale={.42}><WaterTank p={[0, 0, 0]} /></group>
-        <FishGillReal p={[-2.65, .55, .55]} s={.52} />
-        <FrogReal p={[-2.35, -1.55, .75]} s={.62} />
-        <Granules p={[-1.25, -1.25, .9]} n={80} spread={[.55, .28, .18]} r={.07} c1="#fef3c7" c2="#f59e0b" seed={278} />
-        <SpermReal p={[-3.55, -1.0, .95]} s={.55} rot={[0, 0, -.4]} />
-      </Part>
-      <Part id="internal_fert"><FemaleOrgansReal p={[2.35, .05, 0]} s={.8} /></Part>
-      <Tag p={[-2.45, 2.65, .9]} tone="sky">trứng + tinh trùng gặp nhau trong nước</Tag>
-      <Tag p={[2.35, 2.65, .9]} tone="rose">thụ tinh trong ống dẫn trứng</Tag>
-      <Label id="external_fert" p={[-3.15, -2.8, .9]} anchor={[-2.4, -1.5, .9]} />
-      <Label id="internal_fert" p={[3.6, -2.8, .9]} anchor={[2.8, -.8, .7]} />
-    </Damp>
-    <Damp exact s={w(3)}>
-      <Part id="embryo"><EggEmbryoReal p={[-2.45, .05, 0]} s={1.12} /></Part>
-      <Part id="placenta"><PlacentaUterusReal p={[2.35, .05, 0]} s={.82} /></Part>
-      <Tag p={[-2.45, 2.75, .9]} tone="amber">phôi · lòng đỏ · khoang khí</Tag>
-      <Tag p={[2.35, 2.75, .9]} tone="rose">thai · nhau thai · dây rốn</Tag>
-      <Label id="embryo" p={[-3.45, -2.8, .9]} anchor={[-2.55, -1.0, .7]} />
-      <Label id="placenta" p={[3.6, -2.8, .9]} anchor={[2.7, -.8, .7]} />
-    </Damp>
-  </group>);
+/** Trứng cá trong suốt, có giọt lòng đỏ, dính thành đám dưới đáy */
+const FishEggs: React.FC<{ p: [number, number, number] }> = ({ p }) => { const q = rng(6), a = Array.from({ length: 90 }, () => [(q() - 0.5) * 1.7, q() * q() * 0.24, (q() - 0.5) * 0.6]); return <group position={p}>{a.map((e, i) => <group key={i} position={[e[0], e[1], e[2]]}><mesh renderOrder={3}><sphereGeometry args={[0.062, 18, 14]} /><meshPhysicalMaterial color="#f6e3b4" transparent opacity={0.5} roughness={0.08} clearcoat={1} depthWrite={false} /></mesh><mesh position={[0.012, -0.01, 0.012]}><sphereGeometry args={[0.032, 12, 9]} /><meshPhysicalMaterial color="#e08a2c" roughness={0.3} clearcoat={0.6} /></mesh></group>)}</group>; };
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
+  return (
+    <group>
+      <Damp exact s={w(0)}>
+        <Part id="testis"><TestisCut p={[-3.05, 0.1, 0]} s={1.25} rot={[0, 0.2, 0]} /></Part>
+        <Part id="ovary"><OvaryCut p={[2.35, 1.05, 0]} s={1.35} rot={[0, -0.15, 0]} /><FemaleOrgansReal p={[2.4, -1.5, 0]} s={0.5} follicles={false} /></Part>
+        <Sperm p={[-0.55, -1.65, 0.6]} s={0.62} rot={[0, 0, 0.12]} /><Ovum p={[4.6, -1.35, 0.4]} s={0.52} />
+        <Tag show={stage === 0} p={[-4.55, -1.55, 0.8]} tone="sky">Ống sinh tinh cuộn trong các ngăn</Tag><Tag show={stage === 0} p={[-3.0, 2.35, 0.8]} tone="sky">Mào tinh ôm phía ngoài</Tag><Tag show={stage === 0} p={[1.0, 2.55, 0.8]} tone="rose">Nang trứng lớn dần đến nang chín</Tag><Tag show={stage === 0} p={[4.5, 0.4, 0.8]} tone="amber">Thể vàng</Tag><Tag show={stage === 0} p={[2.4, -2.65, 0.8]} tone="rose">Tử cung, ống dẫn trứng</Tag><Tag show={stage === 0} p={[-0.5, -2.35, 0.8]} tone="slate">Tinh trùng</Tag><Tag show={stage === 0} p={[4.7, -2.15, 0.8]} tone="slate">Trứng</Tag>
+        <Label id="testis" p={[-4.6, 1.6, 0.9]} anchor={[-3.4, 0.6, 0.4]} /><Label id="ovary" p={[4.55, 2.1, 0.9]} anchor={[2.9, 1.4, 0.5]} />
+      </Damp>
+      <Damp exact s={w(1)}>
+        <Part id="gnrh"><HypothalamusPituitaryGLB scale={0.95} offset={[0, 1.75, 0]} rotation={[0, 0.35, 0]} /></Part>
+        <Part id="testis"><TestisCut p={[-3.4, -1.0, 0]} s={0.85} /></Part><Part id="ovary"><OvaryCut p={[3.3, -1.0, 0]} s={1.05} /></Part>
+        <CurveArrow pts={[[-0.75, 1.65, 0.3], [-2.2, 1.35, 0.3], [-3.0, 0.45, 0.3]]} c="#5b6fb5" r={0.04} /><CurveArrow pts={[[0.75, 1.65, 0.3], [2.2, 1.35, 0.3], [3.0, 0.2, 0.3]]} c="#5b6fb5" r={0.04} />
+        <Part id="feedback"><CurveArrow pts={[[-2.3, -1.2, 0.3], [-0.95, -0.7, 0.3], [-0.3, 0.75, 0.3]]} c="#c2503f" r={0.035} /><CurveArrow pts={[[1.95, -1.2, 0.3], [0.95, -0.7, 0.3], [0.3, 0.75, 0.3]]} c="#c2503f" r={0.035} /></Part>
+        <Tag show={stage === 1} p={[-2.75, 1.75, 0.8]} tone="sky">FSH, LH</Tag><Tag show={stage === 1} p={[2.75, 1.75, 0.8]} tone="sky">FSH, LH</Tag><Tag show={stage === 1} p={[-1.15, -1.55, 0.8]} tone="rose">Testosterone</Tag><Tag show={stage === 1} p={[1.0, -1.95, 0.8]} tone="rose">Estrogen, progesterone</Tag><Tag show={stage === 1} p={[0, -2.75, 0.8]} tone="slate">Mũi tên đỏ: hormone sinh dục tăng cao thì ức chế ngược lên trên</Tag>
+        <Label id="gnrh" p={[-2.6, 2.9, 0.9]} anchor={[-0.3, 2.15, 0.4]} /><Label id="fsh_lh" p={[2.6, 2.9, 0.9]} anchor={[0.3, 1.35, 0.4]} /><Label id="progesterone" p={[4.6, 0.6, 0.9]} anchor={[3.95, -1.3, 0.5]} /><Label id="feedback" p={[0, 0.2, 0.9]} anchor={[0.4, 0.4, 0.3]} onlySelected />
+      </Damp>
+      <Damp exact s={w(2)}>
+        <Part id="external_fert"><WaterTank p={[-2.7, -1.55, 0]} w={4.6} h={2.9} d={1.9} level={0.86} /><RealAnimal id="fish" size={2.1} position={[-3.2, -0.05, 0.2]} rotation={[0, 0.1, 0]} /><RealAnimal id="fish" size={1.8} position={[-1.9, 0.35, -0.35]} rotation={[0, -0.15, 0]} />
+          <FishEggs p={[-2.9, -1.22, 0.72]} /><Sperm p={[-1.6, -0.75, 0.5]} s={0.24} rot={[0, 0, 0.6 + Math.PI]} /><Sperm p={[-1.95, -0.5, 0.55]} s={0.22} rot={[0, 0, 0.4 + Math.PI]} /><Sperm p={[-1.25, -1.0, 0.5]} s={0.22} rot={[0, 0, 0.2 + Math.PI]} /></Part>
+        <Part id="internal_fert"><FemaleOrgansReal p={[2.6, -0.55, 0]} s={0.82} follicles={false} /><Ovum p={[3.95, 1.5, 0.4]} s={0.5} /><Sperm p={[2.75, 1.45, 0.45]} s={0.36} /><Sperm p={[2.95, 1.95, 0.4]} s={0.32} rot={[0, 0, -0.45]} /><Sperm p={[2.95, 0.95, 0.4]} s={0.32} rot={[0, 0, 0.45]} /></Part>
+        <Tag show={stage === 2} p={[-2.7, 1.75, 0.8]} tone="sky">Cá đẻ trứng và phóng tinh trùng ra nước</Tag><Tag show={stage === 2} p={[-2.7, -2.25, 0.8]} tone="slate">Nhiều trứng, tỉ lệ sống sót thấp</Tag><Tag show={stage === 2} p={[3.3, 2.65, 0.8]} tone="rose">Tinh trùng gặp trứng trong ống dẫn trứng</Tag><Tag show={stage === 2} p={[2.6, -2.25, 0.8]} tone="slate">Ít trứng, phôi được bảo vệ</Tag>
+        <Label id="external_fert" p={[-4.5, 2.6, 0.9]} anchor={[-3.0, -1.0, 0.6]} /><Label id="internal_fert" p={[4.9, 0.1, 0.9]} anchor={[4.0, 1.2, 0.6]} />
+      </Damp>
+      <Damp exact s={w(3)}>
+        <Part id="embryo"><EggCut p={[-2.7, 0.1, 0]} s={1.35} embryo={1} /></Part><Part id="placenta"><WombCut p={[2.6, 0.3, 0]} s={1.35}><VertEmbryo p={[0.05, -0.28, 0.1]} s={0.56} kind="human" /></WombCut></Part>
+        <Tag show={stage === 3} p={[-2.7, 2.6, 0.8]} tone="amber">Trứng gà: phôi lấy chất dinh dưỡng từ lòng đỏ</Tag><Tag show={stage === 3} p={[2.6, 2.95, 0.8]} tone="rose">Nhau thai bám thành tử cung</Tag><Tag show={stage === 3} p={[4.95, 0.55, 0.8]} tone="slate">Dây rốn</Tag><Tag show={stage === 3} p={[4.95, -0.4, 0.8]} tone="sky">Túi ối</Tag><Tag show={stage === 3} p={[2.6, -2.75, 0.8]} tone="slate">Phôi người giai đoạn sớm, vẽ phóng to</Tag>
+        <Label id="embryo" p={[-4.6, -1.9, 0.9]} anchor={[-2.8, -0.1, 0.8]} /><Label id="placenta" p={[0.35, 1.9, 0.9]} anchor={[2.2, 1.6, 0.5]} />
+      </Damp>
+    </group>
+  );
 };
 
 const def: ModelDef = {

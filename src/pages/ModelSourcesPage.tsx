@@ -28,7 +28,7 @@ const BASE_SOURCES = [
     license: 'CC BY 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://github.com/hubmapconsortium/ccf-3d-reference-object-library/blob/main/VH_Male/v1.4/3d-vh-m-blood-vasculature.glb',
-    usedIn: 'Sinh học 11 – Bài 10 Tuần hoàn ở động vật (vòng tuần hoàn lớn và nhỏ trong cơ thể)',
+    usedIn: 'Sinh học 11 – Bài 10 Tuần hoàn ở động vật (vòng tuần hoàn lớn và nhỏ trong cơ thể); Bài 8, Bài 14 (bóng người); Bài 11, Bài 16 (cẳng tay và bàn tay)',
     note: 'Da hiện trong mờ làm bóng người; hệ mạch toàn thân, gan, ruột non, thận trái và tim nguyên đặt đúng vị trí giải phẫu theo cùng hệ toạ độ HRA; mạch tay/chân và mao mạch đầu chi dựng bổ sung vì file gốc chỉ có mạch thân; đã giảm lưới mạnh, tự làm vật liệu mô.',
   },
   {
@@ -64,7 +64,7 @@ const BASE_SOURCES = [
     license: 'CC BY 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://github.com/Kevin-Mattheus-Moerman/BodyParts3D',
-    usedIn: 'Sinh học 11 – Bài 8 Dinh dưỡng và tiêu hoá ở động vật (mặt cắt dọc giữa đầu người, thực quản, dạ dày cắt cửa sổ)',
+    usedIn: 'Sinh học 11 – Bài 8 Dinh dưỡng và tiêu hoá ở động vật (mặt cắt dọc giữa đầu người)',
     note: 'Sọ cắt dọc giữa giữ nửa trái (xương sọ mặt, hàm dưới, 14 răng trái, lợi, khí quản); dạ dày cắt cửa sổ mặt trước thấy nếp niêm mạc dựng bổ sung, lách và cơ hoành cùng hệ toạ độ. Lưỡi, khẩu cái, hầu, nắp thanh quản và 3 tuyến nước bọt không có trong bộ STL nên dựng bổ sung hồng be đúng vị trí. Đã gộp đỉnh, giảm lưới, pháp tuyến mượt, nén meshopt, tải lười.',
   },
   {
@@ -109,7 +109,7 @@ const BASE_SOURCES = [
     license: 'CC BY 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/README_e.html',
-    usedIn: 'Sinh học 11 – Bài 14 Khái quát cảm ứng (tuyến nội tiết, tai ngoài, đầu người); Bài 17 Cảm ứng ở động vật (tiểu não, cầu não, hành não)',
+    usedIn: 'Sinh học 11 – Bài 14 Khái quát cảm ứng (tuyến nội tiết, tai ngoài); Bài 17 Cảm ứng ở động vật (tiểu não, cầu não, hành não)',
     note: 'Bản ISA BP3D 4.0: thượng thận phải FMA15629, thượng thận trái FMA15630, tuyến yên FMA13889, vùng dưới đồi FMA62008, tuyến tùng FMA62033, tiểu não FMA67944, cầu não FMA67943, hành não FMA62004, tai ngoài FMA52781 (cắt một bên), da FMA7163 (chỉ cắt phần đầu, giảm lưới mạnh). Đã đổi hệ toạ độ, gom đỉnh giảm lưới, gộp một file bp3d-c2.glb tải lười, tự làm vật liệu mô.',
   },
   {

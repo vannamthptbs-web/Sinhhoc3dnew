@@ -6,6 +6,7 @@ import {
 } from '../kits/organ';
 import { Dots, seeded } from './b11_shared';
 
+import { GrasshopperOrgans, FishOrgans, FrogOrgans } from '../kits/con-vat-cat';
 const parts: ModelDef['parts'] = [
   { id: 'atrium', nameVi: 'Tâm nhĩ (phải – trái)', nameEn: 'Atria', ipa: '/ˈeɪtriə/', color: '#f472b6', stages: [0], descVi: 'Hai ngăn trên nhận máu từ tĩnh mạch: tâm nhĩ phải nhận máu nghèo O₂ từ cơ thể, tâm nhĩ trái nhận máu giàu O₂ từ phổi.', descEn: 'The upper chambers receive blood: right atrium from the body, left atrium from the lungs.' },
   { id: 'ventricle', nameVi: 'Tâm thất (phải – trái)', nameEn: 'Ventricles', ipa: '/ˈventrɪklz/', color: '#dc2626', stages: [0], descVi: 'Hai ngăn dưới bơm máu vào động mạch; tâm thất trái thành dày nhất vì bơm máu đi khắp cơ thể (vòng lớn).', descEn: 'The lower chambers pump blood into arteries; the left ventricle wall is thickest.' },
@@ -457,7 +458,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 2: hệ hở châu chấu / hệ kín giun đất */}
       <DampScene s={w(2)}>
         <Part id="open_system">
-          <Grasshopper />
+          <GrasshopperOrgans p={[-2.35, -0.25, 0]} s={1.05} inside="heart" />
           <Tag show={stage === 2} p={[-2.35, -2.05, 0]} tone="amber">Dịch tràn khoang cơ thể · áp lực thấp</Tag>
         </Part>
         <Part id="closed_system">
@@ -469,12 +470,12 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 3: cá đơn 2 ngăn / ếch 3 ngăn / thú kép 4 ngăn */}
       <DampScene s={w(3)}>
         <Part id="single">
-          <Fish />
+          <FishOrgans p={[-3.15, 0.0, 0]} size={2.9} />
           <Tag show={stage === 3} p={[-3.72, 1.28, 0]} tone="sky">Mang · Gills</Tag>
           <Tag show={stage === 3} p={[-2.8, -1.98, 0]} tone="sky">Đơn · tim 2 ngăn</Tag>
         </Part>
         <Part id="amphibian">
-          <Frog />
+          <FrogOrgans p={[0, -1.1, 0]} size={2.3} rot={[0, -0.35, 0]} />
           <Tag show={stage === 3} p={[0.82, 1.42, 0]} tone="slate">Phổi · Lungs</Tag>
           <Tag show={stage === 3} p={[0, -1.98, 0]} tone="slate">3 ngăn · máu pha trộn</Tag>
         </Part>

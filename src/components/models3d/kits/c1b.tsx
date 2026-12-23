@@ -20,6 +20,7 @@
  * FMA62004 (medulla.glb.b64): "BodyParts3D, © The Database Center for
  * Life Science licensed under CC Attribution 4.0 International".
  */
+import { Cloth } from './thuc-hanh';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
@@ -203,29 +204,21 @@ export const WetLeafPad: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
 
 export const EarthwormReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => {
   const spine: V3[] = [
-    [-1.4, 0.1, 0], [-0.9, 0.36, 0.06], [-0.2, 0.4, 0.1], [0.42, 0.18, 0.06],
-    [0.84, -0.24, 0], [0.74, -0.7, -0.04], [0.2, -0.96, 0], [-0.44, -0.9, 0.04],
+    [-1.35, -0.5, 0.75], [-1.02, -0.8, 0.62], [-0.5, -0.88, 0.15], [0.0, -0.88, -0.15],
+    [0.5, -0.88, 0.12], [0.9, -0.9, 0.55], [1.28, -0.92, 0.45], [1.5, -0.95, 0.1],
   ];
   return (
     <group position={p} scale={s}>
       {/* một lưới liền đầu–đuôi, không mảng màu đai lệch khỏi trục đầu:
           đốt hiện bằng gờ vòng + mẫu da giun trên chính thân */}
       <Loft pts={spine}
-        radii={[[0.08, 0.09], [0.17, 0.19], [0.2, 0.22], [0.2, 0.22], [0.185, 0.2], [0.155, 0.17], [0.12, 0.13], [0.05, 0.06]]}
-        c="#a96a5c" o={0.82} rough={0.22} seg={140} radial={24} noise={0.016} seed={71} ridge={[0.09, 44]}
+        radii={[[0.05, 0.055], [0.125, 0.135], [0.165, 0.175], [0.155, 0.165], [0.15, 0.16], [0.135, 0.145], [0.11, 0.12], [0.045, 0.05]]}
+        c="#a96a5c"  rough={0.22} seg={140} radial={24} noise={0.016} seed={71} ridge={[0.05, 78]}
         pattern="worm" clearcoat={0.85} />
       {/* mạch lưng + lưới mao mạch sát da mặt trước: da mỏng ẩm giàu mao mạch */}
-      <VesselLoft pts={spine.map(([x, y, z]) => [x, y + 0.1, z + 0.1] as V3)} r={0.04} c="#c0453e" flare={0.5} />
-      {spine.slice(1, -1).map(([x, y, z], i) => (
-        <group key={i}>
-          <VesselLoft r={0.014} c="#d64541" flare={0.85}
-            pts={[[x - 0.14, y + 0.13, z + 0.14], [x + 0.02, y + 0.02, z + 0.2], [x + 0.15, y - 0.12, z + 0.14]]} />
-          <VesselLoft r={0.012} c="#7d94c4" flare={0.85}
-            pts={[[x - 0.12, y - 0.14, z + 0.13], [x + 0.03, y - 0.03, z + 0.19], [x + 0.14, y + 0.1, z + 0.13]]} />
-        </group>
-      ))}
+      <VesselLoft pts={spine.map(([x, y, z]) => [x, y + 0.13, z + 0.06] as V3)} r={0.022} c="#c0453e" flare={0.5} />
       {/* giọt ẩm trên da */}
-      {[[-0.5, 0.58], [0.25, 0.36], [0.88, -0.12]].map(([x, y], i) => (
+      {[[-0.75, -0.68], [0.1, -0.73], [0.75, -0.74]].map(([x, y], i) => (
         <TissueBlob key={'dew' + i} p={[x, y, 0.18]} r={0.055} s={[1, 0.5, 0.8]} c="#d9eef5" o={0.7} seed={76 + i} rough={0.08} />
       ))}
     </group>
@@ -713,6 +706,7 @@ export const FishGillReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], 
   return (
     <group position={p} scale={s}>
       <BarramundiGLB />
+      <group position={[1.22, -0.2, 0.04]} scale={[0.56, 0.54, 0.9]}><group position={[-1.52, 0.12, 0.03]}>
       {/* khoang mang tối lõm sau cửa mở, ôm đúng vùng nắp mang */}
       <Membrane origin={[1.52, -0.94, 0.0]} axisU={[1, 0, 0.04]} axisV={[0, 1, 0.02]}
         width={1.42} length={1.86} taper={0.1} curl={0.1} c="#4a2027" o={0.97} rough={0.58} seed={224} />
@@ -742,6 +736,7 @@ export const FishGillReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], 
       {[0.72, -0.62].map((y, i) => (
         <TissueBlob key={'hinge' + i} p={[2.19, y, 0.3]} r={0.07} s={[0.8, 1.15, 0.8]} c="#5d7268" seed={235 + i} rough={0.4} />
       ))}
+      </group></group>
     </group>
   );
 };
@@ -1033,7 +1028,9 @@ export const ForearmHandReal: React.FC<{
   /** 'long': tay áo phủ bắp tay, cẳng tay trần trên bàn, đầu áo cắt gọn ở mép khung.
       'rolled': áo xắn gọn phía trên, bắp tay trần để vòng bít ôm trực tiếp. */
   sleeve?: 'long' | 'rolled';
-}> = ({ p = [0, 0, 0], s = 1, flip, sleeve = 'long' }) => (
+  /** ẩn mạch máu nổi khi không dùng để bắt mạch */
+  plain?: boolean;
+}> = ({ p = [0, 0, 0], s = 1, flip, sleeve = 'long', plain = false }) => (
   <group position={p} scale={[flip ? -s : s, s, s]}>
     <OrganGLB
       url={`${import.meta.env.BASE_URL}models/body.glb.b64`}
@@ -1044,31 +1041,13 @@ export const ForearmHandReal: React.FC<{
       cropBox={{ min: [0.235, -0.1, -0.13], max: [0.56, 0.6, 0.13] }}
     />
     {/* động mạch quay nổi nhẹ ở rãnh quay cổ tay + tĩnh mạch nông */}
-    <VesselLoft pts={[[1.15, 0.22, 0.3], [1.55, 0.2, 0.34], [1.95, 0.22, 0.3]]}
+    {!plain && <><VesselLoft pts={[[1.15, 0.22, 0.3], [1.55, 0.2, 0.34], [1.95, 0.22, 0.3]]}
       r={0.04} c="#c0453e" flare={0.85} taperTo={0.75} />
     <VesselLoft pts={[[-0.9, 0.3, 0.34], [0.1, 0.28, 0.38], [1.1, 0.24, 0.36]]}
-      r={0.03} c="#7d94b8" flare={0.8} taperTo={0.7} />
+      r={0.03} c="#7d94b8" flare={0.8} taperTo={0.7} /></>}
     {/* tay áo: phủ bắp tay kéo tới mép khung (cắt gọn), gấu áo + đường may rõ;
         xắn gọn thì dồn nếp phía trên, chừa bắp tay trần cho vòng bít */}
-    {sleeve === 'long' ? (
-      <group>
-        <Loft pts={[[-4.4, 0.1, -0.02], [-3.3, 0.07, 0], [-2.18, 0.05, 0]]}
-          radii={[[0.6, 0.64], [0.57, 0.61], [0.54, 0.58]]} c="#3f6d8c" rough={0.78} seg={40} radial={24} noise={0.025} seed={364} ridge={[0.02, 6]} />
-        <Loft pts={[[-2.3, 0.05, 0], [-2.02, 0.05, 0]]}
-          radii={[[0.565, 0.605], [0.55, 0.59]]} c="#335a75" rough={0.8} seg={16} radial={24} noise={0.02} seed={365} />
-        <Strands r={0.014} sag={0.005} c="#cfe0ec" pairs={[
-          [[-2.14, 0.52, 0.3], [-2.14, 0.18, 0.56]],
-          [[-2.14, -0.2, 0.54], [-2.14, -0.48, 0.28]],
-        ]} />
-      </group>
-    ) : (
-      <group>
-        <Loft pts={[[-4.4, 0.1, -0.02], [-3.6, 0.08, 0], [-2.95, 0.06, 0], [-2.74, 0.05, 0]]}
-          radii={[[0.6, 0.64], [0.62, 0.66], [0.64, 0.68], [0.61, 0.65]]} c="#3f6d8c" rough={0.78} seg={40} radial={24} noise={0.03} seed={366} ridge={[0.028, 8]} />
-        <Loft pts={[[-2.88, 0.06, 0], [-2.64, 0.05, 0]]}
-          radii={[[0.63, 0.67], [0.6, 0.64]]} c="#335a75" rough={0.8} seg={16} radial={24} noise={0.028} seed={367} ridge={[0.025, 5]} />
-      </group>
-    )}
+    {sleeve === 'long' ? <Cloth pts={[[-4.4, 0.1, -0.02], [-3.3, 0.07, 0], [-2.02, 0.05, 0]]} r0={[0.62, 0.66]} r1={[0.55, 0.59]} c="#e6ebf0" /> : <Cloth pts={[[-4.4, 0.1, -0.02], [-3.6, 0.08, 0], [-2.68, 0.05, 0]]} r0={[0.62, 0.66]} r1={[0.61, 0.65]} c="#e6ebf0" seed={4} />}
   </group>
 );
 
@@ -1086,10 +1065,7 @@ export const PressingFingers: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0
       cropBox={{ min: [-0.56, -0.1, -0.13], max: [-0.32, 0.2, 0.13] }}
     />
     {/* tay áo của tay bắt mạch: từ cổ tay kéo dài ra mép khung phải, cắt gọn ở mép */}
-    <Loft pts={[[-0.22, 1.28, 0], [0.55, 2.15, -0.04], [1.45, 3.05, -0.08], [2.45, 3.95, -0.1]]}
-      radii={[[0.34, 0.38], [0.36, 0.4], [0.4, 0.44], [0.44, 0.48]]} c="#3f6d8c" rough={0.78} seg={48} radial={22} noise={0.025} seed={373} ridge={[0.02, 7]} />
-    <Loft pts={[[-0.3, 1.24, 0], [-0.02, 1.5, -0.01]]}
-      radii={[[0.365, 0.405], [0.355, 0.395]]} c="#335a75" rough={0.8} seg={14} radial={22} noise={0.02} seed={374} />
+    <Cloth pts={[[2.45, 3.95, -0.1], [1.45, 3.05, -0.08], [0.55, 2.15, -0.04], [-0.3, 1.24, 0]]} r0={[0.46, 0.5]} r1={[0.36, 0.4]} c="#8fb1cf" seed={7} />
   </group>
 );
 
@@ -1220,7 +1196,7 @@ export const BPMonitorReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = 
     {/* số đo thật trên màn hình: tâm thu 118, tâm trương 76, mạch 72 */}
     <Digit7 d="1" p={[-0.36, 0.62, 0.4]} /><Digit7 d="1" p={[-0.14, 0.62, 0.4]} /><Digit7 d="8" p={[0.1, 0.62, 0.4]} />
     <Digit7 d="7" p={[-0.36, 0.18, 0.4]} s={0.85} /><Digit7 d="6" p={[-0.12, 0.18, 0.4]} s={0.85} />
-    <Digit7 d="7" p={[0.28, 0.18, 0.4]} s={0.85} /><Digit7 d="2" p={[0.5, 0.18, 0.4]} s={0.85} />
+    <Digit7 d="7" p={[0.2, 0.18, 0.4]} s={0.62} /><Digit7 d="2" p={[0.36, 0.18, 0.4]} s={0.62} />
     {/* nút nguồn + nút bộ nhớ + đèn báo */}
     <DiscLathe p={[-0.42, -0.48, 0.3]} rot={[Math.PI / 2, 0, 0]}
       profile={[[0.02, 0], [0.17, 0.01], [0.19, 0.06], [0.15, 0.09]]} c="#22a06b" rough={0.35} />

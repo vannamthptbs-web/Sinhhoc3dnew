@@ -1,16 +1,12 @@
 import React from 'react';
-import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
-import { HydraReal, MushroomReal } from '../kits/c1a';
-import { Granules } from '../kits/c4';
-import { FlowerReal } from '../kits/plant';
-import {
-  Bacterium24, DnaLoops24, HydraBud24, StarfishRegen24,
-  Sperm24, Ovum24, Zygote24, SoilMound24,
-} from '../kits/c4-bai24';
+import { ModelDef, Part, Label, Tag, Arrow, Damp, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow } from '../kits/canh-that';
+import { FlowerReal, Sperm, Ovum, StarfishRegen } from '../kits/nang-cap';
+import { HydraCut, RodBacterium } from '../kits/noi-tang-cat';
+import { Bacterium24, DnaLoops24, HydraBud24 } from '../kits/c4-bai24';
 
-/* Mỗi bộ phận thuộc đúng MỘT giai đoạn (stages một phần tử) để nhãn
-   không in sang giai đoạn khác. Mỗi giai đoạn tối đa 3 nhãn hiện,
-   nhãn phụ để onlySelected. */
+import { PollenGrains25 } from '../kits/c4-bai25';
 const parts: ModelDef['parts'] = [
   { id: 'mother_bacterium', nameVi: 'Vi khuẩn mẹ đang phân đôi', nameEn: 'Dividing mother bacterium', ipa: '/bækˈtɪəriəm/', color: '#0d9488', stages: [0], descVi: 'Tế bào vi khuẩn dài ra, thắt lại ở giữa rồi tách thành hai tế bào con.', descEn: 'The bacterium elongates, constricts in the middle and splits in two.' },
   { id: 'dna_copies', nameVi: 'Hai vòng DNA', nameEn: 'Two circular DNA copies', ipa: '/ˈsɜːkjələ diː en eɪ/', color: '#d97706', stages: [0], descVi: 'DNA vòng được nhân đôi trước, mỗi nửa tế bào nhận một vòng DNA giống hệt nhau.', descEn: 'The circular DNA is copied first; each half receives an identical copy.' },
@@ -30,92 +26,30 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      {/* GĐ1 — Phân đôi ở vi khuẩn: mẹ thắt giữa, 1 roi, 2 vòng DNA → 2 con */}
       <Damp exact s={w(0)}>
-        <Part id="mother_bacterium">
-          <Bacterium24 p={[-1.35, 0.65, 0]} s={0.92} dividing showDna={false} />
-        </Part>
-        <Part id="dna_copies">
-          <DnaLoops24 p={[-1.35, 0.65, 0]} s={0.92} dividing />
-        </Part>
-        <Arrow a={[0.4, 0.65, 0.55]} b={[1.42, 0.65, 0.55]} c="#0d9488" r={0.055} />
-        <Part id="binary_fission">
-          <Bacterium24 p={[2.6, 1.42, 0]} s={0.78} rot={[0, 0, 0.16]} dividing={false} seed={31} />
-          <Bacterium24 p={[2.6, -0.72, 0]} s={0.78} rot={[0, 0, -0.13]} dividing={false} seed={37} />
-        </Part>
-        <Tag show={stage === 0} p={[0.1, -2.35, 0.6]} tone="emerald">1 mẹ → 2 con giống hệt mẹ</Tag>
-        <Label id="mother_bacterium" p={[-3.35, 2.6, 0.7]} anchor={[-2.35, 1.2, 0.5]} />
-        <Label id="dna_copies" p={[-3.1, -1.7, 0.7]} anchor={[-2.14, 0.4, 0.55]} />
-        <Label id="binary_fission" p={[2.75, 2.85, 0.7]} anchor={[2.6, 1.95, 0.5]} />
+        <Part id="mother_bacterium"><RodBacterium p={[-1.75, 0.45, 0]} s={1.15} L={1.25} pinch={1} dna={2} part="cell" /></Part><Part id="dna_copies"><RodBacterium p={[-1.75, 0.45, 0]} s={1.15} L={1.25} pinch={1} dna={2} part="dna" /></Part><Arrow a={[0.45, 0.45, 0.5]} b={[1.35, 0.45, 0.5]} c="#475569" r={0.05} />
+        <Part id="binary_fission"><RodBacterium p={[3.35, 1.3, 0]} s={0.98} L={0.62} rot={[0, 0, 0.12]} seed={3} /><RodBacterium p={[3.35, -0.75, 0]} s={0.98} L={0.62} rot={[0, 0, -0.1]} seed={8} /></Part>
+        <Tag show={stage === 0} p={[0, -2.3, 0.6]} tone="emerald">Phân đôi: một tế bào mẹ thành hai tế bào con giống hệt mẹ</Tag>
+        <Label id="mother_bacterium" p={[-3.6, 2.5, 0.7]} anchor={[-2.7, 1.0, 0.5]} /><Label id="dna_copies" p={[-3.3, -1.5, 0.7]} anchor={[-2.45, 0.4, 0.3]} /><Label id="binary_fission" p={[3.0, 2.9, 0.7]} anchor={[2.9, 1.9, 0.5]} />
       </Damp>
-
-      {/* GĐ2 — Nảy chồi (thuỷ tức), phân mảnh (sao biển), bào tử (nấm) */}
       <Damp exact s={w(1)}>
-        <Part id="budding">
-          <HydraReal p={[-3.05, -0.45, 0]} s={0.78} />
-          <HydraBud24 p={[-3.05, -0.45, 0]} s={0.78} />
-        </Part>
-        <Part id="fragmentation">
-          <StarfishRegen24 p={[0.05, 0.3, 0]} s={1.0} />
-        </Part>
-        <Part id="spore">
-          <SoilMound24 p={[3.1, -2.2, -0.15]} w={2.1} seed={391} />
-          <MushroomReal p={[3.1, -1.0, 0]} s={1.05} />
-          <Granules p={[3.1, 0.35, 0.45]} n={110} spread={[1.05, 0.75, 0.3]} r={0.045} c1="#fef3c7" c2="#d97706" seed={5} />
-          <Flow path={[[2.75, -0.05, 0.6], [2.05, 0.75, 0.7], [1.55, 1.65, 0.7]]} n={10} r={0.04} c="#f59e0b" />
-          <Flow path={[[3.45, -0.05, 0.6], [4.05, 0.8, 0.7], [4.45, 1.7, 0.7]]} n={10} r={0.04} c="#f59e0b" />
-          <Flow path={[[3.1, 0.05, 0.65], [3.15, 1.0, 0.75], [3.2, 1.95, 0.75]]} n={8} r={0.04} c="#fbbf24" />
-        </Part>
-        <Label id="budding" p={[-3.85, 2.5, 0.7]} anchor={[-2.2, -0.3, 0.55]} />
-        <Label id="fragmentation" p={[0.05, 2.7, 0.7]} anchor={[0.05, 1.42, 0.5]} />
-        <Label id="spore" p={[3.75, 2.55, 0.7]} anchor={[3.35, 0.8, 0.6]} />
+        <Part id="budding"><HydraCut p={[-3.4, -0.3, 0]} s={0.95} food={false} cut={false} /><HydraCut p={[-2.82, 0.22, 0.15]} s={0.36} rot={[0.1, 0, -0.95]} food={false} cut={false} stone={false} /></Part>
+        <Part id="fragmentation"><StarfishRegen p={[-0.75, 0.75, 0.1]} s={2.0} rot={[-0.25, 0, 0.3]} regen={false} /><StarfishRegen p={[0.95, -0.95, 0.4]} s={1.9} rot={[-0.25, 0, 0]} /></Part>
+        <Part id="spore"><Meadow p={[3.75, -1.75, 0]} w={2.5} d={1.9} grass={420} len={0.13} /><RealAnimal id="mushroom" size={2.3} position={[3.75, -1.72, 0]} /><PollenGrains25 p={[3.75, -0.05, 0.4]} n={120} spread={[1.1, 0.6, 0.5]} r={0.022} c1="#f1e6cf" c2="#b99a6a" /><PollenGrains25 p={[4.4, 1.35, 0.3]} n={60} spread={[1.0, 0.7, 0.5]} r={0.018} seed={9} c1="#f1e6cf" c2="#b99a6a" /></Part>
+        <Tag show={stage === 1} p={[0.95, -2.2, 0.6]} tone="amber">Một cánh mọc lại bốn cánh còn thiếu</Tag>
+        <Label id="budding" p={[-3.95, 2.6, 0.7]} anchor={[-2.5, -0.2, 0.55]} /><Label id="fragmentation" p={[-0.4, 2.7, 0.7]} anchor={[-0.6, 1.4, 0.4]} /><Label id="spore" p={[3.75, 2.75, 0.7]} anchor={[4.1, 1.2, 0.4]} />
       </Damp>
-
-      {/* GĐ3 — Tinh trùng (n) + trứng (n) → hợp tử (2n) */}
       <Damp exact s={w(2)}>
-        <Part id="sperm">
-          <Sperm24 p={[-2.95, 0.5, 0.15]} s={0.82} />
-          <Sperm24 p={[-3.35, 1.65, -0.25]} s={0.58} rot={[0, 0, -0.22]} />
-          <Sperm24 p={[-3.3, -0.62, -0.2]} s={0.62} rot={[0, 0, 0.24]} />
-        </Part>
-        <Tag show={stage === 2} p={[-2.95, -1.55, 0.7]} tone="sky">n</Tag>
-        <Tag show={stage === 2} p={[-1.92, 0.5, 0.7]} tone="slate">+</Tag>
-        <Part id="ovum">
-          <Ovum24 p={[-0.5, 0.45, 0]} s={0.98} />
-        </Part>
-        <Tag show={stage === 2} p={[-0.5, -1.55, 0.7]} tone="amber">n</Tag>
-        <Part id="fertilisation">
-          <Arrow a={[0.72, 0.45, 0.55]} b={[1.62, 0.45, 0.55]} c="#7c3aed" r={0.055} />
-          <Flow path={[[0.72, 0.45, 0.75], [1.17, 0.45, 0.8], [1.62, 0.45, 0.75]]} n={6} r={0.045} c="#a855f7" />
-        </Part>
-        <Part id="zygote">
-          <Zygote24 p={[2.8, 0.45, 0]} s={0.98} />
-        </Part>
-        <Tag show={stage === 2} p={[2.8, -1.55, 0.7]} tone="rose">2n</Tag>
-        <Label id="sperm" p={[-3.55, 2.75, 0.7]} anchor={[-2.95, 0.78, 0.55]} />
-        <Label id="ovum" p={[-0.5, 2.8, 0.7]} anchor={[-0.5, 1.42, 0.55]} />
-        <Label id="zygote" p={[2.9, 2.8, 0.7]} anchor={[2.8, 1.42, 0.55]} />
-        <Label id="fertilisation" p={[1.17, -2.45, 0.7]} anchor={[1.17, 0.45, 0.65]} onlySelected />
+        <Part id="sperm"><Sperm p={[-2.6, 0.45, 0.15]} s={0.82} /><Sperm p={[-3.0, 1.65, -0.25]} s={0.66} rot={[0, 0, -0.28]} /><Sperm p={[-2.95, -0.75, -0.2]} s={0.68} rot={[0, 0, 0.3]} /></Part>
+        <Part id="ovum"><Ovum p={[0.1, 0.45, 0]} s={1.05} /></Part><Part id="fertilisation"><Arrow a={[1.65, 0.45, 0.5]} b={[2.25, 0.45, 0.5]} c="#475569" r={0.05} /></Part><Part id="zygote"><Ovum p={[3.8, 0.45, 0]} s={1.05} zygote /></Part>
+        <Tag show={stage === 2} p={[-3.3, -1.75, 0.7]} tone="sky">n</Tag><Tag show={stage === 2} p={[0.1, -1.75, 0.7]} tone="amber">n</Tag><Tag show={stage === 2} p={[3.8, -1.75, 0.7]} tone="rose">2n: nhân đực và nhân cái hợp lại</Tag>
+        <Label id="sperm" p={[-3.7, 2.8, 0.7]} anchor={[-2.6, 0.7, 0.4]} /><Label id="ovum" p={[0.1, 2.8, 0.7]} anchor={[0.1, 1.4, 0.5]} /><Label id="zygote" p={[3.8, 2.8, 0.7]} anchor={[3.8, 1.4, 0.5]} /><Label id="fertilisation" p={[1.95, -2.5, 0.7]} anchor={[1.95, 0.4, 0.5]} onlySelected />
       </Damp>
-
-      {/* GĐ4 — Con giống hệt (vô tính) đối lập con khác nhau (hữu tính) */}
       <Damp exact s={w(3)}>
-        <Part id="identical_offspring">
-          <SoilMound24 p={[-2.3, -1.85, -0.15]} w={3.6} seed={401} />
-          <FlowerReal p={[-3.45, -0.44, 0]} s={0.95} petalC="#f472b6" />
-          <FlowerReal p={[-2.3, -0.44, 0.12]} s={0.95} petalC="#f472b6" />
-          <FlowerReal p={[-1.15, -0.44, 0]} s={0.95} petalC="#f472b6" />
-        </Part>
-        <Part id="diverse_offspring">
-          <SoilMound24 p={[2.3, -1.85, -0.15]} w={3.6} seed={411} />
-          <FlowerReal p={[1.15, -0.84, 0]} s={0.7} petalC="#facc15" />
-          <FlowerReal p={[2.3, -0.2, 0.12]} s={1.16} petalC="#a855f7" />
-          <FlowerReal p={[3.45, -0.62, 0]} s={0.86} petalC="#fb923c" />
-        </Part>
-        <Tag show={stage === 3} p={[-2.3, -2.6, 0.6]} tone="emerald">vô tính: con giống hệt mẹ</Tag>
-        <Tag show={stage === 3} p={[2.3, -2.6, 0.6]} tone="amber">hữu tính: con khác nhau</Tag>
-        <Label id="identical_offspring" p={[-2.3, 2.65, 0.7]} anchor={[-2.3, 0.85, 0.5]} />
-        <Label id="diverse_offspring" p={[2.3, 2.85, 0.7]} anchor={[2.3, 1.3, 0.5]} />
+        <Part id="identical_offspring"><Meadow p={[-2.55, -1.55, 0]} w={4.4} d={2.2} grass={620} len={0.16} />{[-3.8, -2.55, -1.3].map((x, i) => <FlowerReal key={x} p={[x, -0.3, 0.1 * (i % 2)]} s={0.98} petalC="#e8649a" />)}</Part>
+        <Part id="diverse_offspring"><Meadow p={[2.55, -1.55, 0]} w={4.4} d={2.2} grass={620} len={0.16} /><FlowerReal p={[1.3, -0.72, 0]} s={0.72} petalC="#f0bf2e" /><FlowerReal p={[2.55, -0.05, 0.1]} s={1.18} petalC="#c33a3f" /><FlowerReal p={[3.8, -0.5, 0]} s={0.88} petalC="#fbfbf6" /></Part>
+        <Tag show={stage === 3} p={[-2.55, -2.45, 0.6]} tone="emerald">Vô tính: các cây con giống hệt cây mẹ</Tag><Tag show={stage === 3} p={[2.55, -2.45, 0.6]} tone="amber">Hữu tính: mỗi cây con một khác</Tag>
+        <Label id="identical_offspring" p={[-2.55, 2.75, 0.7]} anchor={[-2.55, 1.3, 0.4]} /><Label id="diverse_offspring" p={[2.55, 2.9, 0.7]} anchor={[2.55, 1.7, 0.4]} />
       </Damp>
     </group>
   );

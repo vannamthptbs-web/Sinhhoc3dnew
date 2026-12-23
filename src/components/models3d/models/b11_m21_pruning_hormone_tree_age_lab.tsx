@@ -9,6 +9,7 @@ import { LeafReal, PotReal, SoilBlock, PaperSheet } from '../kits/plant';
    R4: không cơ quan người nên không dùng HRA/BodyParts3D. */
 
 type V3 = [number, number, number];
+import { RealPlant } from '../kits/canh-that';
 const parts: ModelDef['parts'] = [
   { id: 'pruning', nameVi: 'Bấm ngọn, tỉa cành', nameEn: 'Pruning', ipa: '/ˈpruːnɪŋ/', color: '#16a34a', stages: [0], descVi: 'Cắt đỉnh ngọn trên một mắt lá và tỉa cành yếu để phá ưu thế ngọn, tạo tán rậm.', descEn: 'Cut the shoot tip above a node and remove weak branches.' },
   { id: 'apical_dominance', nameVi: 'Ưu thế ngọn', nameEn: 'Apical dominance', ipa: '/ˈeɪpɪkl ˈdɒmɪnəns/', color: '#db2777', stages: [0], descVi: 'Auxin từ đỉnh ngọn vận chuyển xuống ức chế chồi bên; bấm ngọn loại bỏ nguồn auxin này.', descEn: 'Auxin from the tip suppresses side buds.' },
@@ -330,7 +331,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Magnifier p={[.62, 1.28, .72]} rot={[0, -.1, -.08]} />
         <Tag show={stage === 2} p={[-1.55, 2.78, 0]} tone="amber">Đếm từ tâm ra vỏ: mỗi vòng ≈ 1 năm</Tag>
         <Tag show={stage === 2} p={[-1.55, -2.18, .3]} tone="slate">Vòng rộng: năm thuận · vòng hẹp: khô hạn</Tag></Part>
-      <Part id="cambium"><TreeReal p={[2.85, -.12, -.25]} />
+      <Part id="cambium"><RealPlant id="oak" h={4.7} p={[3.0, -2.3, -0.5]} rotY={0.6} />
         <Tag show={stage === 2} p={[2.85, 2.88, 0]} tone="rose">Không chặt cây sống để đếm tuổi</Tag>
         <Tag show={stage === 2} p={[2.85, -2.18, .3]} tone="emerald">Tượng tầng tạo gỗ sáng–tối theo mùa</Tag></Part>
     </Damp>

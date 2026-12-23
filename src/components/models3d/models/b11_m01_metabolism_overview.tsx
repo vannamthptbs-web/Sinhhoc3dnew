@@ -7,6 +7,8 @@ import { FoodItem } from '../kits/nature';
 import { FinchReal, BranchReal, FINCH_PLUMAGES } from '../kits/animal';
 import { MushroomReal, BacteriumReal, CyanobacteriaFilament, HeatWaves, ProteinChain, SunReal } from '../kits/c1a';
 
+import { ScanFinch } from '../kits/chim-that';
+import { RealAnimal } from '../kits/animals-real';
 const parts: ModelDef['parts'] = [
   { id: 'uptake', nameVi: 'Thu nhận chất từ môi trường', nameEn: 'Uptake from the environment', ipa: '/ˈʌpteɪk/', color: '#0284c7', stages: [0], descVi: 'Thực vật hấp thụ nước, ion khoáng qua rễ, lấy CO₂ qua khí khổng, nhận ánh sáng qua lá; động vật lấy thức ăn, nước và O₂.', descEn: 'Plants absorb water and minerals through roots and CO₂ through stomata; animals take in food, water and O₂.' },
   { id: 'organism', nameVi: 'Cơ thể sinh vật', nameEn: 'The organism', ipa: '/ˈɔːɡənɪzəm/', color: '#16a34a', stages: [0], descVi: 'Trao đổi chất ở cấp cơ thể (ăn, thở, vận chuyển, bài tiết) phục vụ các phản ứng hoá học ở cấp tế bào.', descEn: 'Whole-body exchange (feeding, breathing, transport, excretion) serves the chemical reactions in cells.' },
@@ -30,7 +32,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="organism">
           <PlantReal p={[-2.2, -1.45, -0.25]} s={0.95} soilW={4.3} stemH={2.7} leaves={7} seed={23} />
           <BranchReal pts={[[0.55, -1.28, -0.15], [2.3, -0.98, 0], [4.15, -0.74, -0.12]]} r={0.11} leaves={6} />
-          <FinchReal p={[2.5, -0.32, 0.08]} s={0.92} beak="medium" plumage={FINCH_PLUMAGES.nau} gripR={0.12} />
+          <ScanFinch p={[2.5, -0.88, 0.08]} size={2.15} beak="medium" tone={[1.6, 1.5, 1.35]} rotY={-0.25} />
         </Part>
         <SunReal p={[-3.7, 2.35, -0.3]} target={[-2.3, 0.85, 0]} scale={0.85} />
         <Part id="uptake">
@@ -106,7 +108,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="mobilisation">
           <BranchReal pts={[[1.95, -1.38, -0.12], [3.0, -1.2, 0], [4.05, -1.08, -0.1]]} r={0.1} leaves={5} />
-          <FinchReal p={[3.0, -0.52, 0.08]} s={0.88} beak="medium" plumage={FINCH_PLUMAGES.nauDo} gripR={0.11} />
+          <ScanFinch p={[3.0, -1.08, 0.08]} size={2.15} beak="medium" tone={[1.5, 1.25, 1.05]} rotY={-0.25} />
           <HeatWaves p={[3.0, 0.42, 0.32]} s={0.92} />
           <Tag show={stage === 2} p={[3.0, -2.58, 0]} tone="slate">3 · Huy động → nhiệt</Tag>
         </Part>
@@ -125,8 +127,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Tag show={stage === 3} p={[0, 0.88, 0]} tone="emerald">Chất hữu cơ</Tag>
         <Part id="heterotroph">
           <BranchReal pts={[[1.3, -0.28, -0.12], [2.4, -0.1, 0], [3.9, 0.02, -0.1]]} r={0.1} leaves={5} />
-          <FinchReal p={[2.45, 0.58, 0.08]} s={0.88} beak="medium" plumage={FINCH_PLUMAGES.xam} gripR={0.11} />
-          <MushroomReal p={[1.5, -1.18, 0.28]} s={0.92} />
+          <ScanFinch p={[2.45, 0.02, 0.08]} size={2.15} beak="medium" tone={[1.55, 1.55, 1.6]} rotY={-0.25} />
+          <RealAnimal id="mushroom" size={1.75} position={[1.5, -2.2, 0.28]} />
           <BacteriumReal p={[3.2, -1.5, 0.5]} s={0.58} rot={[0.1, 0.3, -0.4]} c="#7c3aed" c2="#c4b5fd" flagella={3} seed={17} />
           <Tag show={stage === 3} p={[2.35, -2.62, 0]} tone="amber">Động vật · nấm · đa số vi khuẩn</Tag>
         </Part>

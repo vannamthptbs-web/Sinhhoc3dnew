@@ -1,7 +1,7 @@
 import React from 'react';
 import * as THREE from 'three';
+import { RealFlower } from '../kits/nang-cap';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, Rod, kf } from '../engine';
-import { RealFlower } from '../kits/nature';
 import {
   GlassTube, GlassBeaker, SeedlingReal, StemReal, StemCutDisc, LeafReal,
   HydroTank, MistCloud, AeroChamber,
@@ -325,11 +325,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <GlassBeaker p={[-2.65, -1.55, 0]} liquidC="#e11d48" s={1.15} />
           <StemReal p={[-2.65, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} />
           <LeafReal p={[-2.62, -0.1, 0.12]} rot={[0.1, 0.3, 2.8]} s={0.5} len={1.6} wid={0.8} variant={0} droop={0.32} petiole={0.24} />
-          <RealFlower p={[-2.65, 1.32, 0.18]} rot={[-0.38, 0, 0]} scale={1.25} c="#f472b6" c2="#fbcfe8" stem={false} />
+          <RealFlower p={[-2.65, 1.32, 0.18]} rot={[-0.38, 0, 0]} scale={1.25} c="#f472b6" c2="#fbcfe8" petals={20} stem={false} />
           <GlassBeaker p={[0, -1.55, 0]} liquidC="#2563eb" s={1.15} />
           <StemReal p={[0, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} />
           <LeafReal p={[0.03, 0.15, 0.12]} rot={[-0.08, -0.4, 0.45]} s={0.46} len={1.6} wid={0.8} variant={1} droop={0.36} petiole={0.22} />
-          <RealFlower p={[0, 1.32, 0.18]} rot={[-0.38, 0, 0.4]} scale={1.25} c="#60a5fa" c2="#dbeafe" stem={false} />
+          <RealFlower p={[0, 1.32, 0.18]} rot={[-0.38, 0, 0.4]} scale={1.25} c="#60a5fa" c2="#dbeafe" petals={20} stem={false} />
           <Flow path={[[-2.65, -1.25, 0.45], [-2.58, -0.3, 0.45], [-2.65, 0.85, 0.45]]} n={4} c="#f43f5e" r={0.06} speed={0.45} />
           <Flow path={[[0, -1.25, 0.45], [0.07, -0.3, 0.45], [0, 0.85, 0.45]]} n={4} c="#3b82f6" r={0.06} speed={0.45} offset={0.3} />
           <Tag show={stage === 1} p={[-1.32, -2.65, 0]} tone="rose">Cánh hoa nhuộm màu dung dịch</Tag>
@@ -338,7 +338,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <GlassBeaker p={[2.65, -1.55, 0]} liquidC="#bae6fd" s={1.15} />
           <StemReal p={[2.65, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} />
           <LeafReal p={[2.68, -0.05, 0.12]} rot={[0.1, 0.3, 2.8]} s={0.5} len={1.6} wid={0.8} variant={2} droop={0.32} petiole={0.24} />
-          <RealFlower p={[2.65, 1.32, 0.18]} rot={[-0.38, 0, 0.8]} scale={1.25} c="#ffffff" c2="#f1f5f9" stem={false} />
+          <RealFlower p={[2.65, 1.32, 0.18]} rot={[-0.38, 0, 0.8]} scale={1.25} c="#ffffff" c2="#f1f5f9" petals={20} stem={false} />
           <Tag show={stage === 1} p={[2.65, -2.65, 0]} tone="slate">Đối chứng nước thường</Tag>
         </Part>
         <Part id="xylem_dots">

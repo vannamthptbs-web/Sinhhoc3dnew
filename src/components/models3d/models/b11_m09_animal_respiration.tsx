@@ -8,6 +8,8 @@ import {
 } from '../kits/c1b';
 import { Mol, Dots } from './b11_shared';
 
+import { GrasshopperOrgans, BirdOrgans } from '../kits/con-vat-cat';
+import { RealAnimal } from '../kits/animals-real';
 const parts: ModelDef['parts'] = [
   { id: 'exchange_surface', nameVi: 'Bề mặt trao đổi khí', nameEn: 'Gas exchange surface', ipa: '/ɡæs ɪksˈtʃeɪndʒ/', color: '#38bdf8', stages: [0], descVi: 'Mỏng, ẩm, diện tích lớn, giàu mao mạch, chênh lệch nồng độ khí giúp khuếch tán nhanh.', descEn: 'Thin, moist, large and rich in capillaries.' },
   { id: 'skin_breathing', nameVi: 'Hô hấp qua da (giun đất)', nameEn: 'Skin breathing', ipa: '/skɪn ˈbriːðɪŋ/', color: '#f59e0b', stages: [0], descVi: 'Da giun đất mỏng, ẩm, giàu mao mạch trao đổi khí trực tiếp với môi trường.', descEn: 'Earthworm skin exchanges gases directly.' },
@@ -36,22 +38,22 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="skin_breathing">
           <SoilBed />
           <EarthwormReal p={[-2.85, -0.72, 0.25]} s={1.02} />
-          <Mol kind="o2" p={[-3.72, 0.52, 0.8]} s={1.25} />
-          <Mol kind="co2" p={[-2.62, 1.02, 0.8]} s={1.15} />
-          <Flow path={[[-3.6, 0.26, 0.85], [-3.42, -0.08, 0.9], [-3.25, -0.4, 0.85]]} n={3} c="#38bdf8" r={0.06} speed={0.45} />
-          <Flow path={[[-2.85, -0.3, 0.9], [-2.74, 0.22, 0.9], [-2.66, 0.72, 0.85]]} n={3} c="#64748b" r={0.06} speed={0.45} offset={0.3} />
+          <Mol kind="o2" p={[-3.9, -0.15, 0.8]} s={1.25} />
+          <Mol kind="co2" p={[-2.3, 0.1, 0.8]} s={1.15} />
+          <Flow path={[[-3.8, -0.4, 0.85], [-3.62, -0.85, 0.9], [-3.4, -1.35, 0.8]]} n={3} c="#38bdf8" r={0.06} speed={0.45} />
+          <Flow path={[[-2.6, -1.35, 0.8], [-2.45, -0.8, 0.9], [-2.33, -0.2, 0.85]]} n={3} c="#64748b" r={0.06} speed={0.45} offset={0.3} />
           <Tag show={stage === 0} p={[-2.85, -2.45, 0.5]} tone="amber">Da mỏng, ẩm, giàu mao mạch</Tag>
         </Part>
         <Part id="tracheal_system">
           <WetLeafPad p={[0.05, -1.78, 0.05]} s={1.25} />
-          <GrasshopperTrachea p={[0.05, -0.28, 0.25]} s={0.92} />
-          <Flow path={[[1.45, -0.32, 0.62], [0.75, -0.05, 0.66], [0.0, 0.02, 0.66], [-0.85, -0.02, 0.62], [-1.25, 0.02, 0.58]]}
+          <GrasshopperOrgans p={[0.15, -1.25, 0.25]} s={0.95} inside="trachea" />
+          <Flow path={[[1.45, -0.62, 0.62], [0.75, -0.35, 0.66], [0.0, -0.28, 0.66], [-0.85, -0.32, 0.62], [-1.25, -0.28, 0.58]]}
             n={6} c="#38bdf8" r={0.055} speed={0.5} />
           <Tag show={stage === 0} p={[0.05, -2.45, 0.5]} tone="emerald">Lỗ thở → ống khí → tận tế bào</Tag>
         </Part>
         <Part id="exchange_surface">
           <WetLeafPad p={[3.0, -1.82, 0]} s={1.05} />
-          <FrogSolidReal p={[3.0, -0.82, 0.2]} s={0.92} />
+          <RealAnimal id="frog" size={1.9} position={[3.05, -1.78, 0.2]} rotation={[0, -0.7, 0]} />
           <ExchangeMembraneReal p={[3.02, 1.02, 0.35]} s={0.82} />
           <Mol kind="o2" p={[2.28, 2.02, 0.85]} s={1.1} />
           <Mol kind="co2" p={[3.78, 2.05, 0.85]} s={1.0} />
@@ -68,8 +70,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <WaterTank />
           <FishGillReal p={[-0.45, 0.32, 0.3]} s={1} />
           <Dots items={bubbles} r={0.045} c="#dff3fa" o={0.75} />
-          <Tag show={stage === 1} p={[-1.9, -2.62, 0]} tone="rose">Cá Barramundi · nắp mang một bên mở</Tag>
-          <Tag show={stage === 1} p={[0.85, -2.62, 0]} tone="rose">Trong khoang: 4 cung mang, tia lược mịn</Tag>
+          <Tag show={stage === 1} p={[-1.9, -2.62, 0]} tone="rose">Cá chẽm: mở nắp mang một bên</Tag>
+          <Tag show={stage === 1} p={[-1.9, -2.05, 0]} tone="rose">Bên trong: các cung mang xếp lớp</Tag>
         </Part>
         <Part id="countercurrent">
           {/* nước: vào miệng (phải) -> qua 4 cung tia lược -> ra khe
@@ -81,9 +83,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Mol kind="o2" p={[3.85, 0.35, 0.8]} s={1.2} />
           {/* máu trong tia mang chảy ngược chiều nước: từ gốc cung
               (dưới–trái) lên ngọn tia hướng về dòng nước tới */}
-          <Flow path={[[0.65, -0.35, 1.0], [1.05, 0.08, 1.08], [1.5, 0.58, 1.05]]}
+          <Flow path={[[0.65, -0.1, 0.9], [0.75, 0.12, 0.95], [0.9, 0.35, 0.92]]}
             n={4} c="#dc2626" r={0.055} speed={0.5} offset={0.2} />
-          <Arrow a={[0.72, -0.62, 0.9]} b={[1.5, 0.4, 0.9]} c="#dc2626" r={0.04} />
+          
           {/* phiến mang phóng đại dưới cá: máu trái -> phải, ngược dòng nước */}
           <CountercurrentInset p={[2.55, -1.62, 0.55]} s={0.78} />
           <Flow path={[[1.75, -1.28, 0.95], [2.45, -1.22, 0.98], [3.3, -1.28, 0.95]]}
@@ -130,7 +132,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="air_sac">
           <SoilBed p={[0, -1.72, -0.35]} />
           {/* chim sẻ b12_bai20 thân bán trong: phổi + túi khí trong thân */}
-          <BirdAirSacReal p={[-1.78, 0.05, 0.15]} s={1.02} />
+          <BirdOrgans p={[-1.95, -1.42, 0.1]} size={3.9} />
           {/* khí một chiều: khí quản -> túi sau -> phổi -> túi trước -> ra */}
           <Flow path={[[-0.35, 0.78, 0.72], [-1.0, 0.35, 0.78], [-1.9, 0.3, 0.8], [-2.75, 0.28, 0.78], [-3.25, 0.02, 0.72]]}
             n={6} c="#0284c7" r={0.06} speed={0.48} />
@@ -139,7 +141,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Arrow a={[-1.05, 1.28, 0.7]} b={[-2.35, 1.2, 0.7]} c="#0284c7" r={0.042} />
           <Tag show={stage === 3} p={[-3.2, -1.15, 0.5]} tone="sky">Túi khí sau</Tag>
           <Tag show={stage === 3} p={[-0.75, -1.15, 0.5]} tone="sky">Túi khí trước</Tag>
-          <Tag show={stage === 3} p={[-1.95, -2.2, 0.5]} tone="sky">Thân bán trong: phổi áp lưng + hệ túi khí</Tag>
+          <Tag show={stage === 3} p={[-1.95, -2.2, 0.5]} tone="sky">Xanh: túi khí trước. Cam: túi khí sau. Hồng: phổi</Tag>
           <Tag show={stage === 3} p={[-1.95, 1.85, 0]} tone="sky">Khí một chiều qua phổi: trao đổi cả hít vào, thở ra</Tag>
         </Part>
         <Part id="regulation">
@@ -155,10 +157,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
       </Damp>
 
-      <Label id="skin_breathing" p={[-2.85, 1.78, 0]} anchor={[-2.9, 0.15, 0.7]} />
-      <Label id="tracheal_system" p={[0.05, 1.95, 0]} anchor={[0.35, 0.28, 0.65]} />
+      <Label id="skin_breathing" p={[-3.1, 1.2, 0]} anchor={[-3.0, -1.42, 0.5]} />
+      <Label id="tracheal_system" p={[0.05, 1.5, 0]} anchor={[0.25, -0.65, 0.65]} />
       <Label id="exchange_surface" p={[3.02, 2.72, 0]} anchor={[3.02, 1.72, 0.7]} />
-      <Label id="gill" p={[-0.85, 2.62, 0]} anchor={[1.05, 0.65, 0.9]} />
+      <Label id="gill" p={[-0.85, 2.62, 0]} anchor={[0.75, 0.3, 0.8]} />
       <Label id="countercurrent" p={[2.85, 2.78, 0]} anchor={[2.4, 1.5, 0.85]} onlySelected />
       <Label id="lung" p={[-3.55, 1.72, 0]} anchor={[-2.75, 0.72, 0.55]} />
       <Label id="alveolus" p={[2.85, 2.78, 0]} anchor={[2.85, 1.95, 0.75]} />

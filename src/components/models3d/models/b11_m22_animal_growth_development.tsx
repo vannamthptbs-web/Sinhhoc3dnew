@@ -1,10 +1,10 @@
 import React from 'react';
+import { RealFlower } from '../kits/nang-cap';
 import { ModelDef, Part, Label, Arrow, Flow, Tag, Damp, kf } from '../engine';
 import { RealAnimal } from '../kits/animals-real';
 import { Meadow, Branch } from '../kits/canh-that';
 import { EggCut, CleavageEmbryo, LeafWithEggs, Femur } from '../kits/phat-trien';
 import { OrganGLB, OrganPartStyle } from '../kits/organ';
-import { RealFlower } from '../kits/nature';
 
 const parts: ModelDef['parts'] = [
   { id: 'embryo', nameVi: 'Phát triển phôi', nameEn: 'Embryonic development', ipa: '/ˌembriˈɒnɪk dɪˈveləpmənt/', color: '#db2777', stages: [0], descVi: 'Hợp tử phân chia, biệt hoá, phát sinh hình thái cơ quan trong trứng hoặc tử cung.', descEn: 'The zygote divides, differentiates and forms organs.' },

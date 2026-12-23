@@ -1,8 +1,9 @@
 import React from 'react';
+import { RealFlower, TomatoFruit } from '../kits/nang-cap';
 import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { LeafReal, PotReal, SeedlingReal, SoilBlock } from '../kits/plant';
-import { MoonCrater, RealFlower, RealSeed, SunGlow } from '../kits/nature';
-import { BeanPlant, BeanPod, HormoneDrops, NightPanel, TomatoFruit, TrunkSection } from '../kits/c3-plant-growth';
+import { MoonCrater, RealSeed, SunGlow } from '../kits/nature';
+import { BeanPlant, BeanPod, HormoneDrops, NightPanel, TrunkSection } from '../kits/c3-plant-growth';
 
 const parts: ModelDef['parts'] = [
   { id: 'apical_meristem', nameVi: 'Mô phân sinh đỉnh', nameEn: 'Apical meristem', ipa: '/ˈeɪpɪkl ˈmerɪstem/', color: '#16a34a', stages: [0], descVi: 'Ở đỉnh ngọn, đỉnh rễ, tạo tế bào mới làm thân, rễ dài ra (sinh trưởng sơ cấp).', descEn: 'At shoot and root tips, producing primary growth in length.' },

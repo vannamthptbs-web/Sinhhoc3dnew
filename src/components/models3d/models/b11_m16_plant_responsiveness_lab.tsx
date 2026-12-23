@@ -16,6 +16,8 @@ import { RealSeed, SunGlow } from '../kits/nature';
 
 type V3 = [number, number, number];
 
+import { MimosaLeaf as MimosaLeaf2, MimosaStem } from '../kits/thuc-hanh-2';
+import { ForearmHandReal } from '../kits/c1b';
 const parts: ModelDef['parts'] = [
   { id: 'seedling', nameVi: 'Cây con thí nghiệm', nameEn: 'Experimental seedling', ipa: '/ˈsiːdlɪŋ/', color: '#16a34a', stages: [0], descVi: 'Chọn cây con thẳng, khoẻ, chiều cao tương đương nhau, tưới đủ ẩm trước khi bố trí thí nghiệm.', descEn: 'Choose straight, healthy seedlings of similar height and water them well.' },
   { id: 'control', nameVi: 'Mẫu đối chứng', nameEn: 'Control sample', ipa: '/kənˈtrəʊl ˈsɑːmpl/', color: '#65a30d', stages: [0, 1, 2], descVi: 'Mẫu giữ điều kiện bình thường để so sánh; mỗi thí nghiệm chỉ thay đổi một yếu tố.', descEn: 'A sample kept under normal conditions for comparison; change only one variable.' },
@@ -848,8 +850,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="shoot_response">
           <Tube pts={[[-0.18, -0.12, 0.58], [0.62, 0.22, 0.58], [1.08, 0.95, 0.58], [1.18, 1.72, 0.58]]}
             r={0.085} c="#3f9142" seg={56} />
-          <YoungLeaf p={[0.88, 1.74, 0.45]} rot={[0.55, -0.5, 2.62]} s={0.55} len={1.8} wid={0.92} droop={0.3} petiole={0.3} />
-          <YoungLeaf p={[1.42, 1.84, 0.45]} rot={[0.55, -0.5, 0.42]} s={0.58} len={1.85} wid={0.95} droop={0.28} petiole={0.32} />
+          <YoungLeaf p={[1.1, 1.7, 0.55]} rot={[0.55, -0.5, 2.62]} s={0.55} len={1.8} wid={0.92} droop={0.3} petiole={0.3} />
+          <YoungLeaf p={[1.24, 1.7, 0.55]} rot={[0.55, -0.5, 0.42]} s={0.58} len={1.85} wid={0.95} droop={0.28} petiole={0.32} />
           <Tag show={stage === 2} p={[2.35, 0.75, 0]} tone="emerald">Thân cong lên ↑</Tag>
         </Part>
         <Part id="root_response">
@@ -885,29 +887,24 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* GĐ4: trinh nữ cụp lá + báo cáo + an toàn */}
       <Damp exact s={w(3)}>
         <PotReal p={[-2.15, -2.02, 0]} s={1.15} />
-        <Tube pts={[[-2.15, -1.55, 0], [-2.08, -0.55, 0.04], [-1.95, 0.32, 0.08]]} r={0.085} c="#7a5c3e" seg={40} />
-        {/* gai nhỏ trên thân trinh nữ */}
-        {[[-2.12, -1.1], [-2.05, -0.35], [-2.0, 0.05]].map(([x, y], i) => (
-          <Tube key={i} pts={[[x, y, 0.1], [x + 0.16, y - 0.1, 0.2]]} r={0.02} c="#a16207" seg={10} />
-        ))}
+        <MimosaStem p={[-2.15, -1.6, 0]} s={1.05} />
         <Part id="mimosa">
-          <MimosaLeaf base={[-1.98, 0.3, 0.1]} dir={-1} s={1.02} />
-          <MimosaLeaf base={[-1.92, 0.38, 0.18]} dir={1} folded s={1.02} />
-          <MimosaLeaf base={[-2.05, -0.42, -0.12]} dir={-1} s={0.78} />
+          <MimosaLeaf2 base={[-2.1, 0.35, 0.05]} dir={2.6} s={1.0} seed={2} /><MimosaLeaf2 base={[-2.12, -0.5, 0.02]} dir={2.95} s={0.85} seed={5} />
+          
+          <MimosaLeaf2 base={[-2.05, 0.35, 0.1]} dir={0.75} s={1.05} fold={0.95} seed={3} />
           <Tag show={stage === 3} p={[-3.55, 1.85, 0]} tone="emerald">Đối chứng: lá xoè</Tag>
-          <Tag show={stage === 3} p={[-0.35, 2.15, 0]} tone="rose">Bị chạm: cụp, rủ cuống</Tag>
+          <Tag show={stage === 3} p={[-0.9, -1.25, 0.5]} tone="rose">Bị chạm: cụp, rủ cuống</Tag>
         </Part>
         <Part id="touch_stimulus">
-          <Finger />
-          <Arrow a={[0.28, 1.32, 0.8]} b={[-0.22, 1.0, 0.8]} c="#db2777" r={0.04} />
+          <group position={[0.95, 0.65, 0.55]} rotation={[0, 0, 0.42]} scale={0.6}><ForearmHandReal flip sleeve="long" plain /></group>
         </Part>
         <Part id="pulvinus">
           <Flow path={[[-0.35, 0.55, 0.55], [-1.15, 0.18, 0.55], [-1.85, 0.3, 0.5]]} n={3} c="#38bdf8" r={0.055} speed={0.55} />
           <Tag show={stage === 3} p={[-2.15, -3.15, 0.8]} tone="slate">Thể gối mất nước → cụp · hồi phục → xoè lại</Tag>
         </Part>
         <Part id="record">
-          <Notebook p={[2.85, 0.95, 0.05]} rot={[-0.08, -0.2, 0.03]} kind="report" />
-          <Tag show={stage === 3} p={[2.85, 2.6, 0]} tone="sky">Báo cáo: kết quả · giải thích · kết luận</Tag>
+          <Notebook p={[3.9, 0.0, 0.05]} rot={[-0.08, -0.2, 0.03]} kind="report" />
+          <Tag show={stage === 3} p={[3.7, 2.75, 0]} tone="sky">Báo cáo: kết quả · giải thích · kết luận</Tag>
         </Part>
         <Part id="safety">
           <Scissors p={[2.15, -1.95, 0.75]} />
@@ -927,7 +924,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="root_response" p={[-3.9, -1.7, 0.6]} anchor={[-2.0, -1.95, 0.7]} onlySelected />
       <Label id="shoot_response" p={[3.1, 2.75, 0.55]} anchor={[1.25, 1.85, 0.65]} onlySelected />
       <Label id="mimosa" p={[-4.2, -0.55, 0.45]} anchor={[-3.55, 0.55, 0.5]} onlySelected />
-      <Label id="touch_stimulus" p={[1.15, 2.75, 0.6]} anchor={[0.45, 1.45, 0.75]} />
+      <Label id="touch_stimulus" p={[0.2, 2.55, 0.4]} anchor={[-0.35, 0.35, 0.6]} />
       <Label id="pulvinus" p={[-4.15, -1.85, 0.55]} anchor={[-2.05, 0.32, 0.6]} onlySelected />
       <Label id="safety" p={[4.3, -2.3, 0.6]} anchor={[3.55, -1.6, 0.65]} onlySelected />
     </group>

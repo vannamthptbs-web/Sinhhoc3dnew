@@ -5,7 +5,8 @@ import { PlantReal, SoilBlock } from '../kits/plant';
 import { SunGlow } from '../kits/nature';
 import { BodyGLB, HeartGLB, AirwayGLB } from '../kits/organ';
 import { DigestiveGLB } from '../kits/c1a';
-import { HypothalamusPituitaryGLB, NeuronReal } from '../kits/c1c';
+import { HypothalamusPituitaryGLB } from '../kits/c1c';
+import { NeuronReal } from '../kits/nang-cap';
 
 const parts: ModelDef['parts'] = [
   { id: 'photosynthesis', nameVi: 'Quang hợp', nameEn: 'Photosynthesis', ipa: '/ˌfəʊtəʊˈsɪnθəsɪs/', color: '#16a34a', stages: [0], descVi: 'Tạo chất hữu cơ và oxygen từ CO₂, nước nhờ ánh sáng; nguồn vật chất cho sinh trưởng, ra hoa.', descEn: 'Makes organic matter and oxygen, supplying growth and flowering.' },
@@ -25,7 +26,7 @@ const SystemsBody: React.FC<{ alert?: boolean }> = ({ alert }) => (
     <BodyGLB offset={[0, -.25, -.72]} />
     <Part id="respiration"><AirwayGLB center={[0,0,0]} offset={[0, -.25, -.28]} /></Part>
     <Part id="digestion"><DigestiveGLB variant="tract" scale={3.35} offset={[0, -.25, -.42]} /></Part>
-    <Part id="circulation"><HeartGLB offset={[0, -.25, .05]} scale={13} beatAmp={alert ? .09 : .045} /></Part>
+    <Part id="circulation"><HeartGLB offset={[.064, 1.4, -.2]} scale={3.7} beatAmp={alert ? .09 : .045} /></Part>
     <Part id="excretion_immunity"><UrinaryGLB mode="system" scale={3.35} offset={[0, -.25, -.18]} /></Part>
     {/* dòng chất chạy giữa bốn hệ trong cùng một bóng người */}
     <Flow path={[[-.55, 1.55, .75], [-.25, 1.0, .85], [-.12, .55, .9]]} n={9} r={.045} c="#38bdf8" />
@@ -63,7 +64,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
       <SystemsBody />
       <Part id="nervous_endocrine">
         <HypothalamusPituitaryGLB scale={.72} offset={[-2.95, 1.65, .2]} rotation={[0, .35, 0]} />
-        <NeuronReal p={[-2.95, -.55, .35]} s={.82} />
+        <NeuronReal p={[-2.75, -0.55, 0.2]} s={0.62} />
       </Part>
       <Arrow a={[-2.25, 1.45, .85]} b={[-.85, 1.15, .85]} c="#db2777" r={.045} />
       <Arrow a={[.85, -.9, .85]} b={[-2.2, -.25, .85]} c="#0d9488" r={.04} />

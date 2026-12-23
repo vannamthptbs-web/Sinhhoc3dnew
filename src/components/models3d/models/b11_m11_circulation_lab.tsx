@@ -10,6 +10,8 @@ import {
 import { Dots } from './b11_shared';
 
 /** Đường điện tim trên giấy: chậm đều lúc nghỉ / nhanh sau vận động */
+import { DissectPan, FrogHeart } from '../kits/thuc-hanh';
+import { FrogOrgans } from '../kits/con-vat-cat';
 const parts: ModelDef['parts'] = [
   { id: 'pulse_count', nameVi: 'Bắt mạch cổ tay đếm nhịp tim', nameEn: 'Counting the pulse', ipa: '/pʌls/', color: '#f43f5e', stages: [0], descVi: 'Ấn ba ngón trỏ, giữa, áp út vào rãnh quay cổ tay, đếm mạch đập trong 1 phút.', descEn: 'Count wrist pulse beats for one minute.' },
   { id: 'rest_exercise', nameVi: 'Nhịp tim nghỉ và sau vận động', nameEn: 'Rest versus exercise', ipa: '/hɑːt reɪt/', color: '#f59e0b', stages: [0], descVi: 'Sau chạy nhanh tại chỗ 2 phút nhịp tim tăng vì cơ cần nhiều O₂ hơn.', descEn: 'Heart rate rises after exercise.' },
@@ -134,25 +136,25 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(2)}>
         <Part id="frog_heart">
           <LabBench />
-          <FrogDissectionReal p={[-0.85, -1.08, 0.15]} s={1.0} beatSpeed={1} />
-          <FrogHeartInset chest={[-0.85, 0.05, 0.55]} beatSpeed={1} />
-          <Tag show={stage === 2} p={[-3.82, 2.18, 0]} tone="rose">Ô phóng to: tim ếch 3 ngăn</Tag>
-          <PulseRing p={[-0.85, 0.05, 0.65]} r={0.34} c="#dc2626" speed={0.85} />
+          <DissectPan p={[-0.75, -1.78, 0.25]} w={3.7} d={2.0} /><FrogOrgans p={[-0.75, -1.62, 0.25]} s={1.42} />
+          <FrogHeart p={[-3.55, 0.85, 0.2]} s={0.95} beat={0.8} />
+          <Tag show={stage === 2} p={[-3.55, 2.75, 0]} tone="rose">Tim ếch phóng to: 3 ngăn</Tag>
+          <Strands r={0.012} sag={0.01} c="#94a3b8" pairs={[[[-2.85, 0.0, 0.3], [-0.45, -0.95, 0.5]], [[-3.0, 1.9, 0.3], [-0.45, -0.8, 0.5]]]} />
           <SalineBottleReal p={[2.95, -1.28, 0.35]} s={0.95} />
           <RoundedSlab p={[2.05, -2.02, 0.55]} s={[0.85, 0.13, 0.7]} c="#5b7d8c" rough={0.45} metal={0.4} r={0.05} />
           <Loft pts={[[2.05, -1.98, 0.55], [2.05, 0.72, 0.55], [1.35, 0.78, 0.7]]} radii={[0.04, 0.038, 0.032]} c="#7c8a99" rough={0.3} seg={48} radial={10} />
           <DropperReal p={[1.28, 0.62, 0.72]} s={0.9} rot={[0, 0, 0.42]} liquidC="#9fd3e8" />
-          <Flow path={[[0.85, 0.02, 0.95], [0.05, 0.1, 0.95], [-0.65, 0.16, 0.9]]}
+          <Flow path={[[0.95, 0.05, 0.85], [0.4, -0.4, 0.85], [-0.2, -0.85, 0.8]]}
             n={4} c="#38bdf8" r={0.05} speed={0.55} />
-          <Tag show={stage === 2} p={[-0.85, -2.72, 0]} tone="emerald">Ếch ghim ngửa đủ đầu · tim trong lồng ngực, giữ ẩm dung dịch sinh lí</Tag>
+          <Tag show={stage === 2} p={[-0.85, -2.72, 0]} tone="emerald">Ếch đã phá tuỷ, mổ lộ tim, giữ ẩm. Hình vẽ trong suốt để thấy tim</Tag>
         </Part>
         <Part id="automaticity">
           {/* đầu dây thần kinh đã cắt: tim vẫn tự đập nhờ nút xoang nhĩ */}
-          <NerveReal pts={[[0.25, 1.5, 0.6], [-0.3, 0.9, 0.8], [-0.68, 0.42, 0.85]]} r={0.04} />
-          <Arrow a={[0.68, 1.52, 0.65]} b={[0.18, 1.4, 0.68]} c="#d97706" r={0.04} />
+          <NerveReal pts={[[0.35, 1.2, 0.5], [0.05, 0.4, 0.6], [-0.2, -0.45, 0.6]]} r={0.04} />
+          <Arrow a={[0.95, 1.3, 0.55]} b={[0.45, 1.2, 0.55]} c="#d97706" r={0.04} />
           <Tag show={stage === 2} p={[1.12, 1.82, 0]} tone="amber">Đã cắt khỏi thần kinh trung ương</Tag>
-          <Tag show={stage === 2} p={[-0.85, 1.35, 0]} tone="rose">Nút xoang nhĩ tự phát xung</Tag>
-          <Flow path={[[-1.2, 0.55, 0.95], [-1.02, 0.32, 0.98], [-0.86, 0.08, 0.92]]}
+          <Tag show={stage === 2} p={[-1.35, 1.35, 0]} tone="rose">Nút xoang nhĩ tự phát xung</Tag>
+          <Flow path={[[-3.75, 1.35, 0.7], [-3.55, 0.9, 0.8], [-3.5, 0.3, 0.8]]}
             n={3} c="#dc2626" r={0.05} speed={0.75} />
         </Part>
         <Part id="safety">
@@ -167,32 +169,32 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(3)}>
         <Part id="frog_heart">
           <LabBench />
-          <FrogDissectionReal p={[-0.95, -1.08, 0.15]} s={1.0} beatSpeed={1.55} beatAmp={0.1} />
-          <FrogHeartInset chest={[-0.95, 0.05, 0.55]} beatSpeed={1.55} beatAmp={0.1} />
-          <Tag show={stage === 3} p={[-3.82, 2.18, 0]} tone="rose">Ô phóng to: tim ếch 3 ngăn</Tag>
-          <PulseRing p={[-0.95, 0.05, 0.65]} r={0.36} c="#ea580c" speed={1.35} />
+          <DissectPan p={[-0.85, -1.78, 0.25]} w={3.7} d={2.0} /><FrogOrgans p={[-0.85, -1.62, 0.25]} s={1.42} />
+          <FrogHeart p={[-3.55, 0.85, 0.2]} s={0.95} beat={1.55} amp={0.1} />
+          <Tag show={stage === 3} p={[-3.55, 2.75, 0]} tone="rose">Tim ếch phóng to: 3 ngăn</Tag>
+          <Strands r={0.012} sag={0.01} c="#94a3b8" pairs={[[[-2.85, 0.0, 0.3], [-0.55, -0.95, 0.5]], [[-3.0, 1.9, 0.3], [-0.55, -0.8, 0.5]]]} />
           <Tag show={stage === 3} p={[-0.95, -2.72, 0]} tone="emerald">Đếm nhịp tim ếch trước – sau tác động</Tag>
         </Part>
         <Part id="nerve_control">
           <StimulatorReal p={[2.45, -1.32, 0.25]} s={0.95} rot={[0, -0.12, 0]} />
           <Tag show={stage === 3} p={[2.45, -0.42, 0]} tone="amber">Máy kích thích điện 6 V</Tag>
           {/* điện cực + dây dẫn tới dây thần kinh hỗn hợp vào tim */}
-          <Loft pts={[[2.3, -1.05, 0.75], [1.35, -0.55, 0.9], [0.35, -0.18, 0.95], [-0.85, -0.05, 0.9]]}
+          <Loft pts={[[2.3, -1.05, 0.75], [1.5, -0.35, 0.85], [0.6, -0.3, 0.8], [-0.3, -0.72, 0.7]]}
             radii={[0.035, 0.036, 0.034, 0.03]} c="#c0392b" rough={0.5} seg={64} radial={11} seed={611} />
-          <Loft pts={[[2.62, -1.05, 0.72], [1.7, -0.72, 0.88], [0.7, -0.38, 0.92], [-0.65, -0.22, 0.88]]}
+          <Loft pts={[[2.62, -1.05, 0.72], [1.7, -0.6, 0.88], [0.7, -0.55, 0.85], [-0.28, -0.86, 0.72]]}
             radii={[0.035, 0.036, 0.034, 0.03]} c="#1f2a38" rough={0.5} seg={64} radial={11} seed={612} />
-          <NerveReal pts={[[-0.15, 0.28, 0.9], [-0.65, 0.3, 0.92], [-1.0, 0.26, 0.9]]} r={0.048} />
-          <Flow path={[[1.9, -0.82, 0.92], [0.9, -0.25, 0.98], [0.1, 0.14, 0.96], [-0.7, 0.24, 0.95]]}
+          <NerveReal pts={[[0.0, -0.45, 0.72], [-0.28, -0.75, 0.7], [-0.42, -0.98, 0.6]]} r={0.04} />
+          <Flow path={[[1.9, -0.6, 0.92], [1.0, -0.3, 0.95], [0.3, -0.45, 0.9], [-0.35, -0.85, 0.8]]}
             n={5} c="#facc15" r={0.05} speed={0.8} />
-          <Tag show={stage === 3} p={[0.62, 0.42, 0]} tone="emerald">Đối giao cảm: chậm lại</Tag>
-          <Tag show={stage === 3} p={[0.72, -0.92, 0]} tone="rose">Giao cảm: nhanh hơn</Tag>
+          <Tag show={stage === 3} p={[0.62, 0.62, 0]} tone="emerald">Đối giao cảm: chậm lại</Tag>
+          <Tag show={stage === 3} p={[1.0, 1.15, 0]} tone="rose">Giao cảm: nhanh hơn</Tag>
         </Part>
         <Part id="adrenaline">
           <RoundedSlab p={[3.85, -2.02, 0.55]} s={[0.8, 0.13, 0.65]} c="#5b7d8c" rough={0.45} metal={0.4} r={0.05} />
           <Loft pts={[[3.85, -1.98, 0.55], [3.85, 0.95, 0.55], [3.05, 1.0, 0.72]]} radii={[0.04, 0.038, 0.032]} c="#7c8a99" rough={0.3} seg={48} radial={10} />
           <DropperReal p={[2.98, 0.82, 0.75]} s={0.95} rot={[0, 0, 0.42]} liquidC="#f2a65a" />
           <Dots items={droplets} r={0.045} c="#f2a65a" o={0.95} />
-          <Flow path={[[2.55, 0.12, 0.95], [1.4, 0.05, 0.95], [0.15, 0.14, 0.92], [-0.85, 0.2, 0.9]]}
+          <Flow path={[[2.55, 0.12, 0.95], [1.5, 0.3, 0.95], [0.5, 0.05, 0.92], [-0.35, -0.8, 0.85]]}
             n={6} c="#ea580c" r={0.055} speed={0.7} />
           <Tag show={stage === 3} p={[3.3, 1.92, 0]} tone="amber">Nhỏ adrenalin 1/50 000</Tag>
           <Tag show={stage === 3} p={[2.85, -1.72, 0]} tone="rose">Tim đập nhanh, mạnh hơn</Tag>
@@ -205,7 +207,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="blood_pressure" p={[-1.35, 1.15, 0]} anchor={[-2.42, -0.8, 0.85]} />
       <Label id="bp_values" p={[3.05, 2.72, 0]} anchor={[3.05, 1.45, 0.7]} onlySelected />
       <Label id="frog_heart" p={[kf(t, [5.5, 5.5, -0.85, -0.95]), kf(t, [0, 0, 2.05, 2.05]), 0]}
-        anchor={[kf(t, [5.5, 5.5, -0.85, -0.95]), kf(t, [0, 0, 0.05, 0.05]), 0.8]} />
+        anchor={[kf(t, [5.5, 5.5, -0.35, -0.45]), kf(t, [0, 0, -0.85, -0.85]), 0.6]} />
       <Label id="automaticity" p={[0.35, 2.35, 0]} anchor={[-0.95, 0.0, 0.9]} onlySelected />
       <Label id="nerve_control" p={[-0.35, 1.35, 0]} anchor={[-0.2, -0.12, 0.95]} />
       <Label id="adrenaline" p={[3.3, 2.72, 0]} anchor={[2.95, 1.45, 0.85]} onlySelected />

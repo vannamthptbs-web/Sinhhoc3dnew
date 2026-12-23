@@ -1,11 +1,14 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { RealFlower } from '../kits/nang-cap';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ModelDef, Part, Label, M, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { CutShell, Mol, Dots, seeded, V3 } from './b11_shared';
 import { LeafReal, StomaReal, CactusReal } from '../kits/plant';
 import { ProteinBlob, AtpSynthaseReal } from '../kits/micro';
-import { SunGlow, MoonCrater, RealFlower } from '../kits/nature';
+import { LeafSlab, GranumCut } from '../kits/la-cay';
+import { ChloroplastCut } from '../kits/nst2';
+import { SunGlow, MoonCrater } from '../kits/nature';
 
 /* Đợt 4: kit thực vật/vi mô cho cả 4 giai đoạn, bỏ trứng/bi/đĩa/capsule trơn.
  * Mọi hình học tự dựng đều cache module dùng chung (giữ sửa khựng GĐ4 đợt 3:
@@ -171,11 +174,7 @@ const BigGranum: React.FC = () => {
   return (
     <group>
       <Part id="thylakoid">
-        {Array.from({ length: 6 }).map((_, k) => (
-          <ThylakoidDisc key={k} p={[Math.sin(k * 1.9) * 0.05, -0.78 + k * 0.31, Math.cos(k * 1.6) * 0.04]}
-            r={1.28 - Math.abs(k - 2.5) * 0.07} c={k % 2 ? '#16a34a' : '#22c55e'} tilt={Math.sin(k * 2.1) * 0.04} />
-        ))}
-        <Dots items={proteins} r={0.055} c="#fde68a" />
+        <GranumCut rot={[0.16, 0, 0]} />
         {/* phức hệ quang hợp xuyên màng đĩa trên cùng */}
         {[[-0.72, '#15803d', '#86efac'], [-0.05, '#0d9488', '#5eead4'], [0.58, '#16a34a', '#bbf7d0']].map(([x, c, c2], i) => (
           <ProteinBlob key={i} p={[x as number, 0.82, 0.42 - i * 0.18]} r={0.21} c={c as string} c2={c2 as string}
@@ -184,8 +183,6 @@ const BigGranum: React.FC = () => {
         <group position={[1.02, 0.86, 0.30]} rotation={[Math.PI, 0, 0]}>
           <AtpSynthaseReal s={0.42} />
         </group>
-        <Tube pts={[[-1.15, -0.95, 0.2], [-1.55, -0.2, 0.15], [-1.2, 0.75, 0.1]]} r={0.07} c="#15803d" seg={24} />
-        <Tube pts={[[1.15, -0.8, 0.2], [1.55, 0.05, 0.15], [1.15, 0.85, 0.1]]} r={0.07} c="#15803d" seg={24} />
       </Part>
       {/* quang phân li nước ở mặt dưới màng */}
       <Part id="photolysis">
@@ -556,15 +553,16 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     <group>
       {/* Cảnh 0: lá + lục lạp phóng to */}
       <Damp exact s={w(0)}>
-        <Part id="leaf"><group position={[-1.85, -0.05, 0]} scale={1.02}><LeafScene /></group></Part>
-        <SunScene p={[-3.35, 2.15, 0]} target={[-1.9, 0.2, 0]} />
-        <group position={[1.95, 0.25, 0]} scale={0.92}><Chloroplast /></group>
-        <Arrow a={[-0.35, 0.75, 0.3]} b={[0.55, 0.55, 0.3]} c="#16a34a" r={0.045} />
-        <Flow path={[[-3.6, -1.15, 0.4], [-3.0, -0.8, 0.45], [-2.55, -0.45, 0.4]]} n={3} c="#64748b" r={0.07} speed={0.4} />
-        <Mol kind="co2" p={[-3.75, -1.3, 0.4]} s={1.3} />
-        <Flow path={[[-1.15, 1.15, 0.4], [-0.6, 1.6, 0.4], [-0.05, 1.85, 0.35]]} n={3} c="#38bdf8" r={0.07} speed={0.4} offset={0.3} />
-        <Mol kind="o2" p={[0.25, 1.95, 0.35]} s={1.3} />
-        <Tag show={stage === 0} p={[1.95, -1.55, 0]} tone="emerald">Lục lạp phóng to · Chloroplast</Tag>
+        <Part id="leaf"><LeafReal p={[-3.55, -1.95, 0]} rot={[0.08, -0.2, 1.3]} s={1.18} len={2.15} wid={1.1} droop={0.22} fold={0.18} variant={0} /><LeafSlab kind="c3" p={[-0.85, -0.55, 0]} s={0.78} rot={[0.1, 0.28, 0]} /></Part>
+        <Tag show={stage === 0} p={[-0.85, -1.5, 0.5]} tone="emerald">Lá cắt ngang: mô giậu nhiều lục lạp</Tag>
+        <SunScene p={[-4.3, 2.3, 0]} target={[-3.1, 0.3, 0]} />
+        <ChloroplastCut p={[2.75, 0.2, 0]} s={1.18} rot={[0.72, -0.12, 0.06]} />
+        <Arrow a={[-2.35, -0.55, 0.4]} b={[-1.9, -0.55, 0.4]} c="#3f8a35" r={0.035} /><Arrow a={[0.2, -0.3, 0.4]} b={[0.72, -0.05, 0.4]} c="#3f8a35" r={0.035} />
+        <Flow path={[[-4.75, -1.3, 0.4], [-4.3, -0.95, 0.45], [-3.7, -0.7, 0.4]]} n={3} c="#64748b" r={0.07} speed={0.4} />
+        <Mol kind="co2" p={[-4.9, -1.45, 0.4]} s={1.3} />
+        <Flow path={[[-2.6, 0.75, 0.4], [-2.0, 1.2, 0.4], [-1.35, 1.5, 0.35]]} n={3} c="#38bdf8" r={0.07} speed={0.4} offset={0.3} />
+        <Mol kind="o2" p={[-1.0, 1.62, 0.35]} s={1.3} />
+        <Tag show={stage === 0} p={[2.75, -1.35, 0]} tone="emerald">Một lục lạp phóng to, cắt bỏ nửa trên</Tag>
       </Damp>
 
       {/* Cảnh 1: pha sáng */}
@@ -578,7 +576,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 2: Calvin trong chất nền */}
       <Damp exact s={w(2)}>
-        <group position={[-0.35, 0.3, 0]} scale={1.18}><Chloroplast /></group>
+        <ChloroplastCut p={[-0.35, 0.45, -0.4]} s={1.72} rot={[0.85, 0, 0.03]} />
         <Part id="calvin">
           <group position={[-0.55, -0.5, 1.25]}><CalvinCycle /></group>
         </Part>
@@ -602,51 +600,50 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 3: C3 / C4 / CAM */}
       <Damp exact s={w(3)}>
         <Part id="c3">
-          <LeafReal p={[-3.55, 0.72, -0.25]} rot={[0.1, -0.3, 0.95]} s={0.52} len={1.9} wid={0.95} variant={1} />
-          <Cell p={[-2.75, -0.12, 0]} c="#86efac" seed={3} />
-          <Mol kind="co2" p={[-3.75, 1.55, 0.4]} s={1.25} />
-          <Arrow a={[-3.45, 1.35, 0.4]} b={[-3.0, 0.95, 0.4]} c="#64748b" r={0.04} />
-          <Tag show={stage === 3} p={[-2.75, -1.7, 0]} tone="emerald">C3 · hợp chất 3C</Tag>
+          <LeafSlab kind="c3" p={[-3.65, -0.3, 0]} s={0.98} rot={[0.1, 0.2, 0]} /><LeafReal p={[-4.7, 1.25, -0.3]} rot={[0.1, -0.2, 0.1]} s={0.62} len={1.9} wid={0.95} variant={1} />
+          <Mol kind="co2" p={[-4.75, 2.25, 0.4]} s={1.1} />
+          <Arrow a={[-4.55, 2.0, 0.4]} b={[-4.2, 1.55, 0.4]} c="#64748b" r={0.03} />
+          <Tag show={stage === 3} p={[-3.65, -1.75, 0]} tone="emerald">C3: mô giậu cố định CO₂, tạo chất 3C</Tag>
         </Part>
         <Part id="c4">
           {/* lá ngô dài hẹp gân song song cong phía trên + mặt cắt Kranz:
               vòng mô giậu ngoài, vòng bao bó mạch trong, bó mạch giữa,
               các tế bào không xuyên nhau */}
-          <CornLeaf p={[-1.55, 1.3, -0.45]} rot={[0.08, -0.12, -0.16]} s={0.88} />
-          <KranzSection p={[0.05, -0.28, 0]} s={0.92} />
+          <CornLeaf p={[-1.75, 1.45, -0.45]} rot={[0.08, -0.12, -0.12]} s={0.95} />
+          <LeafSlab kind="c4" p={[-0.4, -0.3, 0]} s={0.98} rot={[0.1, 0.04, 0]} w={2.5} />
           {/* hợp chất 4C từ mô giậu chuyển vào bao bó mạch (hướng vào trong) */}
-          <Arrow a={[-0.92, 0.05, 0.5]} b={[-0.42, 0.05, 0.5]} c="#ea580c" r={0.045} />
-          <Tag show={stage === 3} p={[-0.85, 1.62, 0]} tone="amber">Mô giậu · 4C</Tag>
-          <Tag show={stage === 3} p={[0.95, 1.62, 0]} tone="amber">Bao bó mạch · Calvin</Tag>
-          <Tag show={stage === 3} p={[0.05, -1.7, 0]} tone="amber">C4 · cố định 2 lần</Tag>
+          <Arrow a={[-0.4, 0.62, 0.55]} b={[-0.4, 0.02, 0.55]} c="#ea580c" r={0.03} />
+          <Tag show={stage === 3} p={[-1.35, 0.85, 0.4]} tone="amber">Mô giậu: chất 4C</Tag>
+          <Tag show={stage === 3} p={[0.65, 0.85, 0.4]} tone="amber">Bao bó mạch: Calvin</Tag>
+          <Tag show={stage === 3} p={[-0.4, -1.75, 0]} tone="amber">C4 (ngô): cố định CO₂ hai lần</Tag>
         </Part>
         <Part id="cam">
-          <group position={[2.45, -0.15, 0]}><Cactus /></group>
-          <MoonCrater p={[3.85, 1.85, -0.1]} scale={0.8} rot={[0.4, 0.3, 0]} />
+          <group position={[2.9, -0.15, 0]}><Cactus /></group>
+          <MoonCrater p={[4.75, 1.85, -0.1]} scale={0.7} rot={[0.4, 0.3, 0]} />
           {/* đêm: khí khổng mở (khe hở rõ) */}
-          <StomaReal p={[3.8, 0.95, 0.45]} s={0.16} open={1} />
-          <Tag show={stage === 3} p={[3.75, 1.38, 0]} tone="slate">Đêm: mở khí khổng</Tag>
-          <SunGlow p={[3.9, -0.15, 0]} scale={0.34} photons={false} />
+          <StomaReal p={[4.75, 0.75, 0.45]} s={0.2} open={1} />
+          <Tag show={stage === 3} p={[4.7, 1.28, 0]} tone="slate">Đêm: mở khí khổng</Tag>
+          <SunGlow p={[4.75, -0.2, 0]} scale={0.34} photons={false} />
           {/* ngày: khí khổng đóng khít */}
-          <StomaReal p={[3.8, -0.95, 0.45]} s={0.16} open={0} />
-          <Tag show={stage === 3} p={[3.75, -1.42, 0]} tone="amber">Ngày: đóng khí khổng</Tag>
-          <Tag show={stage === 3} p={[2.45, -1.78, 0]} tone="emerald">CAM · tiết kiệm nước</Tag>
+          <StomaReal p={[4.75, -0.95, 0.45]} s={0.2} open={0} />
+          <Tag show={stage === 3} p={[4.7, -1.42, 0]} tone="amber">Ngày: đóng khí khổng</Tag>
+          <Tag show={stage === 3} p={[2.9, -1.85, 0]} tone="emerald">CAM · tiết kiệm nước</Tag>
         </Part>
       </Damp>
 
-      <Label id="leaf" p={[-1.55, 2.4, 0]} anchor={[-1.85, 1.45, 0.3]} />
-      <Label id="chloroplast" p={[kf(t, [2.2, 5.5, 1.6, 5.5]), kf(t, [1.95, 1.95, 2.05, 1.95]), 0]} anchor={[kf(t, [2.6, 5.5, 1.3, 5.5]), kf(t, [1.05, 1.05, 1.35, 1.05]), 0.3]} />
+      <Label id="leaf" p={[-2.4, 2.6, 0]} anchor={[-3.0, 0.6, 0.3]} />
+      <Label id="chloroplast" p={[kf(t, [2.9, 5.5, 2.6, 5.5]), kf(t, [2.2, 1.95, 2.6, 1.95]), 0]} anchor={[kf(t, [3.0, 5.5, 1.3, 5.5]), kf(t, [0.75, 1.05, 1.35, 1.05]), 0.3]} />
       <Label id="sunlight" p={[-3.35, 3.15, 0]} anchor={[-3.35, 2.6, 0]} onlySelected />
       <Label id="thylakoid" onlySelected={stage !== 1} p={[kf(t, [3.3, -3.35, -3.35, 5.5]), kf(t, [-0.95, 0.5, -0.95, 0]), 0.4]} anchor={[kf(t, [2.45, -1.75, -1.85, 5.5]), kf(t, [-0.35, 0.55, -0.35, 0]), 0.4]} />
       <Label id="photolysis" p={[-2.75, -1.85, 0.5]} anchor={[-1.35, -1.5, 0.5]} />
       <Label id="atp_nadph" p={[kf(t, [5.5, 2.7, -3.15, 5.5]), kf(t, [0, 0.55, -0.55, 0]), 0.5]} anchor={[kf(t, [5.5, 1.85, -2.7, 5.5]), kf(t, [0, 0.55, -1.15, 0]), 0.5]} />
       <Label id="stroma" p={[3.35, 0.3, 0.6]} anchor={[1.9, 0.6, 0.6]} onlySelected />
       <Label id="calvin" p={[-0.55, -2.55, 1.2]} anchor={[-0.8, -1.6, 1.25]} />
-      <Label id="c3" p={[-2.75, 1.95, 0]} anchor={[-2.75, 1.2, 0.3]} />
-      <Label id="c4" p={[0.05, 2.4, 0]} anchor={[0.05, 1.25, 0.3]} />
-      <Label id="cam" p={[2.45, 2.05, 0]} anchor={[2.5, 1.15, 0.3]} />
-      {stage === 0 && <Tag p={[-3.75, -2.05, 0]} tone="slate">CO₂ vào</Tag>}
-      {stage === 0 && <Tag p={[0.35, 2.55, 0]} tone="sky">O₂ ra</Tag>}
+      <Label id="c3" p={[-3.0, 1.95, 0]} anchor={[-3.4, 0.5, 0.3]} />
+      <Label id="c4" p={[0.35, 2.3, 0]} anchor={[-0.2, 1.3, 0]} />
+      <Label id="cam" p={[2.9, 2.25, 0]} anchor={[2.9, 1.15, 0.3]} />
+      {stage === 0 && <Tag p={[-4.75, -2.1, 0]} tone="slate">CO₂ vào</Tag>}
+      {stage === 0 && <Tag p={[-0.35, 2.15, 0]} tone="sky">O₂ ra</Tag>}
     </group>
   );
 };

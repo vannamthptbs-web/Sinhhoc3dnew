@@ -1,11 +1,16 @@
 import React from 'react';
-import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
-import { MicroscopeReal, PetriReal, DnaHelix } from '../kits/c4';
-import { WorkRoom } from '../kits/c4b';
-import { PlantReal, SoilBlock, GlassFlask, GlassBeaker } from '../kits/plant';
+import { ModelDef, Part, Label, Tag, Damp, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow, RealPlant } from '../kits/canh-that';
+import { WaterTank } from '../kits/phat-trien';
+import { BeanPot, CornEar, CornPlant } from '../kits/sinh-thai3';
+import { BloodTube, GenePiece, LabMicroscope, Clipboard } from '../kits/nst2';
+import { Bench, Beaker, Banana } from '../kits/thi-nghiem';
+import { TomatoFruit } from '../kits/nang-cap';
 import { SyringeReal, VaccineVial } from '../kits/c1c';
-import { StethoscopeReal, BPMonitorReal, LabBench, WaterTank } from '../kits/c1b';
+import { StethoscopeReal, BPMonitorReal } from '../kits/c1b';
 import { HeartGLB } from '../kits/organ';
+import { AgarPlate } from '../kits/c5-bai05';
 
 const parts: ModelDef['parts'] = [
   { id: 'medicine', nameVi: 'Y dược, chăm sóc sức khoẻ', nameEn: 'Medicine and healthcare', ipa: '/ˈmedsn/', color: '#dc2626', stages: [0], descVi: 'Bác sĩ, dược sĩ, điều dưỡng chẩn đoán, điều trị, phòng bệnh dựa trên sinh lí hệ cơ quan, miễn dịch, hormone.', descEn: 'Doctors, pharmacists and nurses diagnose, treat and prevent disease.' },
@@ -20,80 +25,42 @@ const parts: ModelDef['parts'] = [
   { id: 'ethics_orientation', nameVi: 'Đạo đức và định hướng nghề', nameEn: 'Ethics and career orientation', ipa: '/ˈeθɪks/', color: '#64748b', stages: [3], descVi: 'Trung thực số liệu, an toàn sinh học, bảo mật thông tin; tự đánh giá, trải nghiệm, lập kế hoạch học tập.', descEn: 'Honesty, biosafety and confidentiality; self-assessment and study planning.' },
 ];
 
-const Scene: ModelDef['Scene'] = ({ t }) => {
-  const w = (i: number) => kf(t, [0,1,2,3].map(k => k === i ? 1 : 0));
-  return (<group>
-    <Damp exact s={w(0)}>
-      <WorkRoom kind="clinic">
-        <Part id="medicine">
-          <HeartGLB offset={[-3.05, -.55, .25]} scale={15} beatAmp={.045} />
-          <StethoscopeReal p={[-1.35, -1.25, .85]} s={.72} />
-          <BPMonitorReal p={[.15, -.72, .55]} s={.62} />
-        </Part>
-        <Part id="lab_tech">
-          <MicroscopeReal p={[2.15, -.72, .55]} s={.92} />
-          <PetriReal p={[3.55, -1.42, .9]} s={.58} />
-        </Part>
-        <Part id="nutrition"><Tag p={[-3.05, 1.55, -1.6]} tone="amber">khẩu phần cân đối: đạm · rau · quả · muối khoáng</Tag></Part>
-      </WorkRoom>
-      <Label id="medicine" p={[-3.15, .85, .95]} anchor={[-3.05, -.25, .7]} />
-      <Label id="lab_tech" p={[3.15, .95, .95]} anchor={[2.25, -.15, .7]} />
-      <Label id="nutrition" p={[-.75, 2.75, .95]} anchor={[-2.4, 1.75, -.6]} onlySelected />
-    </Damp>
-    <Damp exact s={w(1)}>
-      <WorkRoom kind="farm">
-        <SoilBlock p={[-2.35, -2.18, .55]} w={4.6} h={.85} d={1.25} grains={240} />
-        <Part id="agriculture">
-          <PlantReal p={[-3.65, -1.72, .55]} s={.72} soil={false} leaves={8} seed={91} />
-          <PlantReal p={[-2.35, -1.72, .65]} s={.62} soil={false} leaves={6} seed={92} />
-          <PlantReal p={[-1.05, -1.72, .55]} s={.78} soil={false} leaves={9} seed={93} />
-        </Part>
-        <Part id="aquaculture"><group position={[2.55, -.55, .15]} scale={.36}><WaterTank p={[0, 0, 0]} /></group></Part>
-        <Part id="veterinary">
-          <SyringeReal p={[.65, -.78, .95]} s={.62} rot={[0, 0, .55]} />
-          <VaccineVial p={[.05, -1.12, .95]} s={.58} />
-        </Part>
-      </WorkRoom>
-      <Label id="agriculture" p={[-2.65, .75, .95]} anchor={[-2.35, -.85, .75]} />
-      <Label id="veterinary" p={[.55, .95, .95]} anchor={[.55, -.55, .95]} />
-      <Label id="aquaculture" p={[3.45, 1.15, .95]} anchor={[2.65, -.25, .65]} />
-    </Damp>
-    <Damp exact s={w(2)}>
-      <WorkRoom kind="lab">
-        <Part id="biotechnology">
-          <DnaHelix p={[-3.15, -.35, .45]} s={.82} />
-          <GlassFlask p={[-1.35, -1.18, .75]} s={.9} liquidC="#22c55e" />
-          <PetriReal p={[.15, -1.42, .95]} s={.68} />
-          <GlassBeaker p={[1.35, -1.22, .7]} s={.78} />
-          <MicroscopeReal p={[2.65, -.72, .55]} s={.88} />
-        </Part>
-        <Part id="conservation">
-          <SoilBlock p={[3.85, -2.28, .65]} w={1.35} h={.65} d={1.0} grains={90} />
-          <PlantReal p={[3.85, -1.9, .65]} s={.58} soil={false} leaves={8} seed={97} />
-        </Part>
-      </WorkRoom>
-      <Label id="biotechnology" p={[-2.15, 1.35, .95]} anchor={[-2.2, .25, .75]} />
-      <Label id="conservation" p={[3.65, .75, .95]} anchor={[3.85, -1.15, .8]} />
-    </Damp>
-    <Damp exact s={w(3)}>
-      <WorkRoom kind="class">
-        <Part id="education_research">
-          <Tag p={[-2.75, 1.55, -1.6]} tone="emerald">học · hỏi · làm · nghiên cứu</Tag>
-          <MicroscopeReal p={[-1.65, -.72, .55]} s={.9} />
-          <PetriReal p={[-.15, -1.42, .95]} s={.62} />
-          <PlantReal p={[1.25, -1.58, .65]} s={.62} soil={false} leaves={7} seed={99} />
-          <SoilBlock p={[1.25, -2.25, .65]} w={1.25} h={.6} d={.95} grains={80} />
-        </Part>
-        <Part id="ethics_orientation">
-          <Tag p={[3.05, .55, .9]} tone="amber">trung thực số liệu</Tag>
-          <Tag p={[3.05, -.25, .9]} tone="emerald">an toàn sinh học</Tag>
-          <Tag p={[3.05, -1.05, .9]} tone="sky">chọn nghề theo năng lực + sở thích</Tag>
-        </Part>
-      </WorkRoom>
-      <Label id="education_research" p={[-1.35, 1.25, .95]} anchor={[-1.65, -.1, .75]} />
-      <Label id="ethics_orientation" p={[3.35, 1.55, .95]} anchor={[3.05, .55, .9]} />
-    </Damp>
-  </group>);
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
+  return (
+    <group>
+      <Damp exact s={w(0)}>
+        <Bench p={[0, -1.68, 0]} w={10.6} d={2.8} />
+        <Part id="medicine"><HeartGLB scale={11} offset={[-4.0, -0.55, 0]} beatAmp={0.04} /><StethoscopeReal p={[-2.2, -1.35, 0.5]} s={0.85} /><BPMonitorReal p={[-0.75, -0.72, -0.1]} s={0.85} /></Part>
+        <Part id="lab_tech"><LabMicroscope p={[1.05, -0.12, 0]} s={0.98} rot={[0, 0.45, 0]} /><BloodTube p={[2.25, -0.75, 0.35]} s={0.62} /><BloodTube p={[2.7, -0.75, 0.25]} s={0.62} cap="#c0392b" spun={false} /></Part>
+        <Part id="nutrition"><group position={[4.25, -1.1, 0.25]} rotation={[-0.1, 0.4, 0]}><Banana s={0.8} /></group><TomatoFruit p={[3.65, -1.28, 0.75]} s={0.8} /><TomatoFruit p={[4.35, -1.3, 0.95]} s={0.72} ripe={0.8} rot={[0.3, 0, 0.3]} /><CornEar p={[4.85, -1.35, 0.6]} len={0.95} s={0.72} rot={[0, 0.3, 1.45]} /></Part>
+        <Tag show={stage === 0} p={[0, -2.45, 0.8]} tone="slate">Hiểu cơ thể hoạt động thế nào thì mới chẩn đoán, chữa bệnh, tư vấn ăn uống được</Tag>
+        <Label id="medicine" p={[-3.4, 1.9, 0.9]} anchor={[-3.9, 0.2, 0.4]} /><Label id="lab_tech" p={[1.2, 2.35, 0.9]} anchor={[0.95, 1.1, 0.4]} /><Label id="nutrition" p={[4.3, 1.2, 0.9]} anchor={[4.3, -0.6, 0.6]} />
+      </Damp>
+      <Damp exact s={w(1)}>
+        <Meadow p={[-0.6, -1.75, 0]} w={7.4} d={3} grass={1100} len={0.12} />
+        <Part id="veterinary"><RealAnimal id="cow" size={2.9} position={[-0.45, -1.7, -0.2]} rotation={[0, 0.2, 0]} /><SyringeReal p={[1.25, 0.6, 0.7]} s={0.55} rot={[0, 0, 0.9]} /></Part>
+        <Part id="agriculture">{[-4.0, -3.45, -2.9].map((x, i) => <CornPlant key={x} p={[x, -1.72, i % 2 ? 0.45 : -0.35]} h={2.7} ear={0.6} seed={i + 2} />)}</Part>
+        <Part id="aquaculture"><WaterTank p={[4.1, -1.6, 0]} w={2.9} h={2.2} d={1.7} level={0.88} /><RealAnimal id="fish" size={1.25} position={[3.9, -0.75, 0.2]} /><RealAnimal id="fish" size={1.1} position={[4.35, -0.2, -0.25]} rotation={[0, 3.0, 0]} /></Part>
+        <Tag show={stage === 1} p={[0.4, -2.45, 0.8]} tone="slate">Trồng trọt, chăn nuôi, thuỷ sản đều dựa trên sinh lí cây trồng và vật nuôi</Tag>
+        <Label id="agriculture" p={[-3.5, 2.6, 0.9]} anchor={[-3.4, 1.1, 0.4]} /><Label id="veterinary" p={[0.2, 2.35, 0.9]} anchor={[0.0, 0.4, 0.4]} /><Label id="aquaculture" p={[4.1, 1.75, 0.9]} anchor={[4.0, -0.3, 0.5]} />
+      </Damp>
+      <Damp exact s={w(2)}>
+        <Bench p={[-2.55, -1.68, 0]} w={5.6} d={2.8} />
+        <Part id="biotechnology"><GenePiece p={[-4.1, 0.75, 0]} len={2.2} s={0.95} rot={[0, 0, 0.5]} r={0.2} /><Beaker p={[-4.2, -1.6, 0.3]} s={0.85} level={0.5} c="#8fc9a0" /><AgarPlate p={[-2.75, -1.45, 0.5]} s={0.62} /><LabMicroscope p={[-1.25, -0.12, 0]} s={0.98} rot={[0, 0.45, 0]} /><VaccineVial p={[-3.3, -1.1, -0.3]} s={0.62} /></Part>
+        <Part id="conservation"><Meadow p={[2.95, -1.65, 0]} w={4.6} d={3} grass={800} len={0.16} /><RealPlant id="oak" h={3.4} p={[3.9, -1.62, -0.6]} rotY={0.4} /><RealAnimal id="deer" size={2.1} position={[2.1, -1.6, 0.3]} rotation={[0, Math.PI, 0]} /></Part>
+        <Tag show={stage === 2} p={[0, -2.45, 0.8]} tone="slate">Tạo vaccine, thuốc, giống mới; theo dõi và bảo vệ loài, nơi sống</Tag>
+        <Label id="biotechnology" p={[-2.6, 2.4, 0.9]} anchor={[-3.8, 1.0, 0.3]} /><Label id="conservation" p={[1.8, 2.5, 0.9]} anchor={[2.3, -0.1, 0.4]} />
+      </Damp>
+      <Damp exact s={w(3)}>
+        <Bench p={[-2.2, -1.68, 0]} w={5.6} d={2.8} />
+        <Part id="education_research"><LabMicroscope p={[-3.9, -0.12, 0]} s={0.98} rot={[0, 0.45, 0]} /><BeanPot p={[-2.35, -1.6, 0]} state="good" h={1.6} s={1.0} /><Beaker p={[-0.7, -1.6, 0.2]} s={0.85} level={0.45} c="#9cc9e6" /></Part>
+        <Part id="ethics_orientation"><Clipboard p={[2.9, 0.15, 0]} s={1.25} k="b29-kh" title="KẾ HOẠCH CỦA EM" rows={['Nghề em quan tâm', 'Năng lực, sở thích của em', 'Môn học cần giỏi', 'Việc em làm trong năm nay']} /></Part>
+        <Tag show={stage === 3} p={[-2.2, -2.45, 0.8]} tone="slate">Dạy học, nghiên cứu: trung thực số liệu, an toàn sinh học</Tag><Tag show={stage === 3} p={[2.9, -2.45, 0.8]} tone="amber">Dòng trống để em tự điền</Tag>
+        <Label id="education_research" p={[-2.6, 2.3, 0.9]} anchor={[-3.8, 1.0, 0.4]} /><Label id="ethics_orientation" p={[4.9, 2.6, 0.9]} anchor={[3.8, 1.7, 0.2]} />
+      </Damp>
+    </group>
+  );
 };
 
 const def: ModelDef = {

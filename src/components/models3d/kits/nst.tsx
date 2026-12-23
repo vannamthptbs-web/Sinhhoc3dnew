@@ -9,7 +9,7 @@ interface Base { p?: V3; s?: number; rot?: V3 }
 const strip = (g: THREE.BufferGeometry) => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
 const hash = (x: number, y: number, z: number, k: number) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + k * 53.3) * 43758.5453; return s - Math.floor(s); };
 /** Nhiễu ô tế bào: khoảng cách tới hạt gần nhất (0 ở giữa cục, lớn ở rãnh) */
-const cell = (x: number, y: number, z: number) => { const a = Math.floor(x), b = Math.floor(y), c = Math.floor(z); let m = 9; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const u = a + i, v = b + j, w = c + k, d = (u + hash(u, v, w, 1) - x) ** 2 + (v + hash(u, v, w, 2) - y) ** 2 + (w + hash(u, v, w, 3) - z) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+export const cell = (x: number, y: number, z: number) => { const a = Math.floor(x), b = Math.floor(y), c = Math.floor(z); let m = 9; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const u = a + i, v = b + j, w = c + k, d = (u + hash(u, v, w, 1) - x) ** 2 + (v + hash(u, v, w, 2) - y) ** 2 + (w + hash(u, v, w, 3) - z) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
 
 /* ================= Nhiễm sắc thể ================= */
 export interface Band { from: number; to: number; c: string }

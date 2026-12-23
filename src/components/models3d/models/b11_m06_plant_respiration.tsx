@@ -1,9 +1,11 @@
 import React from 'react';
+import { RealFlower } from '../kits/nang-cap';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, Rod, Ball, kf } from '../engine';
 import { Mol, V3 } from './b11_shared';
 import { MitochondrionReal, KrebsCycleReal, EtcMembrane, AtpSynthaseReal, ProteinBlob, PlantCellPatch, PyruvateMol, ETC_X } from '../kits/micro';
 import { PlantReal, SoilBlock } from '../kits/plant';
-import { SunGlow, MoonCrater, RealFlower, RealSeed, GrainSeed, PotatoTuber, ColdStore, FloodWater, WiltedPlant, WovenMat } from '../kits/nature';
+import { DroopPlant, Fridge, GrainTray } from '../kits/la-cay';
+import { SunGlow, MoonCrater, RealSeed, GrainSeed, PotatoTuber, ColdStore, FloodWater, WiltedPlant, WovenMat } from '../kits/nature';
 
 const parts: ModelDef['parts'] = [
   { id: 'plant_resp', nameVi: 'Hô hấp ở mọi tế bào sống', nameEn: 'Respiration in all living cells', ipa: '/ˌrespəˈreɪʃn/', color: '#16a34a', stages: [0], descVi: 'Hô hấp diễn ra ở lá, thân, rễ, hoa, quả, hạt, suốt ngày đêm; mạnh ở hạt nảy mầm, hoa nở, đỉnh sinh trưởng.', descEn: 'Respiration occurs in all living cells day and night, strongest in germinating seeds and growing tips.' },
@@ -135,7 +137,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(3)}>
         <Part id="fermentation">
           <SoilBlock p={[-2.15, -2.3, -0.35]} w={3.1} h={1.05} d={0.95} seed={64} grains={170} />
-          <WiltedPlant p={[-2.15, 0.35, 0]} s={0.95} />
+          <DroopPlant p={[-2.35, 0.1, 0.05]} s={1.05} />
           <FloodWater p={[-2.15, -1.62, 0.3]} w={3.3} d={1.35} />
           <Flow path={[[-2.75, -1.9, 0.65], [-2.6, -1.25, 0.7], [-2.5, -0.7, 0.65]]} n={3} c="#e0f2fe" r={0.06} speed={0.5} />
           <Flow path={[[-1.6, -1.95, 0.65], [-1.75, -1.3, 0.7], [-1.85, -0.75, 0.65]]} n={3} c="#e0f2fe" r={0.06} speed={0.5} offset={0.35} />
@@ -148,25 +150,17 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="storage">
           {/* kho lạnh có nhiệt kế: khoai tây + hạt thóc + hạt đậu trên kệ */}
-          <ColdStore p={[1.35, 0.62, -0.25]} s={0.9}>
-            <PotatoTuber p={[-0.48, -0.18, 0.46]} s={0.6} cut />
-            <GrainSeed p={[0.42, -0.22, 0.48]} s={0.78} rot={[0, 0, 1.25]} awns={false} />
-            <RealSeed p={[0.35, 0.52, 0.48]} s={0.72} rot={[0, 0, 0.4]} />
-            <PotatoTuber p={[-0.5, 0.55, 0.46]} s={0.52} sprout />
-          </ColdStore>
-          <Tag show={stage === 3} p={[1.35, 2.15, 0]} tone="sky">Bảo quản lạnh</Tag>
+          <Fridge p={[1.35, 0.55, -0.25]} s={0.92} rot={[0, -0.18, 0]} />
+          <Tag show={stage === 3} p={[1.35, 2.05, 0]} tone="sky">Bảo quản lạnh</Tag>
           {/* phơi sấy hạt thóc trên chiếu dưới nắng */}
-          <WovenMat p={[2.55, -2.05, 0.5]} w={2.3} d={1.1} />
-          {[[-0.62, 0.12], [-0.2, -0.14], [0.24, 0.1], [0.62, -0.12], [0.02, 0.22]].map(([x, z], i) => (
-            <GrainSeed key={i} p={[2.55 + x, -1.88, 0.5 + z]} s={0.72} rot={[Math.PI / 2.15, 0, i * 1.15]} awns={false} />
-          ))}
-          <SunGlow p={[3.6, 1.95, 0]} target={[2.55, -1.6, 0.4]} />
-          <Tag show={stage === 3} p={[3.35, 0.62, 0]} tone="amber">Phơi, sấy khô</Tag>
+          <GrainTray p={[3.35, -1.95, 0.5]} s={0.98} rot={[0.32, 0, 0]} />
+          <SunGlow p={[4.3, 2.1, 0]} target={[3.4, -1.6, 0.4]} />
+          <Tag show={stage === 3} p={[4.35, -0.75, 0]} tone="amber">Phơi, sấy khô</Tag>
           <Mol kind="co2" p={[0.15, -1.15, 0.55]} s={1.25} />
           <Tag show={stage === 3} p={[0.15, -1.85, 0]} tone="slate">Tăng CO₂ · giảm O₂</Tag>
-          <Tag show={stage === 3} p={[2.3, -2.75, 0]} tone="emerald">Giảm hô hấp → ít hao hụt</Tag>
+          <Tag show={stage === 3} p={[3.3, -2.8, 0]} tone="emerald">Giảm hô hấp → ít hao hụt</Tag>
         </Part>
-        <Tag show={stage === 3} p={[-0.15, 2.75, 0]} tone="rose">Hiếu khí khoảng 30–32 ATP · lên men 2 ATP</Tag>
+        <Tag show={stage === 3} p={[-0.45, 2.95, 0]} tone="rose">Hiếu khí khoảng 30–32 ATP · lên men 2 ATP</Tag>
       </Damp>
 
       <Label id="plant_resp" p={[0, 3.0, 0]} anchor={[0.35, 1.85, 0.4]} />
@@ -178,9 +172,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="etc" p={[-0.75, 2.85, 0]} anchor={[-0.75, 0.75, 0.65]} />
       <Label id="atp_synthase" p={[2.35, 2.15, 0]} anchor={[2.35, -0.85, 0.45]} />
       <Label id="oxygen_acceptor" p={[1.62, 2.3, 0]} anchor={[1.62, 1.45, 0.6]} onlySelected />
-      <Label id="fermentation" p={[-2.15, 2.75, 0]} anchor={[-1.85, 1.45, 0.4]} />
+      <Label id="fermentation" p={[-3.75, 2.5, 0]} anchor={[-2.0, 1.15, 0.3]} />
       <Label id="ethanol" p={[-3.45, 2.45, 0]} anchor={[-3.4, 1.8, 0.6]} onlySelected />
-      <Label id="storage" p={[2.35, 2.95, 0]} anchor={[2.35, -0.85, 0.6]} />
+      <Label id="storage" p={[3.05, 2.75, 0]} anchor={[1.75, 1.4, 0.4]} />
     </group>
   );
 };

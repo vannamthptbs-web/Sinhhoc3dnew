@@ -1,5 +1,6 @@
 import React from 'react';
-import { ModelDef, Part, Label, Arrow, Damp, kf } from '../engine';
+import { ModelDef, Part, Label, Arrow, Damp, Tube, kf } from '../engine';
+import { LeafReal } from '../kits/plant';
 import {
   SoilProfile, CuttingStem, RootCluster, AirLayerUnit, GraftUnit, CambiumMark,
   FlowerUnit, Tweezers, PaperBagUnit, PollenBrush, YoungPlant, FruitBranch, ResultsBoard,
@@ -7,6 +8,7 @@ import {
 
 /* Mỗi bộ phận chỉ thuộc một giai đoạn; mỗi giai đoạn hiện đúng 3 nhãn,
    đặt ở mép trống phía trên/dưới, đường dẫn tới đúng vật. */
+import { PaperBag, FruitingBranch } from '../kits/thuc-hanh';
 const parts: ModelDef['parts'] = [
   { id: 'cutting', nameVi: 'Giâm cành', nameEn: 'Stem cutting', ipa: '/ˈkʌtɪŋ/', color: '#16a34a', stages: [0], descVi: 'Đoạn cành bánh tẻ có mắt ngủ, cắt vát đầu dưới, tỉa bớt lá rồi cắm vào đất ẩm nơi râm mát.', descEn: 'A semi-woody stem piece with buds, trimmed of leaves and planted in moist soil.' },
   { id: 'adventitious_root', nameVi: 'Rễ bất định', nameEn: 'Adventitious roots', ipa: '/ˌædvənˈtɪʃəs ruːts/', color: '#b45309', stages: [0], descVi: 'Rễ trắng mọc từ các đốt thân chôn trong đất, phân nhánh kèm lông hút để hút nước nuôi chồi mới.', descEn: 'White roots growing from buried stem nodes, branching with root hairs to absorb water.' },
@@ -68,7 +70,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           <Tweezers p={[-1.95, 1.55, 0.72]} rot={[0, 0, -0.7]} s={0.9} />
         </Part>
         <Part id="isolation_bag">
-          <PaperBagUnit p={[0, 0.35, 0]} s={0.92} />
+          <PaperBag p={[0, 0.55, 0]} s={1.02} /><LeafReal p={[0.02, -0.95, 0]} rot={[0.1, 0.2, 2.7]} s={0.5} len={1.5} wid={0.76} variant={0} droop={0.35} petiole={0.3} /><LeafReal p={[0.02, -0.75, 0]} rot={[0, -0.2, 0.4]} s={0.46} len={1.5} wid={0.76} variant={1} droop={0.35} petiole={0.3} /><Tube pts={[[0, -0.25, 0], [0.03, -0.9, 0], [0, -1.55, 0]]} r={0.045} c="#6d9448" />
         </Part>
         <Part id="artificial_pollination">
           <FlowerUnit p={[3.05, 0.35, 0]} s={0.92} anthers="none" petalC="#fda4af" />
@@ -87,7 +89,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           <YoungPlant p={[-3.45, -0.75, 0]} />
         </Part>
         <Part id="fruit_set">
-          <FruitBranch p={[-2.12, 0.98, 0.28]} s={0.9} />
+          <FruitingBranch p={[-2.12, 0.98, 0.28]} s={0.95} />
         </Part>
         <Part id="results_chart">
           <ResultsBoard p={[1.55, 0.15, -0.15]} />

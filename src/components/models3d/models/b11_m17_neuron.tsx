@@ -1,11 +1,14 @@
 import React, { useRef } from 'react';
 import * as THREE from 'three';
+import { NeuronReal } from '../kits/nang-cap';
 import { useFrame } from '@react-three/fiber';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
-import { AxonCloseup, BrainSpinalGLB, MicroDots, MuscleReal, NeuronReal, SkinBlock, SpinalCross, SynapseReal } from '../kits/c2b';
+import { BrainSpinalGLB, MicroDots } from '../kits/c2b';
+import { AxonCut, ReflexArc, VoltScreen } from '../kits/phan-xa';
 import { TissueBlob } from '../kits/organ';
 import { BrainstemReal } from '../kits/c2r4';
 
+import { SynapseCut } from '../kits/thuc-hanh';
 const parts: ModelDef['parts'] = [
   { id: 'brain', nameVi: 'Não bộ và tuỷ sống', nameEn: 'Brain and spinal cord', ipa: '/breɪn/', color: '#d69a90', stages: [0], descVi: 'Trung ương thần kinh gồm não bộ và tuỷ sống, tạo bởi hàng tỉ neuron liên kết với nhau.', descEn: 'The central nervous system — brain and spinal cord — is built from billions of interconnected neurons.' },
   { id: 'soma', nameVi: 'Thân neuron', nameEn: 'Cell body (soma)', ipa: '/ˈsəʊmə/', color: '#f59e0b', stages: [0], descVi: 'Chứa nhân và bào quan, là trung tâm dinh dưỡng của neuron; tổng hợp chất dẫn truyền và protein cho sợi trục.', descEn: 'Contains the nucleus and organelles; the metabolic centre of the neuron.' },
@@ -77,7 +80,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Cảnh 1: điện thế hoạt động — Na+ vào, K+ ra CHỈ ở eo Ranvier */}
       <Damp exact s={w(1)}>
-        <AxonCloseup p={[0, 0.05, 0]} s={1.02} />
+        <AxonCut p={[0, 0.05, 0]} s={1.02} />
         <Pulse pts={[-3.55, -2.2, 0, 2.2, 3.55]} y={0.05} z={0.72} />
         {nodes.map((x, i) => (
           <React.Fragment key={i}>
@@ -89,58 +92,32 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
             <Arrow a={[x + 0.06, -0.58, 0.5]} b={[x + 0.14, -1.02, 0.48]} c="#9333ea" r={0.035} />
           </React.Fragment>
         ))}
-        <Tag show={stage === 1} p={[-2.2, 2.05, 0]} tone="emerald">Na⁺ vào · khử cực (chỉ ở eo)</Tag>
-        <Tag show={stage === 1} p={[2.2, -2.05, 0]} tone="slate">K⁺ ra · tái phân cực (chỉ ở eo)</Tag>
-        <Tag show={stage === 1} p={[-3.3, -1.7, 0]} tone="slate">Nghỉ −70 mV</Tag>
-        <Tag show={stage === 1} p={[0.6, 2.35, 0]} tone="amber">Điện thế hoạt động +30…+40 mV · tất cả hoặc không</Tag>
-        <Part id="resting"><TissueBlob p={[-3.85, -1.05, 0.35]} r={0.16} c="#64748b" seed={203} /></Part>
-        <Part id="action_potential"><TissueBlob p={[0, 1.78, 0.35]} r={0.16} c="#f59e0b" seed={204} /></Part>
+        <Tag show={stage === 1} p={[-2.9, 1.95, 0]} tone="emerald">Na⁺ vào: khử cực</Tag>
+        <Tag show={stage === 1} p={[3.35, -1.55, 0]} tone="slate">K⁺ ra: tái phân cực</Tag>
+        <Tag show={stage === 1} p={[3.2, 1.45, 0.6]} tone="slate">Đoạn mở: nhiều lớp màng quấn</Tag>
+        <Part id="resting"><VoltScreen p={[-1.35, -2.1, 0.4]} s={0.95} /></Part><Tag show={stage === 1} p={[-1.35, -2.85, 0.6]} tone="slate">Lúc nghỉ: −70 mV</Tag>
+        <Part id="action_potential"><VoltScreen p={[1.05, -2.1, 0.4]} s={0.95} spike /></Part><Tag show={stage === 1} p={[1.05, -2.85, 0.6]} tone="amber">Điện thế hoạt động: đỉnh +30…+40 mV</Tag>
       </Damp>
 
       {/* Cảnh 2: synapse */}
       <Damp exact s={w(2)}>
-        <SynapseReal p={[0, 0.05, 0]} s={1.05} />
+        <SynapseCut p={[0, 0.0, 0]} s={1.05} />
         <Part id="calcium">
-          {[-1.0, -0.35, 0.35, 1.0].map((x, i) => (
-            <React.Fragment key={i}>
-              <MicroDots r={0.095} items={[{ p: [x * 1.05, 0.95, 0.75], c: '#22c55e' }]} />
-              <Arrow a={[x * 1.05, 0.78, 0.75]} b={[x * 1.05, 0.38, 0.68]} c="#16a34a" r={0.032} />
-            </React.Fragment>
-          ))}
-          <Flow path={[[-2.3, 1.9, 0.7], [-1.7, 1.3, 0.75], [-1.05, 0.95, 0.75]]} n={3} c="#4ade80" r={0.06} speed={0.5} />
+          <MicroDots r={0.055} items={[[-1.1, 0.2], [-1.25, 0.05], [1.0, 0.16], [1.18, 0.02], [-0.98, 0.78], [1.02, 0.8]].map(([x, y]) => ({ p: [x, y, 0.2] as [number, number, number], c: '#3fae5a' }))} />
+          {[-1.1, 1.0].map(x => <Arrow key={x} a={[x, 0.28, 0.32]} b={[x, 0.72, 0.32]} c="#2f8f49" r={0.028} />)}
         </Part>
-        <Flow path={[[0, 0.3, 0.75], [0.12, -0.25, 0.8], [0.2, -0.72, 0.75]]} n={4} c="#c084fc" r={0.055} speed={0.5} />
-        <Tag show={stage === 2} p={[3.0, -0.1, 0]} tone="slate">Khe synapse</Tag>
-        <Tag show={stage === 2} p={[0, -2.75, 0]} tone="slate">Màng sau synapse · dẫn truyền một chiều ↓</Tag>
+        <Tag show={stage === 2} p={[2.75, 0.05, 0]} tone="slate">Khe synapse</Tag>
+        <Tag show={stage === 2} p={[0, -3.0, 0]} tone="slate">Tin truyền một chiều: từ trên xuống dưới</Tag>
       </Damp>
 
       {/* Cảnh 3: cung phản xạ — da có thụ thể → tuỷ cắt ngang → cơ */}
       <Damp exact s={w(3)}>
-        <Part id="reflex_receptor">
-          <SkinBlock p={[-3.35, 0.05, 0]} s={0.98} />
-          {/* kích thích nóng trên mặt da */}
-          <TissueBlob p={[-3.6, 1.15, 0.55]} r={0.26} c="#f97316" seed={205} rough={0.3} />
-          <TissueBlob p={[-3.6, 1.15, 0.72]} r={0.15} c="#fde68a" seed={206} rough={0.25} />
-          <Arrow a={[-3.6, 0.82, 0.6]} b={[-3.62, 0.42, 0.55]} c="#ea580c" r={0.04} />
-        </Part>
-        <Part id="sensory">
-          <Flow path={[[-3.1, -1.55, 0.55], [-2.35, -0.75, 0.6], [-1.75, 0.55, 0.6], [-1.35, 1.35, 0.55]]}
-            n={5} c="#38bdf8" r={0.06} speed={0.55} />
-        </Part>
-        <Part id="centre">
-          <SpinalCross p={[0.15, 0.05, 0]} s={1.02} motorTarget={[3.12, -0.24, 0.18]} />
-        </Part>
-        <Part id="motor">
-          <Flow path={[[0.62, -0.42, 0.72], [1.55, -1.0, 0.62], [2.45, -0.58, 0.62], [3.3, -0.2, 0.58]]}
-            n={5} c="#f87171" r={0.06} speed={0.55} offset={0.35} />
-        </Part>
-        <Part id="effector">
-          <MuscleReal p={[3.75, -0.15, 0]} s={0.95} rot={[0, 0, -0.12]} />
-          <Arrow a={[3.75, 1.15, 0.55]} b={[3.75, 1.75, 0.55]} c="#e11d48" r={0.045} />
-        </Part>
-        <Tag show={stage === 3} p={[-3.6, 1.95, 0]} tone="amber">Kích thích nóng</Tag>
-        <Tag show={stage === 3} p={[0.15, -1.95, 0]} tone="slate">Tuỷ sống cắt ngang · rễ lưng trên, rễ bụng dưới</Tag>
-        <Tag show={stage === 3} p={[3.75, -2.15, 0]} tone="rose">Cơ co</Tag>
+        <ReflexArc />
+        <Tag show={stage === 3} p={[-3.3, 2.85, 0.6]} tone="amber">Vật nóng chạm vào da</Tag>
+        <Tag show={stage === 3} p={[0.72, 2.2, 0.6]} tone="sky">Hạch rễ lưng: thân neuron cảm giác</Tag>
+        <Tag show={stage === 3} p={[0.6, -1.5, 0.6]} tone="rose">Rễ bụng: sợi vận động đi ra</Tag>
+        <Tag show={stage === 3} p={[3.3, -1.4, 0.6]} tone="slate">Tuỷ sống cắt ngang (phóng to)</Tag>
+        <Tag show={stage === 3} p={[-3.2, -2.45, 0.6]} tone="rose">Cơ co, tay rụt lại</Tag>
       </Damp>
 
       <Label id="brain" p={[-3.35, 2.35, 0]} anchor={[-3.2, 1.75, 0.2]} />
@@ -150,18 +127,17 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="myelin" p={[kf(t, [2.35, 1.25, 5.5, 5.5]), kf(t, [1.45, 1.75, 0, 0]), 0.3]} anchor={[kf(t, [2.25, 1.1, 5.5, 5.5]), kf(t, [0.55, 0.72, 0, 0]), 0.3]} />
       <Label id="ranvier" p={[kf(t, [0.35, -1.25, 5.5, 5.5]), kf(t, [1.55, 1.9, 0, 0]), 0.3]} anchor={[kf(t, [1.9, -2.2, 5.5, 5.5]), kf(t, [0.35, 0.55, 0, 0]), 0.3]} />
       <Label id="terminal" p={[4.35, 1.85, 0]} anchor={[4.35, 0.95, 0.3]} />
-      <Label id="resting" p={[-3.45, -2.25, 0.3]} anchor={[-3.8, -1.2, 0.4]} onlySelected />
-      <Label id="action_potential" p={[0, 2.9, 0.3]} anchor={[0, 1.92, 0.4]} onlySelected />
-      <Label id="synapse_pre" p={[-3.05, 1.75, 0.3]} anchor={[-1.55, 1.35, 0.45]} />
-      <Label id="calcium" p={[3.05, 1.75, 0.4]} anchor={[1.1, 0.95, 0.75]} />
-      <Label id="neurotransmitter" p={[-3.15, -0.25, 0.5]} anchor={[-1.6, -0.15, 0.65]} />
-      <Label id="receptor_post" p={[3.1, -1.25, 0.5]} anchor={[1.45, -0.82, 0.6]} />
-      <Label id="reflex_receptor" p={[-3.35, -2.5, 0.3]} anchor={[-3.5, -1.75, 0.45]} />
-      <Label id="sensory" p={[-2.15, 1.65, 0.4]} anchor={[-1.6, 1.25, 0.5]} />
-      <Label id="centre" p={[0.15, 2.15, 0.3]} anchor={[0.15, 1.05, 0.45]} />
-      <Label id="motor" p={[2.35, 0.65, 0.4]} anchor={[2.3, -0.55, 0.55]} />
-      <Label id="effector" p={[3.75, 2.35, 0.3]} anchor={[3.75, 1.75, 0.55]} onlySelected />
-      {stage === 3 && <Tag p={[0.15, -2.9, 0]} tone="slate">Thụ thể → hướng tâm → trung ương → li tâm → cơ</Tag>}
+      <Label id="resting" p={[-3.6, -2.1, 0.5]} anchor={[-2.2, -2.1, 0.5]} onlySelected />
+      <Label id="action_potential" p={[3.6, -2.5, 0.5]} anchor={[1.9, -2.1, 0.5]} onlySelected />
+      <Label id="synapse_pre" p={[-3.05, 1.75, 0.3]} anchor={[-1.5, 1.35, 0.1]} />
+      <Label id="calcium" p={[3.05, 1.75, 0.4]} anchor={[1.05, 0.8, 0.25]} />
+      <Label id="neurotransmitter" p={[-3.15, -0.25, 0.5]} anchor={[-0.75, 0.0, 0.2]} />
+      <Label id="receptor_post" p={[3.1, -1.25, 0.5]} anchor={[1.1, -0.5, 0.2]} />
+      <Label id="reflex_receptor" p={[-4.5, -0.6, 0.8]} anchor={[-4.05, 1.4, 0.65]} />
+      <Label id="sensory" p={[-1.35, 1.75, 0.4]} anchor={[-0.7, 0.8, 0.5]} />
+      <Label id="centre" p={[4.1, 2.45, 0.3]} anchor={[3.6, 1.1, 0.1]} />
+      <Label id="motor" p={[0.45, 0.2, 0.6]} anchor={[0.6, -1.0, 0.5]} />
+      <Label id="effector" p={[-4.9, -2.75, 0.5]} anchor={[-3.8, -1.7, 0.4]} onlySelected />
     </group>
   );
 };

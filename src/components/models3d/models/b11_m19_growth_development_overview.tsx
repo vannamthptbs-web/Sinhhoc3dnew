@@ -1,7 +1,9 @@
 import React from 'react';
 import * as THREE from 'three';
 import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
-import { PlantReal, LeafReal, SoilBlock, SeedlingReal, FlowerReal } from '../kits/plant';
+import { PlantReal, LeafReal, SoilBlock, SeedlingReal } from '../kits/plant';
+import { FlowerReal, TomatoFruit } from '../kits/nang-cap';
+import { RealAnimal } from '../kits/animals-real';
 import { RealSeed, SunGlow, ThermometerReal, WiltedPlant } from '../kits/nature';
 import { ProteinBlob } from '../kits/micro';
 
@@ -500,7 +502,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="development">
           <PlantReal p={[1.55, -1.92, -0.1]} soil={false} stemH={2.5} leaves={7} seed={53} s={0.95} />
           <FlowerReal p={[2.75, 0.55, 0.25]} s={1.05} petalC="#f472b6" />
-          <FruitReal p={[3.65, -0.95, 0.35]} s={1.05} />
+          <TomatoFruit p={[3.65, -0.95, 0.35]} s={1.05} />
           <Tag show={stage === 0} p={[2.75, 2.6, 0]} tone="rose">Ra hoa · kết quả: chức năng mới</Tag>
         </Part>
         <SunGlow p={[-4.05, 2.5, -0.4]} s={0.58} target={[-1.4, 0.4, 0]} photons={false} />
@@ -537,8 +539,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 1} p={[0.62, -2.95, 0]} tone="slate">Cùng gene → mạch gỗ, lá, lông hút</Tag>
         </Part>
         <Part id="cell_death">
-          <Tadpole p={[2.45, 0.35, 0]} s={0.92} rot={[0, -0.38, -0.06]} />
-          <Tag show={stage === 1} p={[3.15, -2.18, 0]} tone="amber">Chân mọc, đuôi nòng nọc tiêu biến</Tag>
+          <RealAnimal id="tadpole" size={2.0} position={[2.5, 0.75, 0]} rotation={[0, 0.3, 0]} /><Arrow a={[2.6, 0.45, 0.2]} b={[2.6, 0.05, 0.2]} c="#475569" r={0.035} /><RealAnimal id="frog" size={1.35} position={[2.65, -1.0, 0]} rotation={[0, -0.6, 0]} />
+          <Tag show={stage === 1} p={[3.15, -2.18, 0]} tone="amber">Nòng nọc thành ếch: tế bào đuôi chết đi</Tag>
         </Part>
       </Damp>
 
@@ -550,7 +552,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <SeedlingReal p={[-2.45, -1.55, 0.1]} s={1.05} seed={19} rootLen={0.7} />
           <PlantReal p={[-0.95, -1.92, -0.05]} soil={false} stemH={2.35} leaves={7} seed={71} s={0.92} />
           <FlowerReal p={[0.75, -0.35, 0.2]} s={1.15} petalC="#f9a8d4" />
-          <FruitReal p={[2.05, -1.05, 0.3]} s={1.1} />
+          <TomatoFruit p={[2.05, -1.05, 0.3]} s={1.1} />
           <RealSeed p={[2.85, -1.72, 0.45]} s={0.72} rot={[0.4, 0.3, 1.2]} />
           <RealSeed p={[3.2, -1.8, 0.3]} s={0.62} rot={[-0.3, 0.8, 1.5]} />
           <WiltedPlant p={[3.85, -0.75, -0.1]} s={0.82} />

@@ -1,10 +1,11 @@
 import React from 'react';
+import { TomatoFruit } from '../kits/nang-cap';
 import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { SunGlow, RealSeed } from '../kits/nature';
 import {
   LeafReal, StemReal, RootSystemReal, SoilBlock, PlantReal, PotReal, StomaReal,
 } from '../kits/plant';
-import { DarkBoxReal, MimosaLeaf, PulvinusSection, FingerTouch, TomatoFruit } from '../kits/c2c';
+import { DarkBoxReal, MimosaLeaf, PulvinusSection, FingerTouch } from '../kits/c2c';
 import { Mass } from '../kits/c1c';
 
 const parts: ModelDef['parts'] = [

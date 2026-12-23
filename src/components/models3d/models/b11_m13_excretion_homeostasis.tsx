@@ -1,11 +1,9 @@
 import React from 'react';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { Mol } from './b11_shared';
-import {
-  UrinaryGLB, EndocrineGLB, HypothalamusPituitaryGLB, NephronReal, GlomerulusBig,
-  Mass, Tube1, Granules, innerGranules, NEPHRON_FLOW, V3,
-} from '../kits/c1c';
+import { UrinaryGLB, EndocrineGLB, HypothalamusPituitaryGLB, Mass, Tube1, Granules, innerGranules, V3 } from '../kits/c1c';
 
+import { Beads, NephronReal, GlomerulusBig, NEPHRON_FLOW } from '../kits/noi-tang-cat';
 const parts: ModelDef['parts'] = [
   { id: 'kidney', nameVi: 'Thận', nameEn: 'Kidney', ipa: '/ˈkɪdni/', color: '#be123c', stages: [0], descVi: 'Thận lọc máu tạo nước tiểu, điều hoà nước, muối, pH; mỗi thận khoảng một triệu nephron.', descEn: 'Kidneys filter blood and regulate water, salts and pH.' },
   { id: 'homeostasis', nameVi: 'Cân bằng nội môi', nameEn: 'Homeostasis', ipa: '/ˌhəʊmiəˈsteɪsɪs/', color: '#0f766e', stages: [0, 3], descVi: 'Giữ nhiệt độ, pH, áp suất thẩm thấu, glucose, ion trong máu ổn định cho tế bào.', descEn: 'Keeping internal conditions stable.' },
@@ -97,10 +95,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="filtrate">
           <Flow path={[[-1.3, -0.7, 0.95], [-0.7, -1.35, 1.0], [0.1, -1.55, 0.95], [0.95, -1.35, 0.9]]} n={5} c="#38bdf8" r={0.07} speed={0.45} />
-          <Granules items={[
-            { p: [-2.3, -1.55, 0.9], s: 1.4, c: '#38bdf8' }, { p: [-1.65, -1.8, 0.9], s: 1.4, c: '#f59e0b' },
-            { p: [-1.0, -1.55, 0.9], s: 1.4, c: '#a78bfa' },
-          ]} r={0.09} />
+          <Beads at={[[-2.35, -1.75, 0.8], [-1.9, -1.95, 0.8], [-1.0, -1.85, 0.8]]} r={0.065} c="#4fa8dc" /><Beads at={[[-1.6, -1.8, 0.8], [-0.7, -2.0, 0.8]]} r={0.075} c="#e3a93a" /><Beads at={[[-1.3, -2.02, 0.8], [-2.1, -1.55, 0.8]]} r={0.055} c="#9a7fd0" />
           <Tag show={stage === 1} p={[-1.15, -2.6, 0]} tone="sky">Nước · glucose · ion · urea qua màng lọc</Tag>
         </Part>
         <Part id="nephron">
@@ -128,10 +123,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="secretion">
           <Flow path={[[1.75, 1.7, 0.85], [1.3, 1.1, 0.9], [0.9, 0.6, 0.85]]} n={3} c="#7c3aed" r={0.065} speed={0.45} />
-          <Granules items={[
-            { p: [1.95, 1.9, 0.8], s: 1.6, c: '#7c3aed' }, { p: [2.3, 1.5, 0.8], s: 1.4, c: '#a78bfa' },
-            { p: [1.6, 2.25, 0.8], s: 1.2, c: '#c4b5fd' },
-          ]} r={0.09} />
+          <Beads at={[[1.95, 1.9, 0.8], [2.2, 1.55, 0.8], [1.65, 2.15, 0.8], [2.3, 2.05, 0.75]]} r={0.075} c="#8a5fd0" />
           <Tag show={stage === 2} p={[2.15, 2.65, 0]} tone="sky">H⁺, K⁺, chất độc vào ống thận</Tag>
         </Part>
         <Part id="urine">

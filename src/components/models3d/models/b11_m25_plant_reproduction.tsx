@@ -1,14 +1,17 @@
 import React from 'react';
-import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
-import {
-  Perianth25, Stamens25, Carpel25, Ovules25, WholeFlower25, Brush25,
-  PollenGrains25, StigmaStyle25, OvuleCut25, Sperm25, Fruit25, SeedSprout25,
-  Runner25, Tuber25,
-} from '../kits/c4-bai25';
-import { SoilBlock } from '../kits/plant';
+import { ModelDef, Part, Label, Tag, Arrow, Damp, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { tubeG } from '../kits/canh-that';
+import { CurveArrow } from '../kits/sinh-thai';
+import { SoilBlock } from '../kits/sinh-thai2';
+import { RealFlower, TomatoFruit } from '../kits/nang-cap';
+import { FlowerCut, OvuleSac, TomatoCut, StrawberryRunner, PotatoSprout } from '../kits/thuc-hanh';
+import { SeedlingReal } from '../kits/plant';
+import { PollenGrains25 } from '../kits/c4-bai25';
 
-/* Bài 25 — mỗi bộ phận chỉ thuộc đúng một giai đoạn, nhãn của giai đoạn
-   nào chỉ hiện ở giai đoạn đó, tối đa 3 nhãn/chú thích hiện cùng lúc. */
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { lump } from '../kits/nang-cap';
+import { tint } from '../kits/canh-that';
 const parts: ModelDef['parts'] = [
   { id: 'perianth', nameVi: 'Đài hoa và cánh hoa', nameEn: 'Sepals and petals', ipa: '/ˈsepəlz/', color: '#ec4899', stages: [0], descVi: 'Đài hoa màu xanh bảo vệ hoa khi còn là nụ; cánh hoa màu sắc, hương thơm và mật hoa thu hút côn trùng tới thụ phấn.', descEn: 'Green sepals protect the bud; colourful petals attract pollinating insects.' },
   { id: 'stamen', nameVi: 'Nhị: chỉ nhị và bao phấn', nameEn: 'Stamen: filament and anther', ipa: '/ˈsteɪmən/', color: '#f59e0b', stages: [0], descVi: 'Bộ phận sinh sản đực của hoa. Chỉ nhị nâng bao phấn; bao phấn tạo hạt phấn, mỗi hạt phấn chứa tế bào sinh sản sẽ tạo hai tinh tử.', descEn: 'The male part of the flower; the anther produces pollen grains.' },
@@ -26,73 +29,41 @@ const parts: ModelDef['parts'] = [
   { id: 'vegetative', nameVi: 'Sinh sản sinh dưỡng', nameEn: 'Vegetative reproduction', ipa: '/ˈvedʒətətɪv ˌriːprəˈdʌkʃn/', color: '#0d9488', stages: [3], descVi: 'Cây mới hình thành từ thân bò như dâu tây, thân củ như khoai tây, hoặc bằng giâm, chiết, ghép; cây con giữ nguyên tính trạng của cây mẹ.', descEn: 'New plants grow from runners or tubers, identical to the parent plant.' },
 ];
 
-const Scene: ModelDef['Scene'] = ({ t }) => {
-  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => k === i ? 1 : 0));
-  return (<group>
-    {/* GĐ1 — hoa cắt dọc: đài, cánh, nhị, nhuỵ, noãn trong bầu */}
-    <Damp exact s={w(0)}>
-      <group position={[0, -0.1, 0]} scale={1.12}>
-        <Part id="perianth"><Perianth25 /></Part>
-        <Part id="stamen"><Stamens25 /></Part>
-        <Part id="carpel"><Carpel25 /></Part>
-        <Part id="ovule"><Ovules25 /></Part>
-      </group>
-      <Label id="perianth" p={[-3.35, 1.55, .8]} anchor={[-1.85, .75, .4]} />
-      <Label id="stamen" p={[3.35, 2.35, .8]} anchor={[.74, 1.42, .5]} />
-      <Label id="carpel" p={[3.4, .15, .8]} anchor={[.08, .75, .55]} />
-      <Label id="ovule" p={[-3.35, -1.5, .8]} anchor={[-.28, -.72, .8]} onlySelected />
-    </Damp>
-
-    {/* GĐ2 — thụ phấn: hạt phấn từ hoa này sang đầu nhuỵ hoa kia */}
-    <Damp exact s={w(1)}>
-      <Part id="donor_flower"><WholeFlower25 p={[-2.4, -0.5, 0]} s={1.08} /></Part>
-      <Part id="receiver_flower"><WholeFlower25 p={[2.4, -0.5, 0]} s={1.08} pale pollenOnStigma /></Part>
-      <Part id="pollination">
-        <Brush25 p={[.35, 1.35, .75]} s={.95} rot={[0, 0, 2.3]} />
-        <PollenGrains25 p={[-.7, .95, .85]} n={55} spread={[1.15, .42, .22]} r={.042} seed={9} />
-        <Flow path={[[-2.35, .25, .85], [-1.1, 1.35, .95], [.6, 1.6, .95], [2.35, .3, .85]]} n={18} r={.045} c="#f59e0b" />
-      </Part>
-      <Label id="pollination" p={[0, 2.95, .8]} anchor={[-.15, 1.7, .9]} />
-      <Label id="receiver_flower" p={[3.45, 1.75, .8]} anchor={[2.42, .12, .7]} />
-      <Label id="donor_flower" p={[-3.45, 1.75, .8]} anchor={[-2.55, .15, .6]} onlySelected />
-    </Damp>
-
-    {/* GĐ3 — thụ tinh kép trong túi phôi của noãn cắt mở */}
-    <Damp exact s={w(2)}>
-      <Part id="pollen_tube">
-        <StigmaStyle25 p={[-3.15, 1.75, 0]} s={.92} />
-        <Tube pts={[[-3.3, 2.5, .45], [-2.7, 2.05, .6], [-1.9, 1.62, .68], [-1.18, 1.28, .72], [-1.02, .72, .82], [-1.06, .42, .88]]} r={.062} c="#f59e0b" seg={56} />
-        <Flow path={[[-3.25, 2.45, .55], [-2.55, 1.95, .72], [-1.6, 1.45, .8], [-1.08, .95, .9], [-1.05, .5, .95]]} n={7} r={.05} c="#7c3aed" />
-        <Sperm25 p={[-.78, .52, .95]} rot={[0, 0, .85]} />
-        <Sperm25 p={[-.52, -.02, .95]} rot={[0, 0, 1.15]} />
-      </Part>
-      <Part id="embryo_sac"><OvuleCut25 p={[-1.05, -0.2, 0]} s={1.02} /></Part>
-      <Part id="egg_cell"><group position={[-1.25, .31, .95]} /></Part>
-      <Part id="polar_nuclei"><group position={[-1.05, -.38, .95]} /></Part>
-      <Tag p={[2.15, 1.55, .8]} tone="rose">1 tinh tử + tế bào trứng → hợp tử 2n</Tag>
-      <Arrow a={[.95, 1.32, .85]} b={[-.88, .48, .92]} c="#e11d48" r={.032} />
-      <Tag p={[2.15, -1.35, .8]} tone="amber">1 tinh tử + 2 nhân cực → nội nhũ 3n</Tag>
-      <Arrow a={[.95, -1.12, .85]} b={[-.72, -.32, .92]} c="#d97706" r={.032} />
-      <Label id="pollen_tube" p={[-3.3, -.55, .8]} anchor={[-2.35, 1.85, .7]} />
-      <Label id="embryo_sac" p={[-3.3, -2.15, .8]} anchor={[-1.55, -.75, .8]} onlySelected />
-      <Label id="egg_cell" p={[2.15, .45, .8]} anchor={[-1.25, .31, .95]} onlySelected />
-      <Label id="polar_nuclei" p={[2.15, -2.35, .8]} anchor={[-1.05, -.38, .95]} onlySelected />
-    </Damp>
-
-    {/* GĐ4 — quả cắt mịn, hạt nảy mầm, sinh sản sinh dưỡng */}
-    <Damp exact s={w(3)}>
-      <SoilBlock p={[0, -2.9, -.45]} w={8.8} h={1.25} d={1.1} grains={300} />
-      <Part id="fruit"><Fruit25 p={[-2.95, -0.3, .1]} s={1.02} /></Part>
-      <Part id="seed"><SeedSprout25 p={[-0.62, -0.72, .45]} s={.98} /></Part>
-      <Part id="vegetative">
-        <Runner25 p={[2.15, -0.42, 0]} s={.92} />
-        <Tuber25 p={[.72, -2.02, .65]} s={.78} />
-      </Part>
-      <Label id="fruit" p={[-3.05, 2.3, .8]} anchor={[-2.95, .72, .7]} />
-      <Label id="seed" p={[-0.62, 1.55, .8]} anchor={[-0.62, .18, .8]} />
-      <Label id="vegetative" p={[2.75, 2.3, .8]} anchor={[2.45, .35, .6]} />
-    </Damp>
-  </group>);
+const mk = (q: [number, number, number][], a: number, b: number, c: string) => { const g = tint(tubeG(q, a, b, 80, 18), () => c); g.deleteAttribute('uv'); return g.toNonIndexed(); };
+/** Vòi và đầu nhuỵ thu nhỏ, bên trái; ống phấn đi từ hạt phấn tới lỗ noãn */
+const PISTIL = mergeGeometries([mk([[-3.5, 0.2, -0.15], [-3.5, 1.2, -0.15], [-3.52, 2.2, -0.1]], 0.2, 0.17, '#a9c86a'), lump([0.45, 0.17, 0.36], [-3.52, 2.28, -0.06], '#93b04c', 3, 0.14, 4, 16)])!;
+const TUBE = tubeG([[-3.45, 2.42, 0.12], [-2.9, 2.55, 0.2], [-1.8, 2.3, 0.22], [-0.5, 1.95, 0.2], [-0.02, 1.5, 0.12], [0.0, 0.9, 0.16], [-0.04, 0.45, 0.32]], 0.085, 0.06, 150, 16);
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
+  return (
+    <group>
+      <Damp exact s={w(0)}>
+        <FlowerCut p={[0, 0.25, 0]} s={1.35} />
+        <Tag show={stage === 0} p={[0, -3.1, 0.8]} tone="slate">Hoa cắt dọc, bỏ bớt cánh phía trước để thấy bên trong</Tag>
+        <Label id="perianth" p={[-3.7, 1.5, 0.8]} anchor={[-1.9, 0.6, 0.2]} /><Label id="stamen" p={[3.5, 2.5, 0.8]} anchor={[1.1, 1.75, 0.2]} /><Label id="carpel" p={[3.7, 0.4, 0.8]} anchor={[0.05, 1.0, 0.2]} /><Label id="ovule" p={[-3.6, -1.3, 0.8]} anchor={[-0.25, -0.5, 0.2]} />
+      </Damp>
+      <Damp exact s={w(1)}>
+        <Part id="donor_flower"><RealFlower p={[-2.7, -0.35, 0]} s={2.1} rot={[-0.1, 0.35, 0]} petals={5} c="#e0659a" c2="#fbe3ec" /></Part><Part id="receiver_flower"><RealFlower p={[2.7, -0.35, 0]} s={2.1} rot={[-0.1, -0.35, 0.3]} petals={5} c="#e0659a" c2="#fbe3ec" /><PollenGrains25 p={[2.45, -0.3, 0.85]} n={26} spread={[0.12, 0.12, 0.05]} r={0.024} /></Part>
+        <Part id="pollination"><RealAnimal id="bee" size={1.25} position={[0.1, 1.2, 0.5]} rotation={[0, 0.2, 0]} /><PollenGrains25 p={[0.0, 1.25, 0.7]} n={30} spread={[0.35, 0.2, 0.15]} r={0.022} /><CurveArrow pts={[[-2.3, 0.75, 0.6], [-1.6, 1.55, 0.6], [-0.75, 1.65, 0.6]]} c="#c98a1b" r={0.03} /><CurveArrow pts={[[0.95, 1.6, 0.6], [1.75, 1.45, 0.6], [2.35, 0.65, 0.6]]} c="#c98a1b" r={0.03} /></Part>
+        <Tag show={stage === 1} p={[-2.7, -2.5, 0.8]} tone="amber">Bao phấn chín, hạt phấn bám vào ong</Tag><Tag show={stage === 1} p={[2.7, -2.5, 0.8]} tone="emerald">Hạt phấn rơi lên đầu nhuỵ</Tag><Tag show={stage === 1} p={[0, -3.1, 0.8]} tone="slate">Cũng có thể nhờ gió, nước hoặc người dùng chổi quét phấn</Tag>
+        <Label id="pollination" p={[0, 2.95, 0.8]} anchor={[0.1, 1.9, 0.6]} /><Label id="receiver_flower" p={[4.4, 1.9, 0.8]} anchor={[2.6, -0.1, 0.8]} /><Label id="donor_flower" p={[-4.4, 1.9, 0.8]} anchor={[-2.7, 0.1, 0.8]} onlySelected />
+      </Damp>
+      <Damp exact s={w(2)}>
+        <OvuleSac p={[0, -0.75, 0]} s={1.55} />
+        <Part id="pollen_tube"><mesh geometry={PISTIL} castShadow><meshPhysicalMaterial vertexColors roughness={0.5} clearcoat={0.4} /></mesh><mesh geometry={TUBE} castShadow><meshPhysicalMaterial color="#e7a83a" roughness={0.35} clearcoat={0.6} /></mesh><PollenGrains25 p={[-3.55, 2.42, 0.1]} n={24} spread={[0.36, 0.05, 0.14]} r={0.055} />{([[-0.1, 0.32, 0.45], [0.16, -0.32, 0.45]] as [number, number, number][]).map((q, i) => <group key={i} position={q} rotation={[0, 0, i ? 0.5 : 0.2]}><mesh scale={[0.055, 0.115, 0.055]}><sphereGeometry args={[1, 24, 18]} /><meshPhysicalMaterial color="#2f74c0" roughness={0.3} clearcoat={0.7} /></mesh></group>)}</Part>
+        <Arrow a={[2.35, 0.95, 0.5]} b={[0.4, 0.1, 0.5]} c="#c22f63" r={0.025} /><Arrow a={[2.35, -1.0, 0.5]} b={[0.38, -0.82, 0.5]} c="#7a55c0" r={0.025} />
+        <Tag show={stage === 2} p={[3.75, 1.15, 0.8]} tone="rose">Tinh tử 1 + tế bào trứng: hợp tử 2n</Tag><Tag show={stage === 2} p={[3.75, -1.05, 0.8]} tone="sky">Tinh tử 2 + hai nhân cực: nội nhũ 3n</Tag><Tag show={stage === 2} p={[-2.6, 1.0, 0.8]} tone="slate">Lỗ noãn ở phía trên</Tag><Tag show={stage === 2} p={[-3.1, -1.6, 0.8]} tone="emerald">Hai lớp vỏ noãn bao túi phôi</Tag><Tag show={stage === 2} p={[3.6, -2.2, 0.8]} tone="slate">Xanh dương: hai tinh tử</Tag>
+        <Label id="pollen_tube" p={[-1.2, 2.9, 0.8]} anchor={[-1.5, 2.05, 0.3]} /><Label id="embryo_sac" p={[-3.6, -0.3, 0.8]} anchor={[-0.75, -0.7, 0.3]} /><Label id="egg_cell" p={[2.5, 2.3, 0.8]} anchor={[0.05, -0.05, 0.5]} onlySelected /><Label id="polar_nuclei" p={[2.5, -2.9, 0.8]} anchor={[0.1, -0.83, 0.5]} onlySelected />
+      </Damp>
+      <Damp exact s={w(3)}>
+        <Part id="fruit"><TomatoFruit p={[-4.35, 0.15, -0.3]} s={1.75} /><TomatoCut p={[-3.2, -0.25, 0.35]} s={0.86} rot={[-0.15, 0.2, 0]} /></Part>
+        <SoilBlock p={[1.15, -2.35, -0.3]} w={7.4} h={1.2} d={1.3} />
+        <Part id="seed"><SeedlingReal p={[-1.1, -1.55, 0.1]} s={0.95} /></Part><Part id="vegetative"><StrawberryRunner p={[2.0, -1.65, 0.1]} s={1.12} /><PotatoSprout p={[4.45, -1.35, 0.3]} s={0.8} /></Part>
+        <Tag show={stage === 3} p={[-3.7, -1.65, 0.8]} tone="rose">Bầu nhuỵ thành quả, noãn thành hạt</Tag><Tag show={stage === 3} p={[1.9, 0.75, 0.8]} tone="emerald">Dâu tây: thân bò mọc cây con</Tag><Tag show={stage === 3} p={[4.6, -0.1, 0.8]} tone="amber">Khoai tây: mầm từ thân củ</Tag>
+        <Label id="fruit" p={[-3.9, 2.2, 0.8]} anchor={[-3.4, 0.4, 0.5]} /><Label id="seed" p={[-1.1, 1.9, 0.8]} anchor={[-1.1, -0.4, 0.3]} /><Label id="vegetative" p={[2.6, 2.2, 0.8]} anchor={[2.0, -0.6, 0.4]} />
+      </Damp>
+    </group>
+  );
 };
 
 const def: ModelDef = {

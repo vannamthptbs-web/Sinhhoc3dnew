@@ -1,14 +1,19 @@
 import React from 'react';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import {
-  EyeGLB, EarReal, ReceptorSkin, PhototropismPlant, NeuronReal,
-  MuscleReal, RbcCluster, SoundWaves, Mass, Tube1,
+  EyeGLB, EarReal, PhototropismPlant,
+  RbcCluster, SoundWaves, Mass, Tube1,
   Granules, innerGranules, V3,
 } from '../kits/c1c';
 import { SunGlow } from '../kits/nature';
-import { BrainGLB, SpinalGLB, HydraReal, FlatwormReal, HumanTubeReal, HypodermisFat, HandWithdraw } from '../kits/c2a';
+import { BrainGLB, SpinalGLB } from '../kits/c2a';
 import { EndocrineReal, EarOuterReal } from '../kits/c2r4';
 
+import { MuscleBelly, SkinCut } from '../kits/phan-xa';
+import { NeuronReal } from '../kits/nang-cap';
+import { Candle, HydraNet, PersonNerve, Planaria, VesselOpen } from '../kits/cam-ung';
+import { LeafSlab } from '../kits/la-cay';
+import { ForearmHandReal } from '../kits/c1b';
 const parts: ModelDef['parts'] = [
   { id: 'stimulus', nameVi: 'Kích thích', nameEn: 'Stimulus', ipa: '/ˈstɪmjələs/', color: '#f59e0b', stages: [0], descVi: 'Thay đổi của môi trường trong hoặc ngoài cơ thể như ánh sáng, nhiệt, âm thanh, chất hoá học, tiếp xúc cơ học.', descEn: 'A change in the internal or external environment, such as light, heat, sound or touch.' },
   { id: 'receptor', nameVi: 'Thụ thể', nameEn: 'Receptor', ipa: '/rɪˈseptə/', color: '#0284c7', stages: [0], descVi: 'Cấu trúc hoặc tế bào tiếp nhận kích thích đặc hiệu: tế bào cảm quang ở mắt, thụ thể nhiệt, đau ở da, tế bào đỉnh ngọn cây tiếp nhận ánh sáng.', descEn: 'A structure or cell that detects a specific stimulus.' },
@@ -32,14 +37,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(0)}>
         <Part id="stimulus">
           <SunGlow p={[-3.95, 2.2, 0]} scale={0.82} target={[-1.75, 1.15, 0.2]} />
-          <Mass p={[-3.9, -0.45, 0.35]} r={0.42} c="#f97316" c2="#fdba74" seed={91} amp={0.14} rough={0.4} />
-          <Mass p={[-3.9, -0.45, 0.68]} r={0.24} c="#fde68a" c2="#fef3c7" seed={92} amp={0.12} />
-          {[-0.25, 0, 0.25].map((dx, i) => (
-            <Tube1 key={i} pts={[[-3.9 + dx, 0.05, 0.55], [-3.82 + dx, 0.45, 0.58], [-3.95 + dx, 0.85, 0.55]]}
-              r={0.035} c="#f97316" c2="#fdba74" profile={u => 0.6 + Math.sin(u * Math.PI) * 0.6} seg={36} radial={8} seed={93 + i} />
-          ))}
+          <Candle p={[-3.95, -0.95, 0.35]} s={0.95} h={0.62} />
           <SoundWaves p={[-4.15, -1.95, 0.35]} s={0.95} />
-          <Tag show={stage === 0} p={[-3.9, -1.25, 0]} tone="amber">Ánh sáng · nhiệt · âm thanh</Tag>
+          <Tag show={stage === 0} p={[-3.95, -1.25, 0.4]} tone="amber">Ánh sáng · nhiệt · âm thanh</Tag>
         </Part>
         <Arrow a={[-2.95, 1.65, 0.45]} b={[-2.05, 1.25, 0.45]} c="#f59e0b" r={0.04} />
         <Arrow a={[-3.3, -0.45, 0.5]} b={[-2.25, -0.65, 0.5]} c="#f97316" r={0.04} />
@@ -50,9 +50,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <EyeGLB offset={[-1.35, 1.2, 0]} scale={56} rotation={[0, -0.5, 0]} />
           <EarReal p={[1.05, 1.05, -0.1]} s={0.6} hideOuter />
           <EarOuterReal p={[0.09, 1.11, 0.18]} s={1.02} />
-          <ReceptorSkin p={[-1.55, -1.2, 0]} s={0.7} />
-          <HypodermisFat p={[-1.55, -2.38, 0]} s={0.7} />
-          <Tag show={stage === 0} p={[-3.55, -2.95, 0]} tone="amber">Da: biểu bì · bì · hạ bì</Tag>
+          <SkinCut p={[-1.45, -0.75, 0]} s={0.82} rot={[0.06, 0.14, 0]} />
+          <Tag show={stage === 0} p={[-1.45, -2.85, 0.4]} tone="amber">Da: biểu bì · bì · hạ bì</Tag>
           <PhototropismPlant p={[2.05, -1.35, -0.1]} s={0.66} bend={0.55} />
         </Part>
         <Part id="threshold">
@@ -70,33 +69,21 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 1: truyền tin */}
       <Damp exact s={w(1)}>
         <Part id="nerve_signal">
-          <NeuronReal p={[-0.15, 1.45, 0]} s={0.92} seed={101} />
-          <Flow path={[[-2.6, 1.75, 0.6], [-1.0, 1.62, 0.65], [0.8, 1.72, 0.6], [2.4, 1.6, 0.55], [3.35, 1.5, 0.5]]} n={6} c="#f59e0b" r={0.07} speed={0.65} />
-          <Tag show={stage === 1} p={[0.35, 2.75, 0]} tone="amber">Xung thần kinh · nhanh</Tag>
+          <NeuronReal p={[0.3, 1.5, 0]} s={0.8} />
+          <Flow path={[[-2.6, 1.6, 0.5], [-1.2, 1.52, 0.5], [0.8, 1.55, 0.45], [2.4, 1.5, 0.45], [3.35, 1.5, 0.45]]} n={6} c="#f59e0b" r={0.07} speed={0.65} />
+          <Tag show={stage === 1} p={[1.6, 2.35, 0]} tone="amber">Xung thần kinh · nhanh</Tag>
         </Part>
         <Part id="hormone_signal">
           {/* Tuyến nội tiết thật BodyParts3D thay tuyến tự nặn */}
           <EndocrineReal p={[-3.7, -0.2, 0.2]} s={0.82} />
-          <Tube1 pts={[[-3.1, -0.35, 0.1], [-1.5, -0.55, 0.2], [0.6, -0.3, 0.2], [2.7, -0.5, 0.15], [3.9, -0.3, 0.1]]}
-            r={0.33} c="#e88a9a" c2="#f2b4c0" o={0.72} profile={u => 0.85 + Math.sin(u * Math.PI * 4) * 0.18}
-            seg={72} radial={20} noise={0.03} seed={102} rough={0.4} />
-          <RbcCluster items={[
-            { p: [-2.2, -0.42, 0.42], rot: [0.6, 0.4, 0.2], s: 0.95 }, { p: [-0.6, -0.35, 0.45], rot: [1.2, 0.3, 0.8], s: 0.9 },
-            { p: [1.1, -0.42, 0.42], rot: [0.3, 1.0, 0.5], s: 0.95 }, { p: [2.7, -0.38, 0.45], rot: [0.9, 0.6, 0.1], s: 0.9 },
-          ]} />
+          <VesselOpen pts={[[-2.95, -0.35, 0.1], [-1.5, -0.52, 0.2], [0.6, -0.3, 0.2], [2.7, -0.5, 0.15], [4.1, -0.3, 0.1]]} r={0.37} n={30} />
           <Flow path={[[-3.0, -0.3, 0.55], [-1.4, -0.48, 0.6], [0.7, -0.24, 0.6], [2.8, -0.44, 0.55], [3.85, -0.24, 0.5]]} n={7} c="#db2777" r={0.085} speed={0.32} />
           <Tag show={stage === 1} p={[0.4, 0.42, 0]} tone="rose">Hormone theo máu · chậm, kéo dài</Tag>
         </Part>
         <Part id="plant_signal">
           <PhototropismPlant p={[-2.75, -1.95, -0.1]} s={0.6} bend={0.35} />
           <Flow path={[[-2.95, -1.15, 0.45], [-2.85, -1.75, 0.5], [-2.75, -2.45, 0.45]]} n={4} c="#22c55e" r={0.065} speed={0.45} />
-          {[[-0.35, -1.85], [0.75, -2.2], [1.85, -1.8], [2.95, -2.2]].map(([x, y], i) => (
-            <group key={i} position={[x, y, 0.3]}>
-              <Mass r={0.42} c="#b8e6b0" c2="#d8f2cc" s={[1.15, 0.9, 0.7]} seed={110 + i} amp={0.1} o={0.92} />
-              <Mass p={[0.05, 0.02, 0.26]} r={0.18} c="#3a7a3a" c2="#5aa85a" seed={114 + i} amp={0.1} />
-              <Granules items={innerGranules(16, 0.34, ['#a855f7', '#22c55e', '#facc15'], 118 + i, 0.6, 1.2)} r={0.045} />
-            </group>
-          ))}
+          <LeafSlab kind="c3" p={[1.35, -1.95, 0]} s={0.92} rot={[0.1, -0.12, 0]} w={3.0} /><Flow path={[[0.0, -1.75, 0.6], [0.8, -2.0, 0.6], [1.7, -1.8, 0.6], [2.7, -2.0, 0.6]]} n={6} c="#8a5fd0" r={0.05} speed={0.3} />
           <Tag show={stage === 1} p={[1.35, -2.9, 0]} tone="emerald">Thực vật: hormone + tín hiệu Ca²⁺</Tag>
         </Part>
       </Damp>
@@ -117,24 +104,23 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="decision">
           {/* Ba lựa chọn đáp ứng cụ thể thay 3 cầu tím trừu tượng:
               cơ co, tuyến tiết dịch, bàn tay rụt khỏi vật nóng */}
-          <MuscleReal p={[2.95, 1.72, 0.35]} s={0.27} rot={[0, 0, 1.45]} />
+          <MuscleBelly p={[2.95, 1.72, 0.35]} s={0.3} rot={[0, 0, 1.45]} />
           <EndocrineReal p={[2.95, 0.62, 0.35]} s={0.42} partId="decision" />
-          <HandWithdraw p={[3.05, -0.42, 0.35]} s={0.62} />
+          <group position={[3.65, -0.3, 0.35]} rotation={[0, 0, 0.35]} scale={0.34}><ForearmHandReal flip plain /></group><Candle p={[2.45, -1.35, 0.35]} s={0.62} h={0.5} />
           <Arrow a={[1.7, 1.15, 0.5]} b={[2.3, 1.58, 0.5]} c="#7c3aed" r={0.042} />
           <Arrow a={[1.8, 0.55, 0.5]} b={[2.35, 0.62, 0.5]} c="#7c3aed" r={0.042} />
           <Arrow a={[1.7, -0.05, 0.5]} b={[2.15, -0.3, 0.5]} c="#7c3aed" r={0.042} />
           {/* mũi tên rụt tay: tay rút ra xa vật nóng */}
-          <Arrow a={[3.35, 0.02, 0.65]} b={[4.05, 0.32, 0.65]} c="#ea580c" r={0.04} />
+          <Arrow a={[3.45, -0.55, 0.65]} b={[4.0, -0.28, 0.65]} c="#ea580c" r={0.04} />
           <Tag show={stage === 2} p={[3.25, 2.55, 0]} tone="slate">Chọn đáp ứng phù hợp</Tag>
           <Tag show={stage === 2} p={[4.05, 1.72, 0]} tone="rose">Cơ co</Tag>
-          <Tag show={stage === 2} p={[4.05, 0.62, 0]} tone="rose">Tuyến tiết</Tag>
-          <Tag show={stage === 2} p={[4.05, -0.72, 0]} tone="amber">Rụt tay</Tag>
+          <Tag show={stage === 2} p={[3.95, 0.72, 0]} tone="rose">Tuyến tiết</Tag>
+          <Tag show={stage === 2} p={[4.2, -0.85, 0]} tone="amber">Rụt tay</Tag>
         </Part>
         <Part id="feedback">
-          <Tube1 pts={[[2.85, -1.15, 0.45], [1.2, -2.05, 0.5], [-0.8, -2.25, 0.5], [-2.3, -1.7, 0.45]]}
+          <Tube1 pts={[[2.75, -1.45, 0.45], [1.2, -2.15, 0.5], [-0.8, -2.25, 0.5], [-2.3, -1.7, 0.45]]}
             r={0.042} c="#0d9488" c2="#14b8a6" seg={64} radial={9} seed={126} />
           <Arrow a={[-2.05, -1.8, 0.5]} b={[-2.5, -1.6, 0.5]} c="#0d9488" r={0.042} />
-          <Mass p={[2.85, -1.15, 0.55]} r={0.16} c="#0d9488" c2="#14b8a6" seed={127} amp={0.12} />
           <Tag show={stage === 2} p={[0.9, -2.8, 0]} tone="emerald">Phản hồi điều chỉnh · cân bằng nội môi</Tag>
         </Part>
       </Damp>
@@ -145,26 +131,24 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(3)}>
         <SunGlow p={[-4.15, 2.5, 0]} scale={0.72} target={[-3.35, 1.35, 0.2]} />
         <Part id="plant_response">
-          <PhototropismPlant p={[-3.25, 0.85, -0.1]} s={0.55} bend={1} />
+          <PhototropismPlant p={[-3.35, 1.1, -0.1]} s={0.52} bend={1} />
           <Arrow a={[-2.45, 1.05, 0.5]} b={[-3.15, 1.75, 0.5]} c="#22c55e" r={0.042} />
           <Tag show={stage === 3} p={[-2.55, 2.45, 0]} tone="emerald">Cây chậm · hướng động</Tag>
         </Part>
         <Part id="effector">
-          <MuscleReal p={[0.15, 1.32, 0]} s={0.4} />
+          <MuscleBelly p={[0.15, 1.32, 0]} s={0.42} rot={[0, 0, 1.5708]} />
           <Arrow a={[0.85, 0.85, 0.55]} b={[0.85, 1.75, 0.55]} c="#e11d48" r={0.042} />
           <EndocrineReal p={[2.15, 1.32, 0.1]} s={0.55} partId="effector" />
           <Tag show={stage === 3} p={[1.15, 0.18, 0]} tone="rose">Cơ co · tuyến tiết dịch</Tag>
         </Part>
         <Part id="animal_response">
           {/* đường đáy chung của hàng ngang */}
-          <Tube1 pts={[[-4.35, -2.8, 0.35], [0, -2.8, 0.35], [4.35, -2.8, 0.35]]}
-            r={0.028} c="#94a3b8" c2="#cbd5e1" seg={40} radial={8} seed={131} />
-          <HydraReal p={[-2.9, -1.72, 0.3]} s={0.82} />
-          <FlatwormReal p={[0, -1.68, 0.3]} s={0.95} rot={[0, 0, 1.35]} />
-          <HumanTubeReal p={[2.9, -1.78, 0]} s={0.66} partOverride="animal_response" />
-          <Tag show={stage === 3} p={[-2.9, -3.12, 0]} tone="emerald">Thuỷ tức · lưới</Tag>
-          <Tag show={stage === 3} p={[0, -3.12, 0]} tone="amber">Giun dẹp · chuỗi hạch</Tag>
-          <Tag show={stage === 3} p={[2.9, -3.12, 0]} tone="amber">Người · thần kinh ống</Tag>
+          <HydraNet p={[-2.9, -1.92, 0.2]} s={0.62} />
+          <Planaria p={[0.05, -1.7, 0.2]} s={0.92} rot={[1.15, 0, 0.12]} />
+          <PersonNerve p={[3.1, -1.7, 0]} s={0.95} partOverride="animal_response" />
+          <Tag show={stage === 3} p={[-2.9, -3.12, 0]} tone="emerald">Thuỷ tức: hệ thần kinh dạng lưới</Tag>
+          <Tag show={stage === 3} p={[0.05, -2.75, 0.4]} tone="amber">Giun dẹp: dạng chuỗi hạch</Tag>
+          <Tag show={stage === 3} p={[3.1, -3.12, 0]} tone="amber">Người: dạng ống</Tag>
         </Part>
       </Damp>
 

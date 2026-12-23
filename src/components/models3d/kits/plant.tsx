@@ -564,13 +564,18 @@ export interface LeafRealProps {
   len?: number; wid?: number;
   droop?: number; fold?: number; twist?: number;
   variant?: number; petiole?: number;
+  /** nhuộm màu lá (lá úa, lá héo) */
+  tone?: string;
   /** 'parallel' = lá dài hẹp gân song song (ngô/C4) */
   veins?: 'pinnate' | 'parallel';
 }
+/** Bản vật liệu lá úa: khử bớt xanh bằng cách trộn màu trong shader */
+const toneCache = new Map<string, THREE.Material>();
+const toned = (m: THREE.Material, c: string) => { const k = m.uuid + c, h = toneCache.get(k); if (h) return h; const n = m.clone(), C = new THREE.Color(c); n.onBeforeCompile = sh => { sh.uniforms.uTone = { value: C }; sh.fragmentShader = 'uniform vec3 uTone;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = mix(diffuseColor.rgb, uTone * (0.35 + lum * 2.6), 0.82);'); }; n.customProgramCacheKey = () => 'tone'; toneCache.set(k, n); return n; };
 const leafGeoCache = new Map<string, { blade: THREE.BufferGeometry; midrib: THREE.BufferGeometry; stalk: THREE.BufferGeometry }>();
 export const LeafReal: React.FC<LeafRealProps> = ({
   p = [0, 0, 0], rot, s = 1, len = 1.9, wid = 0.92,
-  droop = 0.32, fold = 0.16, twist = 0.14, variant = 0, petiole = 0.42, veins = 'pinnate',
+  droop = 0.32, fold = 0.16, twist = 0.14, variant = 0, petiole = 0.42, veins = 'pinnate', tone,
 }) => {
   const { blade, midrib, stalk } = useMemo(() => {
     const cacheKey = [len, wid, droop, fold, twist, variant, petiole, veins].join('|');
@@ -644,10 +649,10 @@ export const LeafReal: React.FC<LeafRealProps> = ({
   }));
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={blade} material={topMat} />
-      <mesh geometry={blade} material={underMat} />
-      <mesh geometry={midrib}><M c="#7cb342" r={0.6} /></mesh>
-      <mesh geometry={stalk}><M c="#558b2f" r={0.62} /></mesh>
+      <mesh geometry={blade} material={tone ? toned(topMat, tone) : topMat} />
+      <mesh geometry={blade} material={tone ? toned(underMat, tone) : underMat} />
+      <mesh geometry={midrib}><M c={tone ? '#b8a24c' : '#7cb342'} r={0.6} /></mesh>
+      <mesh geometry={stalk}><M c={tone ? '#9c8d42' : '#558b2f'} r={0.62} /></mesh>
     </group>
   );
 };

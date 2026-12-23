@@ -183,6 +183,7 @@ const IodineLeaf: React.FC<{
 );
 
 
+import { ChromaJar, BlackCover } from '../kits/thuc-hanh-2';
 const parts: ModelDef['parts'] = [
   { id: 'chloroplast_view', nameVi: 'Lục lạp trong tế bào', nameEn: 'Chloroplasts in cells', ipa: '/ˈklɒrəplɑːsts/', color: '#16a34a', stages: [0], descVi: 'Biểu bì lá rong mái chèo dưới kính hiển vi 10×, 40×: lục lạp màu xanh lục, hình bầu dục, chuyển động theo dòng tế bào chất.', descEn: 'Green oval chloroplasts moving with cytoplasmic streaming under the microscope.' },
   { id: 'leaf_sample', nameVi: 'Mẫu biểu bì lá rong', nameEn: 'Leaf epidermis sample', ipa: '/ˌepɪˈdɜːmɪs/', color: '#4ade80', stages: [0], descVi: 'Bóc lớp biểu bì lá rong mái chèo bằng kim mũi mác, đặt lên lam kính, nhỏ nước cất, đậy lamen.', descEn: 'Peel the epidermis, mount in a drop of water and cover with a coverslip.' },
@@ -226,20 +227,18 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Arrow a={[-1.95, 0.15, 0.4]} b={[-1.15, 0.35, 0.4]} c="#15803d" r={0.045} />
         </Part>
         <Part id="chromatography">
-          <GlassJar p={[0.75, -0.15, 0]} />
-          <PaperSheet p={[0.75, 0.12, 0.35]} w={0.92} h={2.75} c="#ffffff" curve={0.05} seed={93} />
+          <ChromaJar p={[0.75, 0.05, 0]} s={1.0} />
           <Tag show={stage === 1} p={[0.75, -2.45, 0]} tone="amber">Dung môi · vệt sắc tố không chạm dung dịch</Tag>
         </Part>
         <Part id="pigment_bands">
-          {([[-0.95, '#84cc16', 'Diệp lục b'], [-0.25, '#16a34a', 'Diệp lục a'], [0.5, '#eab308', 'Xanthophyll'], [1.2, '#f97316', 'Carotene']] as [number, string, string][]).map(([y, c, tx], i) => (
+          {([[-0.57, '#a4bb3c', 'Diệp lục b: vàng lục'], [-0.07, '#2f8f63', 'Diệp lục a: xanh lục'], [0.55, '#e0bb24', 'Xanthophyll: vàng'], [1.15, '#f29a2e', 'Carotene: vàng cam']] as [number, string, string][]).map(([y, c, tx], i) => (
             <React.Fragment key={i}>
-              <PigmentBand p={[0.75, y, 0.52]} w={0.82} c={c} />
-              <Tag show={stage === 1} p={[2.75, y, 0.5]} tone="slate">{tx}</Tag>
-              <Rod a={[1.25, y, 0.5]} b={[1.95, y, 0.5]} r={0.02} c={c} />
+              <Tag show={stage === 1} p={[3.0, y, 0.5]} tone="slate">{tx}</Tag>
+              <Rod a={[1.2, y, 0.3]} b={[1.98, y, 0.3]} r={0.014} c={c} />
             </React.Fragment>
           ))}
-          <Arrow a={[3.65, -1.15, 0.4]} b={[3.65, 1.45, 0.4]} c="#db2777" r={0.04} />
-          <Tag show={stage === 1} p={[3.35, 1.95, 0]} tone="rose">Độ phân cực giảm dần ↑</Tag>
+          <Arrow a={[4.35, -0.85, 0.4]} b={[4.35, 1.35, 0.4]} c="#db2777" r={0.04} />
+          <Tag show={stage === 1} p={[3.7, 1.95, 0]} tone="rose">Độ phân cực giảm dần ↑</Tag>
         </Part>
       </Damp>
 
@@ -300,7 +299,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <PondweedShoot p={[2.55, -1.15, 0.35]} />
           <FunnelGlass p={[2.55, -0.35, 0.45]} />
           <GasCollectTube p={[2.55, 0.95, 0.45]} gasFrac={0.04} />
-          <DarkCover p={[2.55, -0.15, -0.1]} s={1.05} />
+          <BlackCover p={[2.55, -2.35, 0]} />
           <MoonCrater p={[3.75, 2.35, 0]} scale={0.8} />
           <Tag show={stage === 3} p={[2.55, -2.75, 0]} tone="slate">Trong tối: không bọt khí</Tag>
         </Part>
