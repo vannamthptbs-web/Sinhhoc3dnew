@@ -1,4 +1,6 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { noise } from './te-bao-kinh';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -76,16 +78,19 @@ export const Sand: React.FC<Base & { w?: number; d?: number }> = ({ p = [0, 0, 0
   return <mesh geometry={g} position={p} receiveShadow><meshStandardMaterial vertexColors roughness={0.98} side={THREE.DoubleSide} /></mesh>;
 };
 
-/** Tảng đá sần; moss: phủ rêu, địa y ở mặt trên */
+/** Tảng đá granite: mặt vỡ phẳng, khe nứt, hạt khoáng; moss: phủ rêu, địa y ở mặt trên */
+const rocks = new Map<string, THREE.BufferGeometry>();
 export const Rock: React.FC<Base & { seed?: number; moss?: boolean }> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0], seed = 1, moss = false }) => {
   const g = useMemo(() => {
-    const x = new THREE.IcosahedronGeometry(1, 17), P = x.attributes.position, r = rng(seed * 31), ph = Array.from({ length: 6 }, () => r() * 6.28), pl = Array.from({ length: 9 }, () => { const v = new THREE.Vector3(r() - 0.5, r() - 0.35, r() - 0.5).normalize(); return { v, d: 0.72 + r() * 0.2 }; }), v = new THREE.Vector3();
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); let k = 1; pl.forEach(q => { const c = v.dot(q.v); if (c > 0.05) k = Math.min(k, q.d / c); }); k += 0.05 * Math.sin(v.x * 5 + 2 * v.z + ph[0]) * Math.sin(v.y * 4 + 3 * v.x + ph[1]) + 0.007 * Math.sin(v.x * 13 + 3 * v.y + ph[2]) * Math.sin(v.z * 11 - 4 * v.x + ph[3]) + 0.004 * Math.sin(v.y * 37 + 9 * v.x + ph[4]) * Math.sin(v.z * 31 + 7 * v.y + ph[5]); P.setXYZ(i, v.x * k * 1.15, v.y * k * 0.78, v.z * k * 0.95); }
-    x.computeVertexNormals();
-    const N = x.attributes.normal; let i = 0;
-    return tint(x, q => { const n = N.getY(i); i++; const a = 0.5 + 0.5 * Math.sin(q.x * 9 + ph[0]) * Math.sin(q.z * 11 + ph[1]), f = 0.5 + 0.5 * Math.sin(q.x * 29 + 5 * Math.sin(q.y * 9)) * Math.sin(q.y * 27 + q.z * 23 + 4 * Math.sin(q.x * 11)); const base = new THREE.Color('#7d7a74').lerp(new THREE.Color('#aaa59a'), a * 0.6 + f * 0.3); if (moss) { const m = Math.sin(q.x * 6 + ph[2]) * Math.sin(q.z * 7 + ph[3]) + n * 0.9; if (m > 0.75) base.lerp(new THREE.Color('#5d7a34').lerp(new THREE.Color('#87a24c'), f), 0.9); else if (m > 0.35 && Math.sin(q.x * 19 + q.z * 13) > 0.3) base.lerp(new THREE.Color('#c9c58a'), 0.75); } return base; });
+    const key = `${seed}|${moss}`, hit = rocks.get(key); if (hit) return hit;
+    let x: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, 44); x.deleteAttribute('uv'); x.deleteAttribute('normal'); x = mergeVertices(x, 1e-5);
+    const P = x.attributes.position, r = rng(seed * 31), o = seed * 13.7, pl = Array.from({ length: 11 }, () => { const v = new THREE.Vector3(r() - 0.5, r() - 0.35, r() - 0.5).normalize(); return { v, d: 0.7 + r() * 0.2 }; }), v = new THREE.Vector3(), cr = new Float32Array(P.count);
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); let k = 1; pl.forEach(q => { const c = v.dot(q.v); if (c > 0.05) k = Math.min(k, q.d / c); }); const w = noise(v.x * 2 + o, v.y * 2, v.z * 2) * 0.9, n1 = noise(v.x * 3.1 + o, v.y * 3.1 + 5, v.z * 3.1), n2 = noise(v.x * 7.5 + 3, v.y * 7.5 + o, v.z * 7.5), n3 = noise(v.x * 17, v.y * 17 + o, v.z * 17 + 8), n4 = noise(v.x * 34 + o, v.y * 34, v.z * 34), e = Math.abs(noise(v.x * 2.6 + w + o, v.y * 3.4 + w, v.z * 2.6 + 4) - 0.5), crack = Math.exp(-((e / 0.022) ** 2)); cr[i] = crack; k += 0.09 * (n1 - 0.5) + 0.05 * (n2 - 0.5) + 0.026 * (n3 - 0.5) + 0.014 * (n4 - 0.5) - 0.045 * crack; P.setXYZ(i, v.x * k * 1.15, v.y * k * 0.78, v.z * k * 0.95); }
+    x.computeVertexNormals(); const N = x.attributes.normal, col = new Float32Array(P.count * 3), C = new THREE.Color(), T = new THREE.Color();
+    for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getY(i), c = P.getZ(i), n = noise(a * 2.4 + o, b * 2.4, c * 2.4), f = noise(a * 21 + o, b * 21, c * 21), h = noise(a * 40, b * 40 + o, c * 40); C.set('#77736c').lerp(T.set('#aaa498'), n * 0.8 + (f - 0.5) * 0.4); if (h > 0.72) C.lerp(T.set('#dcd7cc'), 0.55); else if (h < 0.25) C.lerp(T.set('#3f3c39'), 0.5); C.multiplyScalar(1 - 0.55 * cr[i]); if (N.getY(i) < 0) C.multiplyScalar(1 + 0.35 * N.getY(i)); if (moss) { const m = noise(a * 3.2 + 7, b * 3.2, c * 3.2 + o) + N.getY(i) * 0.62 + 0.18 * (f - 0.5); if (m > 0.98) C.lerp(T.set('#56742f').lerp(new THREE.Color('#8aa64d'), f), 0.88); else if (m > 0.82 && f > 0.52) C.lerp(T.set('#c4c394'), 0.7); } col.set([C.r, C.g, C.b], i * 3); }
+    x.setAttribute('color', new THREE.BufferAttribute(col, 3)); rocks.set(key, x); return x;
   }, [seed, moss]);
-  return <mesh geometry={g} position={p} scale={s} rotation={rot} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.95} /></mesh>;
+  return <mesh geometry={g} position={p} scale={s} rotation={rot} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.92} envMapIntensity={0.7} /></mesh>;
 };
 
 /* ---------- Bảng vẽ đồ thị ---------- */

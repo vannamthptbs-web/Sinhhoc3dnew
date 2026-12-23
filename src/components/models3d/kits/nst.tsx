@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng, tubeG, tint } from './canh-that';
+import { SeeThroughCell, Organelles } from './te-bao-kinh';
 
 /** Bộ hình di truyền: nhiễm sắc thể kiểu ảnh hiển vi điện tử, bộ NST người, ruồi giấm, đậu Hà Lan, hoa, giao tử. */
 type V3 = [number, number, number];
@@ -26,7 +27,7 @@ export interface ChromProps extends Base {
 const cache = new Map<string, THREE.BufferGeometry>(), T0 = new THREE.Color();
 export function chromatid(sd: number, q: Required<Pick<ChromProps, 'a' | 'b' | 'r' | 'dup' | 'spread' | 'seed' | 'low'>>, col: string, bands: Band[], cen: string | null, sw?: V3) {
   const key = JSON.stringify([sd, q, col, bands, cen, sw]); const hit = cache.get(key); if (hit) return hit;
-  const L = q.a + q.b, ns = q.low ? 34 : Math.round(110 + L * 26), nr = q.low ? 12 : 40, pos: number[] = [], co: number[] = [], idx: number[] = [], C = new THREE.Color(), B = new THREE.Color(col), f = q.r * (q.low ? 0.6 : 0.4);
+  const L = q.a + q.b, ns = q.low ? 34 : Math.round(96 + L * 20), nr = q.low ? 12 : 24, pos: number[] = [], co: number[] = [], idx: number[] = [], C = new THREE.Color(), B = new THREE.Color(col), f = q.r * (q.low ? 0.6 : 0.4);
   for (let i = 0; i <= ns; i++) {
     const u = i / ns, y = q.a - u * L, k = y > 0 ? y / q.a : -y / q.b, e = Math.min(1, Math.min(u, 1 - u) * L / (q.r * 0.95));
     const sk = sw ? Math.min(1, Math.max(0, (sw[0] + 0.32 - y) / 0.64)) : 0, sm = sk * sk * (3 - 2 * sk), rr = q.r * Math.sqrt(Math.max(0, 1 - (1 - e) ** 2)) * (1 - 0.42 * Math.exp(-((y / (q.r * 0.95)) ** 2))), x0 = (q.dup ? sd * (q.r * 0.5 + q.spread * L * 0.5 * Math.pow(k, 1.25) + q.r * 0.42 * Math.min(1, Math.abs(y) / (q.r * 1.6))) : 0.04 * L * Math.sin(u * 5 + q.seed)) + (sw ? sw[1] * sm : 0), z0 = 0.03 * L * Math.sin(u * 4.2 + q.seed + sd) + (sw ? sw[2] * Math.sin(Math.PI * sm) : 0);
@@ -39,9 +40,20 @@ export function chromatid(sd: number, q: Required<Pick<ChromProps, 'a' | 'b' | '
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(co, 3)); g.setIndex(idx); g.computeVertexNormals(); cache.set(key, g); return g;
 }
+/** Phủ mặt chromatid bằng các vòng sợi nhiễm sắc nhỏ, giống ảnh hiển vi điện tử quét */
+let _arch: THREE.BufferGeometry | null = null; const NOPE = { noCast: true, noRecv: true };
+const Loops: React.FC<{ g: THREE.BufferGeometry; r: number; s: number }> = ({ g, r, s }) => {
+  _arch ??= (() => { let a: THREE.BufferGeometry = new THREE.TorusGeometry(1, 0.44, 5, 5, Math.PI); a.deleteAttribute('uv'); a = mergeVertices(a, 1e-4); return a; })();
+  const ref = useRef<THREE.InstancedMesh>(null!), k = r * (r * s > 0.2 ? 0.135 : r * s > 0.12 ? 0.17 : 0.23);
+  const L = useMemo(() => { const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, I = g.index!, q = rng(P.count % 97), tri = I.count / 3, area: number[] = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let sum = 0; for (let t = 0; t < tri; t++) { a.fromBufferAttribute(P, I.getX(t * 3)); b.fromBufferAttribute(P, I.getX(t * 3 + 1)).sub(a); c.fromBufferAttribute(P, I.getX(t * 3 + 2)).sub(a); sum += b.cross(c).length() / 2; area.push(sum); }
+    const n = Math.min(26000, Math.round((sum / (k * k)) * 1.5)), d = k * 1.12, grid = new Map<string, THREE.Vector3[]>(), out: { p: THREE.Vector3; n: THREE.Vector3; c: THREE.Color; a: number }[] = [];
+    for (let i = 0; i < n; i++) { const x = q() * sum; let lo = 0, hi = tri - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (area[m] < x) lo = m + 1; else hi = m; } let u = q(), v = q(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const w = [1 - u - v, u, v], p = new THREE.Vector3(), nn = new THREE.Vector3(), cc = new THREE.Color(0, 0, 0), t = new THREE.Vector3(); for (let j = 0; j < 3; j++) { const e = I.getX(lo * 3 + j); p.addScaledVector(t.fromBufferAttribute(P, e), w[j]); nn.addScaledVector(t.fromBufferAttribute(N, e), w[j]); cc.r += C.getX(e) * w[j]; cc.g += C.getY(e) * w[j]; cc.b += C.getZ(e) * w[j]; } const A = Math.floor(p.x / d), B = Math.floor(p.y / d), D = Math.floor(p.z / d); let ok = true; for (let e = -1; e < 2 && ok; e++) for (let f = -1; f < 2 && ok; f++) for (let h = -1; h < 2 && ok; h++) for (const o of grid.get(`${A + e},${B + f},${D + h}`) ?? []) if (o.distanceToSquared(p) < d * d) { ok = false; break; } if (!ok) continue; const key = `${A},${B},${D}`, had = grid.get(key); if (had) had.push(p); else grid.set(key, [p]); out.push({ p, n: nn.normalize(), c: cc.multiplyScalar(0.88 + q() * 0.34), a: q() * Math.PI }); } return out; }, [g, k]);
+  useLayoutEffect(() => { const M = new THREE.Matrix4(), X = new THREE.Vector3(), Z = new THREE.Vector3(), Y = new THREE.Vector3(); ref.current.layers.set(1); L.forEach((o, i) => { Y.copy(o.n).addScaledVector(X.set(Math.sin(i * 7.1), Math.sin(i * 3.7), Math.sin(i * 5.3)), 0.28).normalize(); X.set(Math.abs(Y.y) > 0.9 ? 1 : 0, Math.abs(Y.y) > 0.9 ? 0 : 1, 0).cross(Y).normalize().applyAxisAngle(Y, o.a); Z.crossVectors(X, Y); M.makeBasis(X.multiplyScalar(k), Y.clone().multiplyScalar(k * 1.05), Z.multiplyScalar(k)); M.setPosition(o.p.x - o.n.x * k * 0.35, o.p.y - o.n.y * k * 0.35, o.p.z - o.n.z * k * 0.35); ref.current.setMatrixAt(i, M); ref.current.setColorAt(i, o.c); }); ref.current.instanceMatrix.needsUpdate = true; if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true; }, [L, k]);
+  return <instancedMesh key={L.length} ref={ref} args={[_arch, undefined, L.length]} frustumCulled={false} raycast={() => null} userData={NOPE}><meshPhysicalMaterial roughness={0.5} clearcoat={0.3} clearcoatRoughness={0.4} /></instancedMesh>;
+};
 export const Chromosome: React.FC<ChromProps> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0], a = 0.8, b = 1.3, r = 0.24, dup = true, c = '#4f7fc0', c2, spread = 0.16, seed = 1, bands = [], bandsR, low = false, cen = null, swingL, swingR }) => {
   const q = { a, b, r, dup, spread, seed, low }, L = chromatid(-1, q, c, bands, cen, swingL), R = dup ? chromatid(1, q, c2 ?? c, bandsR ?? bands, cen, swingR) : null, m = <meshPhysicalMaterial vertexColors roughness={0.52} clearcoat={0.35} clearcoatRoughness={0.4} sheen={0.4} sheenRoughness={0.6} sheenColor="#ffffff" envMapIntensity={0.9} side={THREE.DoubleSide} />;
-  return <group position={p} scale={s} rotation={rot}><mesh geometry={L} castShadow receiveShadow>{m}</mesh>{R && <mesh geometry={R} castShadow receiveShadow>{m}</mesh>}</group>;
+  return <group position={p} scale={s} rotation={rot}><mesh geometry={L} castShadow receiveShadow>{m}</mesh>{R && <mesh geometry={R} castShadow receiveShadow>{m}</mesh>}{!low && <Loops g={L} r={r} s={s} />}{!low && R && <Loops g={R} r={r} s={s} />}</group>;
 };
 /** Chiều dài tương đối và chỉ số tâm động của 24 NST người */
 export const HUMAN: [string, number, number][] = [['1', 1, 0.5], ['2', 0.97, 0.39], ['3', 0.8, 0.47], ['4', 0.77, 0.27], ['5', 0.73, 0.27], ['6', 0.69, 0.36], ['7', 0.64, 0.38], ['8', 0.59, 0.32], ['9', 0.56, 0.35], ['10', 0.55, 0.3], ['11', 0.55, 0.4], ['12', 0.54, 0.27], ['13', 0.46, 0.16], ['14', 0.43, 0.17], ['15', 0.41, 0.19], ['16', 0.37, 0.41], ['17', 0.34, 0.29], ['18', 0.32, 0.23], ['19', 0.24, 0.45], ['20', 0.26, 0.44], ['21', 0.19, 0.27], ['22', 0.21, 0.29], ['X', 0.63, 0.39], ['Y', 0.24, 0.22]];
@@ -139,13 +151,10 @@ export const Snapdragon: React.FC<Base & { c: string; h?: number }> = ({ p = [0,
 /** Tinh trùng người: đầu dẹt, đoạn giữa, đuôi dài. Đầu hướng +x; children: NST trong đầu */
 export const SpermCell: React.FC<Base & { children?: React.ReactNode; c?: string }> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0], children, c = '#cfd9ea' }) => {
   const t = useMemo(() => ({ mid: tubeG([[-0.5, 0, 0], [-0.72, 0.015, 0], [-0.95, 0, 0]], 0.075, 0.055, 30, 16), tail: tubeG(Array.from({ length: 16 }, (_, i) => [-0.94 - i * 0.17, 0.12 * Math.sin(i * 0.75) * Math.min(1, i / 5), 0] as V3), 0.036, 0.006, 90, 10) }), []);
-  return <group position={p} scale={s} rotation={rot}><mesh scale={[0.58, 0.42, 0.24]} renderOrder={5}><sphereGeometry args={[1, 56, 40]} /><meshPhysicalMaterial color={c} transparent opacity={0.4} roughness={0.12} clearcoat={1} depthWrite={false} envMapIntensity={1.3} /></mesh><mesh geometry={t.mid} castShadow><meshPhysicalMaterial color="#a8b8d3" roughness={0.4} clearcoat={0.5} /></mesh><mesh geometry={t.tail} castShadow><meshPhysicalMaterial color="#c3cfe2" roughness={0.35} clearcoat={0.5} /></mesh>{children}</group>;
+  return <group position={p} scale={s} rotation={rot}><SeeThroughCell scale={[0.58, 0.42, 0.24]} c={c} /><mesh geometry={t.mid} castShadow><meshPhysicalMaterial color="#a8b8d3" roughness={0.4} clearcoat={0.5} /></mesh><mesh geometry={t.tail} castShadow><meshPhysicalMaterial color="#c3cfe2" roughness={0.35} clearcoat={0.5} /></mesh>{children}</group>;
 };
 /** Tế bào trứng: màng trong suốt, bào tương hạt; children đặt ở giữa */
-export const OvumCell: React.FC<Base & { r?: number; c?: string; n?: number; children?: React.ReactNode }> = ({ p = [0, 0, 0], s = 1, r = 1, c = '#f2d3bd', n: N = 260, children }) => {
-  const ref = useRef<THREE.InstancedMesh>(null!); useLayoutEffect(() => { const q = rng(41), m = new THREE.Matrix4(); for (let i = 0; i < N; i++) { const u = q() * 2 - 1, a = q() * 6.28, R = r * (0.62 + 0.3 * q()), k = 0.012 + q() * 0.022, w = Math.sqrt(1 - u * u); m.makeScale(k, k, k).setPosition(Math.cos(a) * w * R, u * R, Math.sin(a) * w * R); ref.current.setMatrixAt(i, m); } ref.current.instanceMatrix.needsUpdate = true; }, [r, N]);
-  return <group position={p} scale={s}><mesh renderOrder={3}><sphereGeometry args={[r, 72, 52]} /><meshPhysicalMaterial color={c} transparent opacity={0.36} roughness={0.2} clearcoat={0.9} depthWrite={false} /></mesh><mesh renderOrder={6}><sphereGeometry args={[r * 1.14, 72, 52]} /><meshPhysicalMaterial color="#eaf1f7" transparent opacity={0.15} roughness={0.05} clearcoat={1} depthWrite={false} envMapIntensity={1.4} /></mesh><instancedMesh ref={ref} args={[undefined, undefined, N]} frustumCulled={false} userData={{ noCast: true }}><sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#d99a72" roughness={0.6} transparent opacity={0.65} /></instancedMesh>{children}</group>;
-};
+export const OvumCell: React.FC<Base & { r?: number; c?: string; n?: number; children?: React.ReactNode }> = ({ p = [0, 0, 0], s = 1, r = 1, c = '#f2d3bd', n: N = 260, children }) => { const R = useMemo<V3>(() => [r, r, r], [r]); return <group position={p} scale={s}><SeeThroughCell scale={R} c={c} coat={N > 150 ? '#dfe9f2' : undefined} /><Organelles r={R} n={N > 150 ? 26 : 13} r0={0.7} k={N > 150 ? 0.045 : 0.05} seed={Math.round(N + r * 10)} />{children}</group>; };
 /** Hồng cầu kèm kháng nguyên bề mặt: ag = 'A' | 'B' | 'AB' | 'O' */
 export const AntigenCell: React.FC<Base & { ag: 'A' | 'B' | 'AB' | 'O' }> = ({ p = [0, 0, 0], s = 1, rot = [0.95, 0, 0.25], ag }) => {
   const g = useMemo(() => {

@@ -1130,6 +1130,9 @@ const AutoFitCamera: React.FC<{
 
 /** Bật cast/receive shadow cho mọi mesh của mô hình (vật trong suốt nhẹ không đổ bóng đặc) */
 const Shadowify: React.FC<{ groupRef: React.RefObject<THREE.Group | null>; stage: number }> = ({ groupRef, stage }) => {
+  // Lớp 1: lưới nhiều mặt chỉ vẽ ở máy quay chính, không vẽ lại ở lượt bóng tiếp đất
+  const cam = useThree(s => s.camera);
+  React.useLayoutEffect(() => { cam.layers.enable(1); }, [cam]);
   useEffect(() => {
     const apply = () => {
       groupRef.current?.traverse(o => {
@@ -1363,8 +1366,17 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
         return { el, x: r.left - hostRect.left, y: r.top - hostRect.top, w: r.width, h: r.height, dx: 0, dy: 0 };
       });
       const pad = 5;
-      for (let iter = 0; iter < 4; iter++) {
+      // Vật cố định trên khung: thẻ thông tin (góc trên trái) và thanh góc nhìn (góc dưới phải)
+      const fixed = Array.from(host.querySelectorAll<HTMLElement>('[data-bio-fixed]')).map(el => { const r = el.getBoundingClientRect(); return { card: el.dataset.bioFixed === 'card', l: r.left - hostRect.left, t: r.top - hostRect.top, r: r.right - hostRect.left, b: r.bottom - hostRect.top }; }).filter(f => f.r > f.l);
+      for (let iter = 0; iter < 7; iter++) {
         let moved = false;
+        for (const a of items) for (const f of fixed) {
+          const x = a.x + a.dx, y = a.y + a.dy;
+          if (x >= f.r + pad || x + a.w <= f.l - pad || y >= f.b + pad || y + a.h <= f.t - pad) continue;
+          moved = true;
+          const h = f.card ? f.r + pad - x : f.l - pad - x - a.w, v = f.card ? f.b + pad - y : f.t - pad - y - a.h;
+          if (Math.abs(h) < Math.abs(v) && x + h > 4 && x + h + a.w < hostRect.width - 4) a.dx += h; else a.dy += v;
+        }
         for (let i = 0; i < items.length; i++) {
           for (let j = i + 1; j < items.length; j++) {
             const a = items[i], b = items[j];
@@ -1843,7 +1855,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
             />
           )}
           {/* Thanh chọn nhanh góc nhìn Camera (Bottom-Right) */}
-          <div className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl bg-teal-900/95 border border-teal-700 p-1 text-xs font-bold text-slate-300 shadow-lg">
+          <div data-bio-fixed="bar" className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl bg-teal-900/95 border border-teal-700 p-1 text-xs font-bold text-slate-300 shadow-lg">
             <Compass className="h-3.5 w-3.5 text-cyan-400 mx-1" />
             <button
               onClick={() => setCameraPreset('default')}
@@ -1874,7 +1886,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
           {/* Hộp thông tin nổi nhanh trên góc trái khi đang chọn bộ phận */}
           {selInfo && !quiz?.active && (
-            <div className="absolute top-3 left-3 z-10 max-w-xs rounded-xl bg-slate-950/90 border border-white/15 p-2.5 text-white shadow-xl">
+            <div data-bio-fixed="card" className="absolute top-3 left-3 z-10 max-w-xs rounded-xl bg-slate-950/90 border border-white/15 p-2.5 text-white shadow-xl">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span

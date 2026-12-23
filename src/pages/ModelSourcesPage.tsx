@@ -161,13 +161,22 @@ const EXTRA_SOURCES = [
     note: 'Giảm lưới từng xương, tô màu theo xương tương đồng. Tay người giữ hình xương gốc; chi trước của chó, cá voi, dơi dựng bằng cách đổi tỉ lệ và xếp lại chính các xương này theo sơ đồ giải phẫu so sánh.',
   },
   {
+    name: 'RDKit — toạ độ nguyên tử của các phân tử nhỏ',
+    author: 'RDKit: Open-source cheminformatics (Greg Landrum và cộng đồng RDKit)',
+    license: 'BSD-3-Clause',
+    licenseUrl: 'https://github.com/rdkit/rdkit/blob/master/license.txt',
+    url: 'https://www.rdkit.org',
+    usedIn: 'Sinh học 11 – Bài 1, 2, 4, 5, 6, 7, 8, 9, 13 và Sinh học 12 – Bài 3 (O₂, CO₂, H₂O, glucose, ATP, NADPH, pyruvate, ethanol, lactose, RuBP, APG, G3P, các acid của chu trình Krebs)',
+    note: 'Dựng hình dạng ba chiều từ công thức cấu tạo, tối ưu bằng trường lực MMFF nên góc và độ dài liên kết sát thực tế; màu theo quy ước hoá học (C xám đen, O đỏ, H trắng, N xanh dương, P cam). Các chất phóng to không cùng tỉ lệ để nhìn rõ.',
+  },
+  {
     name: 'Protein Data Bank — Hạt lõi nucleosome (1AOI)',
     author: 'Luger, K., Mader, A.W., Richmond, R.K., Sargent, D.F., Richmond, T.J. — RCSB Protein Data Bank / wwPDB',
     license: 'CC0',
     licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
     url: 'https://www.rcsb.org/structure/1AOI',
     usedIn: 'Sinh học 12 – Bài 7 Cấu trúc nhiễm sắc thể (nucleosome: DNA quấn quanh lõi histone, sợi nhiễm sắc 30 nm xếp từ các nucleosome)',
-    note: 'Lấy toạ độ nguyên tử thật từ mmCIF (1AOI: Crystal structure of the nucleosome core particle at 2.8 A resolution — phức hợp lõi histone H3/H4/H2A/H2B với đoạn DNA 146 cặp base), dựng mặt Gauss bằng marching cubes, tô màu theo chuỗi DNA và từng loại histone, ambient occlusion vào màu đỉnh, giảm lưới còn khoảng 13 nghìn tam giác, nén meshopt, tải lười.',
+    note: 'Lấy toạ độ nguyên tử thật từ mmCIF (1AOI: Crystal structure of the nucleosome core particle at 2.8 A resolution — phức hợp lõi histone H3/H4/H2A/H2B với đoạn DNA 146 cặp base), dựng mặt Gauss bằng marching cubes, tô màu theo chuỗi DNA và từng loại histone, ambient occlusion vào màu đỉnh, giảm lưới còn khoảng 13 nghìn tam giác, phủ thêm lớp quả cầu nguyên tử lên mặt, nén meshopt, tải lười.',
   },
   {
     name: 'Protein Data Bank — Ribosome 70S (4V51), tRNA Phe (1EHZ), RNA polymerase (2O5I)',

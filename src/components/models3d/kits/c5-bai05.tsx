@@ -15,6 +15,8 @@ import * as THREE from 'three';
 import { Tube, albedoTexture, grainTexture, roughTexture } from '../engine';
 import { ProteinBlob, seeded, type V3 } from './micro';
 import { InstancedNucleotides, type NucItem } from './c5-bai01';
+import { Atoms, chainAtoms } from './phan-tu';
+import { RodBacterium } from './noi-tang-cat';
 
 const BASE_C = ['#38bdf8', '#f472b6', '#34d399', '#fbbf24'];
 
@@ -87,7 +89,7 @@ export const DnaArc: React.FC<{
     <group>
       {segments.map((seg, si) => [0, 1].map(s => {
         const pts = segPts(seg, s);
-        return pts.length > 1 ? <Tube key={`${si}-${s}`} pts={pts} r={0.045} c={seg.backbone} seg={Math.max(24, pts.length * 2)} /> : null;
+        return pts.length > 1 ? <Tube key={`${si}-${s}`} pts={pts} r={0.026} c={seg.backbone} seg={Math.max(24, pts.length * 2)} /> : null;
       }))}
       <InstancedNucleotides items={items} />
       {sticky && stickyPts.map((pts, i) => pts.length > 1 && (
@@ -133,9 +135,9 @@ export const DnaLinear: React.FC<{
     <group>
       {[0, 1].map(s => (
         <group key={s}>
-          <Tube pts={slice(s, 0, geneU[0])} r={0.045} c="#0369a1" seg={60} />
-          <Tube pts={slice(s, geneU[0], geneU[1])} r={0.055} c="#dc2626" seg={60} />
-          <Tube pts={slice(s, geneU[1], 1)} r={0.045} c="#0369a1" seg={60} />
+          <Tube pts={slice(s, 0, geneU[0])} r={0.026} c="#0369a1" seg={60} />
+          <Tube pts={slice(s, geneU[0], geneU[1])} r={0.034} c="#dc2626" seg={60} />
+          <Tube pts={slice(s, geneU[1], 1)} r={0.026} c="#0369a1" seg={60} />
         </group>
       ))}
       <InstancedNucleotides items={items} />
@@ -201,92 +203,14 @@ function cachedRod(len: number, r: number) {
 }
 
 /**
- * Vi khuẩn hình que bán trong: thành + màng, pili, lông roi sợi đơn lượn sóng,
- * vùng nhân (DNA nhiễm sắc thể xoắn), ribosome instanced. children = plasmid
- * đặt bên trong tế bào. Trục dài theo x.
+ * Vi khuẩn hình que cắt mở theo mẫu tế bào nhân sơ lớp 10: thành, màng, vùng nhân lệch trái,
+ * children = plasmid đặt bên trong. Trục dài theo x, nửa dài khoảng 1,85.
  */
 export const BacteriumReal: React.FC<{
   p?: V3; s?: number; rot?: V3; children?: React.ReactNode; o?: number;
-}> = ({ p = [0, 0, 0], s = 1, rot, children, o = 0.34 }) => {
-  const wall = useMemo(() => cachedRod(3.6, 1.05), []);
-  const membrane = useMemo(() => cachedRod(3.42, 0.96), []);
-  const piliRef = useRef<THREE.InstancedMesh>(null);
-  const riboRef = useRef<THREE.InstancedMesh>(null);
-  const piliGeo = useMemo(() => new THREE.CylinderGeometry(0.012, 0.02, 1, 5), []); // audit-allow: pili mảnh instanced
-  const riboGeo = useMemo(() => new THREE.IcosahedronGeometry(0.055, 1), []); // audit-allow: ribosome hạt nhỏ instanced
-  const { pili, ribo } = useMemo(() => {
-    const rnd = seeded(19);
-    const piliItems: { p: V3; q: THREE.Quaternion; len: number }[] = [];
-    for (let i = 0; i < 90; i++) {
-      const x = (rnd() * 2 - 1) * 1.55;
-      const a = rnd() * Math.PI * 2;
-      const rr = Math.abs(x) > 1.2 ? 1.05 * Math.sqrt(Math.max(0.05, 1 - Math.pow((Math.abs(x) - 1.2) / 0.62, 2))) : 1.05;
-      const dir = new THREE.Vector3((rnd() - 0.5) * 0.7, Math.cos(a), Math.sin(a)).normalize();
-      const start = new THREE.Vector3(x, Math.cos(a) * rr * 0.98, Math.sin(a) * rr * 0.98);
-      piliItems.push({
-        p: [start.x + dir.x * 0.14, start.y + dir.y * 0.14, start.z + dir.z * 0.14],
-        q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir),
-        len: 0.22 + rnd() * 0.2,
-      });
-    }
-    const riboItems: V3[] = [];
-    for (let i = 0; i < 130; i++) {
-      const x = (rnd() * 2 - 1) * 1.5;
-      const a = rnd() * Math.PI * 2;
-      const rr = Math.sqrt(rnd()) * 0.78;
-      riboItems.push([x, Math.cos(a) * rr, Math.sin(a) * rr]);
-    }
-    return { pili: piliItems, ribo: riboItems };
-  }, []);
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    pili.forEach((it, i) => {
-      m.compose(new THREE.Vector3(...it.p), it.q, new THREE.Vector3(1, it.len, 1));
-      piliRef.current?.setMatrixAt(i, m);
-    });
-    if (piliRef.current) piliRef.current.instanceMatrix.needsUpdate = true;
-    ribo.forEach((pt, i) => {
-      m.compose(new THREE.Vector3(...pt), new THREE.Quaternion(), new THREE.Vector3(1, 0.82, 1));
-      riboRef.current?.setMatrixAt(i, m);
-    });
-    if (riboRef.current) riboRef.current.instanceMatrix.needsUpdate = true;
-  }, [pili, ribo]);
-  const flagellum: V3[] = Array.from({ length: 41 }, (_, i) => {
-    const u = i / 40;
-    return [1.78 + u * 1.7, Math.sin(u * Math.PI * 3.2) * 0.34 * (0.4 + u), Math.cos(u * Math.PI * 3.2) * 0.2];
-  });
-  const nucleoid: V3[] = Array.from({ length: 61 }, (_, i) => {
-    const u = i / 60;
-    return [
-      -1.15 + u * 1.5 + Math.sin(u * 17) * 0.16,
-      Math.sin(u * 23) * 0.42,
-      Math.cos(u * 19) * 0.34,
-    ];
-  });
-  return (
-    <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={wall} rotation={[0, 0, Math.PI / 2]}>
-        <meshPhysicalMaterial
-          color="#2dd4bf" transparent opacity={o} roughness={0.42}
-          map={albedoTexture()} bumpMap={grainTexture()} bumpScale={0.6}
-          clearcoat={0.5} clearcoatRoughness={0.35} side={THREE.DoubleSide} depthWrite={false}
-        />
-      </mesh>
-      <mesh geometry={membrane} rotation={[0, 0, Math.PI / 2]}>
-        <meshPhysicalMaterial color="#0f766e" transparent opacity={o * 0.55} roughness={0.5} side={THREE.DoubleSide} depthWrite={false} />
-      </mesh>
-      <instancedMesh ref={piliRef} args={[piliGeo, undefined, pili.length]} frustumCulled={false} raycast={() => null}>
-        <meshPhysicalMaterial color="#5eead4" roughness={0.55} transparent opacity={0.8} />
-      </instancedMesh>
-      <Tube pts={flagellum} r={0.028} c="#0d9488" seg={90} />
-      <Tube pts={nucleoid} r={0.05} c="#0369a1" seg={140} />
-      <instancedMesh ref={riboRef} args={[riboGeo, undefined, ribo.length]} frustumCulled={false} raycast={() => null}>
-        <meshPhysicalMaterial color="#f59e0b" roughness={0.6} map={albedoTexture()} />
-      </instancedMesh>
-      {children}
-    </group>
-  );
-};
+}> = ({ p = [0, 0, 0], s = 1, rot, children }) => (
+  <group position={p} rotation={rot} scale={s}><RodBacterium s={1.92} L={0.42} dnaX={-0.42} plasmids={false} tailL={0.72} seed={6} />{children}</group>
+);
 
 /** Đĩa thạch chọn lọc: đĩa petri lathe, mặt thạch vân, khuẩn lạc instanced */
 export const AgarPlate: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => {
@@ -318,7 +242,7 @@ export const AgarPlate: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 
     colonies.forEach((c, i) => {
       m.compose(new THREE.Vector3(...c.p), new THREE.Quaternion(), new THREE.Vector3(c.s, c.s * 0.42, c.s));
       colRef.current?.setMatrixAt(i, m);
-      colRef.current?.setColorAt(i, col.set(c.amber ? '#fbbf24' : '#fef3c7'));
+      colRef.current?.setColorAt(i, col.set(c.amber ? '#f1e2b8' : '#f7eed4'));
     });
     if (colRef.current) {
       colRef.current.instanceMatrix.needsUpdate = true;
@@ -331,10 +255,10 @@ export const AgarPlate: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 
         <meshPhysicalMaterial color="#e0f2fe" transparent opacity={0.4} roughness={0.18} clearcoat={0.7} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
       <mesh geometry={agar}>
-        <meshPhysicalMaterial color="#fde68a" roughness={0.55} map={albedoTexture()} bumpMap={grainTexture()} bumpScale={0.5} roughnessMap={roughTexture()} />
+        <meshPhysicalMaterial color="#e9c56a" roughness={0.4} clearcoat={0.5} map={albedoTexture()} bumpMap={grainTexture()} bumpScale={0.5} roughnessMap={roughTexture()} />
       </mesh>
       <instancedMesh ref={colRef} args={[colGeo, undefined, colonies.length]} frustumCulled={false} raycast={() => null}>
-        <meshPhysicalMaterial roughness={0.65} map={albedoTexture()} />
+        <meshPhysicalMaterial roughness={0.3} clearcoat={0.6} />
       </instancedMesh>
     </group>
   );
@@ -344,15 +268,8 @@ export const AgarPlate: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 
 export const InsulinMol: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 0, 0], s = 1, rot }) => {
   const chainA: V3[] = [[-0.34, 0.3, 0], [-0.12, 0.44, 0.12], [0.16, 0.36, 0.05], [0.3, 0.12, -0.08], [0.14, -0.08, 0.1], [-0.14, -0.02, 0.16], [-0.32, 0.12, 0.05]];
   const chainB: V3[] = [[-0.4, -0.34, -0.05], [-0.14, -0.22, 0.14], [0.12, -0.3, 0.02], [0.34, -0.16, -0.12], [0.4, 0.08, 0.02], [0.22, 0.26, 0.14]];
-  return (
-    <group position={p} rotation={rot} scale={s}>
-      <Tube pts={chainA} r={0.075} c="#db2777" seg={60} />
-      <Tube pts={chainB} r={0.075} c="#f472b6" seg={60} />
-      <Tube pts={[[-0.3, 0.14, 0.05], [-0.36, -0.12, 0], [-0.38, -0.3, -0.04]]} r={0.032} c="#fbbf24" seg={16} />
-      <Tube pts={[[0.16, 0.34, 0.06], [0.24, 0.3, 0.1], [0.26, 0.24, 0.13]]} r={0.032} c="#fbbf24" seg={12} />
-      <ProteinBlob p={[0.02, 0.08, -0.16]} r={0.17} c="#be185d" c2="#f9a8d4" seed={53} amp={0.22} cleft={0.4} />
-    </group>
-  );
+  const at = useMemo(() => [...chainAtoms(chainA, 74, 0.042, '#d6518f', 3), ...chainAtoms(chainB, 80, 0.042, '#f0a3c4', 5), ...([[-0.35, 0.02, 0.02], [-0.36, -0.1, 0.01], [0.2, 0.33, 0.09], [0.25, 0.27, 0.12]] as V3[]).map(q => ({ p: q, r: 0.055, c: '#e3c234' }))], []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <group position={p} rotation={rot} scale={s}><Atoms items={at} /></group>;
 };
 
 /** Lọ thuỷ tinh đựng insulin: thân lathe, dung dịch, nắp kim loại khía */

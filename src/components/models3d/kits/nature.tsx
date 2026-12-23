@@ -8,6 +8,7 @@
  * Props thống nhất: { p?, s?/scale?, rot? } + tùy chọn riêng từng món.
  */
 import React, { useMemo } from 'react';
+import { SunDisc } from './mat-troi';
 import * as THREE from 'three';
 import { Flow } from '../engine';
 
@@ -309,19 +310,7 @@ export const SunGlow: React.FC<NatureProps & { target?: V3; photons?: boolean }>
           material={sunBeamMat()} />
       )}
       <group position={p} rotation={rot} scale={sc}>
-        <sprite scale={[2.7, 2.7, 1]} raycast={() => null} renderOrder={17}
-          material={mat('sun-halo-mat-normal', () => new THREE.SpriteMaterial({
-            map: sunHaloTex(), transparent: true, opacity: 0.35, depthWrite: false,
-            blending: THREE.NormalBlending, fog: false, toneMapped: false,
-          })) as THREE.SpriteMaterial} />
-        <mesh geometry={sunCoreGeo()} material={mat('sun-core-mat', () => new THREE.MeshBasicMaterial({
-          vertexColors: true, fog: false, toneMapped: false,
-        }))} />
-        <sprite scale={[1.15, 1.15, 1]} raycast={() => null} renderOrder={20}
-          material={mat('sun-inner-mat-normal', () => new THREE.SpriteMaterial({
-            map: sunHaloTex(), transparent: true, opacity: 0.3, depthWrite: false,
-            blending: THREE.NormalBlending, fog: false, toneMapped: false,
-          })) as THREE.SpriteMaterial} />
+        <SunDisc />
       </group>
       {target && photons && [-0.45, 0, 0.45].map((dx, i) => (
         <Flow key={i}

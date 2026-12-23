@@ -1,4 +1,6 @@
 import React, { useMemo, useRef } from 'react';
+import { MolReal, type MolKind } from '../kits/phan-tu-nho';
+import { SunDisc } from '../kits/mat-troi';
 import * as THREE from 'three';
 import { M, Ball, Rod, Tube, Flow, Part } from '../engine';
 
@@ -77,41 +79,15 @@ export const CutShell: React.FC<{ len?: number; rad?: number; c: string; o?: num
     );
   };
 
-/** Cụm phân tử nhỏ màu tươi: O₂ xanh dương, CO₂ đỏ–xám, ATP vàng, NADPH tím, H₂O, glucose lục giác */
-export const Mol: React.FC<{ kind: 'o2' | 'co2' | 'atp' | 'nadph' | 'h2o' | 'glucose'; p?: V3; s?: number }> =
-  ({ kind, p = [0, 0, 0], s = 1 }) => (
-    <group position={p} scale={s}>
-      {kind === 'o2' && (<><Ball p={[-0.09, 0, 0]} r={0.09} c="#0284c7" /><Ball p={[0.09, 0.03, 0]} r={0.09} c="#38bdf8" /></>)}
-      {kind === 'co2' && (<><Ball p={[-0.15, 0.05, 0]} r={0.085} c="#dc2626" /><Ball r={0.095} c="#475569" /><Ball p={[0.15, -0.05, 0]} r={0.085} c="#f87171" /></>)}
-      {kind === 'atp' && (<><Ball r={0.1} c="#f59e0b" /><Ball p={[0.16, 0.06, 0]} r={0.075} c="#fbbf24" /><Ball p={[-0.14, 0.08, 0.04]} r={0.07} c="#ea580c" /></>)}
-      {kind === 'nadph' && (<><Ball r={0.1} c="#7c3aed" /><Ball p={[0.16, 0.05, 0]} r={0.075} c="#a78bfa" /><Ball p={[-0.13, -0.07, 0.04]} r={0.07} c="#db2777" /></>)}
-      {kind === 'h2o' && (<><Ball r={0.09} c="#dc2626" /><Ball p={[-0.11, 0.08, 0]} r={0.055} c="#f8fafc" /><Ball p={[0.11, 0.08, 0]} r={0.055} c="#f8fafc" /></>)}
-      {kind === 'glucose' && (
-        <group rotation={[0.2, -0.3, 0]}>
-          <Tube pts={Array.from({ length: 6 }, (_, i) => {
-            const a = (i / 6) * Math.PI * 2 + Math.PI / 2;
-            return [Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0] as V3;
-          })} r={0.045} c="#f59e0b" closed seg={36} />
-          {Array.from({ length: 6 }).map((_, i) => {
-            const a = (i / 6) * Math.PI * 2 + Math.PI / 2;
-            return <Ball key={i} p={[Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0]} r={0.09} c={i === 0 ? '#dc2626' : '#fbbf24'} />;
-          })}
-        </group>
-      )}
-    </group>
-  );
+/** Phân tử nhỏ từ toạ độ nguyên tử thật */
+export const Mol: React.FC<{ kind: MolKind; p?: V3; s?: number; rot?: V3 }> = MolReal;
 
 /** Mặt trời + photon chảy xuống điểm đích */
 export const Sun: React.FC<{ p: V3; target: V3; partId?: string }> = ({ p, target, partId }) => {
   const inner = (
     <>
       <group position={p}>
-        <mesh><sphereGeometry args={[0.34, 28, 20]} /><M c="#f59e0b" e={0.75} r={0.3} /></mesh>
-        <Ball r={0.5} c="#fde68a" o={0.32} seg={24} />
-        {Array.from({ length: 8 }).map((_, i) => {
-          const a = (i / 8) * Math.PI * 2;
-          return <Rod key={i} a={[Math.cos(a) * 0.44, Math.sin(a) * 0.44, 0]} b={[Math.cos(a) * 0.64, Math.sin(a) * 0.64, 0]} r={0.028} c="#f59e0b" />;
-        })}
+        <SunDisc />
       </group>
       {[-0.5, 0, 0.5].map((dx, i) => (
         <Flow key={i}

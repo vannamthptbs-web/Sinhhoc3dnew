@@ -8,6 +8,7 @@
  * - Hạt nhỏ (ribosome, protein màng, đầu phospholipid, đuôi lipid) dùng
  *   InstancedMesh hàng trăm–hàng nghìn hạt, màu từng hạt biến thiên.
  */
+import { AtomBlob } from './phan-tu';
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
@@ -113,7 +114,10 @@ function blobGeometry(r: number, seed: number, cA: string, cB: string, amp: numb
   return geo;
 }
 
-export const ProteinBlob: React.FC<{
+/** Bề mặt protein vẽ bằng nguyên tử (kits/phan-tu); bản khối trơn cũ giữ lại để so sánh */
+export { AtomBlob as ProteinBlob } from './phan-tu';
+import { MolReal } from './phan-tu-nho';
+export const CellBlob: React.FC<{
   p?: V3; r?: number; c: string; c2?: string; s?: V3; rot?: V3;
   seed?: number; amp?: number; cleft?: number; o?: number;
 }> = ({ p = [0, 0, 0], r = 0.4, c, c2, s, rot, seed = 1, amp = 0.16, cleft = 0.22, o }) => {
@@ -442,6 +446,8 @@ export const MitochondrionReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ 
   );
 };
 
+/** Các acid hữu cơ của chu trình theo đúng thứ tự */
+const KREBS = ['oaa', 'citrate', 'isocitrate', 'akg', 'succinate', 'succinate', 'fumarate', 'malate'] as const;
 /** Chu trình Krebs: vòng enzyme gồ ghề quay chậm, cơ chất bám giữa các enzyme */
 export const KrebsCycleReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>
@@ -450,20 +456,17 @@ export const KrebsCycleReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0]
         const a = (i / 8) * Math.PI * 2;
         return (
           <group key={i}>
-            <ProteinBlob
+            <AtomBlob
               p={[Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0]} r={0.13}
               c={i % 2 ? '#be185d' : '#db2777'} c2={i % 2 ? '#f9a8d4' : '#fbcfe8'}
               s={[1.15, 0.9, 0.85]} rot={[0, 0, a]} seed={60 + i * 3} amp={0.2} cleft={0.3}
             />
-            <ProteinBlob
-              p={[Math.cos(a + 0.39) * 0.46, Math.sin(a + 0.39) * 0.46, 0.07]} r={0.062}
-              c="#f59e0b" c2="#fde68a" seed={90 + i} amp={0.14} cleft={0.1}
-            />
+            <MolReal kind={KREBS[i]} p={[Math.cos(a + 0.39) * 0.5, Math.sin(a + 0.39) * 0.5, 0.12]} s={0.42} rot={[0.3, 0.2, a]} />
           </group>
         );
       })}
     </Spin>
-    <ProteinBlob p={[0, 0, 0.05]} r={0.14} c="#d97706" c2="#fbbf24" seed={7} amp={0.18} cleft={0.26} />
+    <AtomBlob p={[0, 0, 0.05]} r={0.14} c="#d97706" c2="#fbbf24" seed={7} amp={0.18} cleft={0.26} />
     <Flow path={[[0.3, 0.42, 0.12], [0.75, 0.78, 0.15], [1.2, 0.95, 0.12]]} n={3} c="#94a3b8" r={0.05} speed={0.4} />
   </group>
 );
@@ -491,17 +494,17 @@ export const AtpSynthaseReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0
       <Spin speed={2.4} axis="y">
         <Instanced items={cRing} r={0.085} detail="blob" />
         {/* trục gamma rotor nối Fo xuống F1, quay cùng vòng c */}
-        <ProteinBlob p={[0, -0.42, 0]} r={0.09} c="#b45309" c2="#fbbf24" s={[0.8, 2.6, 0.8]} seed={41} amp={0.14} cleft={0.05} />
-        <ProteinBlob p={[0.1, -0.72, 0]} r={0.085} c="#92400e" c2="#f59e0b" s={[1, 1.5, 1]} rot={[0, 0, 0.5]} seed={42} amp={0.16} cleft={0.1} />
+        <AtomBlob p={[0, -0.42, 0]} r={0.09} c="#b45309" c2="#fbbf24" s={[0.8, 2.6, 0.8]} seed={41} amp={0.14} cleft={0.05} />
+        <AtomBlob p={[0.1, -0.72, 0]} r={0.085} c="#92400e" c2="#f59e0b" s={[1, 1.5, 1]} rot={[0, 0, 0.5]} seed={42} amp={0.16} cleft={0.1} />
       </Spin>
-      <ProteinBlob p={[0.34, 0.02, 0.05]} r={0.17} c="#b45309" c2="#f59e0b" s={[0.85, 1.9, 0.95]} seed={43} amp={0.18} cleft={0.3} />
+      <AtomBlob p={[0.34, 0.02, 0.05]} r={0.17} c="#b45309" c2="#f59e0b" s={[0.85, 1.9, 0.95]} seed={43} amp={0.18} cleft={0.3} />
       {/* cuống ngoại vi giữ đầu F1 đứng yên */}
-      <ProteinBlob p={[-0.42, -0.45, -0.08]} r={0.085} c="#d97706" c2="#fde68a" s={[0.75, 3.4, 0.75]} rot={[0, 0, 0.16]} seed={44} amp={0.13} cleft={0.04} />
+      <AtomBlob p={[-0.42, -0.45, -0.08]} r={0.085} c="#d97706" c2="#fde68a" s={[0.75, 3.4, 0.75]} rot={[0, 0, 0.16]} seed={44} amp={0.13} cleft={0.04} />
       {/* đầu F1: 6 tiểu đơn vị α/β xen kẽ quanh trục, khe xúc tác hướng ra */}
       {Array.from({ length: 6 }).map((_, i) => {
         const a = (i / 6) * Math.PI * 2;
         return (
-          <ProteinBlob key={i}
+          <AtomBlob key={i}
             p={[Math.cos(a) * 0.27, -0.95, Math.sin(a) * 0.27]} r={0.21}
             c={i % 2 ? '#f59e0b' : '#fbbf24'} c2={i % 2 ? '#fde68a' : '#fff7ed'}
             s={[1, 1.35, 1]} rot={[Math.sin(a) * 0.28, -a, -Math.cos(a) * 0.28]}
@@ -509,7 +512,7 @@ export const AtpSynthaseReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0
           />
         );
       })}
-      <ProteinBlob p={[0, -0.62, 0]} r={0.16} c="#d97706" c2="#fbbf24" s={[1.25, 0.7, 1.25]} seed={45} amp={0.15} cleft={0.08} />
+      <AtomBlob p={[0, -0.62, 0]} r={0.16} c="#d97706" c2="#fbbf24" s={[1.25, 0.7, 1.25]} seed={45} amp={0.15} cleft={0.08} />
       {/* H+ chảy từ khoang gian màng qua Fo xuống chất nền */}
       <Flow path={[[0.3, 1.25, 0.22], [0.34, 0.45, 0.2], [0.2, -0.25, 0.2], [0.05, -0.85, 0.22]]} n={4} c="#f43f5e" r={0.062} speed={0.62} />
     </group>
@@ -527,9 +530,9 @@ const Complex: React.FC<{
     <group position={[x, y0, 0.12]}>
       {bodies.map((dx, bi) => (
         <group key={bi} position={[dx, 0, bi ? 0.06 : -0.04]}>
-          <ProteinBlob r={w} c={c} c2={c2} s={[1, (top + bottom) / (w * 2) * 1.55, 0.92]} seed={seed + bi * 7} amp={0.19} cleft={0.3} />
-          <ProteinBlob p={[0.08, top + 0.08, 0.05]} r={w * 0.62} c={c} c2={c2} s={[1.1, 0.85, 0.95]} seed={seed + 3 + bi} amp={0.2} cleft={0.36} />
-          <ProteinBlob p={[-0.06, -bottom - 0.05, 0.04]} r={w * 0.58} c={c2} c2={c} s={[1.05, 0.8, 0.9]} seed={seed + 5 + bi} amp={0.2} cleft={0.34} />
+          <AtomBlob r={w} c={c} c2={c2} s={[1, (top + bottom) / (w * 2) * 1.55, 0.92]} seed={seed + bi * 7} amp={0.19} cleft={0.3} />
+          <AtomBlob p={[0.08, top + 0.08, 0.05]} r={w * 0.62} c={c} c2={c2} s={[1.1, 0.85, 0.95]} seed={seed + 3 + bi} amp={0.2} cleft={0.36} />
+          <AtomBlob p={[-0.06, -bottom - 0.05, 0.04]} r={w * 0.58} c={c2} c2={c} s={[1.05, 0.8, 0.9]} seed={seed + 5 + bi} amp={0.2} cleft={0.34} />
           {cofactors.map((cc, i) => (
             <mesh key={i} position={[(i - (cofactors.length - 1) / 2) * 0.13, -bottom + 0.18 + i * ((top + bottom - 0.3) / Math.max(1, cofactors.length - 1 || 1)), w * 0.78]}>
               <sphereGeometry args={[0.055, 18, 14]} />{/* audit-allow: cofactor/ion nhỏ trong khe phức hệ */}
@@ -541,7 +544,7 @@ const Complex: React.FC<{
       {/* cánh tay chữ L của phức hệ I thò vào chất nền nhận NADH */}
       {arm && (
         <group position={[-0.42, -0.72, 0.1]} rotation={[0, 0, 0.5]}>
-          <ProteinBlob r={0.3} c={c} c2={c2} s={[1.9, 0.78, 0.85]} seed={seed + 11} amp={0.19} cleft={0.38} />
+          <AtomBlob r={0.3} c={c} c2={c2} s={[1.9, 0.78, 0.85]} seed={seed + 11} amp={0.19} cleft={0.38} />
           <mesh position={[-0.48, 0.05, 0.24]}>
             <sphereGeometry args={[0.07, 18, 14]} />{/* audit-allow: cofactor FMN nhỏ */}
             <M c="#fde68a" e={0.9} r={0.25} />
@@ -572,12 +575,12 @@ const MobileCarriers: React.FC = () => {
     <>
       <group ref={qRef}>
         {[0, 1, 2].map(i => (
-          <ProteinBlob key={i} r={0.11} c="#ea580c" c2="#fdba74" s={[1.25, 0.8, 0.8]} seed={120 + i} amp={0.16} cleft={0.15} />
+          <AtomBlob key={i} r={0.11} c="#ea580c" c2="#fdba74" s={[1.25, 0.8, 0.8]} seed={120 + i} amp={0.16} cleft={0.15} />
         ))}
       </group>
       <group ref={cRef}>
         {[0, 1].map(i => (
-          <ProteinBlob key={i} r={0.14} c="#db2777" c2="#f9a8d4" seed={130 + i} amp={0.18} cleft={0.4} />
+          <AtomBlob key={i} r={0.14} c="#db2777" c2="#f9a8d4" seed={130 + i} amp={0.18} cleft={0.4} />
         ))}
       </group>
     </>
@@ -699,8 +702,7 @@ export const EtcMembrane: React.FC<{
       {!hideSynthase && <AtpSynthaseReal p={[ETC_X.synthase, membraneY(ETC_X.synthase, 0.12), 0.12]} />}
       {!hideO2 && (
         <group position={[ETC_X.complexIV + 0.48, membraneY(ETC_X.complexIV, 0.5) + 1.12, 0.55]}>
-          <ProteinBlob p={[-0.1, 0, 0]} r={0.13} c="#0284c7" c2="#7dd3fc" seed={301} amp={0.12} cleft={0.08} />
-          <ProteinBlob p={[0.11, 0.05, 0]} r={0.13} c="#0369a1" c2="#38bdf8" seed={302} amp={0.12} cleft={0.08} />
+          <MolReal kind="o2" s={1.3} />
         </group>
       )}
     </group>
@@ -776,11 +778,11 @@ export const PlantCellPatch: React.FC<{ p?: V3; s?: number; scale?: number; rot?
           bumpMap={grainTexture()} bumpScale={0.7} depthWrite={false} />
       </mesh>
       {/* không bào lớn mờ + nhân + lục lạp mờ (bào quan nền, không che đường phân) */}
-      <ProteinBlob p={[0.18, -0.72, -0.02]} r={0.62} c="#bae6fd" c2="#e0f2fe" s={[1.15, 1.35, 0.42]} seed={611} amp={0.07} cleft={0.03} o={0.42} />
-      <ProteinBlob p={[-0.55, 0.28, 0.02]} r={0.34} c="#7c3aed" c2="#c4b5fd" s={[1, 1.18, 0.55]} seed={612} amp={0.1} cleft={0.06} o={0.78} />
-      <ProteinBlob p={[-0.55, 0.34, 0.2]} r={0.13} c="#4c1d95" c2="#8b5cf6" seed={613} amp={0.12} cleft={0.1} o={0.9} />
+      <CellBlob p={[0.18, -0.72, -0.02]} r={0.62} c="#bae6fd" c2="#e0f2fe" s={[1.15, 1.35, 0.42]} seed={611} amp={0.07} cleft={0.03} o={0.42} />
+      <CellBlob p={[-0.55, 0.28, 0.02]} r={0.34} c="#7c3aed" c2="#c4b5fd" s={[1, 1.18, 0.55]} seed={612} amp={0.1} cleft={0.06} o={0.78} />
+      <CellBlob p={[-0.55, 0.34, 0.2]} r={0.13} c="#4c1d95" c2="#8b5cf6" seed={613} amp={0.12} cleft={0.1} o={0.9} />
       {[[-0.62, 1.18], [0.66, 0.92], [-0.7, -1.15]].map(([x, y], i) => (
-        <ProteinBlob key={i} p={[x, y, 0.05]} r={0.3} c="#16a34a" c2="#86efac"
+        <CellBlob key={i} p={[x, y, 0.05]} r={0.3} c="#16a34a" c2="#86efac"
           s={[1.35, 0.72, 0.45]} rot={[0, 0, i * 0.7 - 0.4]} seed={620 + i} amp={0.09} cleft={0.04} o={0.62} />
       ))}
       <Instanced items={grana} r={0.045} detail="blob" o={0.85} />
@@ -802,37 +804,5 @@ export const PlantCellPatch: React.FC<{ p?: V3; s?: number; scale?: number; rot?
   );
 };
 
-/** Pyruvate que–cầu 3C: CH3–CO–COO⁻ (nguyên tử nhỏ được phép) */
-export const PyruvateMol: React.FC<{ p?: V3; s?: number; scale?: number; rot?: V3 }> = ({
-  p = [0, 0, 0], s, scale, rot,
-}) => {
-  const atom = (pos: V3, r: number, c: string, key: number) => (
-    <mesh key={key} position={pos}>
-      <sphereGeometry args={[r, 20, 15]} />{/* audit-allow: nguyên tử que–cầu */}
-      <M c={c} r={0.32} />
-    </mesh>
-  );
-  const C1: V3 = [-0.34, 0.1, 0], C2: V3 = [-0.02, -0.08, 0], C3: V3 = [0.32, 0.1, 0];
-  return (
-    <group position={p} rotation={rot} scale={s ?? scale ?? 1}>
-      <Rod a={C1} b={C2} r={0.038} c="#94a3b8" />
-      <Rod a={C2} b={C3} r={0.038} c="#94a3b8" />
-      <Rod a={C2} b={[-0.06, -0.42, 0.05]} r={0.034} c="#94a3b8" />
-      <Rod a={C2} b={[0.08, -0.4, -0.08]} r={0.03} c="#cbd5e1" />
-      <Rod a={C3} b={[0.42, 0.42, 0.04]} r={0.034} c="#94a3b8" />
-      <Rod a={C3} b={[0.6, -0.12, -0.04]} r={0.034} c="#94a3b8" />
-      {[[-0.52, 0.32, 0.08], [-0.5, -0.08, -0.12], [-0.28, 0.3, -0.14]].map((h, i) => (
-        <group key={i}>
-          <Rod a={C1} b={h as V3} r={0.024} c="#cbd5e1" />
-          {atom(h as V3, 0.055, '#f8fafc', i)}
-        </group>
-      ))}
-      {atom(C1, 0.115, '#334155', 10)}
-      {atom(C2, 0.115, '#475569', 11)}
-      {atom(C3, 0.115, '#334155', 12)}
-      {atom([-0.06, -0.46, 0.05], 0.1, '#dc2626', 13)}
-      {atom([0.44, 0.46, 0.04], 0.1, '#ef4444', 14)}
-      {atom([0.64, -0.14, -0.04], 0.1, '#dc2626', 15)}
-    </group>
-  );
-};
+/** Pyruvate: toạ độ nguyên tử thật */
+export const PyruvateMol: React.FC<{ p?: V3; s?: number; scale?: number; rot?: V3 }> = ({ p, s, scale, rot }) => <MolReal kind="pyruvate" p={p} s={s ?? scale ?? 1} rot={rot} />;

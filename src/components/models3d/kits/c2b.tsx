@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Part } from '../engine';
 import { Loft, Membrane, OrganGLB, OrganPartStyle, Strands, TissueBlob, V3 } from './organ';
-import { ProteinBlob } from './micro';
+import { CellBlob } from './micro';
 
 /* Kit cụm 2 – thần kinh (b11_bai17, dùng lại cho bai14):
    não Allen + tuỷ sống HRA (CC BY 4.0, neuro.glb.b64), neuron thật,
@@ -122,8 +122,8 @@ export const NeuronReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s 
     </Part>
     <Part id="soma">
       <TissueBlob p={[0, 0.05, 0]} r={0.72} c="#e0a458" s={[1.05, 1.12, 0.86]} seed={7} rough={0.5} />
-      <ProteinBlob p={[0.02, 0.1, 0.34]} r={0.34} c="#9a5a2e" c2="#c07a3e" seed={11} amp={0.2} />
-      <ProteinBlob p={[0.02, 0.1, 0.58]} r={0.15} c="#6e3d1c" seed={12} amp={0.24} />
+      <CellBlob p={[0.02, 0.1, 0.34]} r={0.34} c="#9a5a2e" c2="#c07a3e" seed={11} amp={0.2} />
+      <CellBlob p={[0.02, 0.1, 0.58]} r={0.15} c="#6e3d1c" seed={12} amp={0.24} />
       {/* lưới nội chất hạt quanh nhân */}
       {[[-0.42, -0.34], [0.44, -0.3], [-0.4, 0.48], [0.42, 0.5]].map(([x, y], i) => (
         <Membrane key={i} origin={[x, y, 0.42]} axisU={[1, 0.3, 0]} axisV={[0.2, 1, 0]}
@@ -181,10 +181,10 @@ export const AxonCloseup: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s
               c="#d97706" rough={0.4} seg={16} radial={18} noise={0.09} seed={50 + i} />
             {/* kênh Na+ (xanh) và K+ (tím) cắm trên màng eo */}
             {[-0.11, 0.02, 0.14].map((dx, k) => (
-              <ProteinBlob key={`na${k}`} p={[x + dx, 0.42, 0.14]} r={0.11} c="#16a34a" c2="#4ade80" seed={60 + i * 7 + k} amp={0.3} cleft={0.5} />
+              <CellBlob key={`na${k}`} p={[x + dx, 0.42, 0.14]} r={0.11} c="#16a34a" c2="#4ade80" seed={60 + i * 7 + k} amp={0.3} cleft={0.5} />
             ))}
             {[-0.08, 0.09].map((dx, k) => (
-              <ProteinBlob key={`k${k}`} p={[x + dx, -0.42, 0.14]} r={0.11} c="#9333ea" c2="#c084fc" seed={70 + i * 7 + k} amp={0.3} cleft={0.5} />
+              <CellBlob key={`k${k}`} p={[x + dx, -0.42, 0.14]} r={0.11} c="#9333ea" c2="#c084fc" seed={70 + i * 7 + k} amp={0.3} cleft={0.5} />
             ))}
           </group>
         ))}
@@ -221,7 +221,7 @@ export const SynapseReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s
         <MicroDots items={ves} r={0.105} />
         {/* vùng hoạt động + kênh Ca2+ ở màng trước */}
         {[-1.0, -0.35, 0.35, 1.0].map((x, i) => (
-          <ProteinBlob key={i} p={[x, 0.22, 0.42]} r={0.14} c="#0284c7" c2="#38bdf8" seed={66 + i} amp={0.3} cleft={0.55} />
+          <CellBlob key={i} p={[x, 0.22, 0.42]} r={0.14} c="#0284c7" c2="#38bdf8" seed={66 + i} amp={0.3} cleft={0.55} />
         ))}
       </Part>
       <Part id="neurotransmitter"><MicroDots items={trans} r={0.07} /></Part>
@@ -232,8 +232,8 @@ export const SynapseReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s
       <Part id="receptor_post">
         {[-1.35, -0.68, 0, 0.68, 1.35].map((x, i) => (
           <group key={i}>
-            <ProteinBlob p={[x - 0.1, -0.82, 0.42]} r={0.14} c="#7c3aed" c2="#a78bfa" seed={72 + i} amp={0.3} cleft={0.5} s={[0.8, 1.3, 0.8]} />
-            <ProteinBlob p={[x + 0.1, -0.82, 0.42]} r={0.14} c="#8b5cf6" c2="#c4b5fd" seed={78 + i} amp={0.3} cleft={0.5} s={[0.8, 1.3, 0.8]} />
+            <CellBlob p={[x - 0.1, -0.82, 0.42]} r={0.14} c="#7c3aed" c2="#a78bfa" seed={72 + i} amp={0.3} cleft={0.5} s={[0.8, 1.3, 0.8]} />
+            <CellBlob p={[x + 0.1, -0.82, 0.42]} r={0.14} c="#8b5cf6" c2="#c4b5fd" seed={78 + i} amp={0.3} cleft={0.5} s={[0.8, 1.3, 0.8]} />
           </group>
         ))}
       </Part>
@@ -356,7 +356,7 @@ export const SpinalCross: React.FC<{ p?: V3; s?: number; motorTarget?: V3 }> =
       r={0.026} c="#a78bfa" sag={0.015} />
     {/* thân neuron vận động ở sừng trước */}
     <TissueBlob p={[0.42, -0.42, 0.68]} r={0.16} c="#dc2626" seed={120} />
-    <ProteinBlob p={[0.42, -0.42, 0.8]} r={0.07} c="#7f1d1d" seed={121} amp={0.25} />
+    <CellBlob p={[0.42, -0.42, 0.8]} r={0.07} c="#7f1d1d" seed={121} amp={0.25} />
     {/* rễ lưng (trên, cảm giác) + hạch rễ lưng chứa thân neuron cảm giác */}
     <Strands pairs={Array.from({ length: 6 }, (_, i) => [[-0.42 + i * 0.05, 0.72, 0.25], [-1.25, 1.28 + i * 0.045, 0.2]] as [V3, V3])}
       r={0.024} c="#38bdf8" sag={0.03} />

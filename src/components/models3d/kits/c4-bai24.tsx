@@ -7,7 +7,7 @@
  */
 import React, { useMemo } from 'react';
 import { Loft, Strands, TissueBlob, Lumen, type V3 } from './organ';
-import { ProteinBlob, seeded } from './micro';
+import { CellBlob, seeded } from './micro';
 
 export type { V3 };
 
@@ -110,7 +110,7 @@ export const Bacterium24: React.FC<{
       )}
       <Strands pairs={pili} r={0.013} c="#5eead4" sag={0.012} />
       {ribo.map((r, i) => (
-        <ProteinBlob key={i} p={r.p} r={0.042} c="#fde68a" c2="#fef3c7"
+        <CellBlob key={i} p={r.p} r={0.042} c="#fde68a" c2="#fef3c7"
           seed={r.seed} amp={0.16} cleft={0.1} />
       ))}
       {dividing && (
@@ -200,14 +200,14 @@ export const StarfishRegen24: React.FC<{ p?: V3; s?: number; rot?: V3 }> =
               radii={[0.028, 0.024, 0.012]} c={arm.regen ? '#f59e0b' : '#9a3412'}
               rough={0.6} seg={36} radial={8} noise={0.03} seed={arm.seed + 20} />
             {arm.tubercles.map((t, k) => (
-              <ProteinBlob key={k} p={t.p} r={0.052} c="#ffedd5" c2="#fdba74"
+              <CellBlob key={k} p={t.p} r={0.052} c="#ffedd5" c2="#fdba74"
                 seed={t.seed} amp={0.18} cleft={0.08} />
             ))}
           </group>
         ))}
         {/* đĩa trung tâm + tấm sàng (madreporite) */}
         <TissueBlob p={[0, 0, 0.02]} r={0.44} c="#f97316" s={[1, 1, 0.46]} seed={276} rough={0.58} />
-        <ProteinBlob p={[0.16, 0.18, 0.22]} r={0.09} c="#fef3c7" c2="#fde68a"
+        <CellBlob p={[0.16, 0.18, 0.22]} r={0.09} c="#fef3c7" c2="#fde68a"
           seed={277} amp={0.14} cleft={0.1} />
         {/* mảnh cánh rời ở dưới-trái, đang tái sinh đĩa + cánh mới */}
         <group position={[-1.02, -1.18, 0]} rotation={[0, 0, 0.7]}>
@@ -251,7 +251,7 @@ export const Sperm24: React.FC<{ p?: V3; s?: number; rot?: V3 }> =
           radii={[[0.1, 0.13], [0.17, 0.22], [0.18, 0.24], [0.12, 0.16], [0.02, 0.03]]}
           c="#38bdf8" o={0.92} rough={0.36} seg={48} radial={18} noise={0.035} seed={301} />
         {/* nhân đậm trong đầu + thể đỉnh ở mũi */}
-        <ProteinBlob p={[0.02, 0, 0.1]} r={0.19} c="#1d4ed8" c2="#60a5fa"
+        <CellBlob p={[0.02, 0, 0.1]} r={0.19} c="#1d4ed8" c2="#60a5fa"
           s={[1.25, 0.95, 0.7]} seed={302} amp={0.1} cleft={0.06} />
         <Loft pts={[[0.24, 0, 0.05], [0.42, 0, 0.05], [0.54, 0, 0.04]]}
           radii={[[0.1, 0.13], [0.07, 0.09], [0.015, 0.02]]}
@@ -261,7 +261,7 @@ export const Sperm24: React.FC<{ p?: V3; s?: number; rot?: V3 }> =
           radii={[0.13, 0.145, 0.07]} c="#f59e0b" o={0.9} rough={0.45}
           seg={36} radial={14} noise={0.04} seed={304} />
         {mito.map((m, i) => (
-          <ProteinBlob key={i} p={m.p} r={0.062} c="#d97706" c2="#fbbf24"
+          <CellBlob key={i} p={m.p} r={0.062} c="#d97706" c2="#fbbf24"
             seed={m.seed} amp={0.16} cleft={0.12} />
         ))}
         <Loft pts={flagellum}
@@ -292,7 +292,7 @@ const Corona: React.FC<{ r: number; seed: number }> = ({ r, seed }) => {
     <group>
       <Strands pairs={cells.map(c => [c.from, c.p])} r={0.016} c="#f9a8d4" sag={0.01} />
       {cells.map((c, i) => (
-        <ProteinBlob key={i} p={c.p} r={0.085} c="#fbcfe8" c2="#f472b6"
+        <CellBlob key={i} p={c.p} r={0.085} c="#fbcfe8" c2="#f472b6"
           seed={c.seed} amp={0.15} cleft={0.08} />
       ))}
     </group>
@@ -313,7 +313,7 @@ const YolkGranules: React.FC<{ seed: number; n?: number }> = ({ seed, n = 26 }) 
   return (
     <group>
       {items.map((g, i) => (
-        <ProteinBlob key={i} p={g.p} r={0.055} c="#f59e0b" c2="#fde68a"
+        <CellBlob key={i} p={g.p} r={0.055} c="#f59e0b" c2="#fde68a"
           seed={g.seed} amp={0.16} cleft={0.1} />
       ))}
     </group>
@@ -322,33 +322,33 @@ const YolkGranules: React.FC<{ seed: number; n?: number }> = ({ seed, n = 26 }) 
 
 export const Ovum24: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>
-    <ProteinBlob r={0.8} c="#fbbf24" c2="#f59e0b" s={[1, 0.94, 0.8]}
+    <CellBlob r={0.8} c="#fbbf24" c2="#f59e0b" s={[1, 0.94, 0.8]}
       seed={321} amp={0.07} cleft={0.03} o={0.94} />
     <YolkGranules seed={330} />
     {/* nhân trứng lệch tâm + hạch nhân */}
-    <ProteinBlob p={[-0.18, 0.16, 0.34]} r={0.31} c="#db2777" c2="#f9a8d4"
+    <CellBlob p={[-0.18, 0.16, 0.34]} r={0.31} c="#db2777" c2="#f9a8d4"
       s={[1, 0.95, 0.72]} seed={322} amp={0.09} cleft={0.05} />
-    <ProteinBlob p={[-0.18, 0.2, 0.58]} r={0.11} c="#831843" c2="#be185d"
+    <CellBlob p={[-0.18, 0.2, 0.58]} r={0.11} c="#831843" c2="#be185d"
       seed={323} amp={0.12} cleft={0.08} />
     {/* màng trong suốt bao ngoài + lớp tế bào hạt quanh trứng */}
-    <ProteinBlob r={0.94} c="#fbcfe8" c2="#f9a8d4" s={[1, 0.95, 0.82]}
+    <CellBlob r={0.94} c="#fbcfe8" c2="#f9a8d4" s={[1, 0.95, 0.82]}
       seed={324} amp={0.045} cleft={0.02} o={0.34} />
     <Corona r={0.98} seed={340} />
     {/* thể cực nhỏ ở cực trên, trong màng */}
-    <ProteinBlob p={[0.34, 0.72, 0.3]} r={0.13} c="#f472b6" c2="#fbcfe8"
+    <CellBlob p={[0.34, 0.72, 0.3]} r={0.13} c="#f472b6" c2="#fbcfe8"
       seed={325} amp={0.13} cleft={0.08} />
   </group>
 );
 
 export const Zygote24: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>
-    <ProteinBlob r={0.82} c="#fda4af" c2="#f472b6" s={[1, 0.95, 0.8]}
+    <CellBlob r={0.82} c="#fda4af" c2="#f472b6" s={[1, 0.95, 0.8]}
       seed={351} amp={0.07} cleft={0.03} o={0.94} />
     <YolkGranules seed={360} n={20} />
     {/* hai tiền nhân chạm nhau ở trung tâm: đực xanh, cái hồng */}
-    <ProteinBlob p={[-0.27, 0.05, 0.36]} r={0.3} c="#2563eb" c2="#93c5fd"
+    <CellBlob p={[-0.27, 0.05, 0.36]} r={0.3} c="#2563eb" c2="#93c5fd"
       s={[1, 0.96, 0.72]} seed={352} amp={0.09} cleft={0.05} />
-    <ProteinBlob p={[0.28, -0.03, 0.36]} r={0.3} c="#db2777" c2="#f9a8d4"
+    <CellBlob p={[0.28, -0.03, 0.36]} r={0.3} c="#db2777" c2="#f9a8d4"
       s={[1, 0.96, 0.72]} seed={353} amp={0.09} cleft={0.05} />
     {/* sợi nhiễm sắc thể cuộn trong từng tiền nhân */}
     {[-0.27, 0.28].map((cx, i) => (
@@ -362,10 +362,10 @@ export const Zygote24: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 
         c={i ? '#831843' : '#1e3a8a'} rough={0.45} seg={64} radial={7}
         noise={0.02} seed={354 + i} capStart={false} capEnd={false} />
     ))}
-    <ProteinBlob r={0.96} c="#fbcfe8" c2="#f9a8d4" s={[1, 0.95, 0.82]}
+    <CellBlob r={0.96} c="#fbcfe8" c2="#f9a8d4" s={[1, 0.95, 0.82]}
       seed={355} amp={0.045} cleft={0.02} o={0.32} />
     <Corona r={1.0} seed={370} />
-    <ProteinBlob p={[0.36, 0.74, 0.3]} r={0.13} c="#f472b6" c2="#fbcfe8"
+    <CellBlob p={[0.36, 0.74, 0.3]} r={0.13} c="#f472b6" c2="#fbcfe8"
       seed={356} amp={0.13} cleft={0.08} />
   </group>
 );
@@ -390,7 +390,7 @@ export const SoilMound24: React.FC<{ p?: V3; w?: number; seed?: number }> =
         <TissueBlob p={[-w * 0.28, 0.08, 0.12]} r={0.4} c="#8a6a44" s={[1.3, 0.4, 0.8]}
           seed={seed + 30} rough={0.95} />
         {stones.map((st, i) => (
-          <ProteinBlob key={i} p={st.p} r={st.r} c="#a98a5f" c2="#6b4c2e"
+          <CellBlob key={i} p={st.p} r={st.r} c="#a98a5f" c2="#6b4c2e"
             seed={st.seed} amp={0.2} cleft={0.06} />
         ))}
       </group>

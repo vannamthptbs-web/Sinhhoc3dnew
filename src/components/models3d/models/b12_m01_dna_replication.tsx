@@ -21,7 +21,7 @@ const parts: ModelDef['parts'] = [
   { id: 'dna_me', nameVi: 'DNA mẹ – hai mạch khuôn', nameEn: 'Parental DNA – template strands', ipa: '/ˈpeərəntl ˌdiː en ˈeɪ/', color: '#0284c7', descVi: 'Hai mạch polynucleotide ngược chiều xoắn kép; A bắt cặp T (2 liên kết hydrogen), G bắt cặp C (3 liên kết hydrogen). Mỗi mạch mẹ làm khuôn tổng hợp một mạch mới bổ sung.', descEn: 'Two antiparallel strands; A pairs with T and G with C. Each parental strand templates a new complementary strand.' },
   { id: 'ranh', nameVi: 'Rãnh lớn – rãnh nhỏ', nameEn: 'Major and minor grooves', ipa: '/ˈmeɪdʒə ɡruːv/', color: '#0ea5e9', stages: [0], descVi: 'Hai khung đường–phosphate không đối diện thẳng hàng nên xoắn kép có một rãnh lớn và một rãnh nhỏ chạy dọc phân tử; protein điều hoà thường nhận diện trình tự base qua rãnh lớn.', descEn: 'The offset backbones create a wide major groove and a narrow minor groove along the double helix.' },
   { id: 'helicase', nameVi: 'Helicase tháo xoắn', nameEn: 'Helicase', ipa: '/ˈhelɪkeɪs/', color: '#ea580c', stages: [0, 1, 2], descVi: 'Enzyme phá liên kết hydrogen, tách hai mạch DNA tạo chạc tái bản hình chữ Y và trượt dọc phân tử DNA.', descEn: 'The enzyme that breaks hydrogen bonds and separates the two strands, forming the replication fork.' },
-  { id: 'primase', nameVi: 'Primase – mồi RNA', nameEn: 'Primase – RNA primer', ipa: '/ˈpraɪmeɪs/', color: '#db2777', stages: [0, 1, 2], descVi: 'DNA polymerase không tự bắt đầu được; primase tổng hợp đoạn mồi RNA ngắn để polymerase bám vào và kéo dài tiếp bằng nucleotide DNA.', descEn: 'Primase makes a short RNA primer that DNA polymerase can extend.' },
+  { id: 'primase', nameVi: 'Primase – mồi RNA', nameEn: 'Primase – RNA primer', ipa: '/ˈpraɪmeɪs/', color: '#db2777', stages: [0, 2], descVi: 'DNA polymerase không tự bắt đầu được; primase tổng hợp đoạn mồi RNA ngắn để polymerase bám vào và kéo dài tiếp bằng nucleotide DNA.', descEn: 'Primase makes a short RNA primer that DNA polymerase can extend.' },
   { id: 'polymerase', nameVi: 'DNA polymerase', nameEn: 'DNA polymerase', ipa: '/ˌdiː en ˈeɪ pəˈlɪməreɪs/', color: '#7c3aed', stages: [1, 2], descVi: 'Lắp nucleotide tự do vào mạch mới theo nguyên tắc bổ sung với mạch khuôn, luôn kéo dài mạch mới theo chiều 5′ → 3′.', descEn: 'Adds nucleotides complementary to the template, always extending the new strand 5′ to 3′.' },
   { id: 'mach_dan_dau', nameVi: 'Mạch dẫn đầu', nameEn: 'Leading strand', ipa: '/ˈliːdɪŋ strænd/', color: '#16a34a', stages: [1, 2, 3], descVi: 'Mạch mới được tổng hợp liên tục theo hướng mở của chạc tái bản, chỉ cần một đoạn mồi.', descEn: 'The new strand synthesised continuously towards the opening fork, needing only one primer.' },
   { id: 'mach_cham', nameVi: 'Mạch chậm – đoạn Okazaki', nameEn: 'Lagging strand – Okazaki fragments', ipa: '/ˈlæɡɪŋ strænd/', color: '#db2777', stages: [2, 3], descVi: 'Mạch mới tổng hợp gián đoạn ngược hướng mở chạc thành các đoạn Okazaki ngắn, mỗi đoạn cần một mồi RNA riêng ở đầu 5′.', descEn: 'The new strand made discontinuously away from the fork as short Okazaki fragments, each with its own primer at its 5′ end.' },
@@ -101,13 +101,15 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const activeFrag = frags[frags.length - 1];
 
   const tubePts = (pts: { p: V3 }[]): V3[] => pts.map(pt => pt.p);
-  const ssbAt = (x: number, upper: boolean) => sep(x) > 0.75 && x < fork - 0.7;
+  // Protein bám mạch đơn chỉ còn ở đoạn chưa có mạch mới
+  const covered = (x: number) => frags.some(f => x <= f.xRight + 0.2 && x >= f.tipX - 0.45);
+  const ssbAt = (x: number, upper: boolean) => sep(x) > 0.75 && x < fork - 0.7 && stage < 3 && (upper ? x > leadTip + 0.7 : !covered(x));
 
   return (
     <group>
       <Part id="dna_me">
-        <Tube pts={tubePts(up)} r={0.055} c="#0369a1" seg={150} />
-        <Tube pts={tubePts(lo)} r={0.055} c="#075985" seg={150} />
+        <Tube pts={tubePts(up)} r={0.032} c="#0369a1" seg={150} />
+        <Tube pts={tubePts(lo)} r={0.032} c="#075985" seg={150} />
         <InstancedNucleotides items={[...nucOf(up, BASE_SEQ), ...nucOf(lo, compSeq)]} />
         <InstancedBonds items={bonds} />
       </Part>
@@ -137,9 +139,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       ))}
 
       {/* Primase + mồi RNA mạch dẫn đầu */}
-      <Part id="primase" position={[-3.95, 0.45, 0.55]}>
+      {stage === 0 && <Part id="primase" position={[-3.3, 0.5, 0.5]}>
         <EnzymeReal kind="primase" s={0.9} />
-      </Part>
+      </Part>}
+      {stage === 2 && activeFrag && <Part id="primase" position={[Math.min(activeFrag.xRight + 0.55, fork - 0.75), -0.72, 0.5]}><EnzymeReal kind="primase" s={0.8} /></Part>}
       <Tag show={stage <= 2} p={[-3.85, 0.05, 0.35]} tone="rose">Mồi RNA</Tag>
       {stage === 0 && (
         <InstancedNucleotides items={[-4.05, -3.78, -3.51].map(x => ({
@@ -151,8 +154,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Mạch dẫn đầu liên tục */}
       <Part id="mach_dan_dau">
-        {leadPts.length > 1 && <Tube pts={tubePts(leadPts)} r={0.05} c="#15803d" seg={90} />}
-        <InstancedNucleotides items={leadPts.map((pt, j) => ({ p: pt.p, q: pt.q, c: j < 3 ? '#f9a8d4' : BASE_C[compSeq[leadIdx[j] % compSeq.length]] }))} />
+        {leadPts.length > 1 && <Tube pts={tubePts(leadPts)} r={0.034} c="#15803d" seg={90} />}
+        <InstancedNucleotides items={leadPts.map((pt, j) => ({ p: pt.p, q: pt.q, c: j < 3 && stage < 3 ? '#f9a8d4' : BASE_C[compSeq[leadIdx[j] % compSeq.length]] }))} />
       </Part>
       <Arrow a={[-3.4, 0.42, 0.35]} b={[Math.min(leadTip, 1.9), 0.42, 0.35]} c="#16a34a" r={0.03} />
       <Tag show={stage >= 1 && stage <= 2} p={[-1.15, 0.18, 0.35]} tone="emerald">Mạch dẫn đầu 5′ → 3′</Tag>
@@ -195,7 +198,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="dna_me" p={[3.5, 2.3, 0]} anchor={[3.55, 0.5, 0.2]} />
       <Label id="ranh" p={[2.15, 2.3, 0.2]} anchor={[2.6, 0.45, 0.35]} onlySelected />
       <Label id="helicase" p={[fork + 0.2, 2.45, 0.3]} anchor={[fork + 0.15, 0.75, 0.3]} />
-      <Label id="primase" p={[-4.15, -0.75, 0.4]} anchor={[-3.95, 0.4, 0.5]} onlySelected />
+      <Label id="primase" p={stage === 0 ? [-2.6, -0.45, 0.4] : [0.9, -2.35, 0.4]} anchor={stage === 0 ? [-3.2, 0.35, 0.7] : [Math.min((activeFrag?.xRight ?? 0) + 0.55, fork - 0.75), -0.95, 0.6]} onlySelected />
       <Label id="polymerase" p={[leadTip - 1.15, 2.3, 0.35]} anchor={[leadTip + 0.05, 1.15, 0.35]} />
       <Label id="mach_dan_dau" p={[-2.3, 1.95, 0.25]} anchor={[-2.4, 0.8, 0.25]} onlySelected />
       <Label id="mach_cham" p={[-2.6, -2.5, 0.3]} anchor={[-2.75, -0.82, 0.3]} />

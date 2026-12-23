@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { Rod, Tag, Tube, albedoTexture, grainTexture } from '../engine';
 import { InstancedBonds, InstancedNucleotides, type NucItem } from './c5-bai01';
 import { ProteinBlob, type V3 } from './micro';
+import { AminoAcid } from './phan-tu';
 
 export type MutationVariant = 0 | 1 | 2; // 0 thường, 1 thay thế, 2 thêm cặp/dịch khung
 
@@ -100,9 +101,9 @@ export const MutationRows: React.FC<{ variant: MutationVariant }> = ({ variant }
         <Rod key={`g${k}`} a={[colX(k), dnaY - 0.55, -0.34]} b={[colX(k), aaY + 0.42, -0.34]} r={0.012}
           c={k >= d.hotCodonFrom || (variant === 1 && k === 1) ? '#fca5a5' : '#cbd5e1'} o={0.55} />
       ))}
-      <Tube pts={backbone1} r={0.05} c="#0369a1" seg={150} />
-      <Tube pts={backbone2} r={0.05} c="#075985" seg={150} />
-      <Tube pts={mrnaPts} r={0.045} c="#be185d" seg={120} />
+      <Tube pts={backbone1} r={0.032} c="#0369a1" seg={150} />
+      <Tube pts={backbone2} r={0.032} c="#075985" seg={150} />
+      <Tube pts={mrnaPts} r={0.032} c="#be185d" seg={120} />
       <InstancedNucleotides items={items} />
       <InstancedBonds items={bonds} />
       {/* ngoặc codon ôm đúng 3 nucleotide DNA */}
@@ -124,9 +125,8 @@ export const MutationRows: React.FC<{ variant: MutationVariant }> = ({ variant }
         const p: V3 = [colX(k), aaY, 0.18];
         return (
           <group key={`aa${k}`}>
-            {k > 0 && <Rod a={[colX(k - 1), aaY, 0.1]} b={p} r={0.045} c="#bbf7d0" />}
-            <ProteinBlob p={p} r={0.3} c={hot ? (variant === 1 ? '#dc2626' : '#ea580c') : AA_C[k]} c2="#ffffff"
-              seed={211 + k * 10} amp={0.24} cleft={0.16} s={[1.12, 0.94, 0.92]} />
+            {k > 0 && <Rod a={[colX(k - 1), aaY, 0.1]} b={p} r={0.03} c="#9fb7aa" />}
+            <AminoAcid code={aa} tint={hot ? (variant === 1 ? '#dc2626' : '#ea580c') : AA_C[k]} p={[p[0], p[1] - 0.12, p[2]]} k={0.105} />
             <Tag p={[colX(k), aaY - 0.52, 0.3]} tone={hot ? 'rose' : 'emerald'}>{aa}</Tag>
           </group>
         );

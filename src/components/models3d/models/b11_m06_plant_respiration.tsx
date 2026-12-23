@@ -26,22 +26,6 @@ const Plant: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <PlantReal p={[p[0], p[1] - 1.55 * s, p[2]]} s={s} soil={false} leaves={7} stemH={2.95} seed={11} />
 );
 
-/** Ethanol que–cầu CH3–CH2–OH (nguyên tử nhỏ) */
-const EthanolMol: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
-  <group position={p} scale={s}>
-    <Rod a={[-0.3, 0.05, 0]} b={[0.02, -0.1, 0]} r={0.04} c="#94a3b8" />
-    <Rod a={[0.02, -0.1, 0]} b={[0.34, 0.12, 0]} r={0.04} c="#94a3b8" />
-    <Rod a={[0.34, 0.12, 0]} b={[0.58, 0.3, 0.05]} r={0.03} c="#cbd5e1" />
-    {[[-0.48, 0.26, 0.08], [-0.46, -0.16, -0.1], [-0.2, 0.28, -0.12], [0.0, -0.34, 0.12], [0.14, 0.08, -0.16]].map((h, i) => (
-      <Ball key={i} p={h as V3} r={0.06} c="#f8fafc" />
-    ))}
-    <Ball p={[-0.3, 0.05, 0]} r={0.13} c="#334155" />
-    <Ball p={[0.02, -0.1, 0]} r={0.13} c="#475569" />
-    <Ball p={[0.34, 0.12, 0]} r={0.12} c="#dc2626" />
-    <Ball p={[0.62, 0.33, 0.05]} r={0.07} c="#f8fafc" />
-  </group>
-);
-
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
@@ -125,8 +109,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="oxygen_acceptor">
           <group position={[ETC_X.complexIV + 0.5, 1.28, 0.55]}>
-            <ProteinBlob p={[-0.11, 0, 0]} r={0.14} c="#0284c7" c2="#7dd3fc" seed={301} amp={0.12} cleft={0.08} />
-            <ProteinBlob p={[0.12, 0.05, 0]} r={0.14} c="#0369a1" c2="#38bdf8" seed={302} amp={0.12} cleft={0.08} />
+            <Mol kind="o2" s={1.35} />
           </group>
           <Arrow a={[ETC_X.complexIV + 0.42, 1.05, 0.55]} b={[ETC_X.complexIV + 0.18, 0.5, 0.55]} c="#0284c7" r={0.04} />
           <Mol kind="h2o" p={[ETC_X.complexIV + 0.62, -1.05, 0.6]} s={1.25} />
@@ -144,7 +127,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 3} p={[-2.15, -2.75, 0]} tone="sky">Rễ ngập úng · thiếu O₂ · chỉ 2 ATP/glucose</Tag>
         </Part>
         <Part id="ethanol">
-<EthanolMol p={[-3.45, 0.62, 0.55]} s={1.05} />
+<Mol kind="ethanol" p={[-3.45, 0.62, 0.55]} s={1.5} />
           <Mol kind="co2" p={[-3.4, 1.6, 0.55]} s={1.25} />
           <Tag show={stage === 3} p={[-3.15, -0.15, 0]} tone="rose">Ethanol + CO₂</Tag>
         </Part>

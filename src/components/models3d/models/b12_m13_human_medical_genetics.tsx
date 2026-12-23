@@ -2,10 +2,11 @@ import React from 'react';
 import { ModelDef, Part, Label, Tag, Arrow, Damp, kf } from '../engine';
 import { CurveArrow } from '../kits/sinh-thai';
 import { Karyotype } from '../kits/nst';
-import { PedSym, PedLine, GelSlab, BloodTube, HeelCard, UltrasoundScreen, Capsid, GenePiece, NucleatedCell, Clipboard } from '../kits/nst2';
+import { PedSym, PedLine, GelSlab, BloodTube, HeelCard, UltrasoundScreen, Capsid, GenePiece, Clipboard } from '../kits/nst2';
 import { RedCellNormal, RedCellSickle } from '../kits/c5-bai04';
 
 /** Bài 13 Sinh 12 – Di truyền người/y học: phả hệ, karyotype + DNA, sàng lọc/tư vấn, liệu pháp gene. */
+import { ImmuneCell } from '../kits/mien-dich';
 import { HemoglobinPdb } from '../kits/pdb';
 const parts: ModelDef['parts'] = [
   { id: 'pha_he', nameVi: 'Phả hệ gia đình', nameEn: 'Family pedigree', ipa: '/ˈpedɪɡriː/', color: '#0284c7', stages: [0], descVi: 'Theo dõi tính trạng qua nhiều thế hệ để xác định gene trội/lặn, trên NST thường hay NST giới tính; bố mẹ bình thường sinh con bệnh chứng tỏ allele lặn.', descEn: 'Tracing a trait through generations reveals dominant or recessive inheritance.' },
@@ -39,7 +40,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(3)}>
         <Part id="lieu_phap_gene">
           <GenePiece p={[-4.0, 1.75, 0]} len={1.5} /><Arrow a={[-4.0, 1.4, 0]} b={[-4.0, 1.0, 0]} c="#475569" r={0.035} /><Capsid p={[-4.0, 0.1, 0]} s={0.78} /><Arrow a={[-3.0, 0.1, 0.2]} b={[-2.1, 0.1, 0.2]} c="#475569" r={0.04} />
-          <NucleatedCell p={[0.3, 0.05, 0]} r={1.95} /><Capsid p={[-1.05, 0.15, 0.7]} s={0.3} /><GenePiece p={[0.3, 0.05, 0.25]} len={0.95} s={0.8} rot={[0, 0, 0.35]} />
+          <ImmuneCell kind="lympho" p={[0.3, 0.05, 0]} s={1.85} c="#e6b9a4" nuc="#7d63b8" seed={4} /><Capsid p={[-1.12, 0.3, 1.25]} s={0.24} /><GenePiece p={[0.35, 0.0, 1.35]} len={0.95} s={0.85} rot={[0, 0, 0.35]} />
           <CurveArrow pts={[[1.1, 0.3, 0.8], [1.9, 0.9, 0.8], [2.85, 0.75, 0.5]]} c="#2f7d4f" r={0.035} /><HemoglobinPdb p={[3.95, 0.35, 0]} s={0.62} />
         </Part>
         <Tag show={stage === 3} p={[-4.0, 2.3, 0]} tone="emerald">Gene bình thường</Tag><Tag show={stage === 3} p={[-4.0, -1.05, 0]} tone="sky">Vỏ virus đã bỏ gene gây bệnh</Tag><Tag show={stage === 3} p={[0.3, 2.6, 0]} tone="slate">Tế bào người bệnh</Tag><Tag show={stage === 3} p={[0.3, -1.15, 1.2]} tone="emerald">Gene vào nhân</Tag><Tag show={stage === 3} p={[3.95, 1.65, 0]} tone="rose">Tế bào tạo protein bình thường</Tag><Tag show={stage === 3} p={[3.95, -0.95, 0]} tone="slate">Ví dụ: hemoglobin</Tag><Tag show={stage === 3} p={[0, -2.65, 0]} tone="amber">Chỉ sửa tế bào cơ thể, không truyền cho đời con</Tag>

@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import { LobeProtein } from '../kits/phan-tu';
 import * as THREE from 'three';
 import { RealFlower } from '../kits/nang-cap';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -289,15 +290,11 @@ const CalvinCycle: React.FC = () => {
         n={6} c="#34d399" r={0.055} speed={0.16} />
       {nodes.map((nd, i) => (
         <group key={i}>
-          <ProteinBlob p={calvinPt(nd.deg)} r={nd.r} c={nd.c} c2={nd.c2}
-            s={[1.15, 0.92, 0.85]} rot={[0, 0, (nd.deg * Math.PI) / 180]}
-            seed={nd.seed} amp={0.2} cleft={0.32} />
-          <ProteinBlob p={[calvinPt(nd.deg)[0] * 1.14, calvinPt(nd.deg)[1] * 1.14, 0.08]}
-            r={0.07} c={nd.c2} c2="#ffffff" seed={nd.seed + 20} amp={0.16} cleft={0.2} />
+          <Mol kind={(['rubp', 'apg', 'g3p'] as const)[i]} p={[calvinPt(nd.deg)[0], calvinPt(nd.deg)[1], 0.12]} s={0.85} rot={[0.3, -0.2, i * 0.8]} />
         </group>
       ))}
       {/* Rubisco ở tâm chu trình */}
-      <ProteinBlob r={0.21} c="#b45309" c2="#fbbf24" s={[1.1, 0.95, 0.9]} seed={7} amp={0.18} cleft={0.3} />
+      <LobeProtein grain={0.036} amp={0.1} seed={7} rot={[0.35, 0.3, 0]} lobes={[...Array.from({ length: 8 }, (_, i) => ({ p: [Math.cos(i * 0.785) * 0.17, Math.sin(i * 0.785) * 0.17, (i % 2 ? 1 : -1) * 0.07] as V3, r: [0.105, 0.095, 0.14] as V3, c: i % 2 ? "#4f9a55" : "#7cc07f" })), ...Array.from({ length: 8 }, (_, i) => ({ p: [Math.cos((i % 4) * 1.571 + 0.39) * 0.14, Math.sin((i % 4) * 1.571 + 0.39) * 0.14, i < 4 ? 0.2 : -0.2] as V3, r: [0.07, 0.07, 0.06] as V3, c: "#e0a24a" }))]} />
       <Tag p={[-0.42, 1.32, 0.1]} tone="emerald">RuBP</Tag>
       <Tag p={[1.42, 0.12, 0.1]} tone="sky">APG</Tag>
       <Tag p={[-0.85, -1.28, 0.1]} tone="amber">G3P</Tag>

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { MolReal } from './phan-tu-nho';
 import * as THREE from 'three';
 import { Ball, Rod, Tube } from '../engine';
 import { InstancedBonds, InstancedNucleotides, type NucItem } from './c5-bai01';
@@ -71,40 +72,19 @@ export const OperonDna: React.FC = () => {
   }, []);
   return (
     <group>
-      {tubes.map((tb, i) => <Tube key={i} pts={tb.pts} r={0.052} c={tb.c} seg={60} />)}
+      {tubes.map((tb, i) => <Tube key={i} pts={tb.pts} r={0.034} c={tb.c} seg={60} />)}
       <InstancedNucleotides items={items} />
       <InstancedBonds items={bonds} />
     </group>
   );
 };
 
-/** Lactose/allolactose: hai vòng đường sáu cạnh nối liên kết glycoside,
- *  nguyên tử O đỏ nhỏ; split>0 tách thành glucose + galactose. */
-export const LactoseMol: React.FC<{ p?: V3; s?: number; split?: number; rotZ?: number }> =
-  ({ p = [0, 0, 0], s = 1, split = 0, rotZ = 0 }) => {
-    const ring = (cx: number, cy: number, c: string, key: string) => {
-      const pts: V3[] = Array.from({ length: 6 }, (_, i) => {
-        const a = (i / 6) * Math.PI * 2 + 0.5;
-        return [cx + Math.cos(a) * 0.21, cy + Math.sin(a) * 0.17, (i % 2 ? 0.045 : -0.045)] as V3;
-      });
-      return (
-        <group key={key}>
-          <Tube pts={[...pts, pts[0]]} r={0.045} c={c} seg={60} />
-          {/* audit-allow: nguyên tử vòng đường que–cầu r<=0.085 */}
-          {pts.map((q, i) => <Ball key={i} p={q} r={i === 0 ? 0.085 : 0.065} c={i === 0 ? '#ef4444' : '#fde68a'} />)}
-          <Rod a={pts[2]} b={[pts[2][0] - 0.1, pts[2][1] + 0.16, 0.08]} r={0.028} c="#fca5a5" />
-          <Ball p={[pts[2][0] - 0.12, pts[2][1] + 0.2, 0.09]} r={0.06} c="#ef4444" />
-        </group>
-      );
-    };
-    return (
-      <group position={p} scale={s} rotation={[0, 0, rotZ]}>
-        {ring(-0.27 - split * 0.34, 0.05 + split * 0.14, '#f59e0b', 'gal')}
-        {ring(0.27 + split * 0.34, -0.05 - split * 0.14, '#fbbf24', 'glu')}
-        {split < 0.5 && <Rod a={[-0.08, 0.02, 0.03]} b={[0.08, -0.02, 0.03]} r={0.04} c="#ef4444" />}
-      </group>
-    );
-  };
+/** Lactose: toạ độ nguyên tử thật; split > 0 tách thành glucose + galactose. */
+export const LactoseMol: React.FC<{ p?: V3; s?: number; split?: number; rotZ?: number }> = ({ p = [0, 0, 0], s = 1, split = 0, rotZ = 0 }) => (
+  <group position={p} scale={s} rotation={[0, 0, rotZ]}>
+    {split < 0.06 ? <MolReal kind="lactose" s={1.15} rot={[0.3, -0.2, 0]} /> : <><MolReal kind="galactose" p={[-0.3 - split * 0.34, 0.05 + split * 0.14, 0]} s={1.1} rot={[0.3, -0.3, 0.3]} /><MolReal kind="glucose" p={[0.3 + split * 0.34, -0.05 - split * 0.14, 0]} s={1.1} rot={[0.3, 0.2, -0.2]} /></>}
+  </group>
+);
 
 /** mRNA chung lacZ/Y/A đang mọc: xương sống cong + nucleotide màu base,
  *  len 0..1 theo tiến trình phiên mã. */
@@ -115,14 +95,10 @@ export const MrnaGrow: React.FC<{ len: number }> = ({ len }) => {
     const x = x0 + ((end - x0) * i) / 36;
     return [x, 0.34 + Math.sin(i * 0.42) * 0.13 + (x - x0) * 0.04, 0.55 + Math.cos(i * 0.35) * 0.06] as V3;
   });
-  const nBase = Math.max(0, Math.floor(len * 18));
   return (
     <group>
-      <Tube pts={pts} r={0.062} c="#0e7490" seg={120} />
-      {Array.from({ length: nBase }, (_, i) => {
-        const x = x0 + 0.25 + i * ((x1 - x0 - 0.5) / 17);
-        return <Ball key={i} p={[x, 0.48 + Math.sin(i * 1.9) * 0.08 + (x - x0) * 0.04, 0.68]} r={0.09} c={BASE_C[i % 4]} />;
-      })}
+      <Tube pts={pts} r={0.045} c="#3a8ea6" seg={120} />
+      <InstancedNucleotides items={Array.from({ length: Math.floor(len * 22) }, (_, i) => { const x = x0 + 0.12 + i * ((x1 - x0 - 0.24) / 21), k = ((x - x0) / Math.max(0.001, end - x0)) * 36; return { p: [x, 0.36 + Math.sin(k * 0.42) * 0.13 + (x - x0) * 0.04, 0.55 + Math.cos(k * 0.35) * 0.06] as V3, q: [0, 0, -Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: BASE_C[i % 4], s: 1.1 }; })} />
     </group>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
+import { Atoms, atomsFromMesh, type Atom } from './phan-tu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -19,6 +20,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
  * - pdb-nucleosome: 1AOI hạt lõi nucleosome, DNA 146 bp (hai mạch xanh)
  *   quấn quanh lõi histone H3/H4/H2A/H2B bốn màu, trục đĩa căn theo z.
  */
+const atomCache = new Map<string, { name: string; mat: THREE.Material; core: THREE.BufferGeometry; atoms: Atom[] }[]>();
 const cache = new Map<string, Promise<THREE.Group>>();
 function load(file: string): Promise<THREE.Group> {
   let p = cache.get(file);
@@ -52,10 +54,14 @@ export interface PdbModelProps {
   hideNodes?: string[];
   /** Độ mờ từng mesh theo tên nút (0–1), vd tiểu đơn vị lớn ribosome mờ 35% */
   nodeOpacity?: Record<string, number>;
+  /** Bán kính quả cầu nguyên tử phủ mặt (Å) */
+  grain?: number;
+  /** Đổi màu theo tên nút */
+  nodeColor?: Record<string, string>;
 }
 
 export const PdbModel: React.FC<PdbModelProps> = ({
-  file, scale, position = [0, 0, 0], rotation = [0, 0, 0], nodeOffsets, hideNodes, nodeOpacity,
+  file, scale, position = [0, 0, 0], rotation = [0, 0, 0], nodeOffsets, hideNodes, nodeOpacity, grain = 2.7, nodeColor,
 }) => {
   const [scene, setScene] = useState<THREE.Group | null>(null);
   useEffect(() => {
@@ -64,34 +70,47 @@ export const PdbModel: React.FC<PdbModelProps> = ({
       .catch(err => console.warn('[pdb] Không tải được', file, err));
     return () => { alive = false; };
   }, [file]);
-  const node = useMemo(() => {
+  const meshes = useMemo(() => {
     if (!scene) return null;
-    const root = scene.clone(true);
-    root.traverse(o => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      const off = nodeOffsets?.[o.name];
-      if (off) o.position.add(new THREE.Vector3(...off));
-      if (hideNodes?.includes(o.name)) o.visible = false;
-      const op = nodeOpacity?.[o.name];
-      if (op !== undefined) {
-        const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material])
-          .map(m => { const c = (m as THREE.Material).clone(); c.transparent = true; c.opacity = op; c.depthWrite = false; return c; });
-        mesh.material = Array.isArray(mesh.material) ? mats : mats[0];
-        mesh.renderOrder = 2;
-      }
-    });
-    return root;
-  }, [scene, nodeOffsets, hideNodes, nodeOpacity]);
-  if (!node) return null;
+    const k = `${file}|${grain}|${nodeColor ? 'm' : ''}`;
+    let L = atomCache.get(k);
+    if (!L) {
+      L = [];
+      scene.updateMatrixWorld(true);
+      scene.traverse(o => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const par = new THREE.Object3D(); // gom biến đổi của nút cha
+        mesh.updateWorldMatrix(true, false);
+        let mt = mesh.material as THREE.Material, src = mesh.geometry; if (nodeColor?.[o.name]) { mt = mt.clone(); (mt as THREE.MeshStandardMaterial).color?.set(nodeColor[o.name]); if (src.attributes.color) { src = src.clone(); src.deleteAttribute('color'); (mt as THREE.MeshStandardMaterial).vertexColors = false; } }
+        const m2 = new THREE.Mesh(src, mt); m2.matrixAutoUpdate = false; m2.matrix.copy(mesh.matrixWorld); m2.updateMatrix = () => undefined; void par;
+        L!.push({ name: o.name, mat: mt, core: shrink(src, mesh.matrixWorld, grain * 0.75), atoms: atomsFromMesh(m2, grain, L!.length + 3) });
+      });
+      atomCache.set(k, L);
+    }
+    return L;
+  }, [scene, file, grain]);
+  if (!meshes) return null;
   return (
     <group position={position} rotation={rotation} scale={scale}>
-      <primitive object={node} />
+      {meshes.map(({ name, mat, core, atoms }, i) => {
+        if (hideNodes?.includes(name)) return null;
+        const op = nodeOpacity?.[name] ?? 1;
+        return (
+          <group key={name + i} position={nodeOffsets?.[name]}>
+            <mesh geometry={core} material={darkCore(mat)} visible={op > 0.8} />
+            <Atoms items={atoms} o={op > 0.8 ? 1 : op} />
+          </group>
+        );
+      })}
     </group>
   );
 };
+/** Lõi: mặt protein thật thu vào trong một chút để không trồi qua lớp nguyên tử */
+const shrink = (g0: THREE.BufferGeometry, M: THREE.Matrix4, d: number) => { const g = new THREE.BufferGeometry(), P = g0.attributes.position, N = g0.attributes.normal, nm = new THREE.Matrix3().getNormalMatrix(M), a = new Float32Array(P.count * 3), v = new THREE.Vector3(), n = new THREE.Vector3(), b = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); if (N) { n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); v.addScaledVector(n, -d); b.set([n.x, n.y, n.z], i * 3); } a.set([v.x, v.y, v.z], i * 3); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (N) g.setAttribute('normal', new THREE.BufferAttribute(b, 3)); if (g0.attributes.color) g.setAttribute('color', g0.attributes.color); if (g0.index) g.setIndex(g0.index); if (!N) g.computeVertexNormals(); return g; };
+/** Mặt protein thật làm lõi sẫm bên trong lớp nguyên tử */
+const coreCache = new Map<string, THREE.Material>();
+const darkCore = (m: THREE.Material) => { let c = coreCache.get(m.uuid); if (!c) { c = m.clone(); const k = c as THREE.MeshStandardMaterial; if (k.color) k.color.multiplyScalar(0.55); c.transparent = false; c.opacity = 1; coreCache.set(m.uuid, c); } return c; };
 
 /** Ribosome 70S thật: tiểu đơn vị bé tím, lớn xanh ngọc (đục), 3 tRNA
  *  A/P/E và mRNA ở giữa; tách nhẹ hai tiểu đơn vị để thấy tRNA bên trong. */
@@ -100,9 +119,9 @@ export const RibosomePdb: React.FC<{ p: [number, number, number]; split?: number
     small: [-28 - split * 55, -18 - split * 30, -48 - split * 40] as [number, number, number],
     large: [24 + split * 45, 14 + split * 35, 42 + split * 35] as [number, number, number],
   }), [split]);
-  const opacity = useMemo(() => ({ large: 0.35, small: 0.92 }), []);
+  const opacity = useMemo(() => ({ large: 0.4, small: 1 }), []);
   return (
-    <PdbModel file="pdb-ribosome70s.glb.b64" scale={0.0099} position={p}
+    <PdbModel grain={5.2} file="pdb-ribosome70s.glb.b64" scale={0.0099} position={p}
       rotation={[0, 0, -1.25]} nodeOffsets={offsets} nodeOpacity={opacity} />
   );
 };
@@ -110,12 +129,12 @@ export const RibosomePdb: React.FC<{ p: [number, number, number]; split?: number
 /** tRNA tự do hình chữ L thật. */
 export const TrnaPdb: React.FC<{ p: [number, number, number]; s?: number; rotZ?: number }> =
   ({ p, s = 1, rotZ = 0 }) => (
-    <PdbModel file="pdb-trna.glb.b64" scale={0.021 * s} position={p} rotation={[0.2, 0.5, rotZ]} />
+    <PdbModel grain={2.3} file="pdb-trna.glb.b64" scale={0.021 * s} position={p} rotation={[0.2, 0.5, rotZ]} />
   );
 
 /** RNA polymerase thật, màu theo tiểu đơn vị α/α/β/β′/ω. */
 export const RnaPolymerasePdb: React.FC<{ p: [number, number, number] }> = ({ p }) => (
-  <PdbModel file="pdb-rnap.glb.b64" scale={0.032} position={p} rotation={[0.35, 0.75, 0.15]} />
+  <PdbModel grain={3.1} file="pdb-rnap.glb.b64" scale={0.032} position={p} rotation={[0.35, 0.75, 0.15]} />
 );
 
 /** Protein ức chế lac đang bám operator (toạ độ thật, dimer; trục x là trục
@@ -132,7 +151,7 @@ export const RepressorInducedPdb: React.FC<{ p: [number, number, number]; rotZ?:
 
 /** β-galactosidase thật (tetramer bốn chuỗi màu ngọc khác nhau). */
 export const BetaGalPdb: React.FC<{ p: [number, number, number] }> = ({ p }) => (
-  <PdbModel file="pdb-betagal.glb.b64" scale={0.0105} position={p} rotation={[0.1, -0.4, 0]} />
+  <PdbModel grain={4} file="pdb-betagal.glb.b64" scale={0.0105} position={p} rotation={[0.1, -0.4, 0]} />
 );
 
 /** Hemoglobin người thật (tetramer α2β2, hai màu chuỗi α/β). */
@@ -158,8 +177,10 @@ export const LigasePdb: React.FC<{ p?: [number, number, number]; s?: number }> =
     <PdbModel file="pdb-ligase.glb.b64" scale={0.013 * s} position={p} rotation={[0.15, 0, 0]} />
   );
 
+/** Hai mạch DNA hai sắc xanh để thấy đường quấn; bốn loại histone màu ấm */
+const NUC_C = { dnaI: '#2272b8', dnaJ: '#8fc9ee', h3: '#e2a24a', h4: '#d9694f', h2a: '#cf6f98', h2b: '#f0cf6a' };
 /** Nucleosome thật: DNA quấn quanh lõi histone, trục đĩa hướng ra người xem. */
 export const NucleosomePdb: React.FC<{ p: [number, number, number]; s?: number; rot?: [number, number, number] }> =
-  ({ p, s = 1, rot = [0.35, -0.45, 0.1] }) => (
-    <PdbModel file="pdb-nucleosome.glb.b64" scale={0.03 * s} position={p} rotation={rot} />
+  ({ p, s = 1, rot = [0.28, -0.35, 0.1] }) => (
+    <PdbModel file="pdb-nucleosome.glb.b64" scale={0.03 * s} position={p} rotation={rot} grain={s < 0.45 ? 5.6 : s < 0.8 ? 3.8 : 2.5} nodeColor={NUC_C} />
   );

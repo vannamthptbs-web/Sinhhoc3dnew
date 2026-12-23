@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { rng, tubeG, tint } from './canh-that';
+import { SeeThroughCell } from './te-bao-kinh';
+import { Atoms, atomsFromMesh } from './phan-tu';
 import { Board, word } from './sinh-thai';
 import { chromatid, Chromosome, HUMAN, OvumCell } from './nst';
 
@@ -68,7 +70,8 @@ export const UltrasoundScreen: React.FC<Base> = ({ p = [0, 0, 0], s = 1, rot = [
 export const Capsid: React.FC<Base & { c?: string; c2?: string }> = ({ p = [0, 0, 0], s = 1, rot = [0.3, 0.4, 0], c = '#5b8fc7', c2 = '#e6eef7' }) => {
   const g = useMemo(() => { const base = new THREE.IcosahedronGeometry(1, 0).attributes.position, uniq: THREE.Vector3[] = [], fc: THREE.Vector3[] = [], ed: THREE.Vector3[] = []; for (let i = 0; i < base.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(base, i).normalize(); if (!uniq.some(u => u.distanceTo(v) < 0.01)) uniq.push(v); } for (let i = 0; i < base.count; i += 3) { const a = [0, 1, 2].map(k => new THREE.Vector3().fromBufferAttribute(base, i + k).normalize()), f = a[0].clone().add(a[1]).add(a[2]).normalize(); a.forEach(v => fc.push(f.clone().lerp(v, 0.3).applyAxisAngle(f, 0.45).normalize())); [[0, 1], [1, 2], [2, 0]].forEach(([m, n]) => { const e = a[m].clone().add(a[n]).normalize(); if (!ed.some(u => u.distanceTo(e) < 0.01)) ed.push(e); }); }
     const x = new THREE.IcosahedronGeometry(1, 60), P = x.attributes.position, v = new THREE.Vector3(), co = new Float32Array(P.count * 3), A = new THREE.Color(c), B = new THREE.Color(c2), K = new THREE.Color(), near = (l: THREE.Vector3[], w: number) => l.reduce((m, u) => { const d = 1 - v.dot(u); return d < 0.12 ? m + Math.exp(-d / w) : m; }, 0); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); const sp = Math.min(1.25, near(fc, 0.009)), d2 = Math.min(1, near(ed, 0.007)), v5 = uniq.reduce((m, u) => Math.max(m, v.dot(u)), -1), a5 = Math.acos(Math.min(1, v5)), cy = Math.exp(-(((a5 - 0.09) / 0.05) ** 2)), moat = Math.exp(-(((a5 - 0.22) / 0.07) ** 2)), hole = Math.exp(-((a5 / 0.035) ** 2)), nz = 0.012 * Math.sin(v.x * 37 + 1) * Math.sin(v.y * 41) * Math.sin(v.z * 39 + 2) + 0.007 * Math.sin(v.x * 83) * Math.sin(v.y * 79 + 1) * Math.sin(v.z * 89), h = 0.15 * sp - 0.07 * d2 + 0.055 * cy - 0.05 * moat - 0.09 * hole + nz, q = 0.92 + h; P.setXYZ(i, v.x * q, v.y * q, v.z * q); K.copy(A).lerp(B, Math.max(0, Math.min(1, 0.22 + h * 4.2))); co.set([K.r, K.g, K.b], i * 3); } x.setAttribute('color', new THREE.BufferAttribute(co, 3)); x.deleteAttribute('uv'); x.deleteAttribute('normal'); return smooth(x); }, [c, c2]);
-  return <group position={p} scale={s} rotation={rot}><mesh geometry={g} castShadow receiveShadow><meshPhysicalMaterial vertexColors roughness={0.5} clearcoat={0.3} /></mesh></group>;
+  const at = useMemo(() => atomsFromMesh(new THREE.Mesh(g, new THREE.MeshStandardMaterial()), s < 0.5 ? 0.075 : 0.046, 5), [g, s < 0.5]);
+  return <group position={p} scale={s} rotation={rot}><mesh geometry={g} scale={0.965}><meshPhysicalMaterial vertexColors color="#8b97a6" roughness={0.8} /></mesh><Atoms items={at} /></group>;
 };
 /** Hàn đỉnh trùng để tính pháp tuyến mịn */
 function smooth(g: THREE.BufferGeometry) { const P = g.attributes.position, m = new Map<string, number>(), idx: number[] = [], pos: number[] = [], C = g.attributes.color, col: number[] = []; for (let i = 0; i < P.count; i++) { const k = `${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`; let j = m.get(k); if (j === undefined) { j = pos.length / 3; m.set(k, j); pos.push(P.getX(i), P.getY(i), P.getZ(i)); if (C) col.push(C.getX(i), C.getY(i), C.getZ(i)); } idx.push(j); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (C) o.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); o.setIndex(idx); o.computeVertexNormals(); return o; }
@@ -126,7 +129,7 @@ export const MitoCloud: React.FC<Base & { n?: number; bad?: number; R?: number; 
   return <group position={p} scale={s}><instancedMesh ref={ref} args={[g, undefined, n]} frustumCulled={false}><meshPhysicalMaterial roughness={0.42} clearcoat={0.5} /></instancedMesh></group>;
 };
 /** Tế bào động vật trong suốt có nhân */
-export const NucleatedCell: React.FC<Base & { r?: number; c?: string; children?: React.ReactNode }> = ({ p = [0, 0, 0], s = 1, r = 1.5, c = '#f0c9b4', children }) => <OvumCell p={p} s={s} r={r} c={c} n={90}><mesh renderOrder={4}><sphereGeometry args={[r * 0.4, 56, 40]} /><meshPhysicalMaterial color="#8a78c4" transparent opacity={0.42} roughness={0.25} clearcoat={0.8} depthWrite={false} /></mesh><MitoCloud R={r * 0.98} r0={0.62} n={16} k={r * 0.06} />{children}</OvumCell>;
+export const NucleatedCell: React.FC<Base & { r?: number; c?: string; children?: React.ReactNode }> = ({ p = [0, 0, 0], s = 1, r = 1.5, c = '#f0c9b4', children }) => <OvumCell p={p} s={s} r={r} c={c} n={90}><SeeThroughCell scale={[r * 0.4, r * 0.4, r * 0.4]} c="#9a86cf" />{children}</OvumCell>;
 
 /* ================= Hoa phấn (Mirabilis jalapa) ================= */
 export type LeafKind = 'green' | 'white' | 'var';

@@ -2,7 +2,7 @@ import React from 'react';
 import { Chromosome, Karyotype, LoopedFiber } from '../kits/nst';
 import * as THREE from 'three';
 import { ModelDef, Part, Label, Tube, Tag, Arrow } from '../engine';
-import { InstancedNucleotides, InstancedBonds, type NucItem } from '../kits/c5-bai01';
+import { DnaDuplex, curveAxis, lineAxis, seqWith } from '../kits/dna-cat';
 import { NucleosomePdb } from '../kits/pdb';
 import type { V3 } from '../kits/micro';
 
@@ -26,59 +26,10 @@ const parts: ModelDef['parts'] = [
   { id: 'bo_nst', nameVi: 'Bộ nhiễm sắc thể (2n / n)', nameEn: 'Chromosome set (2n / n)', ipa: '/ˈkrəʊməsəʊm set/', color: '#0d9488', stages: [3], descVi: 'Tế bào sinh dưỡng có bộ lưỡng bội 2n gồm các cặp nhiễm sắc thể tương đồng; giao tử có bộ đơn bội n. Ở người 2n = 46, n = 23.', descEn: 'Body cells are diploid (2n) with homologous pairs; gametes are haploid (n). In humans 2n = 46, n = 23.' },
 ];
 
-const BASE_C: Record<string, string> = { A: '#38bdf8', T: '#f472b6', G: '#34d399', C: '#fbbf24' };
-const SEQ = 'ATGCGTACGTTAGGCATCGATCGTACGATCGTAGCTAGG';
-const COMP: Record<string, string> = { A: 'T', T: 'A', G: 'C', C: 'G' };
-
-const quatFromBasis = (radial: THREE.Vector3, tangent: THREE.Vector3): [number, number, number, number] => {
-  const x = radial.clone().normalize();
-  const y = tangent.clone().sub(x.clone().multiplyScalar(tangent.dot(x))).normalize();
-  const z = new THREE.Vector3().crossVectors(x, y);
-  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-  return [q.x, q.y, q.z, q.w];
-};
-
-/** Xoắn kép kiểu bài 1: hai khung lệch góc tạo rãnh lớn/rãnh nhỏ. */
-function dnaItems(n: number, x0: number, dx: number, r: number, y0: number, s: number): { items: NucItem[]; bonds: { a: V3; b: V3; o: number }[] } {
-  const items: NucItem[] = [];
-  const bonds: { a: V3; b: V3; o: number }[] = [];
-  for (let i = 0; i < n; i++) {
-    const x = x0 + i * dx;
-    const a = i * 0.62;
-    for (const [off, seq] of [[0, SEQ], [2.25, SEQ.split('').map(b => COMP[b]).join('')]] as const) {
-      const ang = a + off;
-      const radial = new THREE.Vector3(0, Math.cos(ang), Math.sin(ang));
-      const tangent = new THREE.Vector3(1, -Math.sin(ang) * 0.35, Math.cos(ang) * 0.35);
-      items.push({
-        p: [x, y0 + Math.cos(ang) * r, Math.sin(ang) * r],
-        q: quatFromBasis(radial, tangent),
-        c: BASE_C[seq[i % seq.length]],
-        s,
-      });
-    }
-    bonds.push({
-      a: [x, y0 + Math.cos(a) * r * 0.3, Math.sin(a) * r * 0.3],
-      b: [x, y0 + Math.cos(a + 2.25) * r * 0.3, Math.sin(a + 2.25) * r * 0.3],
-      o: 0.85,
-    });
-  }
-  return { items, bonds };
-}
-
-/** Một tay chromatid: các đoạn ống nối tiếp, màu xen kẽ thành băng, thuôn dần. */
-const Arm: React.FC<{ pts: V3[]; c1: string; c2: string }> = ({ pts, c1, c2 }) => (
-  <group>
-    {pts.slice(0, -1).map((p, i) => {
-      const q = pts[i + 1];
-      const mid: V3 = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
-      const r = 0.34 - i * 0.035;
-      return <Tube key={i} pts={[p, mid, q]} r={r} c={i % 2 ? c2 : c1} seg={24} />;
-    })}
-  </group>
-);
+const AX_DNA = lineAxis(-4.45, 0.55, 1), SEQ_DNA = seqWith(40, [], 2);
+const LK = [[[-2.75, -0.35, -0.1], [-2.05, 0.35, 0.25], [-1.35, 0.75, 0.2]], [[1.35, 0.75, 0.2], [2.05, 0.35, 0.25], [2.75, -0.35, -0.1]]].map(p => curveAxis(p as V3[], 0.42));
 
 const Scene: ModelDef['Scene'] = ({ stage }) => {
-  const dna = dnaItems(30, -4.1, 0.28, 0.55, 0.55, 1.15);
   // Sợi 30 nm: nucleosome nhỏ xếp xoắn quanh trục đứng
   const fiberNucs = Array.from({ length: 11 }, (_, i) => {
     const a = i * 1.85;
@@ -101,8 +52,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
       {stage === 0 && (
         <>
           <Part id="dna">
-            <InstancedNucleotides items={dna.items} />
-            <InstancedBonds items={dna.bonds} />
+            <DnaDuplex axis={AX_DNA} k={1} seq={SEQ_DNA} top={[0, 33]} bot={[0, 33]} bb={(_, s) => (s ? '#1b5c8c' : '#2b7fb8')} />
           </Part>
           <Tag p={[-2.2, 2.5, 0.3]} tone="sky">DNA xoắn kép · đường kính khoảng 2 nm</Tag>
           <Tag p={[2.3, 2.5, 0.3]} tone="emerald">Gene xếp dọc phân tử DNA</Tag>
@@ -119,8 +69,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             <NucleosomePdb p={[0, 0.25, 0]} s={1} />
             <NucleosomePdb p={[-3.55, -0.55, -0.4]} s={0.52} rot={[0.5, 0.9, 0.2]} />
             <NucleosomePdb p={[3.55, -0.55, -0.4]} s={0.52} rot={[-0.4, -0.8, -0.15]} />
-            <Tube pts={[[-2.75, -0.35, -0.1], [-2.05, 0.35, 0.25], [-1.55, 0.75, 0.3]]} r={0.075} c="#0284c7" seg={40} />
-            <Tube pts={[[1.55, 0.75, 0.3], [2.05, 0.35, 0.25], [2.75, -0.35, -0.1]]} r={0.075} c="#0284c7" seg={40} />
+            {LK.map((l, i) => <DnaDuplex key={i} axis={l.axis} k={0.42} seq={SEQ_DNA} top={[0, l.n]} bot={[0, l.n]} bb={(_, s) => (s ? '#1b5c8c' : '#2b7fb8')} />)}
           </Part>
           <Part id="histone">
             <mesh position={[0.6, -0.8, 0.6]} visible={false}><sphereGeometry args={[0.3, 12, 8]} /><meshBasicMaterial /></mesh>

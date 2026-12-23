@@ -36,13 +36,14 @@
  * instanced. Mọi geometry/material tự dựng đều cache cấp module.
  */
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import { SunDisc } from './mat-troi';
 import * as THREE from 'three';
 import { Flow, M, Tag } from '../engine';
 import {
   OrganGLB, Loft, Membrane, TissueBlob, Strands, VesselLoft, Lumen,
   type OrganPartStyle, type V3,
 } from './organ';
-import { ProteinBlob, seeded } from './micro';
+import { ProteinBlob, CellBlob, seeded } from './micro';
 
 export type { V3 };
 
@@ -300,7 +301,7 @@ export const BacteriumReal: React.FC<{
       <Loft pts={[...dna, dna[0]]} radii={dna.map(() => 0.02).concat(0.02)} c="#fef3c7" rough={0.5}
         seg={72} radial={7} capStart={false} capEnd={false} />
       {ribo.map((r, i) => (
-        <ProteinBlob key={i} p={r.p} r={0.035} c="#fde68a" c2="#fbcfe8" seed={r.seed} amp={0.16} cleft={0.1} />
+        <CellBlob key={i} p={r.p} r={0.035} c="#fde68a" c2="#fbcfe8" seed={r.seed} amp={0.16} cleft={0.1} />
       ))}
     </group>
   );
@@ -354,19 +355,19 @@ export const AmoebaReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0,
   return (
     <group position={p} scale={s} rotation={rot}>
       <mesh geometry={membrane} material={vMat('amoeba', 0.38, 0.5)} raycast={() => null} />
-      <ProteinBlob p={[-0.38, 0.34, 0.3]} r={0.34} c="#7c3aed" c2="#c4b5fd" s={[1, 1.12, 0.72]} seed={611} amp={0.1} cleft={0.05} o={0.92} />
-      <ProteinBlob p={[-0.38, 0.4, 0.56]} r={0.13} c="#4c1d95" c2="#8b5cf6" seed={612} amp={0.12} cleft={0.1} />
+      <CellBlob p={[-0.38, 0.34, 0.3]} r={0.34} c="#7c3aed" c2="#c4b5fd" s={[1, 1.12, 0.72]} seed={611} amp={0.1} cleft={0.05} o={0.92} />
+      <CellBlob p={[-0.38, 0.4, 0.56]} r={0.13} c="#4c1d95" c2="#8b5cf6" seed={612} amp={0.12} cleft={0.1} />
       {/* không bào tiêu hoá: túi trong chứa vi khuẩn đang bị phân giải */}
       <TissueBlob p={[0.34, -0.3, 0.34]} r={0.46} c="#fef9c3" o={0.42} s={[1.05, 0.95, 0.7]} seed={613} rough={0.3} />
       <BacteriumReal p={[0.34, -0.3, 0.42]} s={0.42} rot={[0.2, -0.3, 0.5]} c="#b45309" c2="#fbbf24" flagella={1} seed={9} />
       {/* lysosome tím quanh không bào */}
       {[[0.02, 0.18, 0.62], [0.78, 0.05, 0.58], [0.6, -0.78, 0.55], [-0.05, -0.62, 0.6]].map((q, i) => (
-        <ProteinBlob key={i} p={q as V3} r={0.13} c="#a855f7" c2="#e9d5ff" seed={620 + i} amp={0.16} cleft={0.14} />
+        <CellBlob key={i} p={q as V3} r={0.13} c="#a855f7" c2="#e9d5ff" seed={620 + i} amp={0.16} cleft={0.14} />
       ))}
       {/* không bào co bóp trong suốt */}
       <TissueBlob p={[-0.62, -0.42, 0.4]} r={0.24} c="#e0f2fe" o={0.5} seed={614} rough={0.22} />
       {granules.map((g, i) => (
-        <ProteinBlob key={i} p={g.p} r={0.045} c={g.c} c2="#ffffff" seed={g.seed} amp={0.16} cleft={0.1} />
+        <CellBlob key={i} p={g.p} r={0.045} c={g.c} c2="#ffffff" seed={g.seed} amp={0.16} cleft={0.1} />
       ))}
       {/* giả túc ôm con mồi ngoài màng (thực bào) */}
       <Loft pts={[[0.82, 0.5, 0.3], [1.25, 0.72, 0.34], [1.62, 0.58, 0.36]]}
@@ -423,7 +424,7 @@ export const HydraReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 
       {/* thức ăn trong khoang + enzyme */}
       <TissueBlob p={[0.05, 0.05, 0.16]} r={0.3} c="#f59e0b" s={[1.15, 0.9, 0.75]} seed={704} rough={0.6} />
       {[[ -0.3, 0.62, 0.34], [0.34, 0.5, 0.36], [-0.24, -0.48, 0.36], [0.3, -0.55, 0.34]].map((q, i) => (
-        <ProteinBlob key={i} p={q as V3} r={0.09} c="#a855f7" c2="#e9d5ff" seed={730 + i} amp={0.16} cleft={0.14} />
+        <CellBlob key={i} p={q as V3} r={0.09} c="#a855f7" c2="#e9d5ff" seed={730 + i} amp={0.16} cleft={0.14} />
       ))}
       {/* miệng một lỗ trên đỉnh */}
       <Lumen center={[0, 1.3, 0]} normal={[0, 1, 0.12]} radius={0.2} wallC="#f9a8d4" lumenC="#831843" />
@@ -432,7 +433,7 @@ export const HydraReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0, 
           seg={40} radial={12} noise={0.04} seed={t.seed} />
       ))}
       {stings.map((st, i) => (
-        <ProteinBlob key={i} p={st.p} r={0.045} c="#fdf2f8" c2="#f9a8d4" seed={st.seed} amp={0.14} cleft={0.08} />
+        <CellBlob key={i} p={st.p} r={0.045} c="#fdf2f8" c2="#f9a8d4" seed={st.seed} amp={0.14} cleft={0.08} />
       ))}
       {/* chồi con bên thân */}
       <Loft pts={[[0.5, -0.5, 0.12], [0.82, -0.28, 0.16], [0.98, 0.02, 0.18]]}
@@ -497,7 +498,7 @@ export const MouthReal: React.FC<{
         radii={[[0.3, 0.17], [0.34, 0.19], [0.32, 0.16], [0.2, 0.1]]}
         c="#d94f63" rough={0.42} seg={48} radial={20} noise={0.07} seed={826} />
       {[-0.5, -0.15, 0.2, 0.55, 0.85].map((x, i) => (
-        <ProteinBlob key={i} p={[x, -0.13 - (i % 2) * 0.04, 0.34]} r={0.05} c="#fda4af" c2="#fff1f2" seed={830 + i} amp={0.18} cleft={0.12} />
+        <CellBlob key={i} p={[x, -0.13 - (i % 2) * 0.04, 0.34]} r={0.05} c="#fda4af" c2="#fff1f2" seed={830 + i} amp={0.18} cleft={0.12} />
       ))}
       {/* răng hàm dưới hướng lên */}
       {kind === 'carnivore' ? (
@@ -711,10 +712,10 @@ export const StomachReal: React.FC<{ p?: V3; s?: number; rot?: V3 }> = ({ p = [0
       ))}
       {/* HCl + pepsin (hạt enzyme nhỏ trong lòng dạ dày, sau mặt cửa sổ) */}
       {[[-0.28, 0.22, 0.3], [0.1, 0.32, 0.3], [0.34, 0.0, 0.3], [-0.1, -0.08, 0.34]].map((q, i) => (
-        <ProteinBlob key={i} p={q as V3} r={0.075} c="#38bdf8" c2="#e0f2fe" seed={870 + i} amp={0.16} cleft={0.12} />
+        <CellBlob key={i} p={q as V3} r={0.075} c="#38bdf8" c2="#e0f2fe" seed={870 + i} amp={0.16} cleft={0.12} />
       ))}
       {[[-0.12, 0.4, 0.28], [0.26, 0.22, 0.32], [0.02, 0.08, 0.36], [0.46, -0.24, 0.28]].map((q, i) => (
-        <ProteinBlob key={i} p={q as V3} r={0.08} c="#a855f7" c2="#e9d5ff" seed={875 + i} amp={0.16} cleft={0.2} />
+        <CellBlob key={i} p={q as V3} r={0.08} c="#a855f7" c2="#e9d5ff" seed={875 + i} amp={0.16} cleft={0.2} />
       ))}
     </group>
   );
@@ -1027,34 +1028,12 @@ export const SunReal: React.FC<{ p: V3; target: V3; s?: number; scale?: number }
     const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     return { mid: from.clone().add(to).multiplyScalar(0.5), quat, len };
   }, [p[0], p[1], p[2], target[0], target[1], target[2]]); // eslint-disable-line react-hooks/exhaustive-deps
-  const core = deformedGeo('c1a-sun-core', 0.34,
-    d => 1 + 0.05 * noise3(d.x * 9, d.y * 9, d.z * 9) + 0.025 * noise3(d.x * 22, d.y * 22, d.z * 22),
-    d => mixC('#f97316', '#fde047', THREE.MathUtils.clamp(0.55 + noise3(d.x * 7, d.y * 7, d.z * 7) * 0.55, 0, 1)),
-    40);
-  const coreMat = useMemo(() => {
-    const hit = _mat.get('c1a-sun-core-mat');
-    if (hit) return hit;
-    const m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false });
-    _mat.set('c1a-sun-core-mat', m);
-    return m;
-  }, []);
-  const haloMat = useMemo(() => {
-    const hit = _mat.get('c1a-sun-halo-mat');
-    if (hit) return hit as THREE.SpriteMaterial;
-    const m = new THREE.SpriteMaterial({
-      map: _sunHaloTex(), transparent: true, opacity: 0.8, depthWrite: false,
-      blending: THREE.NormalBlending, fog: false, toneMapped: false,
-    });
-    _mat.set('c1a-sun-halo-mat', m);
-    return m;
-  }, []);
   return (
     <group>
       <mesh geometry={_beamGeo()} material={_beamMat()} position={beam.mid} quaternion={beam.quat}
         scale={[sc, beam.len, sc]} raycast={() => null} renderOrder={18} />
       <group position={p} scale={sc}>
-        <sprite scale={[2.3, 2.3, 1]} material={haloMat} raycast={() => null} renderOrder={17} />
-        <mesh geometry={core} material={coreMat} raycast={() => null} />
+        <SunDisc />
       </group>
       {[-0.45, 0, 0.45].map((dx, i) => (
         <Flow key={i}

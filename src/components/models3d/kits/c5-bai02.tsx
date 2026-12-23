@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { Atoms, residueAtoms } from './phan-tu';
+import { InstancedNucleotides, type NucItem } from './c5-bai01';
 import { Ball, Rod, Tube } from '../engine';
 import { ProteinBlob } from './micro';
 
@@ -71,14 +73,11 @@ export const MrnaReal: React.FC<{ x0?: number; x1?: number; y?: number; z?: numb
       const x = x0 + ((x1 - x0) * i) / 40;
       return [x, y + Math.sin(i * 0.55) * 0.07, z + Math.cos(i * 0.4) * 0.05] as V3;
     });
+    const n = codons * 3, items: NucItem[] = Array.from({ length: n }, (_, i) => { const c = Math.floor(i / 3), b = i % 3, x = x0 + 0.55 + c * ((x1 - x0 - 1.1) / Math.max(1, codons - 1)) + (b - 1) * 0.2, u = (x - x0) / (x1 - x0), k = u * 40; return { p: [x, y - 0.06 + Math.sin(k * 0.55) * 0.07, z + 0.02 + Math.cos(k * 0.4) * 0.05] as V3, q: [0, 0, -Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: BASE_C[(c + b) % 4], s: 1.12 }; });
     return (
       <group>
-        <Tube pts={pts} r={0.065} c="#0e7490" seg={110} />
-        {Array.from({ length: codons }, (_, c) =>
-          [0, 1, 2].map(b => {
-            const x = x0 + 0.55 + c * ((x1 - x0 - 1.1) / Math.max(1, codons - 1)) + (b - 1) * 0.17;
-            return <Ball key={`${c}-${b}`} p={[x, y + 0.1 + Math.sin(c * 1.7 + b) * 0.03, z + 0.14]} r={0.095} c={BASE_C[(c + b) % 4]} />;
-          }))}
+        <Tube pts={pts} r={0.045} c="#3a8ea6" seg={110} />
+        <InstancedNucleotides items={items} />
       </group>
     );
   };
@@ -144,17 +143,12 @@ export const RibosomeReal: React.FC<{ p: V3; split?: number }> = ({ p, split = 0
   </group>
 );
 
-/** Chuỗi polypeptide: amino acid bề mặt gồ ghề nối liên kết peptide. */
-export const PolypeptideReal: React.FC<{ pts: V3[]; colors: string[] }> = ({ pts, colors }) => (
-  <group>
-    {pts.map((p, i) => (
-      <group key={i}>
-        {i > 0 && <Rod a={pts[i - 1]} b={p} r={0.095} c={colors[(i - 1) % colors.length]} />}
-        <ProteinBlob p={p} r={0.215} c={colors[i % colors.length]} c2="#ffffff" seed={149 + i * 8} amp={0.24} cleft={0.16} />
-      </group>
-    ))}
-  </group>
-);
+/** Chuỗi polypeptide: các amino acid nối nhau, carbon theo màu từng loại, O đỏ, N xanh, S vàng */
+const PP = ['Met', 'Lys', 'Ser', 'Leu', 'Asp', 'Phe', 'Ala', 'Thr', 'Val', 'Tyr', 'Pro', 'Glu'];
+export const PolypeptideReal: React.FC<{ pts: V3[]; colors: string[] }> = ({ pts, colors }) => {
+  const at = useMemo(() => pts.flatMap((p, i) => { const L = residueAtoms(PP[i % PP.length], colors[i % colors.length], p, 0.072, i % 2 === 1); if (i) { const a = pts[i - 1]; for (const u of [0.36, 0.62]) L.push({ p: [a[0] + (p[0] - a[0]) * u, a[1] + (p[1] - a[1]) * u, a[2] + (p[2] - a[2]) * u], r: 0.07, c: u < 0.5 ? '#cfd6dc' : '#4d78d6' }); } return L; }), [JSON.stringify(pts), JSON.stringify(colors)]);
+  return <Atoms items={at} />;
+};
 
 /** Yếu tố giải phóng: protein thuôn có khe nhận codon kết thúc. */
 export const ReleaseFactorReal: React.FC<{ p: V3 }> = ({ p }) => (

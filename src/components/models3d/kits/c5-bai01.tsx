@@ -9,8 +9,8 @@
  */
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { albedoTexture, grainTexture, roughTexture } from '../engine';
-import { ProteinBlob, type V3 } from './micro';
+import type { V3 } from './micro';
+import { LobeProtein, nucleotideGeos, type Lobe } from './phan-tu';
 
 export interface NucItem {
   p: V3;
@@ -21,87 +21,34 @@ export interface NucItem {
   s?: number;
 }
 
-/** Lăng trụ đa giác bất định (phiến base / vòng đường 5 cạnh), trục z = pháp tuyến */
-function prismGeometry(n: number, r: number, thick: number, jitter: number, seed: number): THREE.BufferGeometry {
-  const shape = new THREE.Shape();
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + seed;
-    const rr = r * (1 + jitter * Math.sin(i * 2.7 + seed * 5));
-    const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
-    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
-  }
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: true, bevelThickness: thick * 0.35, bevelSize: r * 0.08, bevelSegments: 2 });
-  geo.translate(0, 0, -thick / 2);
-  return geo;
-}
-
-const _geoCache = new Map<string, THREE.BufferGeometry>();
-function nucGeometries() {
-  const hit = _geoCache.get('nuc');
-  if (hit) return hit as unknown as { base: THREE.BufferGeometry; sugar: THREE.BufferGeometry; phos: THREE.BufferGeometry };
-  // Base: phiến dẹt kéo dài theo hướng kính (x local), lệch vào phía trục xoắn
-  const base = prismGeometry(6, 0.16, 0.055, 0.16, 0.4);
-  base.scale(1.45, 0.78, 1);
-  base.translate(-0.21, 0, 0);
-  // Đường deoxyribose: vòng 5 cạnh tại gốc nucleotide
-  const sugar = prismGeometry(5, 0.105, 0.085, 0.1, 1.1);
-  sugar.translate(0.02, 0.02, 0);
-  // Phosphate: khối đa diện nhỏ lệch dọc mạch (nối nucleotide kế tiếp)
-  const phos = new THREE.IcosahedronGeometry(0.075, 1); // audit-allow: nhóm phosphate phân tử nhỏ, đa diện gồ ghề
-  phos.scale(1, 1.25, 1);
-  phos.translate(0.1, 0.17, 0.03);
-  const out = { base, sugar, phos };
-  _geoCache.set('nuc', out as unknown as THREE.BufferGeometry);
-  return out;
-}
-
-const NucMat: React.FC = () => (
-  <meshPhysicalMaterial
-    map={albedoTexture()} bumpMap={grainTexture()} bumpScale={0.7}
-    roughnessMap={roughTexture()} roughness={0.5} metalness={0}
-    clearcoat={0.18} clearcoatRoughness={0.55} sheen={0.35} sheenRoughness={0.85}
-    envMapIntensity={0.8}
-  />
-);
-
-/** Hàng trăm nucleotide instanced: base màu theo loại, đường + phosphate màu khung */
+/** Hàng trăm nucleotide instanced: khung đường–phosphate màu nguyên tố, base màu theo loại */
+const NO_CAST = { noCast: true };
 export const InstancedNucleotides: React.FC<{ items: NucItem[] }> = ({ items }) => {
-  const geos = useMemo(nucGeometries, []);
+  const lo = items.length > 36, geos = useMemo(() => nucleotideGeos(lo), [lo]);
+  const castRef = useRef<THREE.InstancedMesh>(null);
   const baseRef = useRef<THREE.InstancedMesh>(null);
-  const sugarRef = useRef<THREE.InstancedMesh>(null);
-  const phosRef = useRef<THREE.InstancedMesh>(null);
+  const frameRef = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    const col = new THREE.Color();
-    const sugarC = new THREE.Color('#f8e3c2');
-    const phosC = new THREE.Color('#fb923c');
+    const m = new THREE.Matrix4(), col = new THREE.Color();
     items.forEach((it, i) => {
       const s = it.s ?? 1;
-      m.compose(
-        new THREE.Vector3(...it.p),
-        new THREE.Quaternion(...it.q),
-        new THREE.Vector3(s, s, s),
-      );
+      m.compose(new THREE.Vector3(...it.p), new THREE.Quaternion(...it.q), new THREE.Vector3(s, s, s));
       baseRef.current?.setMatrixAt(i, m);
-      sugarRef.current?.setMatrixAt(i, m);
-      phosRef.current?.setMatrixAt(i, m);
+      frameRef.current?.setMatrixAt(i, m);
+      castRef.current?.setMatrixAt(i, m);
       baseRef.current?.setColorAt(i, col.set(it.c));
-      sugarRef.current?.setColorAt(i, sugarC);
-      phosRef.current?.setColorAt(i, phosC);
     });
-    [baseRef, sugarRef, phosRef].forEach(r => {
-      if (!r.current) return;
-      r.current.instanceMatrix.needsUpdate = true;
-      if (r.current.instanceColor) r.current.instanceColor.needsUpdate = true;
-    });
+    [baseRef, frameRef].forEach(r => r.current?.layers.set(1));
+    [baseRef, frameRef, castRef].forEach(r => { if (r.current) r.current.instanceMatrix.needsUpdate = true; });
+    if (baseRef.current?.instanceColor) baseRef.current.instanceColor.needsUpdate = true;
   }, [items]);
   if (!items.length) return null;
   return (
     <group>
-      <instancedMesh ref={baseRef} args={[geos.base, undefined, items.length]} frustumCulled={false}><NucMat /></instancedMesh>
-      <instancedMesh ref={sugarRef} args={[geos.sugar, undefined, items.length]} frustumCulled={false}><NucMat /></instancedMesh>
-      <instancedMesh ref={phosRef} args={[geos.phos, undefined, items.length]} frustumCulled={false}><NucMat /></instancedMesh>
+      <instancedMesh ref={baseRef} args={[geos.base, undefined, items.length]} frustumCulled={false} receiveShadow userData={NO_CAST}><meshPhysicalMaterial roughness={0.42} clearcoat={0.35} /></instancedMesh>
+      <instancedMesh ref={frameRef} args={[geos.frame, undefined, items.length]} frustumCulled={false} receiveShadow userData={NO_CAST}><meshPhysicalMaterial vertexColors roughness={0.42} clearcoat={0.35} /></instancedMesh>
+      {/* bản ít mặt chỉ để đổ bóng */}
+      <instancedMesh ref={castRef} args={[geos.cast, undefined, items.length]} frustumCulled={false} castShadow raycast={() => null}><meshBasicMaterial colorWrite={false} depthWrite={false} /></instancedMesh>
     </group>
   );
 };
@@ -135,70 +82,29 @@ export const InstancedBonds: React.FC<{ items: { a: V3; b: V3; o: number }[] }> 
 
 /** Một nucleotide tự do đang vào khe hoạt động của polymerase */
 export const FreeNucleotide: React.FC<{ p: V3; rot?: V3; c: string; s?: number }> = ({ p, rot, c, s = 1 }) => {
-  const geos = useMemo(nucGeometries, []);
+  const geos = useMemo(nucleotideGeos, []);
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={geos.base}><meshPhysicalMaterial color={c} roughness={0.45} clearcoat={0.25} /></mesh>
-      <mesh geometry={geos.sugar}><meshPhysicalMaterial color="#f8e3c2" roughness={0.55} /></mesh>
-      <mesh geometry={geos.phos}><meshPhysicalMaterial color="#fb923c" roughness={0.45} /></mesh>
+      <mesh geometry={geos.base} castShadow><meshPhysicalMaterial color={c} roughness={0.42} clearcoat={0.35} /></mesh>
+      <mesh geometry={geos.frame} castShadow><meshPhysicalMaterial vertexColors roughness={0.42} clearcoat={0.35} /></mesh>
     </group>
   );
 };
 
 /**
- * Enzyme bề mặt phân tử: cụm ProteinBlob gồ ghề ôm khe hoạt động.
- * - helicase: 6 tiểu đơn vị xếp vòng quanh trục DNA (trục x), lỗ giữa cho DNA qua.
- * - polymerase: lòng bàn tay + ngón + ngón cái tạo khe ôm mạch khuôn/mạch mới.
- * - ligase: hai thuỳ kẹp hai phía vết nick.
- * - primase: khối nhỏ hai thuỳ.
+ * Enzyme vẽ sơ đồ theo thuỳ, bề mặt phủ nguyên tử:
+ * helicase vòng sáu tiểu đơn vị quanh trục x; polymerase dạng bàn tay (lòng bàn tay, ngón, ngón cái);
+ * ligase ba miền ôm vết đứt; primase hai thuỳ nhỏ.
  */
+const ENZ: Record<string, { lobes: Lobe[]; grain: number }> = {
+  helicase: { grain: 0.066, lobes: Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2, b = a + 0.3, c = i % 2 ? '#d97a35' : '#eab277'; return [{ p: [-0.2, Math.cos(a) * 0.52, Math.sin(a) * 0.52], r: [0.23, 0.25, 0.25], c }, { p: [0.22, Math.cos(b) * 0.47, Math.sin(b) * 0.47], r: [0.22, 0.23, 0.23], c }] as Lobe[]; }).flat() },
+  polymerase: { grain: 0.06, lobes: [{ p: [0, -0.32, 0], r: [0.5, 0.3, 0.42], c: '#7f5bc9' }, { p: [0.36, 0.26, 0.04], r: [0.25, 0.38, 0.32], c: '#a688e2', rot: [0, 0, -0.35] }, { p: [-0.42, 0.2, -0.05], r: [0.22, 0.36, 0.28], c: '#6a49b4', rot: [0, 0, 0.35] }, { p: [-0.34, -0.5, -0.22], r: [0.3, 0.25, 0.3], c: '#bba6ea' }, { p: [0.04, 0.02, -0.44], r: [0.34, 0.34, 0.22], c: '#8f6dd4' }] },
+  ligase: { grain: 0.055, lobes: [{ p: [-0.32, 0.14, 0], r: [0.28, 0.27, 0.28], c: '#d99a2b' }, { p: [0.3, 0.1, 0.04], r: [0.27, 0.27, 0.28], c: '#c07c20' }, { p: [0, -0.24, -0.05], r: [0.32, 0.2, 0.27], c: '#ebc266' }] },
+  primase: { grain: 0.05, lobes: [{ p: [-0.15, 0.09, 0], r: [0.23, 0.2, 0.21], c: '#cf5f92' }, { p: [0.17, -0.07, 0.02], r: [0.2, 0.18, 0.19], c: '#e59bbb' }] },
+};
 export const EnzymeReal: React.FC<{
   kind: 'helicase' | 'polymerase' | 'ligase' | 'primase';
   p?: V3; rot?: V3; s?: number; flip?: boolean;
-}> = ({ kind, p = [0, 0, 0], rot, s = 1, flip }) => {
-  if (kind === 'helicase') {
-    return (
-      <group position={p} rotation={rot} scale={s}>
-        {Array.from({ length: 6 }, (_, i) => {
-          const a = (i / 6) * Math.PI * 2;
-          return (
-            <ProteinBlob key={i} p={[0, Math.cos(a) * 0.52, Math.sin(a) * 0.52]} r={0.34}
-              c={i % 2 ? '#c2410c' : '#ea580c'} c2="#fdba74" seed={3 + i * 2} amp={0.2} cleft={0.3}
-              s={[1.25, 0.95, 0.95]} rot={[a, 0, 0]} />
-          );
-        })}
-        <ProteinBlob p={[0.42, 0.3, 0.25]} r={0.2} c="#9a3412" c2="#fb923c" seed={17} amp={0.22} cleft={0.35} />
-        <ProteinBlob p={[0.42, -0.3, -0.2]} r={0.2} c="#9a3412" c2="#fb923c" seed={19} amp={0.22} cleft={0.35} />
-      </group>
-    );
-  }
-  if (kind === 'polymerase') {
-    const f = flip ? -1 : 1;
-    return (
-      <group position={p} rotation={rot} scale={[s * f, s, s]}>
-        {/* lòng bàn tay dưới khe */}
-        <ProteinBlob p={[0, -0.3, 0]} r={0.42} c="#5b21b6" c2="#a78bfa" seed={7} amp={0.2} cleft={0.42} s={[1.3, 0.85, 1]} />
-        {/* ngón đóng trên nucleotide mới vào */}
-        <ProteinBlob p={[0.28, 0.3, 0.05]} r={0.32} c="#6d28d9" c2="#c4b5fd" seed={11} amp={0.22} cleft={0.4} s={[0.95, 1.15, 0.95]} rot={[0, 0, -0.5]} />
-        {/* ngón cái giữ mạch khuôn phía sau */}
-        <ProteinBlob p={[-0.42, 0.18, -0.08]} r={0.3} c="#4c1d95" c2="#8b5cf6" seed={13} amp={0.22} cleft={0.38} s={[0.9, 1.2, 0.9]} rot={[0, 0, 0.55]} />
-        <ProteinBlob p={[0.05, 0.02, -0.42]} r={0.26} c="#7c3aed" c2="#ddd6fe" seed={15} amp={0.24} cleft={0.45} />
-      </group>
-    );
-  }
-  if (kind === 'ligase') {
-    return (
-      <group position={p} rotation={rot} scale={s}>
-        <ProteinBlob p={[-0.3, 0.16, 0]} r={0.34} c="#b45309" c2="#fbbf24" seed={21} amp={0.2} cleft={0.45} s={[1.1, 0.95, 0.95]} />
-        <ProteinBlob p={[0.3, -0.14, 0.05]} r={0.34} c="#92400e" c2="#f59e0b" seed={23} amp={0.2} cleft={0.45} s={[1.1, 0.95, 0.95]} />
-        <ProteinBlob p={[0, 0.38, -0.15]} r={0.22} c="#d97706" c2="#fde68a" seed={25} amp={0.24} cleft={0.4} />
-      </group>
-    );
-  }
-  return (
-    <group position={p} rotation={rot} scale={s}>
-      <ProteinBlob p={[-0.16, 0.1, 0]} r={0.28} c="#be185d" c2="#f9a8d4" seed={27} amp={0.22} cleft={0.45} />
-      <ProteinBlob p={[0.2, -0.12, 0.08]} r={0.24} c="#9d174d" c2="#f472b6" seed={29} amp={0.22} cleft={0.45} />
-    </group>
-  );
-};
+}> = ({ kind, p = [0, 0, 0], rot, s = 1, flip }) => (
+  <group position={p} rotation={rot} scale={[flip ? -s : s, s, s]}><LobeProtein lobes={ENZ[kind].lobes} grain={ENZ[kind].grain} seed={kind.length} /></group>
+);

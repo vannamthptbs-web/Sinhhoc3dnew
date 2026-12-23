@@ -4,7 +4,7 @@ import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Bob, kf } from '..
 import { MrnaReal, PolypeptideReal, ReleaseFactorReal, V3 } from '../kits/c5-bai02';
 import { InstancedBonds, InstancedNucleotides, type NucItem } from '../kits/c5-bai01';
 import { RibosomePdb, RnaPolymerasePdb, TrnaPdb } from '../kits/pdb';
-import { ProteinBlob } from '../kits/micro';
+import { AminoAcid } from '../kits/phan-tu';
 
 /**
  * Bài 2 Sinh 12 – Gene, phiên mã và dịch mã (đợt 3, R1–R5):
@@ -115,11 +115,8 @@ const GeneScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
       {stage === 1 && (
         <group>
           <Part id="mrna">
-            <Tube pts={mrnaPts} r={0.07} c="#0d9488" seg={90} />
-            {Array.from({ length: 8 }, (_, i) => {
-              const p = mrnaPts[Math.min(24, 3 + i * 3)];
-              return <Ball key={i} p={[p[0], p[1] + 0.12, p[2] + 0.1]} r={0.1} c={AA_COLORS[i]} />;
-            })}
+            <Tube pts={mrnaPts} r={0.04} c="#3a8ea6" seg={90} />
+            <InstancedNucleotides items={(() => { const cv = new THREE.CatmullRomCurve3(mrnaPts.map(q => new THREE.Vector3(...q))), n = Math.max(2, Math.floor(cv.getLength() / 0.2)); return Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n, o = cv.getPointAt(u), tg = cv.getTangentAt(u), X = new THREE.Vector3(tg.y, -tg.x, 0).normalize(), Z = new THREE.Vector3().crossVectors(X, tg).normalize(), k = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, tg.clone().normalize(), Z)); return { p: [o.x, o.y, o.z] as V3, q: [k.x, k.y, k.z, k.w] as [number, number, number, number], c: ['#38bdf8', '#f472b6', '#34d399', '#fbbf24'][(i * 3 + (i >> 1)) % 4], s: 1.05 }; }); })()} />
           </Part>
           <Tag p={[-2.35, 2.05, 0.6]} tone="emerald">5′</Tag>
           <Tag p={[polX - 0.1, 1.75, 0.6]} tone="emerald">3′ · mRNA</Tag>
@@ -189,15 +186,14 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
         <Bob amp={0.07} speed={1.1}>
           <group>
             <TrnaPdb p={[3.15, 1.55, 0.2]} s={0.95} rotZ={0.25} />
-            <ProteinBlob p={[3.72, 2.42, 0.35]} r={0.2} c="#16a34a" c2="#ffffff" seed={101} amp={0.22} cleft={0.15} />
+            <AminoAcid code="Lys" tint="#5fb37a" p={[3.62, 2.32, 0.35]} k={0.075} />
           </group>
         </Bob>
       </Part>
 
       {/* codon–anticodon khớp tại vị trí A */}
       <Part id="codon" position={[rx + 0.36, -0.68, 0.72]}>
-        {[0, 1, 2].map(i => <Ball key={i} p={[-0.18 + i * 0.18, 0, 0]} r={0.085} c="#db2777" />)}
-        {[0, 1, 2].map(i => <Ball key={`a${i}`} p={[-0.18 + i * 0.18, -0.24, 0]} r={0.075} c="#f9a8d4" />)}
+        <InstancedNucleotides items={[0, 1, 2].map(i => ({ p: [-0.2 + i * 0.2, 0.2, 0] as V3, q: [0, 0, Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: ['#f472b6', '#38bdf8', '#34d399'][i], s: 0.95 }))} />
       </Part>
 
       <Part id="polypeptide">
