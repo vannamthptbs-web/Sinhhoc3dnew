@@ -1815,6 +1815,12 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       autoRotateSpeed={0.55}
                       minDistance={2.2}
                       maxDistance={18}
+                      /* Sinh 11/12: nhiều vật bày ngang và cắt mở phía trước, nhìn từ cạnh hay phía
+                         sau thì vật và nhãn chồng nhau. Giới hạn góc kéo tay; nút Tự xoay vẫn quay trọn vòng. */
+                      minAzimuthAngle={perf && !autoRotate ? -1.0 : -Infinity}
+                      maxAzimuthAngle={perf && !autoRotate ? 1.0 : Infinity}
+                      minPolarAngle={perf ? 0.35 : 0}
+                      maxPolarAngle={perf ? 2.0 : Math.PI}
                     />
                   </SceneCtx.Provider>
                 </PortalCtx.Provider>
