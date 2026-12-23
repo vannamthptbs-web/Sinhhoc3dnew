@@ -132,7 +132,7 @@ const GeneScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
       )}
 
       <Part id="rna_polymerase">
-        <group position={[0, 0, 0.35]} scale={Math.max(0.001, bubble)}>
+        <group position={[0, 0, -0.55]} scale={Math.max(0.001, bubble)}>
           <RnaPolymerasePdb p={[polX, 0.25, 0.1]} />
         </group>
       </Part>
@@ -178,9 +178,9 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
       </Part>
       {(stage === 3 || stage === 4) && (
         <group>
-          <Tag p={[rx - 0.62, -2.1, 0.4]} tone="slate">E</Tag>
+          <Tag p={[rx - 0.36, -2.1, 0.4]} tone="slate">E</Tag>
           <Tag p={[rx, -2.1, 0.4]} tone="amber">P</Tag>
-          <Tag p={[rx + 0.62, -2.1, 0.4]} tone="emerald">A</Tag>
+          <Tag p={[rx + 0.36, -2.1, 0.4]} tone="emerald">A</Tag>
         </group>
       )}
       {stage === 2 && <Tag p={[rx, -2.1, 0.4]} tone="amber">P · tRNA mở đầu (Met)</Tag>}
@@ -195,7 +195,7 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
       </Part>
 
       {/* codon–anticodon khớp tại vị trí A */}
-      <Part id="codon" position={[rx + 0.62, -0.68, 0.72]}>
+      <Part id="codon" position={[rx + 0.36, -0.68, 0.72]}>
         {[0, 1, 2].map(i => <Ball key={i} p={[-0.18 + i * 0.18, 0, 0]} r={0.085} c="#db2777" />)}
         {[0, 1, 2].map(i => <Ball key={`a${i}`} p={[-0.18 + i * 0.18, -0.24, 0]} r={0.075} c="#f9a8d4" />)}
       </Part>
@@ -211,16 +211,16 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
 
       {stage === 5 && (
         <Part id="release">
-          <ReleaseFactorReal p={[rx + 0.62, kf(t, [2.6, 2.6, 2.6, 0.3]), 0.55]} />
+          <ReleaseFactorReal p={[rx + 0.36, kf(t, [2.6, 2.6, 2.6, 0.3]), 0.55]} />
         </Part>
       )}
 
       <Label id="mrna" p={[-3.35, 0.75, 0]} anchor={[-3.45, -0.72, 0.2]} />
-      <Label id="ribosome" p={[rx + 1.6, 3.0, 0]} anchor={[rx + 0.5, 1.35, 0.3]} />
+      <Label id="ribosome" p={[rx + 1.6, 3.0, 0]} anchor={[rx + 0.35, 1.05, 0.3]} />
       <Label id="trna" p={[3.15, 3.05, 0.2]} anchor={[3.15, 2.25, 0.3]} />
-      <Label id="codon" p={[rx + 1.85, -1.4, 0.6]} anchor={[rx + 0.75, -0.75, 0.7]} onlySelected />
+      <Label id="codon" p={[rx + 1.85, -1.4, 0.6]} anchor={[rx + 0.45, -0.75, 0.7]} onlySelected />
       <Label id="polypeptide" p={[rx - 2.0, 3.45, 0.4]} anchor={[chainPos(3)[0], chainPos(3)[1], 0.75]} />
-      {stage === 5 && <Label id="release" p={[rx + 1.95, 1.2, 0.5]} anchor={[rx + 0.75, 0.4, 0.55]} />}
+      {stage === 5 && <Label id="release" p={[rx + 1.95, 1.2, 0.5]} anchor={[rx + 0.45, 0.4, 0.55]} />}
     </group>
   );
 };

@@ -1,15 +1,15 @@
 import React from 'react';
 import { ModelDef, Part, Label, Tag, Arrow, Flow, kf, kfV3 } from '../engine';
-import { EnzymeReal } from '../kits/c5-bai01';
-import { AgarPlate, BacteriumReal, DnaArc, DnaLinear, InsulinMol, InsulinVial, RestrictionEnzyme } from '../kits/c5-bai05';
+import { AgarPlate, BacteriumReal, DnaArc, DnaLinear, InsulinMol, InsulinVial } from '../kits/c5-bai05';
+import { EcoRiPdb, LigasePdb } from '../kits/pdb';
 import type { V3 } from '../kits/micro';
 
 /**
  * Bài 5 Sinh 12 – Công nghệ DNA tái tổ hợp.
  * - DNA hai mạch thật (khung đường–phosphate xoắn, nucleotide instanced),
  *   đầu dính mạch đơn thò ra ở chỗ cắt.
- * - Enzyme cắt giới hạn dimer bề mặt phân tử gồ ghề, khe hoạt động ôm DNA;
- *   ligase hai thuỳ kẹp đúng hai mối nối gene đích – plasmid.
+ * - Enzyme cắt EcoRI và ligase lấy toạ độ thật từ PDB (kit pdb), mỗi vị
+ *   trí cắt một enzyme, ligase ôm đúng hai mối nối gene đích – plasmid.
  * - Vi khuẩn hình que bán trong thấy plasmid bên trong, đĩa thạch chọn lọc
  *   có khuẩn lạc, insulin hai chuỗi nối cầu disulfide.
  * Mỗi giai đoạn chỉ hiện nhãn của chính giai đoạn đó.
@@ -65,8 +65,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <DnaLinear from={[-4.35, 1.55, 0.1]} to={[-0.55, 1.55, 0.1]} geneU={[0.36, 0.64]} bow={0.12} />
         </Part>
         <Part id="enzyme_cat">
-          <RestrictionEnzyme p={[-2.98, 1.62, 0.35]} s={0.92} />
-          <RestrictionEnzyme p={[-1.92, 1.62, 0.35]} s={0.92} />
+          <EcoRiPdb p={[-2.98, 1.55, -0.1]} />
+          <EcoRiPdb p={[-1.92, 1.55, -0.1]} />
         </Part>
       </group>
       <Tag show={stage === 0} p={[-2.45, 2.55, 0.3]} tone="rose">Gene insulin của người</Tag>
@@ -86,16 +86,19 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
       </group>
       <Part id="enzyme_cat" scale={enzScale}>
-        <RestrictionEnzyme p={[center[0], center[1] + R + 0.12, 0.35]} s={0.98} />
+        <EcoRiPdb p={[center[0], center[1] + R, -0.1]} />
       </Part>
       <Tag show={stage === 0} p={[center[0] + 1.95, center[1] + 1.35, 0.3]} tone="sky">Đầu dính bổ sung</Tag>
+      <Tag show={stage === 0} p={[-2.45, 2.95, 0.3]} tone="rose">5′-G↓AATTC-3′ · 3′-CTTAA↑G-5′</Tag>
+      <Tag show={stage === 0} p={[center[0] - 1.95, center[1] + 1.35, 0.3]} tone="sky">AATT · đầu dính so le</Tag>
+      <Tag show={stage === 1} p={[center[0] - 1.7, center[1] + 1.5, 0.3]} tone="emerald">AATT khớp TTAA</Tag>
       <Tag show={stage <= 1} p={[center[0], center[1] - R - 0.62, 0.3]} tone="amber">Gene kháng kháng sinh</Tag>
 
       {/* GĐ2: ligase hai thuỳ kẹp đúng hai mối nối */}
       <Part id="ligase" scale={ligScale}>
         {[-1, 1].map(side => (
           <group key={side} position={junction(side)} rotation={[0, 0, side * -0.62]}>
-            <EnzymeReal kind="ligase" s={0.95} />
+            <LigasePdb s={0.95} />
           </group>
         ))}
       </Part>

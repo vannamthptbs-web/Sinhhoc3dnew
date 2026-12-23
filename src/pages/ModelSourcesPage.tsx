@@ -175,6 +175,15 @@ const SOURCES = [
     usedIn: 'Sinh học 12 – Bài 4 Đột biến gene (hemoglobin bình thường, sợi hemoglobin S kết tụ kéo hồng cầu thành hình liềm)',
     note: 'Lấy toạ độ nguyên tử thật từ mmCIF (1A3N: Deoxy human hemoglobin; 2HBS: The high resolution crystal structure of deoxyhemoglobin S — chuỗi đôi tetramer HbS là đơn vị cấu trúc của sợi hồng cầu liềm), dựng mặt Gauss độ phân giải khoảng 5–8 Å, tô màu theo chuỗi α/β, ambient occlusion vào màu đỉnh, giảm lưới còn khoảng 10 nghìn tam giác mỗi mô hình, tải lười. Link mục sợi HbS: https://www.rcsb.org/structure/2HBS',
   },
+  {
+    name: 'Protein Data Bank — EcoRI bám DNA (1ERI), DNA ligase I (1X9N)',
+    author: '1ERI: Kim, Y., Grable, J.C., Love, R., Greene, P.J., Rosenberg, J.M.; 1X9N: Pascal, J.M., O\'Brien, P.J., Tomkinson, A.E., Ellenberger, T. — RCSB Protein Data Bank / wwPDB',
+    license: 'CC0',
+    licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
+    url: 'https://www.rcsb.org/structure/1ERI',
+    usedIn: 'Sinh học 12 – Bài 5 Công nghệ DNA tái tổ hợp (enzyme cắt giới hạn tại hai vị trí cắt gene insulin và một vị trí trên plasmid, ligase hàn hai mối nối)',
+    note: 'Lấy toạ độ nguyên tử thật từ mmCIF (1ERI: X-ray structure of the DNA-Eco RI endonuclease-DNA recognition complex — dùng dimer protein của assembly sinh học; 1X9N: Crystal structure of human DNA ligase I bound to 5\'-adenylated, nicked DNA — dùng chuỗi protein, tô màu theo miền), dựng mặt Gauss bằng marching tetrahedra, ambient occlusion vào màu đỉnh, giảm lưới còn khoảng 13–15 nghìn tam giác, tải lười. Link mục ligase: https://www.rcsb.org/structure/1X9N',
+  },
 ];
 
 export const ModelSourcesPage: React.FC = () => (
