@@ -1,7 +1,10 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Tag, kf } from '../engine';
-import { OrgBall, Sun } from './b11_shared';
-import { Ground, Tree, Grass, Flower, Animal, Bird, Fish, Bee, Rock, Cloud, stageScale } from './b12_eco_shared';
+import { ModelDef, Part, Label, Tag, Damp, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow, RealPlant } from '../kits/canh-that';
+import { Board, QuadratFrame, TransectLine, RottenLog, word } from '../kits/sinh-thai';
+import { SeaBlock } from '../kits/sinh-thai2';
+import { Stump, Bin, PlasticBottle, Sapling } from '../kits/sinh-thai3';
 
 /** Bài 35 Sinh 12 – Dự án bảo tồn, phục hồi hệ sinh thái địa phương. */
 const parts: ModelDef['parts'] = [
@@ -11,97 +14,41 @@ const parts: ModelDef['parts'] = [
   { id: 'bao_cao', nameVi: 'Báo cáo – theo dõi', nameEn: 'Report and follow-up', ipa: '/ˈfɒləʊ ʌp/', color: '#db2777', stages: [3], descVi: 'Trình bày có bằng chứng, truyền thông, theo dõi kết quả lâu dài.', descEn: 'Evidence-based report and follow-up.' },
 ];
 
-const Person: React.FC<{ p: [number, number, number]; c: string; s?: number }> = ({ p, c, s = 1 }) => (
-  <group position={p} scale={s}>
-    <Ball p={[0, 0.72, 0.25]} r={0.26} c="#fcd9b8" />
-    <OrgBall p={[0, 0.92, 0.12]} r={0.27} c="#1e293b" s={[1, 0.55, 0.9]} amp={0.01} />
-    <OrgBall p={[0, 0.05, 0.2]} r={0.42} c={c} s={[0.85, 1.25, 0.7]} amp={0.01} />
-    <Tube pts={[[-0.32, 0.25, 0.35], [-0.72, -0.15, 0.45]]} r={0.09} c={c} seg={16} />
-    <Tube pts={[[0.32, 0.25, 0.35], [0.72, 0.45, 0.45]]} r={0.09} c={c} seg={16} />
-    <Tube pts={[[-0.16, -0.45, 0.2], [-0.22, -1.05, 0.2]]} r={0.11} c="#334155" seg={16} />
-    <Tube pts={[[0.16, -0.45, 0.2], [0.26, -1.05, 0.2]]} r={0.11} c="#334155" seg={16} />
+/** Cùng một khúc suối ở ba thời điểm: 0 hiện trạng, 1 bị tàn phá, 2 đang phục hồi */
+const Land: React.FC<{ n: 0 | 1 | 2 }> = ({ n }) => (
+  <group>
+    <Meadow p={[-2.55, -2.0, 0]} w={5.6} d={4.6} grass={n === 1 ? 500 : 1500} len={n === 1 ? 0.12 : 0.2} dry={n === 1} seed={145} />
+    <SeaBlock p={[2.2, -2.02, 0]} w={2.3} d={4.3} h={0.45} />
+    <Meadow p={[4.45, -2.0, 0]} w={2.7} d={4.4} grass={650} len={0.18} seed={146} />
+    {n === 0 && <><RealPlant id="oak" h={3.9} p={[-4.3, -2.0, -1.0]} /><RealPlant id="ash" h={3.5} p={[-2.7, -2.0, -1.4]} /><RealPlant id="oak" h={3.2} p={[-1.1, -2.0, -1.0]} rotY={2} /></>}
+    <RealPlant id={n === 1 ? 'bush' : 'ash'} h={n === 1 ? 0.8 : 2.6} p={[4.7, -2.0, -1.1]} />
+    <RealAnimal id="fish" size={0.85} position={[2.25, n === 1 ? -1.88 : -2.1, 0.2]} rotation={n === 1 ? [1.4, 0.4, 0] : [0, 1.2, 0]} ground={false} />
   </group>
 );
-
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => stageScale(kf, t, i);
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      <group scale={w(0)} position={[0, 0.1, 0]}>
-        <Ground /><Sun p={[-3.9, 2.55, 0]} target={[-2.4, -0.5, 0]} />
-        <OrgBall p={[1.85, -2.05, 0.25]} r={1} c="#38bdf8" o={0.82} s={[2.35, 0.42, 0.95]} amp={0.015} />
-        <Part id="khao_sat">
-          <Tree p={[-3.25, -0.75, 0]} s={1.05} /><Tree p={[-1.75, -1.0, 0.2]} s={0.82} leaf="#22c55e" />
-          <Person p={[-0.55, -1.15, 0.65]} c="#0284c7" s={0.95} />
-          <OrgBall p={[0.28, -0.55, 0.85]} r={0.34} c="#fef3c7" s={[1.05, 1.3, 0.35]} amp={0.008} />
-          <Person p={[0.95, -1.25, 0.6]} c="#db2777" s={0.85} />
-          <Fish p={[2.45, -1.95, 0.7]} s={0.72} /><Bird p={[2.85, 1.05, 0.5]} s={0.8} c="#7c3aed" />
-          <Grass p={[3.65, -1.9, 0.55]} /><Flower p={[-2.45, -1.95, 0.6]} />
-        </Part>
-        <Tag show={stage === 0} p={[-2.55, 1.45, 0.4]} tone="emerald">Rừng, sông địa phương</Tag>
-        <Tag show={stage === 0} p={[0.25, 0.65, 0.4]} tone="sky">Đếm, đo, chụp ảnh, phỏng vấn</Tag>
-        <Tag show={stage === 0} p={[0, -2.95, 0.4]} tone="amber">Xin phép, an toàn · số liệu thật, không bịa</Tag>
-      </group>
-
-      <group scale={w(1)} position={[0, 0.1, 0]}>
-        <Ground c="#d6d3d1" /><Cloud p={[2.75, 2.3, 0]} s={0.95} c="#cbd5e1" />
-        <OrgBall p={[1.65, -2.05, 0.25]} r={1} c="#65a30d" o={0.7} s={[2.2, 0.4, 0.9]} amp={0.02} />
-        <Part id="nguyen_nhan">
-          <Tube pts={[[-3.25, -2.1, 0.4], [-3.1, -0.8, 0.4], [-3.6, -0.05, 0.4]]} r={0.11} c="#92400e" seg={24} />
-          <OrgBall p={[-2.15, -2.0, 0.45]} r={0.55} c="#a8a29e" s={[1.3, 0.48, 0.9]} amp={0.05} />
-          <Rock p={[-1.05, -1.95, 0.35]} s={0.75} c="#78716c" />
-          {[0.35, 1.05, 1.8, 2.5, 3.15].map((x, i) => <Ball key={i} p={[x, -1.68 - (i % 2) * 0.16, 0.8]} r={0.15} c={['#f8fafc', '#38bdf8', '#f59e0b', '#db2777', '#e2e8f0'][i]} />)}
-          <Fish p={[1.45, -1.95, 0.7]} s={0.6} c="#94a3b8" flip />
-          <Person p={[-0.25, -1.2, 0.65]} c="#f59e0b" s={0.9} />
-          <Animal p={[3.55, -1.85, 0.55]} c="#cbd5e1" belly="#ffffff" s={0.68} ears flip />
-        </Part>
-        <Tag show={stage === 1} p={[-2.7, 0.95, 0.4]} tone="rose">Chặt cây, xói mòn bờ</Tag>
-        <Tag show={stage === 1} p={[1.75, -0.65, 0.4]} tone="emerald">Rác, nước thải xuống sông</Tag>
-        <Tag show={stage === 1} p={[0, -2.95, 0.4]} tone="slate">Sinh kế · hiểu biết · quản lí · khí hậu: nguyên nhân sâu xa</Tag>
-      </group>
-
-      <group scale={w(2)} position={[0, 0.1, 0]}>
-        <Ground /><Sun p={[3.9, 2.55, 0]} target={[2.4, -0.5, 0]} />
-        <OrgBall p={[2.15, -2.08, 0.25]} r={1} c="#38bdf8" o={0.82} s={[1.95, 0.4, 0.9]} amp={0.015} />
-        <Part id="giai_phap">
-          <Tree p={[-3.3, -0.95, 0]} s={0.9} /><Tree p={[-2.05, -1.25, 0.25]} s={0.62} leaf="#22c55e" />
-          <Tree p={[-0.85, -0.85, 0]} s={1.0} />
-          <Person p={[0.35, -1.2, 0.65]} c="#16a34a" s={0.92} />
-          <Person p={[1.25, -1.3, 0.6]} c="#0284c7" s={0.82} />
-          <OrgBall p={[0.82, -2.05, 0.75]} r={0.38} c="#22c55e" s={[1, 1.15, 0.9]} amp={0.02} />
-          <Flower p={[-2.75, -1.95, 0.6]} /><Grass p={[3.55, -1.9, 0.55]} />
-          <Fish p={[2.55, -1.98, 0.7]} s={0.68} /><Bee p={[-1.35, 0.25, 0.65]} s={0.85} />
-          <Bird p={[1.95, 1.15, 0.5]} s={0.78} c="#db2777" />
-        </Part>
-        <Tag show={stage === 2} p={[-2.15, 0.95, 0.4]} tone="emerald">Trồng, chăm cây bản địa</Tag>
-        <Tag show={stage === 2} p={[1.15, 0.35, 0.4]} tone="sky">Dọn rác, phân loại, tuyên truyền</Tag>
-        <Tag show={stage === 2} p={[0, -2.95, 0.4]} tone="amber">Ai làm · khi nào · nguồn lực · đo kết quả · hài hoà sinh kế</Tag>
-      </group>
-
-      <group scale={w(3)} position={[0, 0.1, 0]}>
-        <Ground />
+      <Damp exact s={w(0)}>
+        <Part id="khao_sat"><Land n={0} /><QuadratFrame p={[-2.2, -1.92, 0.95]} a={1.3} grid={3} /><TransectLine a={[-4.7, -2.0, 1.5]} b={[-0.4, -2.0, 1.75]} n={5} /><RealAnimal id="deer" size={1.35} position={[-3.8, -2.0, 0.3]} rotation={[0, 0.3, 0]} /></Part>
+        <Tag show={stage === 0} p={[-2.0, 2.3, 0]} tone="emerald">Rừng và suối ở địa phương</Tag><Tag show={stage === 0} p={[-2.2, -0.75, 1.0]} tone="sky">Ô mẫu, tuyến khảo sát: đếm, đo, chụp ảnh</Tag><Tag show={stage === 0} p={[0, -2.95, 0.9]} tone="amber">Xin phép, đi theo nhóm, ghi đúng những gì thấy</Tag>
+      </Damp>
+      <Damp exact s={w(1)}>
+        <Part id="nguyen_nhan"><Land n={1} />{([[-4.2, 0.5, 0.6], [-3.1, -0.4, 0.7], [-2.0, 0.6, 0.62], [-1.0, -0.6, 0.66]] as number[][]).map(([x, z, k], i) => <Stump key={i} p={[x, -2.0, z]} s={k} rot={[0, i * 1.7, 0]} />)}<RottenLog p={[-2.6, -1.72, -1.1]} rot={[0, 0.25, 0]} len={2.4} /><PlasticBottle p={[2.0, -1.8, 0.4]} s={0.62} rot={[0, 0.6, 1.5]} /><PlasticBottle p={[2.75, -1.8, -0.5]} s={0.62} rot={[0, -0.8, 1.5]} c="#bfe0c8" /><PlasticBottle p={[2.4, -1.8, 1.1]} s={0.62} rot={[0, 1.7, 1.5]} /><PlasticBottle p={[0.85, -1.9, 1.35]} s={0.58} rot={[0, 0.2, 1.5]} /></Part>
+        <Tag show={stage === 1} p={[-2.6, -0.2, 0.3]} tone="rose">Trực tiếp: chặt cây làm đất trôi</Tag><Tag show={stage === 1} p={[2.5, -0.75, 0.6]} tone="emerald">Trực tiếp: rác, nước thải xuống suối</Tag><Tag show={stage === 1} p={[0, -2.95, 0.9]} tone="slate">Sâu xa: thiếu việc làm, thiếu hiểu biết, quản lí chưa chặt</Tag>
+      </Damp>
+      <Damp exact s={w(2)}>
+        <Part id="giai_phap"><Land n={2} />{([[-4.3, 0.7], [-3.4, 0.2], [-2.5, 0.8], [-1.6, 0.25], [-0.7, 0.85], [-3.0, -0.7], [-1.9, -0.7]] as [number, number][]).map(([x, z], i) => <Sapling key={i} p={[x, -2.0, z]} s={0.9} seed={i + 1} />)}<Bin p={[4.0, -2.0, 0.6]} s={0.72} c="#3f8f4f" /><Bin p={[4.65, -2.0, 0.45]} s={0.72} c="#2f7dc0" /><Bin p={[5.25, -2.0, 0.3]} s={0.72} c="#d08a2b" /></Part>
+        <Tag show={stage === 2} p={[-2.6, -0.1, 0.4]} tone="emerald">Trồng và chăm cây bản địa</Tag><Tag show={stage === 2} p={[4.1, -0.65, 0.6]} tone="sky">Dọn rác, phân loại tại nguồn</Tag><Tag show={stage === 2} p={[0, -2.95, 0.9]} tone="amber">Ghi rõ: ai làm, khi nào, đo kết quả bằng gì</Tag>
+      </Damp>
+      <Damp exact s={w(3)}>
         <Part id="bao_cao">
-          <OrgBall p={[-1.55, -0.45, 0.3]} r={1} c="#fef3c7" s={[1.95, 1.65, 0.42]} amp={0.008} />
-          <Tree p={[-2.55, -0.95, 0.75]} s={0.52} />
-          <OrgBall p={[-1.15, -1.55, 0.8]} r={0.62} c="#38bdf8" o={0.85} s={[1.45, 0.38, 0.6]} amp={0.015} />
-          {[0.55, 0.05, -0.45].map((y, i) => (
-            <Tube key={i} pts={[[-0.95, y, 0.9], [-0.25, y + 0.05, 0.9], [0.28 - i * 0.16, y, 0.9]]} r={0.045} c={['#0284c7', '#16a34a', '#db2777'][i]} seg={24} />
-          ))}
-          <Person p={[1.55, -1.2, 0.65]} c="#7c3aed" s={0.95} />
-          <Person p={[2.65, -1.3, 0.6]} c="#f59e0b" s={0.85} />
-          <Person p={[3.55, -1.2, 0.65]} c="#16a34a" s={0.92} />
-          <Tree p={[3.85, -1.15, 0.25]} s={0.68} />
-          <Bird p={[0.85, 1.65, 0.5]} s={0.72} />
+          <Board p={[-2.4, 0.5, 0]} w={5.0} h={4.0} k="b35-poster" draw={(x, W, He) => { x.fillStyle = '#e7f1ea'; x.fillRect(0, 0, W, He); x.fillStyle = '#1f5a3c'; x.fillRect(0, 0, W, 190); word(x, 'CỨU LẤY CON SUỐI QUÊ EM', W / 2, 125, '#ffffff', 80, 700); ([['1. Hiện trạng', '#b3452f'], ['2. Nguyên nhân', '#b9791f'], ['3. Giải pháp', '#2f7d4f'], ['4. Theo dõi', '#2a6b96']] as [string, string][]).forEach(([n, c], i) => { const X = 60 + (i % 2) * (W / 2 - 25), Y = 240 + Math.floor(i / 2) * 460; x.fillStyle = '#ffffff'; x.fillRect(X, Y, W / 2 - 95, 420); x.fillStyle = c; x.fillRect(X, Y, W / 2 - 95, 100); word(x, n, X + 34, Y + 70, '#ffffff', 56, 700, 'left'); x.strokeStyle = '#b8c2c9'; x.lineWidth = 4; for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(X + 34, Y + 175 + k * 66); x.lineTo(X + W / 2 - 130, Y + 175 + k * 66); x.stroke(); } }); }} />
+          <Meadow p={[3.1, -1.75, 0]} w={4.0} d={2.9} grass={900} len={0.18} seed={148} /><RealPlant id="oak" h={3.2} p={[4.0, -1.75, -0.6]} /><RealPlant id="ash" h={2.7} p={[2.5, -1.75, -0.7]} /><RealPlant id="bush" h={0.8} p={[3.2, -1.75, 0.3]} /><RealAnimal id="rabbit" size={0.8} position={[2.3, -1.75, 0.8]} rotation={[0, Math.PI, 0]} /><RealAnimal id="crow" size={0.6} position={[4.2, -1.75, 0.8]} rotation={[0, -0.7, 0]} />
         </Part>
-        <Tag show={stage === 3} p={[-1.55, 1.75, 0.4]} tone="rose">Poster: hiện trạng · nguyên nhân · giải pháp</Tag>
-        <Tag show={stage === 3} p={[2.55, 0.45, 0.4]} tone="sky">Cộng đồng cùng tham gia</Tag>
-        <Tag show={stage === 3} p={[0, -2.95, 0.4]} tone="emerald">Theo dõi cây sống, rác giảm · duy trì lâu dài</Tag>
-      </group>
-
-      <Label id="khao_sat" p={[3.9, -2.55, 0.4]} anchor={[3.3, -1.6, 0.4]} onlySelected />
-      <Label id="nguyen_nhan" p={[-3.9, -2.55, 0.4]} anchor={[-3.1, -1.3, 0.4]} onlySelected />
-      <Label id="giai_phap" p={[3.9, -2.55, 0.4]} anchor={[3.2, -1.6, 0.4]} onlySelected />
-      <Label id="bao_cao" p={[3.9, -2.55, 0.4]} anchor={[3.55, -1.5, 0.4]} onlySelected />
+        <Tag show={stage === 3} p={[-2.4, -2.05, 0.4]} tone="slate">Poster: chỗ kẻ dòng để nhóm tự điền bằng chứng</Tag><Tag show={stage === 3} p={[3.1, 1.8, 0]} tone="emerald">Theo dõi nhiều năm: tỉ lệ cây sống, lượng rác giảm</Tag>
+      </Damp>
+      <Label id="khao_sat" p={[1.4, 1.5, 0.4]} anchor={[-1.7, -1.7, 0.9]} onlySelected /><Label id="nguyen_nhan" p={[-4.0, 1.2, 0.4]} anchor={[-3.1, -1.4, -0.3]} onlySelected /><Label id="giai_phap" p={[-4.0, 1.2, 0.4]} anchor={[-3.4, -1.2, 0.3]} onlySelected /><Label id="bao_cao" p={[0.9, 3.1, 0.4]} anchor={[-0.4, 2.0, 0.2]} onlySelected />
     </group>
   );
 };

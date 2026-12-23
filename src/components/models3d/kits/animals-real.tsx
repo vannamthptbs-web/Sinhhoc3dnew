@@ -61,11 +61,13 @@ export interface RealAnimalProps {
   opacity?: number;
   flip?: boolean;
   partId?: string;
+  /** Nhân màu lên da (tạo thể màu khác của cùng loài) */
+  tint?: string;
 }
 
 export const RealAnimal: React.FC<RealAnimalProps> = ({
   id, size = 2, position = [0, 0, 0], rotation = [0, 0, 0],
-  ground = true, opacity = 1, flip = false, partId,
+  ground = true, opacity = 1, flip = false, partId, tint,
 }) => {
   const src = byId.get(id);
   const [scene, setScene] = useState<THREE.Group | null>(null);
@@ -86,6 +88,7 @@ export const RealAnimal: React.FC<RealAnimalProps> = ({
       if (!mesh.isMesh) return;
       mesh.castShadow = opacity >= 0.9;
       mesh.receiveShadow = opacity >= 0.9;
+      if (tint) { const f = (m: THREE.Material) => { const c = m.clone() as THREE.MeshStandardMaterial; c.color.multiply(new THREE.Color(tint)); return c; }; mesh.material = Array.isArray(mesh.material) ? mesh.material.map(f) : f(mesh.material); }
       if (opacity < 1) {
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         const cloned = mats.map(m => {
@@ -114,7 +117,7 @@ export const RealAnimal: React.FC<RealAnimalProps> = ({
     wrap.scale.setScalar(s);
     if (flip) wrap.scale.x = -s;
     return wrap;
-  }, [scene, src, size, ground, opacity, flip]);
+  }, [scene, src, size, ground, opacity, flip, tint]);
 
   if (!src || !node) return null;
   const el = (

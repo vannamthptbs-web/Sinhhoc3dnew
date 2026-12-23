@@ -1,57 +1,8 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Tag, Arrow, Rod, kf } from '../engine';
-import { OrgBall, V3 } from './b11_shared';
-
-const Plant: React.FC<{ p: V3; s?: number; leaf?: string; pot?: boolean; lean?: number }> = ({ p, s = 1, leaf = '#16a34a', pot = true, lean = 0 }) => (
-  <group position={p} scale={s} rotation={[0, 0, lean]}>
-    {pot && <OrgBall p={[0, -0.95, 0]} r={0.52} c="#b45309" s={[1.05, 0.72, 1.05]} amp={0.01} />}
-    {pot && <OrgBall p={[0, -0.62, 0.05]} r={0.5} c="#78350f" s={[1, 0.28, 1]} amp={0.02} />}
-    <Tube pts={[[0, -0.65, 0], [0.06, 0.1, 0.02], [0, 0.85, 0]]} r={0.07} c="#15803d" seg={24} />
-    {[[-0.48, 0.25, 0.55], [0.48, 0.45, -0.55], [-0.42, 0.72, 0.5], [0.42, 0.92, -0.5], [0, 1.18, 0.15]].map(([x, y, rz], i) => (
-      <OrgBall key={i} p={[x, y, 0.08]} r={0.42} c={i % 2 ? leaf : '#22c55e'} s={[1.25, 0.42, 0.62]} rot={[0, 0, rz]} amp={0.03} />
-    ))}
-  </group>
-);
-const Bird: React.FC<{ p: V3; s?: number; c?: string; beak?: number; flip?: boolean }> = ({ p, s = 1, c = '#0284c7', beak = 0.45, flip }) => (
-  <group position={p} scale={[flip ? -s : s, s, s]}>
-    <OrgBall r={0.55} c={c} s={[1.35, 0.92, 0.85]} amp={0.02} />
-    <Ball p={[0.62, 0.38, 0.12]} r={0.34} c={c} />
-    <Ball p={[0.78, 0.48, 0.4]} r={0.07} c="#0f172a" />
-    <Tube pts={[[0.9, 0.34, 0.18], [0.9 + beak, 0.22, 0.18]]} r={0.11} c="#f59e0b" seg={16} />
-    <OrgBall p={[-0.08, 0.08, 0.42]} r={0.42} c="#0ea5e9" s={[1.3, 0.55, 0.28]} rot={[0, 0, -0.35]} amp={0.02} />
-    <OrgBall p={[-0.78, 0.18, 0]} r={0.34} c="#0369a1" s={[1.25, 0.38, 0.55]} rot={[0, 0, 0.45]} amp={0.02} />
-    <Rod a={[-0.15, -0.48, 0.15]} b={[-0.15, -0.85, 0.15]} r={0.035} c="#f59e0b" />
-    <Rod a={[0.2, -0.48, 0.15]} b={[0.2, -0.85, 0.15]} r={0.035} c="#f59e0b" />
-  </group>
-);
-const Quad: React.FC<{ p: V3; s?: number; c?: string }> = ({ p, s = 1, c = '#f59e0b' }) => (
-  <group position={p} scale={s}>
-    <OrgBall r={0.58} c={c} s={[1.45, 0.92, 0.85]} amp={0.02} />
-    <Ball p={[0.82, 0.32, 0.1]} r={0.36} c={c} />
-    <Ball p={[1.08, 0.2, 0.32]} r={0.16} c="#fde68a" />
-    <Ball p={[0.92, 0.45, 0.4]} r={0.06} c="#0f172a" />
-    <OrgBall p={[0.68, 0.72, 0]} r={0.18} c="#b45309" s={[0.7, 1.15, 0.45]} amp={0.02} />
-    {[[-0.55, 0.22], [-0.55, -0.22], [0.5, 0.22], [0.5, -0.22]].map(([x, z], i) => (
-      <Tube key={i} pts={[[x, -0.42, z], [x, -0.95, z]]} r={0.11} c={c} seg={14} />
-    ))}
-    <Tube pts={[[-0.82, 0.25, 0], [-1.2, 0.62, 0.05]]} r={0.07} c="#b45309" seg={16} />
-  </group>
-);
-const RingDNA: React.FC<{ p: V3; r?: number; c?: string }> = ({ p, r = 0.42, c = '#db2777' }) => (
-  <group position={p}>
-    <Tube pts={Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r, 0] as V3; })} r={0.045} c={c} closed seg={72} />
-    {[0, 1, 2, 3, 4, 5].map(i => { const a = (i / 6) * Math.PI * 2; return <Ball key={i} p={[Math.cos(a) * r, Math.sin(a) * r, 0.06]} r={0.075} c={i % 2 ? '#f59e0b' : '#0284c7'} />; })}
-  </group>
-);
-const Helix: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
-  <group position={p} scale={s} rotation={[0, 0, 0.25]}>
-    {[0, Math.PI].map((ph, k) => (
-      <Tube key={k} pts={Array.from({ length: 25 }, (_, i) => { const u = i / 24; return [Math.cos(u * Math.PI * 4 + ph) * 0.34, -1.15 + u * 2.3, Math.sin(u * Math.PI * 4 + ph) * 0.34] as V3; })} r={0.055} c={k ? '#0284c7' : '#db2777'} seg={72} />
-    ))}
-    {Array.from({ length: 9 }, (_, i) => { const u = i / 8; const a = u * Math.PI * 4; return <Rod key={i} a={[Math.cos(a) * 0.34, -1.15 + u * 2.3, Math.sin(a) * 0.34]} b={[-Math.cos(a) * 0.34, -1.15 + u * 2.3, -Math.sin(a) * 0.34]} r={0.032} c={i % 2 ? '#f59e0b' : '#16a34a'} />; })}
-  </group>
-);
-const TreeBranch: React.FC<{ pts: V3[]; c?: string; r?: number }> = ({ pts, c = '#92400e', r = 0.09 }) => <Tube pts={pts} r={r} c={c} seg={36} />;
+import { ModelDef, Part, Label, Tag, Damp, Bob, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow, rng } from '../kits/canh-that';
+import { Board, Daisies, CurveArrow, word } from '../kits/sinh-thai';
 
 /** Bài 18 Sinh 12 – Di truyền quần thể, Hardy–Weinberg. */
 const parts: ModelDef['parts'] = [
@@ -60,79 +11,67 @@ const parts: ModelDef['parts'] = [
   { id: 'nhan_to', nameVi: 'Nhân tố làm lệch cân bằng', nameEn: 'Factors changing frequencies', ipa: '/dʒəˈnetɪk drɪft/', color: '#dc2626', stages: [2], descVi: 'Đột biến, di nhập gene, CLTN, phiêu bạt đổi tần số allele; giao phối gần tăng đồng hợp.', descEn: 'Mutation, gene flow, selection and drift change allele frequencies.' },
   { id: 'y_nghia', nameVi: 'Ý nghĩa: người mang gene bệnh', nameEn: 'Carrier frequency', ipa: '/ˈkæriə/', color: '#f59e0b', stages: [3], descVi: 'Ước tính tần số allele bệnh và người mang gene dị hợp 2pq trong quần thể người.', descEn: 'Estimate disease allele and carrier frequencies.' },
 ];
+
+const RED = '#d6303f', PINK = '#f29ab4', WHITE = '#ffffff';
+/** Chia n điểm cách đều trong hình bầu dục, xáo trộn theo hạt giống cố định */
+const spots = (n: number, a: number, b: number, seed: number): [number, number][] => { const o: [number, number][] = []; for (let i = 0; i < n; i++) { const r = Math.sqrt((i + 0.5) / n), t = i * 2.39996; o.push([Math.cos(t) * r * a, Math.sin(t) * r * b]); } const q = rng(seed); for (let i = n - 1; i > 0; i--) { const j = Math.floor(q() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+/** Đám hoa có số bông đỏ, hồng, trắng đúng bằng số truyền vào */
+const Patch: React.FC<{ p: [number, number, number]; n: [number, number, number]; w?: number; d?: number; seed: number; r?: number; h?: number; grass?: number; tilt?: number }> = ({ p, n, w = 2, d = 1.7, seed, r = 0.14, h = 0.42, grass = 420, tilt = 0.55 }) => { const s = spots(n[0] + n[1] + n[2], w * 0.42, d * 0.4, seed); return <group position={p} rotation={[tilt, 0, 0]}><Meadow w={w} d={d} grass={grass} len={0.13} seed={seed} />{n[0] > 0 && <Daisies at={s.slice(0, n[0])} c={RED} r={r} h={h} />}{n[1] > 0 && <Daisies at={s.slice(n[0], n[0] + n[1])} c={PINK} r={r} h={h} />}{n[2] > 0 && <Daisies at={s.slice(n[0] + n[1])} c={WHITE} r={r} h={h} />}</group>; };
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => Math.max(0.001, kf(t, [0, 1, 2, 3].map(j => (j === i ? 1 : 0.001))));
-  // GĐ1: đúng 3 màu theo kiểu gene, khớp màu cột AA/Aa/aa ở GĐ2.
-  // Hai chấm trên mỗi cá thể là cặp allele: chấm trắng = A, chấm đen = a.
-  const genoColor = { AA: '#0284c7', Aa: '#16a34a', aa: '#dc2626' } as const;
-  const pop: [number, number, keyof typeof genoColor][] = [
-    [-3.2, 1.15, 'AA'], [-2.05, 1.45, 'Aa'], [-0.9, 1.1, 'AA'], [0.25, 1.5, 'Aa'], [1.4, 1.1, 'Aa'], [2.55, 1.45, 'AA'], [3.45, 1.05, 'aa'],
-    [-2.7, -0.25, 'Aa'], [-1.5, -0.55, 'AA'], [-0.3, -0.2, 'Aa'], [0.9, -0.55, 'aa'], [2.05, -0.2, 'Aa'], [3.1, -0.55, 'Aa'],
-    [-2.0, -1.75, 'aa'], [-0.7, -1.95, 'Aa'], [0.6, -1.7, 'AA'], [1.85, -1.95, 'aa'],
-  ];
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      <group scale={w(0)} position={[0, 0.25, 0]}>
-        <OrgBall p={[0, 0, -0.55]} r={1} c="#e0f2fe" o={0.6} s={[4.35, 2.75, 0.4]} amp={0.008} />
-        <Part id="von_gene">
-          {pop.map(([x, y, g], i) => (
-            <group key={i}>
-              <OrgBall p={[x, y, 0.15]} r={0.42} c={genoColor[g]} s={[0.95, 1.12, 0.8]} amp={0.025} />
-              <Ball p={[x - 0.13, y + 0.12, 0.55]} r={0.11} c={g === 'aa' ? '#0f172a' : '#f8fafc'} />
-              <Ball p={[x + 0.13, y + 0.12, 0.55]} r={0.11} c={g === 'AA' ? '#f8fafc' : '#0f172a'} />
-            </group>
-          ))}
-        </Part>
-        <Tag show={stage === 0} p={[-2.55, 2.75, 0.4]} tone="sky">Allele A (chấm trắng): tần số p</Tag>
-        <Tag show={stage === 0} p={[0, 2.75, 0.4]} tone="slate">p + q = 1</Tag>
-        <Tag show={stage === 0} p={[2.55, 2.75, 0.4]} tone="rose">Allele a (chấm đen): tần số q</Tag>
-        <Tag show={stage === 0} p={[-2.7, -3.0, 0.4]} tone="sky">● AA – xanh dương</Tag>
-        <Tag show={stage === 0} p={[0, -3.0, 0.4]} tone="emerald">● Aa – xanh lá</Tag>
-        <Tag show={stage === 0} p={[2.7, -3.0, 0.4]} tone="rose">● aa – đỏ</Tag>
-      </group>
-      <group scale={w(1)} position={[0, 0.2, 0]}>
+      {/* 1. Vốn gene: 100 cây đếm được */}
+      <Damp exact s={w(0)}>
+        <Part id="von_gene"><group position={[0, -0.7, 0]} rotation={[0.72, 0, 0]}><Patch p={[0, 0, 0]} n={[36, 48, 16]} w={9.6} d={5.2} seed={90} r={0.17} h={0.4} grass={2300} tilt={0} /></group></Part>
+        <Tag show={stage === 0} p={[-3.3, 1.75, 0]} tone="rose">Hoa đỏ AA: 36 cây</Tag><Tag show={stage === 0} p={[0, 1.75, 0]} tone="slate">Hoa hồng Aa: 48 cây</Tag><Tag show={stage === 0} p={[3.3, 1.75, 0]} tone="sky">Hoa trắng aa: 16 cây</Tag>
+        <Tag show={stage === 0} p={[-2.3, -2.9, 0.8]} tone="emerald">p(A) = (36 × 2 + 48) / 200 = 0,6</Tag><Tag show={stage === 0} p={[2.3, -2.9, 0.8]} tone="amber">q(a) = (16 × 2 + 48) / 200 = 0,4</Tag>
+        <Tag show={stage === 0} p={[0, 2.4, 0]} tone="slate">Quần thể ví dụ 100 cây, trội không hoàn toàn</Tag>
+      </Damp>
+
+      {/* 2. Hardy – Weinberg: diện tích ô vẽ đúng tỉ lệ */}
+      <Damp exact s={w(1)}>
         <Part id="hardy">
-          <OrgBall p={[-2.65, -0.75, 0]} r={0.85} c="#0284c7" s={[1.15, 1.9, 0.6]} amp={0.01} />
-          <OrgBall p={[0, -0.35, 0]} r={0.85} c="#16a34a" s={[1.15, 2.35, 0.6]} amp={0.01} />
-          <OrgBall p={[2.65, -1.45, 0]} r={0.85} c="#dc2626" s={[1.15, 1.05, 0.6]} amp={0.01} />
-          <Ball p={[-2.65, 1.55, 0.35]} r={0.3} c="#bae6fd" /><Ball p={[0, 1.95, 0.35]} r={0.3} c="#bbf7d0" /><Ball p={[2.65, 0.05, 0.35]} r={0.3} c="#fecaca" />
+          <Board p={[-1.9, 0.2, 0]} w={5.4} h={4.9} k="b18-hw" draw={(x, W, He) => {
+            const S = 1020, L = 380, T = 300, p = 0.6, a = S * p, b = S * (1 - p); word(x, 'GIAO PHỐI NGẪU NHIÊN', W / 2, 90, '#14303f', 62, 700);
+            ([[L, T, a, a, '#d6303f', '#ffffff', 'AA', 'p² = 0,36'], [L + a, T, b, a, '#f29ab4', '#4a1524', 'Aa', 'pq = 0,24'], [L, T + a, a, b, '#f29ab4', '#4a1524', 'Aa', 'pq = 0,24'], [L + a, T + a, b, b, '#fbfbf7', '#1e293b', 'aa', 'q² = 0,16']] as [number, number, number, number, string, string, string, string][]).forEach(([X, Y, w0, h0, c, f, n, v]) => { x.fillStyle = c; x.fillRect(X, Y, w0, h0); x.strokeStyle = '#1e293b'; x.lineWidth = 6; x.strokeRect(X, Y, w0, h0); word(x, n, X + w0 / 2, Y + h0 / 2 - 14, f, 88, 700); word(x, v, X + w0 / 2, Y + h0 / 2 + 66, f, 56, 600); });
+            word(x, 'Giao tử cái', L + S / 2, 168, '#475569', 50, 600); word(x, 'A (p = 0,6)', L + a / 2, 260, '#8f1f2b', 56, 700); word(x, 'a (q = 0,4)', L + a + b / 2, 260, '#475569', 56, 700);
+            word(x, 'A', L - 70, T + a / 2, '#8f1f2b', 74, 700); word(x, 'p = 0,6', L - 150, T + a / 2 + 66, '#8f1f2b', 46, 600); word(x, 'a', L - 70, T + a + b / 2, '#475569', 74, 700); word(x, 'q = 0,4', L - 150, T + a + b / 2 + 66, '#475569', 46, 600);
+          }} />
+          <Patch p={[3.25, 0.75, 0]} n={[9, 0, 0]} w={2.4} d={1.6} seed={96} /><Patch p={[3.25, -0.75, 0]} n={[0, 12, 0]} w={2.4} d={1.6} seed={97} /><Patch p={[3.25, -2.25, 0]} n={[0, 0, 4]} w={2.4} d={1.6} seed={98} />
         </Part>
-        <Tag show={stage === 1} p={[-2.65, 2.35, 0.4]} tone="sky">AA: p²</Tag>
-        <Tag show={stage === 1} p={[0, 2.75, 0.4]} tone="emerald">Aa: 2pq</Tag>
-        <Tag show={stage === 1} p={[2.65, 0.85, 0.4]} tone="rose">aa: q²</Tag>
-        <Tag show={stage === 1} p={[0, -3.0, 0.4]} tone="slate">p² + 2pq + q² = 1</Tag>
-      </group>
-      <group scale={w(2)} position={[0, 0.2, 0]}>
+        <Tag show={stage === 1} p={[3.3, 1.6, 0.4]} tone="rose">AA: 36%</Tag><Tag show={stage === 1} p={[3.3, 0.15, 0.4]} tone="slate">Aa: 2pq = 48%</Tag><Tag show={stage === 1} p={[3.3, -1.35, 0.4]} tone="sky">aa: 16%</Tag>
+        <Tag show={stage === 1} p={[-1.9, -2.8, 0.4]} tone="emerald">p² + 2pq + q² = 1, giữ nguyên qua các thế hệ</Tag>
+      </Damp>
+
+      {/* 3. Năm nhân tố */}
+      <Damp exact s={w(2)}>
         <Part id="nhan_to">
-          <Bird p={[-2.85, 1.15, 0]} s={0.95} c="#0284c7" beak={0.5} />
-          <Bird p={[-0.95, 1.35, 0]} s={0.8} c="#f59e0b" beak={0.3} />
-          <Bird p={[0.95, 1.15, 0]} s={0.95} c="#16a34a" beak={0.65} />
-          <Bird p={[2.95, 1.35, 0]} s={0.75} c="#dc2626" beak={0.35} flip />
-          {[-2.7, -1.35, 0, 1.35, 2.7].map((x, i) => <Ball key={i} p={[x, -1.55, 0.35]} r={0.34} c={['#7c3aed', '#0284c7', '#16a34a', '#f59e0b', '#db2777'][i]} />)}
+          <Patch p={[-4.35, -1.2, 0]} n={[9, 0, 1]} seed={91} /><Patch p={[-2.15, -1.2, 0]} n={[8, 0, 2]} seed={92} /><Patch p={[0.05, -1.2, 0]} n={[9, 0, 1]} seed={93} /><Patch p={[2.25, -1.2, 0]} n={[0, 0, 4]} seed={94} /><Patch p={[4.45, -1.2, 0]} n={[5, 0, 5]} seed={95} />
+          <Bob amp={0.05}><RealAnimal id="bee" size={0.5} position={[-2.0, -0.2, 0.5]} rotation={[0.2, 0.3, 0]} ground={false} /></Bob><CurveArrow pts={[[-3.4, 0.25, 0.4], [-2.9, 0.4, 0.4], [-2.35, 0.05, 0.4]]} c="#3b82b0" r={0.032} />
+          <RealAnimal id="snail" size={0.6} position={[0.45, -1.15, 0.5]} rotation={[0, 2.6, 0]} />
         </Part>
-        <Arrow a={[3.9, 2.35, 0.4]} b={[3.35, 1.75, 0.4]} c="#dc2626" />
-        <Tag show={stage === 2} p={[-1.9, 2.75, 0.4]} tone="sky">CLTN giữ allele có lợi</Tag>
-        <Tag show={stage === 2} p={[2.3, 2.75, 0.4]} tone="rose">Di nhập gene</Tag>
-        <Tag show={stage === 2} p={[0, -2.65, 0.4]} tone="amber">Đột biến · phiêu bạt · giao phối gần</Tag>
-      </group>
-      <group scale={w(3)} position={[0, 0.2, 0]}>
+        <Tag show={stage === 2} p={[-4.35, 0.45, 0]} tone="slate">Đột biến</Tag><Tag show={stage === 2} p={[-2.15, 0.75, 0]} tone="sky">Di nhập gene</Tag><Tag show={stage === 2} p={[0.05, 0.45, 0]} tone="emerald">Chọn lọc tự nhiên</Tag><Tag show={stage === 2} p={[2.25, 0.45, 0]} tone="rose">Phiêu bạt di truyền</Tag><Tag show={stage === 2} p={[4.45, 0.85, 0]} tone="amber">Giao phối không ngẫu nhiên</Tag>
+        <Tag show={stage === 2} p={[-4.4, -2.05, 0.6]} tone="slate">Hiện allele mới</Tag><Tag show={stage === 2} p={[-2.15, -2.45, 0.6]} tone="slate">Phấn từ nơi khác tới</Tag><Tag show={stage === 2} p={[0.05, -2.05, 0.6]} tone="slate">Ốc ăn cây hoa trắng</Tag><Tag show={stage === 2} p={[2.25, -2.45, 0.6]} tone="slate">Lũ cuốn, còn vài cây</Tag><Tag show={stage === 2} p={[4.4, -2.05, 0.6]} tone="slate">Aa giảm, đồng hợp tăng</Tag>
+        <Tag show={stage === 2} p={[0, 1.75, 0]} tone="slate">Bốn nhân tố đầu làm đổi tần số allele; nhân tố thứ năm chỉ đổi tần số kiểu gene</Tag>
+      </Damp>
+
+      {/* 4. Ước tính người mang gene */}
+      <Damp exact s={w(3)}>
         <Part id="y_nghia">
-          {[-3.1, -1.85, -0.6, 0.65, 1.9, 3.1].map((x, i) => (
-            <group key={i}><Ball p={[x, 0.95, 0.2]} r={0.4} c={i === 4 ? '#fda4af' : '#fde68a'} /><OrgBall p={[x, -0.15, 0.1]} r={0.58} c={i === 4 ? '#dc2626' : i % 2 ? '#16a34a' : '#0284c7'} s={[0.95, 1.3, 0.75]} amp={0.02} /></group>
-          ))}
-          <RingDNA p={[1.9, -0.15, 0.7]} r={0.28} />
+          <Board p={[-1.6, 0.3, 0]} w={5.6} h={4.5} k="b18-100" draw={(x, W, He) => {
+            word(x, 'CỨ 100 NGƯỜI (ví dụ q² = 0,04)', W / 2, 90, '#14303f', 58, 700); const q = rng(33), ks: number[] = [...Array(64).fill(0), ...Array(32).fill(1), ...Array(4).fill(2)]; for (let i = 99; i > 0; i--) { const j = Math.floor(q() * (i + 1)); [ks[i], ks[j]] = [ks[j], ks[i]]; }
+            ks.forEach((k, i) => { const X = 270 + (i % 10) * 128, Y = 175 + Math.floor(i / 10) * 112, c = ['#3f8f63', '#e0a32e', '#cf3b3b'][k]; x.fillStyle = c; x.beginPath(); x.arc(X, Y, 21, 0, 7); x.fill(); x.beginPath(); x.moveTo(X - 34, Y + 72); x.quadraticCurveTo(X - 34, Y + 27, X, Y + 27); x.quadraticCurveTo(X + 34, Y + 27, X + 34, Y + 72); x.closePath(); x.fill(); });
+          }} />
         </Part>
-        <Tag show={stage === 3} p={[-1.85, 2.15, 0.4]} tone="emerald">Aa: người mang gene, khoẻ</Tag>
-        <Tag show={stage === 3} p={[1.9, 2.15, 0.4]} tone="rose">aa: biểu hiện bệnh</Tag>
-        <Tag show={stage === 3} p={[0, -2.15, 0.4]} tone="amber">q² = 0,04 → q = 0,2 → Aa = 0,32</Tag>
-      </group>
-      <Label id="von_gene" p={[0, 3.15, 0.4]} anchor={[0, 2.2, 0.4]} onlySelected />
-      <Label id="hardy" p={[3.8, -2.3, 0.4]} anchor={[3.1, -1.9, 0.4]} />
-      <Label id="nhan_to" p={[-3.85, -0.6, 0.4]} anchor={[-3.3, 0.4, 0.4]} onlySelected />
-      <Label id="y_nghia" p={[-3.8, -1.9, 0.4]} anchor={[-3.1, -0.8, 0.4]} onlySelected />
+        <Tag show={stage === 3} p={[3.3, 1.75, 0]} tone="rose">Đỏ: 4 người bệnh, aa</Tag><Tag show={stage === 3} p={[3.3, 1.0, 0]} tone="amber">Vàng: 32 người mang gene, Aa, khoẻ</Tag><Tag show={stage === 3} p={[3.3, 0.25, 0]} tone="emerald">Xanh: 64 người AA</Tag>
+        <Tag show={stage === 3} p={[3.3, -0.9, 0]} tone="slate">q = √0,04 = 0,2 ; p = 0,8</Tag><Tag show={stage === 3} p={[3.3, -1.6, 0]} tone="slate">2pq = 2 × 0,8 × 0,2 = 0,32</Tag>
+      </Damp>
+      <Label id="von_gene" p={[-4.0, 2.9, 0.4]} anchor={[-2.4, 0.3, 0.2]} onlySelected /><Label id="hardy" p={[1.7, 2.8, 0.4]} anchor={[0.2, 1.6, 0.2]} onlySelected /><Label id="nhan_to" p={[-4.0, 2.5, 0.4]} anchor={[-4.2, -0.4, 0.3]} onlySelected /><Label id="y_nghia" p={[3.3, 2.7, 0.4]} anchor={[0.8, 1.8, 0.2]} onlySelected />
     </group>
   );
 };
+
 const def: ModelDef = {
   id: 'b12_m18_population_genetics', titleVi: 'Di truyền quần thể', titleEn: 'Population Genetics',
   source: 'SGK Sinh học 12 KNTT – Bài 18', parts,

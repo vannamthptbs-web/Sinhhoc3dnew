@@ -179,13 +179,13 @@ export const REAL_ANIMAL_SOURCES: RealAnimalSource[] = [
     id: "whale", nameVi: "Cá voi xanh", title: "Blue Whale - Textured", author: "Bohdan Lvov",
     url: "https://sketchfab.com/3d-models/d24d19021c724c3a9134eebcb76b0e0f",
     license: "CC BY 4.0", file: "whale.glb.b64", triangles: 2424, bytes: 428268,
-    rotation: [0, 0, 0],
+    rotation: [0, Math.PI / 2, 0],
   },
   {
     id: "dinosaur", nameVi: "Khủng long", title: "Dinosaur", author: "MrTomas",
     url: "https://sketchfab.com/3d-models/38e1ae4d19cb417eb78a034ee7786e06",
     license: "CC BY 4.0", file: "dinosaur.glb.b64", triangles: 14996, bytes: 377808,
-    rotation: [0, 0, 0],
+    rotation: [0, Math.PI / 2, 0],
   },
   {
     id: "mouse", nameVi: "Chuột", title: "Rat", author: "rhcreations",

@@ -152,6 +152,15 @@ const BASE_SOURCES = [
 
 const EXTRA_SOURCES = [
   {
+    name: 'Protein Data Bank — Hạt lõi nucleosome (1AOI)',
+    author: 'Luger, K., Mader, A.W., Richmond, R.K., Sargent, D.F., Richmond, T.J. — RCSB Protein Data Bank / wwPDB',
+    license: 'CC0',
+    licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
+    url: 'https://www.rcsb.org/structure/1AOI',
+    usedIn: 'Sinh học 12 – Bài 7 Cấu trúc nhiễm sắc thể (nucleosome: DNA quấn quanh lõi histone, sợi nhiễm sắc 30 nm xếp từ các nucleosome)',
+    note: 'Lấy toạ độ nguyên tử thật từ mmCIF (1AOI: Crystal structure of the nucleosome core particle at 2.8 A resolution — phức hợp lõi histone H3/H4/H2A/H2B với đoạn DNA 146 cặp base), dựng mặt Gauss bằng marching cubes, tô màu theo chuỗi DNA và từng loại histone, ambient occlusion vào màu đỉnh, giảm lưới còn khoảng 13 nghìn tam giác, nén meshopt, tải lười.',
+  },
+  {
     name: 'Protein Data Bank — Ribosome 70S (4V51), tRNA Phe (1EHZ), RNA polymerase (2O5I)',
     author: '4V51: Selmer, M. và cộng sự; 1EHZ: Shi, H. và Moore, P.B.; 2O5I: Vassylyev, D.G. và cộng sự — RCSB Protein Data Bank / wwPDB',
     license: 'CC0',
