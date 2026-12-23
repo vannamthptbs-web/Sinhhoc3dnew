@@ -152,6 +152,15 @@ const BASE_SOURCES = [
 
 const EXTRA_SOURCES = [
   {
+    name: 'Xương chi trước (xương cánh tay, xương quay, xương trụ, cổ tay, bàn tay, ngón tay)',
+    author: 'BodyParts3D, © The Database Center for Life Science',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: 'https://lifesciencedb.jp/bp3d/',
+    usedIn: 'Sinh học 12 – Bài 19 Các bằng chứng tiến hoá (cơ quan tương đồng ở chi trước)',
+    note: 'Giảm lưới từng xương, tô màu theo xương tương đồng. Tay người giữ hình xương gốc; chi trước của chó, cá voi, dơi dựng bằng cách đổi tỉ lệ và xếp lại chính các xương này theo sơ đồ giải phẫu so sánh.',
+  },
+  {
     name: 'Protein Data Bank — Hạt lõi nucleosome (1AOI)',
     author: 'Luger, K., Mader, A.W., Richmond, R.K., Sargent, D.F., Richmond, T.J. — RCSB Protein Data Bank / wwPDB',
     license: 'CC0',

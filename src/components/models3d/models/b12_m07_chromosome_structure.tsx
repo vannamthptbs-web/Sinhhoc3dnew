@@ -1,4 +1,5 @@
 import React from 'react';
+import { Chromosome, Karyotype, LoopedFiber } from '../kits/nst';
 import * as THREE from 'three';
 import { ModelDef, Part, Label, Tube, Tag, Arrow } from '../engine';
 import { InstancedNucleotides, InstancedBonds, type NucItem } from '../kits/c5-bai01';
@@ -122,11 +123,11 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             <Tube pts={[[1.55, 0.75, 0.3], [2.05, 0.35, 0.25], [2.75, -0.35, -0.1]]} r={0.075} c="#0284c7" seg={40} />
           </Part>
           <Part id="histone">
-            <Tube pts={[[-0.5, -1.15, 0.9], [0, -1.3, 1.0], [0.5, -1.15, 0.9]]} r={0.05} c="#ea580c" seg={24} />
+            <mesh position={[0.6, -0.8, 0.6]} visible={false}><sphereGeometry args={[0.3, 12, 8]} /><meshBasicMaterial /></mesh>
           </Part>
           <Tag p={[0, 2.85, 0.3]} tone="amber">Nucleosome · đường kính khoảng 11 nm</Tag>
           <Tag p={[-3.3, 1.65, 0.3]} tone="sky">DNA quấn gần 2 vòng quanh lõi histone</Tag>
-          <Tag p={[3.35, 1.65, 0.3]} tone="rose">146 cặp nucleotide mỗi hạt</Tag>
+          <Tag p={[3.35, 1.65, 0.3]} tone="rose">146–147 cặp nucleotide mỗi hạt</Tag>
           <Tag p={[0, -2.75, 0.3]} tone="slate">Lõi 8 histone: 2 × H2A, H2B, H3, H4 · nối nhau bằng DNA nối</Tag>
           <Label id="nucleosome" p={[-4.45, 0.6, 0.3]} anchor={[-1.7, 0.7, 0.3]} />
           <Label id="histone" p={[4.45, -0.9, 0.3]} anchor={[0.75, -0.75, 0.6]} />
@@ -142,10 +143,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
             ))}
           </Part>
           <Part id="vung_xep">
-            <Tube pts={[[2.55, -2.45, 0], [2.5, -0.8, 0.08], [2.6, 0.8, -0.05], [2.55, 2.45, 0]]} r={0.13} c="#475569" seg={50} />
-            {loops.map((pts, i) => (
-              <Tube key={i} pts={pts} r={0.11} c={i % 2 ? '#db2777' : '#8b5cf6'} seg={80} closed />
-            ))}
+            <LoopedFiber p={[2.55, 0, 0]} s={1.45} h={3.2} n={26} />
           </Part>
           <Tag p={[-2.9, 3.05, 0.3]} tone="slate">Sợi nhiễm sắc · đường kính khoảng 30 nm</Tag>
           <Tag p={[2.55, 3.05, 0.3]} tone="rose">Vùng xếp cuộn · sợi khoảng 300 nm</Tag>
@@ -159,42 +157,13 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
 
       {stage === 3 && (
         <>
-          <Part id="chromatid">
-            <Arm c1="#ec4899" c2="#f9a8d4" pts={[[-0.12, 0.55, 0], [-0.55, 1.35, 0.1], [-0.85, 2.1, 0.05], [-0.98, 2.75, 0]]} />
-            <Arm c1="#ec4899" c2="#f9a8d4" pts={[[-0.12, 0.35, 0], [-0.6, -0.65, 0.12], [-0.92, -1.6, 0.05], [-1.05, -2.35, 0]]} />
-            <Arm c1="#db2777" c2="#f472b6" pts={[[0.12, 0.55, 0], [0.55, 1.35, -0.1], [0.85, 2.1, -0.05], [0.98, 2.75, 0]]} />
-            <Arm c1="#db2777" c2="#f472b6" pts={[[0.12, 0.35, 0], [0.6, -0.65, -0.12], [0.92, -1.6, -0.05], [1.05, -2.35, 0]]} />
-          </Part>
-          <Part id="tam_dong">
-            <Tube pts={[[-0.42, 0.45, 0.18], [0, 0.45, 0.28], [0.42, 0.45, 0.18]]} r={0.2} c="#dc2626" seg={30} />
-          </Part>
-          <Part id="dau_mut">
-            <Tube pts={[[-0.98, 2.72, 0], [-1.03, 3.02, 0]]} r={0.19} c="#16a34a" seg={16} />
-            <Tube pts={[[0.98, 2.72, 0], [1.03, 3.02, 0]]} r={0.19} c="#16a34a" seg={16} />
-            <Tube pts={[[-1.05, -2.32, 0], [-1.1, -2.62, 0]]} r={0.19} c="#16a34a" seg={16} />
-            <Tube pts={[[1.05, -2.32, 0], [1.1, -2.62, 0]]} r={0.19} c="#16a34a" seg={16} />
-          </Part>
-          <Part id="bo_nst">
-            {Array.from({ length: 6 }, (_, k) => {
-              const s = 0.3 - k * 0.028;
-              const cx = 2.35 + (k % 3) * 1.05;
-              const cy = k < 3 ? 1.55 : -0.55;
-              return (
-                <group key={k} position={[cx, cy, 0]} scale={s}>
-                  {[-0.34, 0.34].map((ox, j) => (
-                    <group key={j} position={[ox, 0, 0]}>
-                      <Tube pts={[[-0.42, 1.15, 0], [-0.1, 0.1, 0], [-0.42, -1.3, 0]]} r={0.2} c="#0d9488" seg={30} />
-                      <Tube pts={[[0.42, 1.15, 0], [0.1, 0.1, 0], [0.42, -1.3, 0]]} r={0.2} c="#14b8a6" seg={30} />
-                      <Tube pts={[[-0.24, 0.1, 0.12], [0.24, 0.1, 0.12]]} r={0.15} c="#dc2626" seg={14} />
-                    </group>
-                  ))}
-                </group>
-              );
-            })}
-          </Part>
+          <Part id="chromatid"><Chromosome p={[0, 0.45, 0]} a={2.35} b={2.9} r={0.42} spread={0.11} seed={3} c="#c2608f" bands={[{ from: 0, to: 0.055, c: '#3f9a63' }, { from: 0.945, to: 1, c: '#3f9a63' }]} cen="#b3261e" /></Part>
+          <Part id="tam_dong"><mesh position={[0, 0.45, 0.2]} visible={false}><sphereGeometry args={[0.3, 12, 8]} /><meshBasicMaterial /></mesh></Part>
+          <Part id="dau_mut"><mesh position={[-1.0, -2.3, 0]} visible={false}><sphereGeometry args={[0.2, 12, 8]} /><meshBasicMaterial /></mesh></Part>
+          <Part id="bo_nst"><Karyotype p={[3.6, 0.2, 0]} s={0.72} sex="XY" /></Part>
           <Tag p={[-2.35, 3.35, 0.3]} tone="rose">Nhiễm sắc thể kép kì giữa · mỗi chromatid dày khoảng 700 nm</Tag>
-          <Tag p={[3.4, 2.75, 0.3]} tone="emerald">Cặp tương đồng · bộ 2n (người 2n = 46)</Tag>
-          <Tag p={[3.4, -2.35, 0.3]} tone="sky">Giao tử chỉ nhận bộ n = 23</Tag>
+          <Tag p={[3.6, 2.35, 0.3]} tone="emerald">Bộ NST người: 23 cặp, 2n = 46</Tag>
+          <Tag p={[3.6, -1.95, 0.3]} tone="sky">Giao tử chỉ nhận bộ n = 23</Tag>
           <Label id="chromatid" p={[-3.6, 1.9, 0.3]} anchor={[-0.9, 1.9, 0.2]} />
           <Label id="tam_dong" p={[-3.6, 0.45, 0.3]} anchor={[-0.4, 0.45, 0.3]} />
           <Label id="dau_mut" p={[-3.6, -2.5, 0.3]} anchor={[-1.08, -2.5, 0.2]} />

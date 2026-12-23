@@ -1,6 +1,7 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Tag, Arrow, Bob, kf, clamp01 } from '../engine';
-import { OrgBall, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Tag, Damp, kf } from '../engine';
+import { Board, word } from '../kits/sinh-thai';
+import { Pea, PeaPod, GameteCell } from '../kits/nst';
 
 /**
  * Bài 8 Sinh 12 – Học thuyết Mendel: lai đậu Hà Lan một tính trạng
@@ -16,140 +17,49 @@ const parts: ModelDef['parts'] = [
   { id: 'bien_di_to_hop', nameVi: 'Biến dị tổ hợp', nameEn: 'Recombinant phenotypes', ipa: '/riːˈkɒmbɪnənt/', color: '#db2777', stages: [3], descVi: 'Kiểu hình mới xuất hiện ở F2 lai hai tính (vàng, nhăn và xanh, trơn) do tổ hợp lại các tính trạng của bố mẹ – nguồn biến dị cho chọn giống và tiến hoá.', descEn: 'New trait combinations in the dihybrid F2, a source of variation for breeding and evolution.' },
 ];
 
-/** Hạt đậu: vàng/xanh, trơn/nhăn */
-const Seed: React.FC<{ p: V3; yellow: boolean; round: boolean; s?: number }> = ({ p, yellow, round, s = 1 }) => (
-  <group position={p} scale={s}>
-    <OrgBall r={0.3} c={yellow ? '#fbbf24' : '#84cc16'} s={round ? [1, 0.92, 0.9] : [1.05, 0.78, 0.85]} amp={round ? 0.015 : 0.09} />
-    <Ball p={[0.1, 0.13, 0.2]} r={0.09} c="#ffffff" o={0.85} />
-    {!round && <Tube pts={[[-0.22, 0.05, 0.24], [0, -0.08, 0.27], [0.22, 0.05, 0.24]]} r={0.035} c={yellow ? '#d97706' : '#4d7c0f'} seg={24} />}
-  </group>
-);
-
-/** Cây đậu đơn giản: thân leo, lá, hoa, quả */
-const PeaPlant: React.FC<{ p: V3; s?: number; flower: string }> = ({ p, s = 1, flower }) => (
-  <group position={p} scale={s}>
-    <Tube pts={[[0, -1.5, 0], [0.12, -0.5, 0.05], [-0.1, 0.5, 0], [0.08, 1.45, 0.05]]} r={0.07} c="#16a34a" seg={60} />
-    {[-1.0, -0.25, 0.5, 1.15].map((y, i) => (
-      <group key={i}>
-        <OrgBall p={[-0.42, y, 0.12]} r={0.3} c="#22c55e" s={[1.35, 0.55, 0.7]} rot={[0, 0, 0.5]} amp={0.03} />
-        <OrgBall p={[0.45, y + 0.32, 0.1]} r={0.3} c="#4ade80" s={[1.35, 0.55, 0.7]} rot={[0, 0, -0.5]} amp={0.03} />
-      </group>
-    ))}
-    <group position={[0.35, 1.55, 0.25]}>
-      {[0, 1, 2, 3, 4].map(i => {
-        const a = (i / 5) * Math.PI * 2;
-        return <OrgBall key={i} p={[Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0]} r={0.17} c={flower} s={[1, 1, 0.55]} amp={0.03} />;
-      })}
-      <Ball r={0.13} c="#fde68a" />
-    </group>
-    <Tube pts={[[-0.35, 0.85, 0.3], [-0.62, 0.35, 0.35], [-0.58, -0.2, 0.3]]} r={0.16} c="#65a30d" seg={40} />
-    {[-0.45, -0.58, -0.6].map((x, i) => <Ball key={i} p={[x, 0.62 - i * 0.38, 0.42]} r={0.13} c="#a3e635" />)}
-  </group>
-);
-
+/** Bảng Punnett: vẽ ô, tên giao tử; hạt/hoa 3D đặt trước mặt bảng */
+const Grid: React.FC<{ k: string; gam: string[]; s?: number; p?: [number, number, number]; cell: (r: number, c: number) => React.ReactNode; text: (r: number, c: number) => string }> = ({ k, gam, s = 1, p = [0, 0, 0], cell, text }) => {
+  const n = gam.length, W = n + 1.0, u = 1;
+  return <group position={p} scale={s}><Board w={W} h={W} k={k} draw={(x, w, h) => { const q = w / W; x.fillStyle = '#f3efe2'; x.fillRect(0, 0, w, h); gam.forEach((g, i) => { [[1 + i, 0], [0, 1 + i]].forEach(([c, r]) => { x.fillStyle = '#dbe7f3'; x.beginPath(); x.arc((c + 0.5) * q, (r + 0.5) * q, q * 0.36, 0, 7); x.fill(); x.strokeStyle = '#46607e'; x.lineWidth = 5; x.stroke(); word(x, g, (c + 0.5) * q, (r + 0.5) * q + q * 0.11, '#14303f', q * 0.32, 700); }); }); for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { x.fillStyle = '#ffffff'; x.fillRect((c + 1) * q + 4, (r + 1) * q + 4, q - 8, q - 8); x.strokeStyle = '#94a3b8'; x.lineWidth = 4; x.strokeRect((c + 1) * q + 4, (r + 1) * q + 4, q - 8, q - 8); word(x, text(r, c), (c + 1.5) * q, (r + 1.93) * q - q * 0.03, '#334155', q * 0.2, 700); } word(x, '♂', 0.72 * q, 0.42 * q, '#46607e', q * 0.3, 600); word(x, '♀', 0.28 * q, 0.85 * q, '#46607e', q * 0.3, 600); }} />{gam.map((_, r) => gam.map((__, c) => <group key={`${r}${c}`} position={[(c + 1.5 - W / 2) * u, (W / 2 - r - 1.42) * u, 0.2]}>{cell(r, c)}</group>))}</group>;
+};
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const plantW = kf(t, [1, 0.85, 0.4, 0.3]);
-  const gridW = Math.max(0.001, kf(t, [0.001, 0.35, 1, 1]));
-  // F2 lai một tính: 12 hạt = 9 vàng : 3 xanh ; lai hai tính: 16 hạt 9:3:3:1
-  const seeds12 = Array.from({ length: 12 }, (_, i) => ({ yellow: i < 9, round: true }));
-  const seeds16 = [
-    ...Array.from({ length: 9 }, () => ({ yellow: true, round: true })),
-    ...Array.from({ length: 3 }, () => ({ yellow: true, round: false })),
-    ...Array.from({ length: 3 }, () => ({ yellow: false, round: true })),
-    { yellow: false, round: false },
-  ];
-  const show16 = clamp01(t - 2);
-  // Giao tử luôn mang tổ hợp allele của cơ thể tạo ra nó:
-  // P AABB -> AB, aabb -> ab; F1 AaBb -> AB, Ab, aB, ab.
-  // Riêng mốc lai một tính chỉ xét một cặp allele nên giao tử chỉ là A hoặc a.
-  const alleleColor: Record<string, string> = { A: '#f59e0b', a: '#84cc16', B: '#0284c7', b: '#a78bfa' };
-  const orbit = (labels: string[], radius: number) => labels.map((label, i) => {
-    const a = i * (Math.PI * 2 / labels.length) + 0.6 + t * 0.35;
-    return { label, p: [Math.cos(a) * radius, Math.sin(a) * radius * 0.78, 0.55] as V3 };
-  });
-  const gameteSets: { center: V3; gametes: { label: string; p: V3 }[] }[] = [
-    { center: [-2.45, 0.1, 0], gametes: [{ label: 'AB', p: [-0.52, 0, 0.6] }, { label: 'ab', p: [0.52, 0, 0.6] }] },
-    { center: [-3.35, 0.55, 0], gametes: orbit(['AB', 'Ab', 'aB', 'ab'], 1.3) },
-    { center: [-3.35, 0.55, 0], gametes: orbit(['A', 'a'], 1.15) },
-    { center: [-3.35, 0.55, 0], gametes: orbit(['AB', 'Ab', 'aB', 'ab'], 1.3) },
-  ];
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      {/* Hai cây bố mẹ P */}
-      <Part id="cay_dau">
-        <group position={[-3.35, 0.15, 0]} scale={plantW}><PeaPlant p={[0, 0, 0]} flower="#a855f7" /></group>
-        <group position={[-1.55, 0.15, -0.2]} scale={plantW * kf(t, [1, 0.001, 0.001, 0.001])}><PeaPlant p={[0, 0, 0]} flower="#f8fafc" /></group>
-      </Part>
-      <Tag show={stage === 0} p={[-3.35, 2.45, 0.3]} tone="amber">P: vàng, trơn AABB</Tag>
-      <Tag show={stage === 0} p={[-1.55, 2.45, 0.3]} tone="emerald">P: xanh, nhăn aabb</Tag>
-      {stage === 0 && <Arrow a={[-2.75, 0.9, 0.4]} b={[-2.15, 0.9, 0.4]} c="#db2777" r={0.04} />}
-      <Tag show={stage === 0} p={[-2.45, 1.3, 0.4]} tone="rose">× lai</Tag>
-      <Tag show={stage === 1} p={[-3.35, 2.45, 0.3]} tone="amber">F1: toàn vàng, trơn AaBb</Tag>
-      <Tag show={stage >= 2} p={[-3.5, 2.3, 0.3]} tone="slate">F1 tự thụ phấn</Tag>
-
-      {/* Giao tử: mỗi quả cầu mang trọn tổ hợp allele ghi trên nhãn của nó */}
-      <Part id="giao_tu">
-        {gameteSets.map((set, si) => (
-          <group key={si} position={set.center} scale={Math.max(0.001, kf(t, [0, 1, 2, 3].map(j => (j === si ? 1 : 0.001))))}>
-            {set.gametes.map(g => (
-              <group key={g.label} position={g.p}>
-                <OrgBall r={0.28} c="#e0f2fe" o={0.88} amp={0.02} />
-                {g.label.split('').map((allele, ai, arr) => (
-                  <Ball key={ai} p={[arr.length === 1 ? 0 : (ai === 0 ? -0.12 : 0.12), 0, 0.2]} r={arr.length === 1 ? 0.14 : 0.12} c={alleleColor[allele]} />
-                ))}
-                <Ball p={[0.1, 0.14, 0.2]} r={0.06} c="#ffffff" o={0.9} />
-              </group>
-            ))}
-          </group>
-        ))}
-      </Part>
-      {gameteSets.map((set, si) => set.gametes.map(g => (
-        <Tag key={`${si}-${g.label}`} show={stage === si} p={[set.center[0] + g.p[0], set.center[1] + g.p[1] + 0.5, 0.65]} tone="slate">{g.label}</Tag>
-      )))}
-
-      {/* Bảng tổ hợp hạt F2 */}
-      <group position={[1.55, 0.55, 0.1]} scale={gridW}>
-        <OrgBall p={[0, 0, -0.42]} r={1} c="#ede9fe" o={0.65} s={[2.35, 1.95, 0.3]} amp={0.008} />
-        <Part id="bang_to_hop">
-          {seeds12.map((sd, i) => {
-            const col = i % 4, row = Math.floor(i / 4);
-            const fade = 1 - show16;
-            return (
-              <group key={`a${i}`} scale={Math.max(0.001, fade)}>
-                <Seed p={[-1.35 + col * 0.9, 1.05 - row * 0.95, 0.15]} yellow={sd.yellow} round={sd.round} s={1.05} />
-              </group>
-            );
-          })}
-          {seeds16.map((sd, i) => {
-            const col = i % 4, row = Math.floor(i / 4);
-            const grow = clamp01(show16 * 1.6 - i * 0.035);
-            return (
-              <group key={`b${i}`} scale={Math.max(0.001, grow)}>
-                <Seed p={[-1.35 + col * 0.9, 1.32 - row * 0.88, 0.15]} yellow={sd.yellow} round={sd.round} s={0.98} />
-              </group>
-            );
-          })}
+      {/* 1. P thuần chủng */}
+      <Damp exact s={w(0)}>
+        <Part id="cay_dau">
+          <Part id="troi"><PeaPod p={[-2.65, 0.85, 0]} s={1.05} rot={[0.95, 0.05, 0.06]} peas={Array(6).fill({ yellow: true, round: true })} /></Part>
+          <Part id="lan"><PeaPod p={[2.65, 0.85, 0]} s={1.05} rot={[0.95, -0.05, -0.06]} peas={Array(6).fill({ yellow: false, round: false })} c="#7fa04a" /></Part>
+          <Pea p={[-3.4, -1.25, 0]} s={0.62} /><Pea p={[3.4, -1.25, 0]} s={0.62} yellow={false} round={false} />
         </Part>
-        {/* nhấn biến dị tổ hợp ở hàng giữa */}
-        <Part id="bien_di_to_hop" scale={Math.max(0.001, show16)}>
-          <Tube pts={[[-1.78, 0.02, 0.35], [1.78, 0.02, 0.35], [1.78, -0.86, 0.35], [-1.78, -0.86, 0.35]]} r={0.04} c="#db2777" closed seg={60} />
-        </Part>
-      </group>
-      <Tag show={stage === 2} p={[1.55, 2.75, 0.3]} tone="amber">F2: 3 vàng : 1 xanh</Tag>
-      <Tag show={stage === 3} p={[1.55, 2.85, 0.3]} tone="rose">F2: 9 : 3 : 3 : 1</Tag>
-      <Tag show={stage === 3} p={[1.55, -0.62, 0.5]} tone="rose">Biến dị tổ hợp: vàng nhăn, xanh trơn</Tag>
-      <Tag show={stage === 1} p={[1.55, 1.6, 0.3]} tone="emerald">Tính trạng lặn bị che lấp ở F1</Tag>
-      <Bob amp={0.05} speed={1.1}>
-        <Part id="troi"><Seed p={[-4.05, -2.15, 0.3]} yellow round s={0.85} /></Part>
-        <Part id="lan"><Seed p={[-3.35, -2.45, 0.3]} yellow={false} round={false} s={0.85} /></Part>
-      </Bob>
-
-      <Label id="cay_dau" p={[-4.25, -1.35, 0.2]} anchor={[-3.6, -1.1, 0.2]} />
-      <Label id="troi" p={[0.15, 2.35, 0.3]} anchor={[0.45, 1.75, 0.3]} onlySelected />
-      <Label id="lan" p={[3.85, 2.1, 0.3]} anchor={[3.3, 1.55, 0.3]} onlySelected />
-      <Label id="giao_tu" p={[-1.7, -2.35, 0.5]} anchor={[-2.6, -0.75, 0.55]} />
-      <Label id="bang_to_hop" p={[1.55, -2.5, 0.3]} anchor={[1.55, -1.55, 0.3]} />
-      <Label id="bien_di_to_hop" p={[4.15, -0.5, 0.5]} anchor={[3.4, -0.15, 0.5]} onlySelected />
+        <Part id="giao_tu"><GameteCell p={[-1.55, -1.1, 0]} s={1.05} A B /><GameteCell p={[1.55, -1.1, 0]} s={1.05} A={false} B={false} /></Part>
+        <Tag show={stage === 0} p={[-2.75, 1.85, 0]} tone="amber">P: hạt vàng, trơn, AABB</Tag><Tag show={stage === 0} p={[2.75, 1.85, 0]} tone="emerald">P: hạt xanh, nhăn, aabb</Tag><Tag show={stage === 0} p={[0, 0.6, 0.4]} tone="rose">×</Tag>
+        <Tag show={stage === 0} p={[-1.55, -2.05, 0.4]} tone="sky">Giao tử AB</Tag><Tag show={stage === 0} p={[1.55, -2.05, 0.4]} tone="sky">Giao tử ab</Tag>
+        <Tag show={stage === 0} p={[0, -2.75, 0.4]} tone="slate">Bố mẹ thuần chủng, khác nhau về hai cặp tính trạng</Tag>
+      </Damp>
+      {/* 2. F1 */}
+      <Damp exact s={w(1)}>
+        <Part id="troi"><PeaPod p={[0, 1.25, 0]} s={1.35} rot={[0.95, 0, 0]} peas={Array(7).fill({ yellow: true, round: true })} /></Part>
+        <Part id="giao_tu"><GameteCell p={[-3.3, -0.75, 0]} s={1.15} A B /><GameteCell p={[-1.1, -0.75, 0]} s={1.15} A B={false} /><GameteCell p={[1.1, -0.75, 0]} s={1.15} A={false} B /><GameteCell p={[3.3, -0.75, 0]} s={1.15} A={false} B={false} /></Part>
+        <Tag show={stage === 1} p={[0, 2.45, 0]} tone="amber">F₁: 100% hạt vàng, trơn, AaBb</Tag>
+        <Tag show={stage === 1} p={[-3.3, -1.75, 0]} tone="sky">AB: 1/4</Tag><Tag show={stage === 1} p={[-1.1, -1.75, 0]} tone="sky">Ab: 1/4</Tag><Tag show={stage === 1} p={[1.1, -1.75, 0]} tone="sky">aB: 1/4</Tag><Tag show={stage === 1} p={[3.3, -1.75, 0]} tone="sky">ab: 1/4</Tag>
+        <Tag show={stage === 1} p={[0, -2.4, 0]} tone="slate">F₁ cho 4 loại giao tử bằng nhau vì hai cặp allele phân li độc lập</Tag><Tag show={stage === 1} p={[0, -3.0, 0]} tone="emerald">Allele a, b vẫn còn, chỉ bị che lấp</Tag>
+      </Damp>
+      {/* 3. F2 một tính */}
+      <Damp exact s={w(2)}>
+        <Part id="bang_to_hop"><Grid k="b08-2" gam={['A', 'a']} s={1.5} p={[-2.1, 0.15, 0]} text={(r, c) => ['AA', 'Aa', 'Aa', 'aa'][r * 2 + c]} cell={(r, c) => <Pea s={0.25} yellow={!(r && c)} />} /></Part>
+        <Part id="troi">{[0, 1, 2].map(i => <Pea key={i} p={[2.0 + i * 0.95, 0.75, 0]} s={0.4} rot={[0.5, i, 0]} />)}</Part><Part id="lan"><Pea p={[2.95, -0.85, 0]} s={0.4} yellow={false} /></Part>
+        <Tag show={stage === 2} p={[2.95, 1.6, 0]} tone="amber">3 hạt vàng (1 AA : 2 Aa)</Tag><Tag show={stage === 2} p={[2.95, -1.6, 0]} tone="emerald">1 hạt xanh (aa)</Tag><Tag show={stage === 2} p={[0, 2.95, 0]} tone="sky">Chỉ xét màu hạt: F₁ Aa × Aa</Tag><Tag show={stage === 2} p={[0, -2.75, 0]} tone="slate">Quy luật phân li: hai allele của một cặp tách đều về các giao tử</Tag>
+      </Damp>
+      {/* 4. F2 hai tính */}
+      <Damp exact s={w(3)}>
+        <Part id="bang_to_hop"><Grid k="b08-4" gam={['AB', 'Ab', 'aB', 'ab']} s={1.08} p={[-1.9, 0.1, 0]} text={(r, c) => { const G = ['AB', 'Ab', 'aB', 'ab'], j = (i: number) => [G[r][i], G[c][i]].sort().join(''); return j(0) + j(1); }} cell={(r, c) => { const G = ['AB', 'Ab', 'aB', 'ab']; return <Pea s={0.24} yellow={G[r][0] === 'A' || G[c][0] === 'A'} round={G[r][1] === 'B' || G[c][1] === 'B'} />; }} /></Part>
+        <Part id="troi"><Pea p={[2.2, 1.95, 0]} s={0.36} /></Part><Part id="bien_di_to_hop"><Pea p={[2.2, 0.8, 0]} s={0.36} round={false} /><Pea p={[2.2, -0.35, 0]} s={0.36} yellow={false} /></Part><Part id="lan"><Pea p={[2.2, -1.5, 0]} s={0.36} yellow={false} round={false} /></Part>
+        <Tag show={stage === 3} p={[3.75, 1.95, 0]} tone="amber">9 vàng, trơn</Tag><Tag show={stage === 3} p={[3.75, 0.8, 0]} tone="rose">3 vàng, nhăn</Tag><Tag show={stage === 3} p={[3.75, -0.35, 0]} tone="rose">3 xanh, trơn</Tag><Tag show={stage === 3} p={[3.75, -1.5, 0]} tone="emerald">1 xanh, nhăn</Tag>
+        <Tag show={stage === 3} p={[3.2, -2.35, 0]} tone="slate">Vàng nhăn, xanh trơn: biến dị tổ hợp</Tag>
+      </Damp>
+      <Label id="cay_dau" p={[0, 2.9, 0.4]} anchor={[-1.5, 0.9, 0.2]} onlySelected /><Label id="troi" p={[-4.0, 2.7, 0.4]} anchor={[-3.0, 0.8, 0.2]} onlySelected /><Label id="lan" p={[4.0, 2.7, 0.4]} anchor={[3.0, 0.6, 0.2]} onlySelected /><Label id="giao_tu" p={[0, 3.1, 0.4]} anchor={[0, 2.4, 0.2]} onlySelected /><Label id="bang_to_hop" p={[-4.2, 3.1, 0.4]} anchor={[-3.0, 1.5, 0.2]} onlySelected /><Label id="bien_di_to_hop" p={[3.4, 2.9, 0.4]} anchor={[2.4, 0.9, 0.2]} onlySelected />
     </group>
   );
 };
@@ -171,6 +81,6 @@ const def: ModelDef = {
   autoRotate: false,
   theme: 'daylight',
   timeline: true,
-  transitionSec: 4,
+  transitionSec: 4, sceneCuts: [0, 1, 2],
 };
 export default def;

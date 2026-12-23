@@ -1,6 +1,8 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Tag, Arrow, Bob, kf } from '../engine';
-import { OrgBall, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Tag, Arrow, Damp, kf } from '../engine';
+import { WatermelonHalf } from '../kits/sinh-thai3';
+import { Chromosome, Karyotype, OvumCell } from '../kits/nst';
+import { SegChrom } from '../kits/nst2';
 
 /** Bài 12 Sinh 12 – Đột biến NST: cấu trúc, không phân li, lệch bội ở người, đa bội thực vật. */
 const parts: ModelDef['parts'] = [
@@ -10,123 +12,45 @@ const parts: ModelDef['parts'] = [
   { id: 'da_boi', nameVi: 'Đa bội ở thực vật', nameEn: 'Polyploidy in plants', ipa: '/ˈpɒliplɔɪdi/', color: '#16a34a', stages: [3], descVi: 'Bộ NST tăng gấp bội (3n, 4n) làm tế bào, cơ quan lớn, năng suất cao; dưa hấu tam bội không hạt.', descEn: 'Multiplied chromosome sets give larger organs and higher yield, as in seedless triploid watermelon.' },
 ];
 
-/** NST với các băng màu; variant thay đổi cấu trúc */
-const Chr: React.FC<{ p: V3; bands: string[]; s?: number; tilt?: number }> = ({ p, bands, s = 1, tilt = 0 }) => (
-  <group position={p} scale={s} rotation={[0, 0, tilt]}>
-    <Tube pts={[[-0.13, 1.0, 0], [-0.04, 0.2, 0.03], [-0.11, -1.0, 0]]} r={0.14} c="#c4b5fd" seg={40} />
-    <Tube pts={[[0.13, 1.0, 0], [0.04, 0.2, -0.03], [0.11, -1.0, 0]]} r={0.14} c="#a78bfa" seg={40} />
-    <Ball p={[0, 0.2, 0.08]} r={0.16} c="#fef3c7" />
-    {bands.map((c, i) => (
-      <Ball key={i} p={[0, 0.78 - i * 0.42, 0.17]} r={0.15} c={c} />
-    ))}
-  </group>
-);
-
-const Cell: React.FC<{ p: V3; chrs: { dx: number; c: string }[]; r?: number }> = ({ p, chrs, r = 0.95 }) => (
-  <group position={p}>
-    <OrgBall r={r} c="#fef9c3" o={0.55} amp={0.02} />
-    <OrgBall r={r * 0.62} c="#fde68a" o={0.5} amp={0.02} />
-    {chrs.map((ch, i) => (
-      <group key={i} position={[ch.dx, 0, 0.35]} scale={0.42}>
-        <Tube pts={[[-0.13, 1.0, 0], [-0.04, 0.2, 0.03], [-0.11, -1.0, 0]]} r={0.16} c={ch.c} seg={30} />
-        <Tube pts={[[0.13, 1.0, 0], [0.04, 0.2, -0.03], [0.11, -1.0, 0]]} r={0.16} c={ch.c} seg={30} />
-        <Ball p={[0, 0.2, 0.1]} r={0.18} c="#ffffff" />
-      </group>
-    ))}
-  </group>
-);
-
+type P3 = [number, number, number];
+const BLUE = '#4f7fc0', RED = '#cc5b52', GRN = '#4d9d6b', OLV = '#b9953f';
+/** Hai cặp NST kép: cặp dài (lam, đỏ), cặp ngắn (lục, vàng đất) */
+const Pair: React.FC = () => <><Chromosome p={[-0.52, 0.12, 0.1]} s={0.42} r={0.2} c={BLUE} seed={2} /><Chromosome p={[-0.16, 0.12, 0.1]} s={0.42} r={0.2} c={RED} seed={3} /><Chromosome p={[0.22, 0, 0.1]} s={0.42} a={0.4} b={0.5} r={0.2} c={GRN} seed={4} /><Chromosome p={[0.55, 0, 0.1]} s={0.42} a={0.4} b={0.5} r={0.2} c={OLV} seed={5} /></>;
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => Math.max(0.001, kf(t, [0, 1, 2, 3].map(j => (j === i ? 1 : 0.001))));
-  const normal = ['#0284c7', '#16a34a', '#f59e0b', '#db2777'];
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      {/* Mốc 0: bốn dạng cấu trúc */}
-      <group scale={w(0)} position={[0, 0.35, 0]}>
+      <Damp exact s={w(0)}>
         <Part id="cau_truc">
-          <Chr p={[-3.55, 0.35, 0]} bands={normal} s={0.95} />
-          <Chr p={[-2.05, 0.55, 0]} bands={normal.slice(0, 3)} s={0.8} />
-          <Chr p={[-0.55, 0.35, 0]} bands={['#0284c7', '#16a34a', '#16a34a', '#f59e0b', '#db2777']} s={1.05} />
-          <Chr p={[1.05, 0.35, 0]} bands={['#0284c7', '#db2777', '#f59e0b', '#16a34a']} s={0.95} />
-          <Chr p={[2.6, 0.35, 0]} bands={['#0284c7', '#16a34a', '#f59e0b', '#0d9488']} s={0.95} tilt={0.18} />
-          <Chr p={[3.65, 0.2, -0.15]} bands={['#0d9488', '#f59e0b', '#db2777']} s={0.8} tilt={-0.25} />
+          <SegChrom p={[-4.35, 0.75, 0]} segs="ABC.DEFG" u={0.42} /><SegChrom p={[-2.65, 0.75, 0]} segs="ABC.DEG" u={0.42} /><SegChrom p={[-0.95, 0.75, 0]} segs="ABC.DEFEFG" u={0.42} hot="EF" /><SegChrom p={[0.75, 0.75, 0]} segs="ABC.DGFE" u={0.42} hot="EFG" /><SegChrom p={[2.75, 0.75, 0]} segs="ABC.DEPQ" u={0.42} hot="PQ" /><SegChrom p={[4.15, 0.75, 0]} segs="MN.OFG" u={0.42} hot="FG" />
         </Part>
-        <Tag show={stage === 0} p={[-3.55, 1.95, 0.3]} tone="slate">Bình thường</Tag>
-        <Tag show={stage === 0} p={[-2.05, 1.95, 0.3]} tone="rose">Mất đoạn</Tag>
-        <Tag show={stage === 0} p={[-0.55, 1.95, 0.3]} tone="amber">Lặp đoạn</Tag>
-        <Tag show={stage === 0} p={[1.05, 1.95, 0.3]} tone="sky">Đảo đoạn</Tag>
-        <Tag show={stage === 0} p={[3.1, 1.95, 0.3]} tone="emerald">Chuyển đoạn</Tag>
-        <Tag show={stage === 0} p={[0, -1.75, 0.3]} tone="slate">Thay đổi số lượng / trật tự gene</Tag>
-      </group>
-
-      {/* Mốc 1: không phân li ở giảm phân I – đủ 4 giao tử:
-          2 giao tử n + 1 mang cả hai chiếc của cặp, 2 giao tử n − 1 không mang chiếc nào */}
-      <group scale={w(1)} position={[0, 0.3, 0]}>
+        <Tag show={stage === 0} p={[-4.25, 2.45, 0]} tone="slate">Bình thường</Tag><Tag show={stage === 0} p={[-2.5, 2.45, 0]} tone="rose">Mất đoạn: mất F</Tag><Tag show={stage === 0} p={[-0.8, 2.45, 0]} tone="amber">Lặp đoạn EF</Tag><Tag show={stage === 0} p={[0.95, 2.45, 0]} tone="sky">Đảo đoạn EFG</Tag><Tag show={stage === 0} p={[3.5, 2.45, 0]} tone="emerald">Chuyển đoạn: PQ đổi chỗ với FG</Tag>
+        <Tag show={stage === 0} p={[0, -2.75, 0]} tone="slate">Mỗi màu, mỗi chữ là một đoạn gene. Chữ nền đỏ là đoạn bị thay đổi</Tag>
+      </Damp>
+      <Damp exact s={w(1)}>
         <Part id="khong_phan_li">
-          <Cell p={[-2.9, 1.15, 0]} chrs={[{ dx: -0.35, c: '#7c3aed' }, { dx: 0.35, c: '#a78bfa' }]} r={1.05} />
-          {[-3.3, -1.1].map(x => (
-            <Cell key={x} p={[x, -1.25, 0.1]} chrs={[{ dx: -0.42, c: '#7c3aed' }, { dx: 0, c: '#a78bfa' }, { dx: 0.42, c: '#0284c7' }]} r={0.82} />
-          ))}
-          {[1.1, 3.3].map(x => (
-            <Cell key={x} p={[x, -1.25, 0.1]} chrs={[{ dx: 0, c: '#0284c7' }]} r={0.82} />
-          ))}
+          <OvumCell p={[0, 2.05, 0]} r={0.86} c="#d9e4ee" n={36}><Pair /></OvumCell>
+          <OvumCell p={[-2.2, 0.15, 0]} r={0.82} c="#d9e4ee" n={34}><Chromosome p={[-0.38, 0.12, 0.1]} s={0.42} r={0.2} c={BLUE} seed={2} /><Chromosome p={[0.05, 0.12, 0.1]} s={0.42} r={0.2} c={RED} seed={3} /><Chromosome p={[0.46, 0, 0.1]} s={0.42} a={0.4} b={0.5} r={0.2} c={GRN} seed={4} /></OvumCell>
+          <OvumCell p={[2.2, 0.15, 0]} r={0.82} c="#d9e4ee" n={34}><Chromosome p={[0, 0, 0.1]} s={0.42} a={0.4} b={0.5} r={0.2} c={OLV} seed={5} /></OvumCell>
+          {[-3.4, -1.1].map(x => <OvumCell key={x} p={[x, -1.75, 0]} r={0.72} c="#f3d9c8" n={30}><Chromosome p={[-0.32, 0.1, 0.1]} s={0.4} r={0.2} dup={false} c={BLUE} seed={2} /><Chromosome p={[0.02, 0.1, 0.1]} s={0.4} r={0.2} dup={false} c={RED} seed={3} /><Chromosome p={[0.34, 0, 0.1]} s={0.4} a={0.4} b={0.5} r={0.2} dup={false} c={GRN} seed={4} /></OvumCell>)}
+          {[1.1, 3.4].map(x => <OvumCell key={x} p={[x, -1.75, 0]} r={0.72} c="#f3d9c8" n={30}><Chromosome p={[0, 0, 0.1]} s={0.4} a={0.4} b={0.5} r={0.2} dup={false} c={OLV} seed={5} /></OvumCell>)}
         </Part>
-        <Arrow a={[-3.15, 0.35, 0.3]} b={[-3.3, -0.55, 0.3]} c="#dc2626" r={0.04} />
-        <Arrow a={[-2.65, 0.35, 0.3]} b={[-1.25, -0.55, 0.3]} c="#dc2626" r={0.04} />
-        <Arrow a={[-2.15, 0.55, 0.3]} b={[0.95, -0.55, 0.3]} c="#f59e0b" r={0.04} />
-        <Arrow a={[-1.95, 0.85, 0.3]} b={[3.1, -0.55, 0.3]} c="#f59e0b" r={0.04} />
-        <Tag show={stage === 1} p={[-2.9, 2.65, 0.3]} tone="slate">Tế bào sinh giao tử 2n</Tag>
-        {[-3.3, -1.1].map(x => <Tag key={x} show={stage === 1} p={[x, -2.45, 0.3]} tone="rose">Giao tử n + 1</Tag>)}
-        {[1.1, 3.3].map(x => <Tag key={x} show={stage === 1} p={[x, -2.45, 0.3]} tone="amber">Giao tử n − 1</Tag>)}
-        <Tag show={stage === 1} p={[1.5, 1.9, 0.3]} tone="rose">Cặp NST không tách nhau</Tag>
-      </group>
-
-      {/* Mốc 2: lệch bội người */}
-      <group scale={w(2)} position={[0, 0.35, 0]}>
-        <Part id="lech_boi">
-          {[-3.1, -2.35, -1.6].map(x => <Chr key={x} p={[x, 0.55, 0]} bands={['#f59e0b', '#db2777']} s={0.72} />)}
-          <Chr p={[0.1, 0.55, 0]} bands={['#ec4899', '#f472b6']} s={0.85} />
-          <Chr p={[2.0, 0.55, 0]} bands={['#ec4899', '#f472b6']} s={0.85} />
-          <Chr p={[2.8, 0.55, 0]} bands={['#ec4899', '#f472b6']} s={0.85} />
-          <Chr p={[3.6, 0.35, 0]} bands={['#38bdf8', '#0284c7']} s={0.68} />
-        </Part>
-        <Tag show={stage === 2} p={[-2.35, 1.95, 0.3]} tone="amber">Down: 3 NST 21, 47 NST</Tag>
-        <Tag show={stage === 2} p={[0.1, 1.95, 0.3]} tone="rose">Turner: XO, 45 NST</Tag>
-        <Tag show={stage === 2} p={[2.8, 1.95, 0.3]} tone="sky">Klinefelter: XXY, 47 NST</Tag>
-        <Tag show={stage === 2} p={[0, -1.55, 0.3]} tone="slate">Thể lệch bội: 2n + 1 hoặc 2n − 1</Tag>
-      </group>
-
-      {/* Mốc 3: đa bội thực vật */}
-      <group scale={w(3)} position={[0, 0.2, 0]}>
+        {([[[-0.85, 1.35, 0.1], [-1.5, 0.95, 0.1]], [[0.85, 1.35, 0.1], [1.5, 0.95, 0.1]], [[-2.6, -0.72, 0.1], [-3.0, -1.02, 0.1]], [[-1.8, -0.72, 0.1], [-1.45, -1.02, 0.1]], [[1.8, -0.72, 0.1], [1.45, -1.02, 0.1]], [[2.6, -0.72, 0.1], [3.0, -1.02, 0.1]]] as P3[][]).map(([a, b], i) => <Arrow key={i} a={a} b={b} c="#475569" r={0.032} />)}
+        <Tag show={stage === 1} p={[-2.35, 2.45, 0]} tone="slate">Tế bào 2n = 4, đã nhân đôi</Tag><Tag show={stage === 1} p={[3.0, 2.45, 0]} tone="rose">Giảm phân I: cặp dài không phân li</Tag><Tag show={stage === 1} p={[-4.15, 0.55, 0]} tone="slate">Cả cặp về một phía</Tag><Tag show={stage === 1} p={[4.1, 0.55, 0]} tone="slate">Không có chiếc nào của cặp dài</Tag>
+        <Tag show={stage === 1} p={[-2.25, -2.75, 0]} tone="rose">Giao tử n + 1: thừa một chiếc</Tag><Tag show={stage === 1} p={[2.25, -2.75, 0]} tone="amber">Giao tử n − 1: thiếu một chiếc</Tag>
+      </Damp>
+      <Damp exact s={w(2)}>
+        <Part id="lech_boi"><Karyotype p={[-3.2, 0.3, 0]} s={0.58} n21={3} sex="XY" mark /><Karyotype p={[0, 0.3, 0]} s={0.58} sex="X" markSex /><Karyotype p={[3.2, 0.3, 0]} s={0.58} sex="XXY" markSex /></Part>
+        <Tag show={stage === 2} p={[-3.2, 2.05, 0]} tone="rose">Hội chứng Down: 3 NST 21, tổng 47</Tag><Tag show={stage === 2} p={[0, 2.5, 0]} tone="amber">Hội chứng Turner: chỉ một X, tổng 45</Tag><Tag show={stage === 2} p={[3.2, 2.05, 0]} tone="sky">Hội chứng Klinefelter: XXY, tổng 47</Tag><Tag show={stage === 2} p={[0, -1.7, 0]} tone="slate">Thể lệch bội: thể ba 2n + 1, thể một 2n − 1</Tag>
+      </Damp>
+      <Damp exact s={w(3)}>
         <Part id="da_boi">
-          {/* cây lưỡng bội nhỏ */}
-          <Tube pts={[[-3.2, -1.9, 0], [-3.15, -0.6, 0.05], [-3.25, 0.35, 0]]} r={0.07} c="#16a34a" seg={30} />
-          <OrgBall p={[-3.65, 0.15, 0.1]} r={0.34} c="#22c55e" s={[1.35, 0.6, 0.7]} rot={[0, 0, 0.5]} amp={0.03} />
-          <OrgBall p={[-2.8, 0.55, 0.1]} r={0.34} c="#4ade80" s={[1.35, 0.6, 0.7]} rot={[0, 0, -0.5]} amp={0.03} />
-          <OrgBall p={[-3.2, -1.15, 0.25]} r={0.42} c="#84cc16" s={[1.15, 0.85, 0.9]} amp={0.03} />
-          {/* cây đa bội lớn, quả dưa to */}
-          <Tube pts={[[0.7, -1.9, 0], [0.85, -0.2, 0.05], [0.65, 1.15, 0]]} r={0.12} c="#15803d" seg={30} />
-          <OrgBall p={[-0.15, 0.85, 0.1]} r={0.58} c="#22c55e" s={[1.4, 0.6, 0.7]} rot={[0, 0, 0.5]} amp={0.03} />
-          <OrgBall p={[1.55, 1.3, 0.1]} r={0.58} c="#4ade80" s={[1.4, 0.6, 0.7]} rot={[0, 0, -0.5]} amp={0.03} />
-          <Bob amp={0.04} speed={1}>
-            <group position={[2.85, -0.85, 0.25]}>
-              <OrgBall r={1.02} c="#16a34a" s={[1.25, 0.95, 0.95]} amp={0.02} />
-              {[-0.65, -0.22, 0.22, 0.65].map(x => (
-                <Tube key={x} pts={[[x, 0.82, 0.55], [x * 1.12, 0, 0.92], [x, -0.82, 0.55]]} r={0.07} c="#bbf7d0" seg={30} />
-              ))}
-            </group>
-          </Bob>
+          {([[-3.7, 2, 0.8], [-1.45, 3, 0.98], [1.15, 4, 1.16]] as number[][]).map(([x, k, r]) => <OvumCell key={k} p={[x, 0.95, 0]} r={r} c="#cfe5c4" n={34}>{Array.from({ length: k }, (_, j) => <group key={j} position={[(j - (k - 1) / 2) * 0.42, 0, 0.1]}><Chromosome p={[0, 0.42, 0]} s={0.24} r={0.26} c={BLUE} seed={j + 1} /><Chromosome p={[0, -0.02, 0]} s={0.24} a={0.7} b={0.8} r={0.26} c={RED} seed={j + 2} /><Chromosome p={[0, -0.42, 0]} s={0.24} a={0.3} b={0.7} r={0.26} c={GRN} seed={j + 3} /></group>)}</OvumCell>)}
+          <WatermelonHalf p={[-3.0, -1.7, 0]} s={0.72} rot={[1.05, 0, 0.1]} /><WatermelonHalf p={[0.1, -1.7, 0]} s={0.88} rot={[1.05, 0, -0.1]} seeds={false} />
         </Part>
-        <Tag show={stage === 3} p={[-3.2, 1.55, 0.3]} tone="slate">Lưỡng bội 2n</Tag>
-        <Tag show={stage === 3} p={[0.7, 2.35, 0.3]} tone="emerald">Đa bội 3n, 4n: cơ quan lớn</Tag>
-        <Tag show={stage === 3} p={[2.85, 0.65, 0.4]} tone="rose">Dưa hấu tam bội không hạt</Tag>
-      </group>
-
-      <Label id="cau_truc" p={[0, -2.65, 0.3]} anchor={[0, -1.95, 0.3]} />
-      <Label id="khong_phan_li" p={[-3.6, -1.6, 0.3]} anchor={[-2.6, 0.4, 0.3]} onlySelected />
-      <Label id="lech_boi" p={[0, -2.5, 0.3]} anchor={[0, -1.75, 0.3]} />
-      <Label id="da_boi" p={[-0.6, -2.7, 0.3]} anchor={[0.2, -2.0, 0.3]} />
-      {stage === 1 && <Tag p={[1.5, 1.15, 0.3]} tone="slate">Thụ tinh với giao tử n → 2n ± 1</Tag>}
+        <Tag show={stage === 3} p={[-3.7, 2.3, 0]} tone="slate">2n = 6</Tag><Tag show={stage === 3} p={[-1.45, 2.45, 0]} tone="amber">3n = 9</Tag><Tag show={stage === 3} p={[1.15, 2.6, 0]} tone="emerald">4n = 12</Tag><Tag show={stage === 3} p={[-1.7, -1.35, 0.6]} tone="slate">Dưa 2n: có hạt</Tag><Tag show={stage === 3} p={[2.0, -1.35, 0.6]} tone="emerald">Dưa 3n: không hạt</Tag><Tag show={stage === 3} p={[3.9, 1.3, 0]} tone="slate">Tế bào to hơn</Tag><Tag show={stage === 3} p={[3.9, 0.6, 0]} tone="slate">Cơ quan sinh dưỡng lớn hơn</Tag><Tag show={stage === 3} p={[3.7, -2.1, 0]} tone="amber">Thể đa bội lẻ thường bất thụ</Tag>
+      </Damp>
+      <Label id="cau_truc" p={[-3.6, 3.1, 0.4]} anchor={[-2.6, 1.6, 0.3]} onlySelected /><Label id="khong_phan_li" p={[-3.7, 1.5, 0.4]} anchor={[-2.4, 0.5, 0.4]} onlySelected /><Label id="lech_boi" p={[0, 3.1, 0.4]} anchor={[-2.7, 0.6, 0.3]} onlySelected /><Label id="da_boi" p={[3.6, 2.4, 0.4]} anchor={[1.6, 1.2, 0.4]} onlySelected />
     </group>
   );
 };

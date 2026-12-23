@@ -28,7 +28,7 @@ const byId = new Map(REAL_ANIMAL_SOURCES.map(s => [s.id, s]));
 export const realAnimalSource = (id: string) => byId.get(id);
 
 const _cache = new Map<string, Promise<THREE.Group>>();
-function loadAnimal(file: string): Promise<THREE.Group> {
+export function loadAnimal(file: string): Promise<THREE.Group> {
   let p = _cache.get(file);
   if (!p) {
     const loader = new GLTFLoader();

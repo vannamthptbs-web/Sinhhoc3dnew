@@ -1,6 +1,6 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Tag, Arrow, Bob, kf } from '../engine';
-import { OrgBall, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Tag, Arrow, Damp, kf } from '../engine';
+import { Chromosome, SpermCell, OvumCell } from '../kits/nst';
 
 /** Bài 10 Sinh 12 – Di truyền giới tính: XX/XY, tỉ lệ 1:1, gene trên X di truyền chéo, gene trên Y truyền thẳng. */
 const parts: ModelDef['parts'] = [
@@ -11,129 +11,42 @@ const parts: ModelDef['parts'] = [
   { id: 'gene_y', nameVi: 'Gene trên NST Y – truyền thẳng', nameEn: 'Y-linked genes', ipa: '/waɪ lɪŋkt dʒiːnz/', color: '#16a34a', stages: [3], descVi: 'Gene trên vùng không tương đồng của NST Y chỉ có ở nam, truyền từ bố cho tất cả con trai.', descEn: 'Y-linked genes occur only in males and pass from father to all sons.' },
 ];
 
-/** NST dạng que bo tròn có tâm động; X dài, Y ngắn có móc */
-const SexChr: React.FC<{ p: V3; kind: 'X' | 'Y'; gene?: string; s?: number }> = ({ p, kind, gene, s = 1 }) => {
-  const c = kind === 'X' ? '#ec4899' : '#38bdf8';
-  const len = kind === 'X' ? 1.05 : 0.68;
-  return (
-    <group position={p} scale={s}>
-      <Tube pts={[[-0.16, len, 0], [-0.05, 0.25, 0.03], [-0.14, -len, 0]]} r={0.15} c={c} seg={40} />
-      <Tube pts={[[0.16, len, 0], [0.05, 0.25, -0.03], [0.14, -len, 0]]} r={0.15} c={kind === 'X' ? '#f472b6' : '#0284c7'} seg={40} />
-      <Ball p={[0, 0.25, 0.08]} r={0.17} c="#fef3c7" />
-      {kind === 'Y' && <Tube pts={[[0.14, -len, 0], [0.42, -len - 0.18, 0.05]]} r={0.11} c="#0284c7" seg={20} />}
-      {gene && <Ball p={[0.02, -0.45, 0.2]} r={0.17} c={gene} />}
-    </group>
-  );
-};
-
-const Person: React.FC<{ p: V3; female: boolean; affected?: boolean; carrier?: boolean; s?: number }> = ({ p, female, affected, carrier, s = 1 }) => (
-  <group position={p} scale={s}>
-    <OrgBall p={[0, 0.55, 0]} r={0.34} c={affected ? '#7c3aed' : '#fcd9b8'} amp={0.02} />
-    <OrgBall p={[0, -0.25, 0]} r={0.5} c={affected ? '#a78bfa' : female ? '#f472b6' : '#38bdf8'} s={[0.95, 1.25, 0.75]} amp={0.03} />
-    {carrier && <Ball p={[0, -0.2, 0.42]} r={0.16} c="#7c3aed" />}
-  </group>
-);
-
+type P3 = [number, number, number];
+/** NST X: lớn, vai ngắn 0,39; NST Y nhỏ. mark: màu băng đánh dấu allele */
+const ChrX: React.FC<{ p?: P3; s?: number; mark?: string; dup?: boolean; c?: string }> = ({ p = [0, 0, 0], s = 1, mark, dup = false, c = '#cf6a9c' }) => <Chromosome p={p} s={s} a={0.9} b={1.4} r={0.2} dup={dup} seed={5} c={c} bands={mark ? [{ from: 0.84, to: 0.92, c: mark }] : []} />;
+const ChrY: React.FC<{ p?: P3; s?: number; mark?: string; sry?: boolean; dup?: boolean }> = ({ p = [0, 0, 0], s = 1, mark, sry, dup = false }) => <Chromosome p={p} s={s} a={0.3} b={0.62} r={0.18} dup={dup} seed={8} c="#4d9d8b" bands={[...(sry ? [{ from: 0.06, to: 0.2, c: '#f0b429' }] : []), ...(mark ? [{ from: 0.62, to: 0.8, c: mark }] : [])]} />;
+/** Kí hiệu phả hệ: ○ nữ, □ nam; sick tô đặc; carrier chấm giữa */
+const Sym: React.FC<{ p: P3; f?: boolean; sick?: boolean; carrier?: boolean; s?: number }> = ({ p, f, sick, carrier, s = 0.32 }) => <group position={p} scale={s}>{f ? <mesh><torusGeometry args={[0.92, 0.09, 16, 60]} /><meshStandardMaterial color="#1e293b" /></mesh> : <>{([[0, 0.88, 1.94, 0.18], [0, -0.88, 1.94, 0.18], [0.88, 0, 0.18, 1.94], [-0.88, 0, 0.18, 1.94]] as number[][]).map((b, i) => <mesh key={i} position={[b[0], b[1], 0]}><boxGeometry args={[b[2], b[3], 0.18]} /><meshStandardMaterial color="#1e293b" /></mesh>)}</>}<mesh position={[0, 0, -0.04]} rotation={f ? [Math.PI / 2, 0, 0] : [0, 0, 0]}>{f ? <cylinderGeometry args={[0.92, 0.92, 0.06, 60]} /> : <boxGeometry args={[1.8, 1.8, 0.06]} />}<meshStandardMaterial color={sick ? '#1e293b' : '#ffffff'} /></mesh>{carrier && <mesh position={[0, 0, 0.06]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.24, 0.24, 0.06, 32]} /><meshStandardMaterial color="#1e293b" /></mesh>}</group>;
+const Ln: React.FC<{ a: P3; b: P3 }> = ({ a, b }) => <mesh position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]]}><boxGeometry args={[Math.abs(a[0] - b[0]) + 0.04, Math.abs(a[1] - b[1]) + 0.04, 0.04]} /><meshStandardMaterial color="#1e293b" /></mesh>;
+/** Khung gia đình: bố mẹ hàng trên, bốn con hàng dưới */
+const Fam: React.FC = () => <group><Ln a={[-1.55, 1.95, 0]} b={[1.55, 1.95, 0]} /><Ln a={[0, 1.95, 0]} b={[0, 0.55, 0]} /><Ln a={[-3.75, 0.55, 0]} b={[3.75, 0.55, 0]} />{[-3.75, -1.25, 1.25, 3.75].map(x => <Ln key={x} a={[x, 0.55, 0]} b={[x, 0.15, 0]} />)}</group>;
+const H = Math.PI / 2;
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => Math.max(0.001, kf(t, [0, 1, 2, 3].map(j => (j === i ? 1 : 0.001))));
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      {/* Mốc 0: XX và XY */}
-      <group scale={w(0)} position={[0, 0.2, 0]}>
-        <Part id="nst_x">
-          <SexChr p={[-3.5, 0.35, 0]} kind="X" />
-          <SexChr p={[-2.45, 0.35, 0]} kind="X" />
-          <SexChr p={[1.6, 0.35, 0]} kind="X" />
-        </Part>
-        <Part id="nst_y"><SexChr p={[2.75, 0.05, 0]} kind="Y" gene="#16a34a" /></Part>
-        <Person p={[-3.0, -1.95, 0.2]} female s={0.8} />
-        <Person p={[2.15, -1.95, 0.2]} female={false} s={0.8} />
-        <Tag show={stage === 0} p={[-3.0, 2.15, 0.3]} tone="rose">Nữ: XX</Tag>
-        <Tag show={stage === 0} p={[2.15, 2.15, 0.3]} tone="sky">Nam: XY</Tag>
-        <Tag show={stage === 0} p={[2.75, -1.15, 0.4]} tone="emerald">Gene SRY</Tag>
-      </group>
-
-      {/* Mốc 1: giao tử 1:1 */}
-      <group scale={w(1)} position={[0, 0.25, 0]}>
-        <Part id="giao_tu">
-          {([0, 1, 2, 3] as const).map(i => (
-            <Bob key={i} amp={0.07} speed={1.3} phase={i}>
-              <group position={[-3.6 + i * 1.15, 1.35, 0.2]}>
-                <OrgBall r={0.34} c={i % 2 ? '#38bdf8' : '#f472b6'} amp={0.03} />
-                <Tube pts={[[0.25, -0.15, 0], [0.75, -0.45, 0.05], [1.05, -0.2, 0]]} r={0.045} c={i % 2 ? '#0284c7' : '#db2777'} seg={30} />
-              </group>
-            </Bob>
-          ))}
-          <OrgBall p={[2.9, 1.35, 0.1]} r={0.55} c="#fde68a" amp={0.03} />
-          <Ball p={[2.9, 1.35, 0.55]} r={0.2} c="#f472b6" />
-        </Part>
-        <Part id="nst_x"><SexChr p={[-2.3, -1.35, 0.1]} kind="X" s={0.72} /><SexChr p={[-1.45, -1.35, 0.1]} kind="X" s={0.72} /></Part>
-        <Part id="nst_y"><SexChr p={[1.55, -1.5, 0.1]} kind="Y" s={0.85} /></Part>
-        <SexChr p={[0.75, -1.35, 0.1]} kind="X" s={0.72} />
-        <Arrow a={[-0.4, 0.75, 0.3]} b={[-1.75, -0.35, 0.3]} c="#db2777" r={0.04} />
-        <Arrow a={[1.6, 0.75, 0.3]} b={[1.25, -0.35, 0.3]} c="#0284c7" r={0.04} />
-        <Tag show={stage === 1} p={[-1.9, 2.35, 0.3]} tone="slate">Tinh trùng X : Y = 1 : 1</Tag>
-        <Tag show={stage === 1} p={[2.9, 2.35, 0.3]} tone="amber">Trứng X</Tag>
-        <Tag show={stage === 1} p={[-1.9, -2.65, 0.3]} tone="rose">XX: con gái</Tag>
-        <Tag show={stage === 1} p={[1.2, -2.65, 0.3]} tone="sky">XY: con trai</Tag>
-      </group>
-
-      {/* Mốc 2: gene lặn trên X, phả hệ */}
-      <group scale={w(2)} position={[0, 0.3, 0]}>
-        <Person p={[-2.6, 1.35, 0]} female carrier />
-        <Person p={[-0.7, 1.35, 0]} female={false} />
-        <Tube pts={[[-2.05, 1.1, 0.2], [-1.25, 1.1, 0.2]]} r={0.035} c="#64748b" seg={16} />
-        <Tube pts={[[-1.65, 1.1, 0.2], [-1.65, 0.35, 0.2], [-3.1, 0.35, 0.2], [0.2, 0.35, 0.2]]} r={0.035} c="#64748b" seg={40} />
-        <Part id="gene_x">
-          <SexChr p={[-3.45, -0.95, 0.1]} kind="X" gene="#7c3aed" s={0.6} />
-          <SexChr p={[-2.75, -0.95, 0.1]} kind="X" s={0.6} />
-          <SexChr p={[-1.45, -0.95, 0.1]} kind="X" gene="#7c3aed" s={0.6} />
-          <SexChr p={[-0.75, -1.08, 0.1]} kind="Y" s={0.72} />
-          <SexChr p={[0.55, -0.95, 0.1]} kind="X" s={0.6} />
-          <SexChr p={[1.25, -1.08, 0.1]} kind="Y" s={0.72} />
-        </Part>
-        <Person p={[-3.1, -2.35, 0.2]} female carrier s={0.72} />
-        <Person p={[-1.1, -2.35, 0.2]} female={false} affected s={0.72} />
-        <Person p={[0.9, -2.35, 0.2]} female={false} s={0.72} />
-        <Tag show={stage === 2} p={[-2.6, 2.5, 0.3]} tone="rose">Mẹ mang allele bệnh XHXh</Tag>
-        <Tag show={stage === 2} p={[-1.1, -3.25, 0.3]} tone="slate">Con trai mắc bệnh XhY</Tag>
-        <Tag show={stage === 2} p={[2.9, 1.35, 0.3]} tone="rose">Di truyền chéo</Tag>
-        <Arrow a={[2.55, 0.95, 0.3]} b={[0.1, -1.9, 0.3]} c="#7c3aed" r={0.04} />
-      </group>
-
-      {/* Mốc 3: gene trên Y truyền thẳng */}
-      <group scale={w(3)} position={[0, 0.3, 0]}>
-        <Person p={[-2.9, 1.3, 0]} female={false} affected />
-        <Person p={[-1.0, 1.3, 0]} female />
-        {/* Bố đủ cặp XY: X dài bên trái, Y ngắn mang gene bên phải */}
-        <Part id="nst_x"><SexChr p={[-3.4, -0.15, 0.1]} kind="X" s={0.72} /></Part>
-        <Part id="gene_y">
-          <SexChr p={[-2.55, -0.28, 0.1]} kind="Y" gene="#16a34a" s={0.8} />
-          {[-2.7, -0.9, 0.9].map((x, i) => (
-            <group key={i}>
-              <SexChr p={[x - 0.35, -1.55, 0.1]} kind="X" s={0.58} />
-              <SexChr p={[x + 0.35, -1.68, 0.1]} kind="Y" gene="#16a34a" s={0.7} />
-              <Person p={[x, -2.75, 0.2]} female={false} affected s={0.62} />
-            </group>
-          ))}
-          <SexChr p={[2.75, -1.55, 0.1]} kind="X" s={0.58} />
-          <SexChr p={[3.4, -1.55, 0.1]} kind="X" s={0.58} />
-          <Person p={[3.05, -2.75, 0.2]} female s={0.62} />
-        </Part>
-        <Arrow a={[-2.9, 0.35, 0.3]} b={[-2.7, -0.85, 0.3]} c="#16a34a" r={0.04} />
-        <Arrow a={[-2.6, 0.35, 0.3]} b={[-0.9, -0.85, 0.3]} c="#16a34a" r={0.04} />
-        <Arrow a={[-2.3, 0.35, 0.3]} b={[0.9, -0.85, 0.3]} c="#16a34a" r={0.04} />
-        <Tag show={stage === 3} p={[-2.9, 2.5, 0.3]} tone="sky">Bố có gene trên Y</Tag>
-        <Tag show={stage === 3} p={[-0.9, -3.55, 0.3]} tone="emerald">Tất cả con trai đều nhận</Tag>
-        <Tag show={stage === 3} p={[3.05, -3.55, 0.3]} tone="rose">Con gái không nhận</Tag>
-      </group>
-
-      <Label id="nst_x" p={[-4.2, -0.9, 0.3]} anchor={[-3.6, -0.5, 0.2]} onlySelected />
-      <Label id="nst_y" p={[4.15, 0.9, 0.3]} anchor={[3.0, 0.35, 0.2]} onlySelected />
-      <Label id="giao_tu" p={[0, -3.15, 0.3]} anchor={[0, -2.2, 0.3]} />
-      <Label id="gene_x" p={[3.3, -1.4, 0.3]} anchor={[1.4, -1.1, 0.2]} />
-      <Label id="gene_y" p={[-4.15, -1.5, 0.3]} anchor={[-3.4, -1.0, 0.2]} onlySelected />
-      {stage === 0 && <Tag p={[0, -2.9, 0.3]} tone="slate">Chim: cái ZW, đực ZZ</Tag>}
+      <Damp exact s={w(0)}>
+        <Part id="nst_x"><ChrX p={[-3.7, 0.45, 0]} s={1.25} dup /><ChrX p={[-2.0, 0.45, 0]} s={1.25} dup /><ChrX p={[0.6, 0.45, 0]} s={1.25} dup /></Part><Part id="nst_y"><ChrY p={[2.3, 0.45, 0]} s={1.25} sry dup /></Part>
+        <Tag show={stage === 0} p={[-2.85, 2.5, 0]} tone="rose">Nữ: XX</Tag><Tag show={stage === 0} p={[1.6, 2.5, 0]} tone="sky">Nam: XY</Tag><Tag show={stage === 0} p={[3.65, 1.5, 0]} tone="amber">Vàng: gene SRY, khởi động hình thành tinh hoàn</Tag><Tag show={stage === 0} p={[3.55, -0.35, 0]} tone="slate">Y nhỏ, ít gene</Tag><Tag show={stage === 0} p={[-2.8, -1.85, 0]} tone="slate">X lớn, nhiều gene</Tag>
+        <Tag show={stage === 0} p={[0.4, -2.6, 0]} tone="emerald">Loài khác: chim trống ZZ, chim mái ZW; châu chấu cái XX, đực XO</Tag>
+      </Damp>
+      <Damp exact s={w(1)}>
+        <Part id="giao_tu"><SpermCell p={[-1.35, 1.35, 0]} s={1.05}><ChrX p={[0, 0.03, 0]} s={0.2} /></SpermCell><SpermCell p={[-1.35, -1.25, 0]} s={1.05}><ChrY p={[0, 0.06, 0]} s={0.3} /></SpermCell><OvumCell p={[1.25, 0.05, 0]} r={1.15}><ChrX p={[0, 0.15, 0]} s={0.52} /></OvumCell></Part>
+        <Arrow a={[2.75, 0.6, 0.2]} b={[3.3, 1.05, 0.2]} c="#c05a93" r={0.04} /><Arrow a={[2.75, -0.5, 0.2]} b={[3.3, -0.95, 0.2]} c="#3b82b0" r={0.04} />
+        <Part id="nst_x"><ChrX p={[3.95, 1.45, 0]} s={0.55} /><ChrX p={[4.45, 1.45, 0]} s={0.55} /><ChrX p={[3.95, -1.25, 0]} s={0.55} /></Part><Part id="nst_y"><ChrY p={[4.45, -1.2, 0]} s={0.55} /></Part>
+        <Tag show={stage === 1} p={[-2.3, 2.2, 0]} tone="rose">Tinh trùng mang X: 50%</Tag><Tag show={stage === 1} p={[-2.3, -2.1, 0]} tone="sky">Tinh trùng mang Y: 50%</Tag><Tag show={stage === 1} p={[1.25, 1.7, 0]} tone="amber">Trứng luôn mang X</Tag><Tag show={stage === 1} p={[4.2, 2.6, 0]} tone="rose">XX: con gái</Tag><Tag show={stage === 1} p={[4.2, -2.35, 0]} tone="sky">XY: con trai</Tag><Tag show={stage === 1} p={[0.6, -2.75, 0]} tone="slate">Hai loại tinh trùng bằng nhau nên tỉ lệ trai : gái xấp xỉ 1 : 1</Tag>
+      </Damp>
+      <Damp exact s={w(2)}>
+        <Fam /><Part id="gene_x"><Sym p={[-1.95, 1.95, 0]} f carrier /><Sym p={[1.95, 1.95, 0]} /><Sym p={[-3.75, -0.2, 0]} f /><Sym p={[-1.25, -0.2, 0]} f carrier /><Sym p={[1.25, -0.2, 0]} /><Sym p={[3.75, -0.2, 0]} sick /></Part>
+        <Part id="nst_x"><ChrX p={[-3.25, 2.1, 0]} s={0.5} /><ChrX p={[-2.75, 2.1, 0]} s={0.5} mark="#d0261e" /><ChrX p={[2.75, 2.1, 0]} s={0.5} /><ChrX p={[-4.0, -1.35, 0]} s={0.5} /><ChrX p={[-3.5, -1.35, 0]} s={0.5} /><ChrX p={[-1.5, -1.35, 0]} s={0.5} mark="#d0261e" /><ChrX p={[-1.0, -1.35, 0]} s={0.5} /><ChrX p={[1.0, -1.35, 0]} s={0.5} /><ChrX p={[3.5, -1.35, 0]} s={0.5} mark="#d0261e" /></Part><Part id="nst_y"><ChrY p={[3.25, 2.15, 0]} s={0.5} /><ChrY p={[1.5, -1.3, 0]} s={0.5} /><ChrY p={[4.0, -1.3, 0]} s={0.5} /></Part>
+        <Tag show={stage === 2} p={[-3.4, 3.1, 0]} tone="rose">Mẹ X<sup>H</sup>X<sup>h</sup>: khoẻ, mang allele bệnh</Tag><Tag show={stage === 2} p={[3.2, 3.1, 0]} tone="sky">Bố X<sup>H</sup>Y: khoẻ</Tag><Tag show={stage === 2} p={[-3.75, -2.3, 0]} tone="slate">Gái X<sup>H</sup>X<sup>H</sup></Tag><Tag show={stage === 2} p={[-1.25, -2.3, 0]} tone="amber">Gái X<sup>H</sup>X<sup>h</sup> mang gene</Tag><Tag show={stage === 2} p={[1.25, -2.3, 0]} tone="slate">Trai X<sup>H</sup>Y</Tag><Tag show={stage === 2} p={[3.75, -2.3, 0]} tone="rose">Trai X<sup>h</sup>Y: mắc bệnh</Tag><Tag show={stage === 2} p={[0, -3.0, 0]} tone="slate">Băng đỏ: allele lặn gây bệnh (máu khó đông, mù màu). Con trai nhận X<sup>h</sup> từ mẹ</Tag>
+      </Damp>
+      <Damp exact s={w(3)}>
+        <Fam /><Part id="gene_y"><Sym p={[-1.95, 1.95, 0]} f /><Sym p={[1.95, 1.95, 0]} sick /><Sym p={[-3.75, -0.2, 0]} f /><Sym p={[-1.25, -0.2, 0]} f /><Sym p={[1.25, -0.2, 0]} sick /><Sym p={[3.75, -0.2, 0]} sick /></Part>
+        <Part id="nst_x"><ChrX p={[-3.25, 2.1, 0]} s={0.5} /><ChrX p={[-2.75, 2.1, 0]} s={0.5} /><ChrX p={[2.75, 2.1, 0]} s={0.5} /><ChrX p={[-4.0, -1.35, 0]} s={0.5} /><ChrX p={[-3.5, -1.35, 0]} s={0.5} /><ChrX p={[-1.5, -1.35, 0]} s={0.5} /><ChrX p={[-1.0, -1.35, 0]} s={0.5} /><ChrX p={[1.0, -1.35, 0]} s={0.5} /><ChrX p={[3.5, -1.35, 0]} s={0.5} /></Part><Part id="nst_y"><ChrY p={[3.25, 2.15, 0]} s={0.6} mark="#7a3fb8" /><ChrY p={[1.5, -1.3, 0]} s={0.6} mark="#7a3fb8" /><ChrY p={[4.0, -1.3, 0]} s={0.6} mark="#7a3fb8" /></Part>
+        <Tag show={stage === 3} p={[3.2, 3.1, 0]} tone="sky">Bố có tính trạng do gene trên Y</Tag><Tag show={stage === 3} p={[-2.5, -2.3, 0]} tone="slate">Con gái: không ai có</Tag><Tag show={stage === 3} p={[2.5, -2.3, 0]} tone="emerald">Con trai: tất cả đều có</Tag><Tag show={stage === 3} p={[0, -3.0, 0]} tone="slate">Truyền thẳng: Y chỉ đi từ bố sang con trai (băng tím là allele)</Tag>
+      </Damp>
+      <Label id="nst_x" p={[-4.4, 1.6, 0.4]} anchor={[-3.6, 1.1, 0.3]} onlySelected /><Label id="nst_y" p={[4.4, 2.2, 0.4]} anchor={[2.5, 0.9, 0.3]} onlySelected /><Label id="giao_tu" p={[0, 2.9, 0.4]} anchor={[0.7, 0.9, 0.4]} onlySelected /><Label id="gene_x" p={[0, 1.4, 0.4]} anchor={[3.6, 0.1, 0.2]} onlySelected /><Label id="gene_y" p={[0, 1.4, 0.4]} anchor={[3.6, 0.1, 0.2]} onlySelected />
     </group>
   );
 };

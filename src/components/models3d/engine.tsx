@@ -1137,8 +1137,8 @@ const Shadowify: React.FC<{ groupRef: React.RefObject<THREE.Group | null>; stage
         if (!mesh.isMesh) return;
         const mat = mesh.material as THREE.MeshPhysicalMaterial;
         const op = mat && 'opacity' in mat ? mat.opacity : 1;
-        mesh.castShadow = op > 0.55;
-        mesh.receiveShadow = op > 0.55;
+        mesh.castShadow = op > 0.55 && !mesh.userData.noCast;
+        mesh.receiveShadow = op > 0.55 && !mesh.userData.noRecv;
       });
     };
     const t1 = setTimeout(apply, 350);
