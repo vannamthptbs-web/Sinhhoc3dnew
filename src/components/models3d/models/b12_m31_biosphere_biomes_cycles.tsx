@@ -1,7 +1,10 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, kf } from '../engine';
-import { OrgBall, Sun, Mol } from './b11_shared';
-import { Ground, Tree, Pine, Grass, Flower, Animal, Bird, Fish, Cloud, Rain, Cactus, Rock, stageScale } from './b12_eco_shared';
+import { ModelDef, Part, Label, Tag, Arrow, Damp, kf } from '../engine';
+import { SunGlow } from '../kits/nature';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow, RealPlant } from '../kits/canh-that';
+import { CloudSoft, RainFall, CactusReal, Sand, Rock, CurveArrow } from '../kits/sinh-thai';
+import { Earth, SeaBlock, SoilBlock, LegumePlant, Factory, AlgaePond } from '../kits/sinh-thai2';
 
 /** Bài 31 Sinh 12 – Sinh quyển, khu sinh học, chu trình sinh–địa–hoá. */
 const parts: ModelDef['parts'] = [
@@ -12,96 +15,69 @@ const parts: ModelDef['parts'] = [
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => stageScale(kf, t, i);
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      <group scale={w(0)} position={[0, 0.1, 0]}>
-        <Sun p={[-3.9, 2.55, 0]} target={[-1.4, 0.6, 0]} />
-        <Part id="sinh_quyen">
-          <OrgBall r={1.95} c="#0284c7" s={[1, 1, 0.82]} amp={0.012} />
-          <OrgBall p={[-0.95, 0.75, 1.35]} r={0.72} c="#22c55e" s={[1.25, 0.8, 0.42]} amp={0.04} />
-          <OrgBall p={[0.75, 0.95, 1.3]} r={0.62} c="#16a34a" s={[1.35, 0.7, 0.42]} amp={0.04} />
-          <OrgBall p={[-0.35, -0.75, 1.45]} r={0.66} c="#84cc16" s={[0.85, 1.2, 0.42]} amp={0.04} />
-          <OrgBall p={[1.05, -0.65, 1.35]} r={0.55} c="#f59e0b" s={[1.15, 0.75, 0.42]} amp={0.04} />
-          <OrgBall p={[0, 1.82, 0.55]} r={0.62} c="#f8fafc" s={[1.45, 0.42, 0.7]} amp={0.02} />
-          <Tree p={[-2.85, -1.55, 0.35]} s={0.82} />
-          <Animal p={[2.75, -1.9, 0.5]} c="#cbd5e1" belly="#ffffff" s={0.78} ears flip />
-          <Bird p={[2.45, 1.75, 0.45]} s={0.78} c="#db2777" />
-          <Fish p={[-2.75, -2.15, 0.55]} s={0.72} />
-        </Part>
-        <Tube pts={Array.from({ length: 41 }, (_, i) => {
-          const a = (i / 40) * Math.PI * 2;
-          return [Math.cos(a) * 2.45, Math.sin(a) * 2.45, -0.25] as [number, number, number];
-        })} r={0.035} c="#7dd3fc" closed seg={96} />
-        <Tag show={stage === 0} p={[0, 3.05, 0.4]} tone="sky">Sinh quyển: đất · nước · không khí · mọi sự sống</Tag>
-        <Tag show={stage === 0} p={[0, -3.0, 0.4]} tone="amber">Năng lượng mặt trời một chiều · vật chất tuần hoàn</Tag>
-      </group>
+      {/* 1. Sinh quyển */}
+      <Damp exact s={w(0)}>
+        <SunGlow p={[-4.5, 2.6, -0.4]} target={[-1.7, 0.7, 0]} />
+        <Part id="sinh_quyen"><Earth p={[0.4, 0.05, 0]} r={2.35} /></Part>
+        <Tag show={stage === 0} p={[3.6, 1.9, 0]} tone="sky">Khí quyển (lớp dưới)</Tag>
+        <Tag show={stage === 0} p={[3.9, 0.3, 0]} tone="sky">Thuỷ quyển</Tag>
+        <Tag show={stage === 0} p={[3.6, -1.3, 0]} tone="amber">Thạch quyển (lớp trên)</Tag>
+        <Tag show={stage === 0} p={[0.4, -2.95, 0]} tone="emerald">Sinh quyển: nơi có sự sống trong cả ba lớp trên</Tag>
+      </Damp>
 
-      <group scale={w(1)} position={[0, 0.1, 0]}>
-        <Ground />
+      {/* 2. Khu sinh học xếp theo nhiệt độ giảm dần */}
+      <Damp exact s={w(1)}>
         <Part id="khu_sinh_hoc">
-          <Tree p={[-3.35, -0.75, 0]} s={1.12} />
-          <Bird p={[-2.65, 1.35, 0.45]} s={0.7} c="#db2777" />
-          <Cactus p={[-1.25, -1.45, 0.3]} s={1.1} />
-          <Grass p={[0.85, -1.85, 0.4]} s={1.2} /><Grass p={[1.75, -2.05, 0.45]} />
-          <Animal p={[1.35, -1.55, 0.55]} c="#f59e0b" belly="#fef3c7" s={0.78} tail="#d97706" />
-          <Pine p={[3.05, -1.05, 0]} s={1.0} />
-          <OrgBall p={[3.75, -2.15, 0.4]} r={0.5} c="#f8fafc" s={[1.35, 0.42, 0.8]} amp={0.02} />
-          <Animal p={[3.65, -1.75, 0.55]} c="#f8fafc" belly="#ffffff" s={0.58} ears flip />
+          <Meadow p={[-4.25, -1.6, 0]} w={2.35} d={2.4} grass={650} len={0.3} seed={71} /><RealPlant id="oak" h={3.5} p={[-4.7, -1.6, -0.4]} /><RealPlant id="ash" h={3.1} p={[-3.8, -1.6, -0.6]} /><RealPlant id="oak" h={2.4} p={[-4.0, -1.6, 0.3]} rotY={3} /><RealPlant id="bush" h={0.95} p={[-4.7, -1.6, 0.6]} />
+          <Sand p={[-2.1, -1.6, 0]} w={2.1} d={2.3} /><CactusReal p={[-2.35, -1.62, -0.2]} s={0.72} /><CactusReal p={[-1.6, -1.62, 0.2]} s={0.42} rot={[0, 1.5, 0]} /><RealAnimal id="snake" size={0.62} position={[-2.1, -1.58, 0.65]} />
+          <Meadow p={[0.05, -1.6, 0]} w={2.1} d={2.3} grass={850} len={0.38} dry seed={73} /><RealAnimal id="cow" size={1.25} position={[0.05, -1.6, 0.2]} rotation={[0, -0.3, 0]} />
+          <Meadow p={[2.2, -1.6, 0]} w={2.1} d={2.3} grass={420} len={0.14} seed={74} /><RealPlant id="pine" h={3.1} p={[1.8, -1.6, -0.4]} /><RealPlant id="pine" h={2.7} p={[2.55, -1.6, -0.6]} rotY={2} /><RealPlant id="pine" h={2.1} p={[2.3, -1.6, 0.35]} rotY={4} />
+          <Meadow p={[4.35, -1.6, 0]} w={2.2} d={2.3} grass={260} len={0.08} dry seed={75} /><RealAnimal id="deer" size={1.3} position={[4.25, -1.6, 0.05]} rotation={[0, Math.PI + 0.4, 0]} /><Rock p={[4.95, -1.55, 0.55]} s={0.22} seed={3} moss /><Rock p={[3.7, -1.55, 0.6]} s={0.17} seed={9} moss />
+          <Arrow a={[-4.9, -2.75, 0.5]} b={[4.9, -2.75, 0.5]} c="#3b82b0" r={0.035} />
         </Part>
-        <Tag show={stage === 1} p={[-3.35, 2.15, 0.4]} tone="emerald">Rừng mưa: nóng ẩm</Tag>
-        <Tag show={stage === 1} p={[-1.25, 0.85, 0.4]} tone="amber">Sa mạc: khô</Tag>
-        <Tag show={stage === 1} p={[1.25, 0.55, 0.4]} tone="emerald">Đồng cỏ</Tag>
-        <Tag show={stage === 1} p={[3.25, 1.35, 0.4]} tone="sky">Taiga · lãnh nguyên lạnh</Tag>
-        <Tag show={stage === 1} p={[0, -2.95, 0.4]} tone="slate">Nhiệt độ + lượng mưa quyết định khu sinh học</Tag>
-      </group>
+        <Tag show={stage === 1} p={[-4.25, 2.2, 0]} tone="emerald">Rừng nhiệt đới: nóng, mưa nhiều</Tag><Tag show={stage === 1} p={[-2.1, 0.65, 0]} tone="amber">Sa mạc: rất ít mưa</Tag><Tag show={stage === 1} p={[0.05, 0.05, 0]} tone="slate">Đồng cỏ</Tag><Tag show={stage === 1} p={[2.2, 1.8, 0]} tone="sky">Rừng lá kim</Tag><Tag show={stage === 1} p={[4.35, 0.35, 0]} tone="sky">Đồng rêu: rất lạnh</Tag>
+        <Tag show={stage === 1} p={[-3.9, -3.05, 0.5]} tone="rose">Nóng</Tag><Tag show={stage === 1} p={[3.9, -3.05, 0.5]} tone="sky">Lạnh</Tag><Tag show={stage === 1} p={[0, -3.1, 0.5]} tone="slate">Nhiệt độ và lượng mưa quyết định khu sinh học</Tag>
+      </Damp>
 
-      <group scale={w(2)} position={[0, 0.1, 0]}>
-        <Ground />
-        <OrgBall p={[2.85, -2.05, 0.25]} r={1} c="#38bdf8" o={0.8} s={[1.7, 0.45, 0.95]} amp={0.015} />
-        <Sun p={[-3.9, 2.55, 0]} target={[-2.2, -0.8, 0]} />
-        <Cloud p={[0.55, 2.35, 0]} s={1.1} />
-        <Rain p={[0.55, 1.5, 0]} />
+      {/* 3. Chu trình nước và carbon */}
+      <Damp exact s={w(2)}>
         <Part id="chu_trinh_nuoc_carbon">
-          <Tree p={[-2.35, -0.75, 0]} s={1.12} />
-          <Animal p={[-0.55, -1.8, 0.5]} c="#cbd5e1" belly="#ffffff" s={0.82} ears />
-          <Fish p={[2.75, -1.9, 0.55]} s={0.8} />
-          <Mol kind="co2" p={[-1.05, 1.15, 0.65]} s={1.5} />
-          <Mol kind="co2" p={[1.95, 0.85, 0.65]} s={1.25} />
-          <Mol kind="o2" p={[-3.25, 0.95, 0.65]} s={1.4} />
-          <Mol kind="h2o" p={[0.55, 0.55, 0.65]} s={1.4} />
+          <SeaBlock p={[3.4, -1.45, 0]} w={3.8} d={2.6} h={1.1} /><SoilBlock p={[-1.75, -1.5, 0]} w={6.5} h={1.1} d={2.6} /><Meadow p={[-1.75, -1.42, 0]} w={6.6} d={2.7} grass={1500} len={0.15} seed={76} />
+          <RealPlant id="oak" h={2.9} p={[-1.5, -1.45, -0.5]} /><Factory p={[-4.0, -1.45, 0]} s={0.78} />
+          <RealAnimal id="cow" size={1.2} position={[0.45, -1.45, 0.65]} rotation={[0, Math.PI + 0.2, 0]} />
+          <CloudSoft p={[2.4, 2.75, -0.4]} s={0.95} /><CloudSoft p={[0.3, 2.85, -0.4]} s={0.95} dark /><RainFall p={[0.3, 0.75, -0.3]} w={1.7} h={3.2} n={90} />
+          <CurveArrow pts={[[3.9, -1.1, 0.5], [4.2, 0.4, 0.5], [3.4, 2.1, 0.4]]} c="#3b82b0" /><CurveArrow pts={[[2.4, 3.25, 0.2], [1.6, 3.5, 0.2], [0.6, 3.3, 0.2]]} c="#3b82b0" r={0.035} /><CurveArrow pts={[[0.4, -1.75, 1.36], [1.3, -1.85, 1.36], [2.2, -1.75, 1.36]]} c="#3b82b0" />
+          <CurveArrow pts={[[-3.2, 1.5, 0.3], [-2.6, 1.55, 0.4], [-2.0, 0.8, 0.4]]} c="#6b7280" /><CurveArrow pts={[[0.0, -0.6, 0.8], [-0.35, 0.1, 0.8], [-0.35, 0.75, 0.7]]} c="#6b7280" r={0.032} />
         </Part>
-        <Flow path={[[2.85, -1.55, 0.6], [1.95, 0.35, 0.55], [0.85, 1.75, 0.5]]} n={4} c="#38bdf8" r={0.06} speed={0.4} />
-        <Flow path={[[-1.05, 0.95, 0.65], [-1.85, 0.45, 0.6], [-2.3, -0.05, 0.55]]} n={3} c="#475569" r={0.055} speed={0.4} />
-        <Tag show={stage === 2} p={[0.55, 3.25, 0.4]} tone="sky">Bốc hơi → mây → mưa → sông biển</Tag>
-        <Tag show={stage === 2} p={[-2.35, -2.85, 0.4]} tone="emerald">Quang hợp cố định CO₂</Tag>
-        <Tag show={stage === 2} p={[2.35, -2.85, 0.4]} tone="rose">Đốt nhiên liệu thải CO₂ → nhà kính</Tag>
-      </group>
+        <Tag show={stage === 2} p={[4.35, 0.7, 0.6]} tone="sky">Bốc hơi</Tag><Tag show={stage === 2} p={[1.35, 1.6, 0.4]} tone="sky">Mưa</Tag><Tag show={stage === 2} p={[1.3, -2.3, 1.4]} tone="sky">Nước chảy về biển</Tag>
+        <Tag show={stage === 2} p={[-1.9, 1.95, 0.5]} tone="emerald">Quang hợp lấy CO₂</Tag><Tag show={stage === 2} p={[-4.1, 2.65, 0.4]} tone="rose">Đốt nhiên liệu thải CO₂</Tag><Tag show={stage === 2} p={[0.65, 0.35, 0.9]} tone="slate">Hô hấp thải CO₂</Tag>
+        <Tag show={stage === 2} p={[-1.6, -3.05, 0.6]} tone="amber">Thải nhiều hơn hấp thụ → CO₂ tăng → khí hậu nóng lên</Tag>
+      </Damp>
 
-      <group scale={w(3)} position={[0, 0.1, 0]}>
-        <Ground />
-        <OrgBall p={[2.75, -2.05, 0.25]} r={1} c="#4ade80" o={0.75} s={[1.7, 0.45, 0.95]} amp={0.02} />
+      {/* 4. Chu trình nitrogen và phosphorus */}
+      <Damp exact s={w(3)}>
         <Part id="chu_trinh_dam_phospho">
-          <Flower p={[-3.05, -1.25, 0.4]} s={1.25} c="#7c3aed" />
-          <Tube pts={[[-3.05, -1.95, 0.45], [-3.25, -2.55, 0.5]]} r={0.05} c="#fef3c7" seg={16} />
-          <Tube pts={[[-3.05, -1.95, 0.45], [-2.8, -2.55, 0.5]]} r={0.05} c="#fef3c7" seg={16} />
-          {[[-3.35, -2.35], [-2.95, -2.6], [-2.65, -2.3]].map(([x, y], i) => <Ball key={i} p={[x, y, 0.65]} r={0.13} c="#db2777" />)}
-          <Animal p={[-1.25, -1.7, 0.5]} c="#cbd5e1" belly="#ffffff" s={0.85} ears />
-          <Rock p={[0.65, -1.95, 0.25]} s={0.95} c="#f59e0b" />
-          <Fish p={[2.65, -1.95, 0.55]} s={0.75} c="#94a3b8" flip />
-          {[1.95, 2.55, 3.2, 3.7].map((x, i) => <Ball key={i} p={[x, -1.55 - (i % 2) * 0.22, 0.7]} r={0.15} c="#22c55e" />)}
-          <Bird p={[0.15, 1.35, 0.45]} s={0.78} />
+          <SoilBlock p={[-2.7, -0.55, -0.35]} w={4.6} h={2.05} d={0.9} /><Meadow p={[-2.7, -0.5, -0.35]} w={4.6} d={1.0} grass={420} len={0.16} seed={78} />
+          <LegumePlant p={[-3.0, -0.5, 0.16]} s={1.15} />
+          <Rock p={[0.75, -1.75, 0]} s={0.85} seed={14} /><Rock p={[1.35, -2.1, 0.5]} s={0.32} seed={15} /><Rock p={[0.2, -2.15, 0.65]} s={0.22} seed={16} />
+          <AlgaePond p={[3.65, -2.05, 0]} w={2.9} d={2.1} /><RealAnimal id="fish" size={0.85} position={[3.7, -1.92, 0.3]} rotation={[1.35, 0.3, 0]} ground={false} />
+          <CurveArrow pts={[[-4.6, 1.6, 0.4], [-4.9, 0.2, 0.5], [-3.95, -1.1, 0.5]]} c="#3b6fb0" /><CurveArrow pts={[[1.6, -1.2, 0.4], [2.1, -1.1, 0.4], [2.6, -1.6, 0.4]]} c="#b0703a" />
+          <CurveArrow pts={[[-1.0, -0.9, 0.5], [-0.6, 0.4, 0.5], [-1.0, 1.8, 0.4]]} c="#7b5ea8" r={0.035} />
         </Part>
-        <Tag show={stage === 3} p={[-2.85, 0.85, 0.4]} tone="rose">Vi khuẩn cố định đạm ở rễ họ Đậu</Tag>
-        <Tag show={stage === 3} p={[0.65, -0.75, 0.4]} tone="amber">Phosphorus từ đá phong hoá</Tag>
-        <Tag show={stage === 3} p={[2.75, -2.9, 0.4]} tone="emerald">Thừa đạm, phosphate → phú dưỡng, tảo nở hoa</Tag>
-        <Tag show={stage === 3} p={[0, 2.75, 0.4]} tone="sky">N₂ khí quyển → đạm cây dùng → phân giải → N₂</Tag>
-      </group>
+        <Tag show={stage === 3} p={[-4.2, 2.05, 0.4]} tone="sky">N₂ trong không khí</Tag>
+        <Tag show={stage === 3} p={[-2.6, -2.95, 0.5]} tone="rose">Nốt sần: vi khuẩn cố định đạm biến N₂ thành đạm cho cây</Tag>
+        <Tag show={stage === 3} p={[-0.7, 2.2, 0.4]} tone="slate">Vi khuẩn phản nitrate hoá trả N₂</Tag>
+        <Tag show={stage === 3} p={[0.95, -0.55, 0.5]} tone="amber">Phosphorus: từ đá phong hoá</Tag>
+        <Tag show={stage === 3} p={[3.7, -0.95, 0.4]} tone="emerald">Thừa phân bón → tảo nở hoa, cá chết ngạt</Tag>
+      </Damp>
 
-      <Label id="sinh_quyen" p={[3.9, -0.65, 0.4]} anchor={[2.45, 0.2, 0.4]} onlySelected />
-      <Label id="khu_sinh_hoc" p={[-3.9, -2.55, 0.4]} anchor={[-3.35, -1.4, 0.4]} onlySelected />
-      <Label id="chu_trinh_nuoc_carbon" p={[3.9, 1.95, 0.4]} anchor={[1.95, 0.85, 0.4]} onlySelected />
-      <Label id="chu_trinh_dam_phospho" p={[3.9, 1.15, 0.4]} anchor={[2.75, -1.4, 0.4]} onlySelected />
+      <Label id="sinh_quyen" p={[-2.9, -0.6, 0.4]} anchor={[-1.5, -0.4, 1.4]} onlySelected />
+      <Label id="khu_sinh_hoc" p={[0, 2.8, 0.4]} anchor={[1.8, 1.0, -0.2]} onlySelected />
+      <Label id="chu_trinh_nuoc_carbon" p={[2.9, 1.2, 0.4]} anchor={[2.3, 2.4, 0]} onlySelected />
+      <Label id="chu_trinh_dam_phospho" p={[2.4, 1.4, 0.4]} anchor={[-2.3, 0.9, 0.4]} onlySelected />
     </group>
   );
 };

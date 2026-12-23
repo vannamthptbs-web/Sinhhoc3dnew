@@ -1,6 +1,9 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Bob, kf } from '../engine';
-import { OrgBall, Sun, V3 } from './b11_shared';
+import { ModelDef, Part, Label, Flow, Tag, Damp, kf } from '../engine';
+import { SunGlow } from '../kits/nature';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow, RealPlant } from '../kits/canh-that';
+import { Daisies, RottenLog, CurveArrow } from '../kits/sinh-thai';
 
 /**
  * Bài 29 Sinh 12 – Lưới thức ăn đồng cỏ + dòng năng lượng: cùng một hệ
@@ -8,180 +11,85 @@ import { OrgBall, Sun, V3 } from './b11_shared';
  * lượng (hiệu suất ~10%) -> phân giải, vật chất tuần hoàn.
  */
 const parts: ModelDef['parts'] = [
-  { id: 'sun', nameVi: 'Ánh sáng mặt trời', nameEn: 'Sunlight', ipa: '/ˈsʌnlaɪt/', color: '#f59e0b', descVi: 'Nguồn năng lượng chủ yếu đi vào hệ sinh thái; chỉ một phần nhỏ được sinh vật sản xuất cố định qua quang hợp.', descEn: 'The main energy input; only a small part is fixed by producers through photosynthesis.' },
+  { id: 'sun', nameVi: 'Ánh sáng mặt trời', nameEn: 'Sunlight', ipa: '/ˈsʌnlaɪt/', color: '#f59e0b', stages: [2, 3], descVi: 'Nguồn năng lượng chủ yếu đi vào hệ sinh thái; chỉ một phần nhỏ được sinh vật sản xuất cố định qua quang hợp.', descEn: 'The main energy input; only a small part is fixed by producers through photosynthesis.' },
   { id: 'producer', nameVi: 'Sinh vật sản xuất (cỏ)', nameEn: 'Producers (grass)', ipa: '/prəˈdjuːsəz/', color: '#16a34a', descVi: 'Thực vật quang hợp tạo chất hữu cơ từ CO₂ và nước, thuộc bậc dinh dưỡng cấp 1, là nền của lưới thức ăn.', descEn: 'Photosynthetic plants making organic matter; the first trophic level and base of the food web.' },
   { id: 'herbivore', nameVi: 'Sinh vật tiêu thụ bậc 1 (châu chấu, thỏ, chuột)', nameEn: 'Primary consumers', ipa: '/ˈpraɪməri kənˈsjuːməz/', color: '#65a30d', descVi: 'Động vật ăn thực vật: châu chấu, thỏ, chuột đồng. Chỉ khoảng 10% năng lượng của cỏ chuyển thành sinh khối của chúng.', descEn: 'Herbivores such as grasshoppers, rabbits and field mice; only about 10% of grass energy becomes their biomass.' },
-  { id: 'carnivore', nameVi: 'Sinh vật tiêu thụ bậc 2–3 (ếch, rắn, cáo, diều hâu)', nameEn: 'Secondary and tertiary consumers', ipa: '/ˈkɑːnɪvɔːz/', color: '#ea580c', descVi: 'Động vật ăn thịt: ếch ăn châu chấu, rắn ăn ếch/chuột, cáo ăn thỏ, diều hâu ở bậc cao nhất. Năng lượng giảm dần nên số lượng ít hơn bậc dưới.', descEn: 'Carnivores: frogs, snakes, foxes and hawks; less energy remains, so their numbers are smaller.' },
-  { id: 'decomposer', nameVi: 'Sinh vật phân giải (nấm, vi khuẩn)', nameEn: 'Decomposers', ipa: '/ˌdiːkəmˈpəʊzəz/', color: '#92400e', descVi: 'Nấm và vi khuẩn phân giải xác sinh vật, chất thải thành chất vô cơ trả lại đất cho cây hấp thụ – vật chất tuần hoàn.', descEn: 'Fungi and bacteria break down dead matter into inorganic substances recycled by plants.' },
-  { id: 'pyramid', nameVi: 'Tháp năng lượng', nameEn: 'Pyramid of energy', ipa: '/ˈpɪrəmɪd ɒv ˈenədʒi/', color: '#db2777', stages: [2, 3], descVi: 'Năng lượng tích luỹ giảm qua mỗi bậc dinh dưỡng (hiệu suất sinh thái thường ~10%): 1000 → 100 → 10 → 1. Tháp luôn đáy rộng, đỉnh hẹp.', descEn: 'Energy decreases at each trophic level (about 10% efficiency): 1000 → 100 → 10 → 1; always upright.' },
+  { id: 'carnivore', nameVi: 'Sinh vật tiêu thụ bậc 2–3 (ếch, rắn, cáo, cú)', nameEn: 'Secondary and tertiary consumers', ipa: '/ˈkɑːnɪvɔːz/', color: '#ea580c', descVi: 'Động vật ăn thịt: ếch ăn châu chấu, rắn ăn ếch/chuột, cáo ăn thỏ, cú ở bậc cao nhất. Năng lượng giảm dần nên số lượng ít hơn bậc dưới.', descEn: 'Carnivores: frogs, snakes, foxes and owls; less energy remains, so their numbers are smaller.' },
+  { id: 'decomposer', nameVi: 'Sinh vật phân giải (nấm, vi khuẩn)', nameEn: 'Decomposers', ipa: '/ˌdiːkəmˈpəʊzəz/', color: '#92400e', stages: [3], descVi: 'Nấm và vi khuẩn phân giải xác sinh vật, chất thải thành chất vô cơ trả lại đất cho cây hấp thụ – vật chất tuần hoàn.', descEn: 'Fungi and bacteria break down dead matter into inorganic substances recycled by plants.' },
+  { id: 'pyramid', nameVi: 'Tháp năng lượng', nameEn: 'Pyramid of energy', ipa: '/ˈpɪrəmɪd ɒv ˈenədʒi/', color: '#db2777', stages: [2], descVi: 'Năng lượng tích luỹ giảm qua mỗi bậc dinh dưỡng (hiệu suất sinh thái thường ~10%): 1000 → 100 → 10 → 1. Tháp luôn đáy rộng, đỉnh hẹp.', descEn: 'Energy decreases at each trophic level (about 10% efficiency): 1000 → 100 → 10 → 1; always upright.' },
 ];
 
-/** Cỏ: cụm lá cong mềm */
-const Grass: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
-  <group position={p} scale={s}>
-    {[-0.35, -0.15, 0.05, 0.25, 0.42].map((x, i) => (
-      <Tube key={i} pts={[[x, -0.55, 0], [x + (i - 2) * 0.06, 0, 0.05], [x + (i - 2) * 0.16, 0.55 - Math.abs(i - 2) * 0.08, 0]]} r={0.055} c={i % 2 ? '#22c55e' : '#16a34a'} seg={28} />
-    ))}
-    <OrgBall p={[0, -0.62, 0]} r={0.42} c="#65a30d" s={[1.5, 0.45, 0.9]} />
+/** Lưới thức ăn: mũi tên đi từ thức ăn tới con ăn nó */
+const Turf: React.FC<{ p: [number, number, number]; seed: number; w?: number; tall?: boolean }> = ({ p, seed, w = 2.1, tall }) => <Meadow p={p} w={w} d={1.25} grass={tall ? 520 : 240} len={tall ? 0.5 : 0.1} seed={seed} />;
+const Web: React.FC = () => (
+  <group>
+    <Part id="producer"><Turf p={[-4.5, -0.75, 0]} seed={41} w={1.9} tall /><Daisies p={[-4.5, -0.75, 0.2]} at={[[-0.45, 0], [0.4, 0.1]]} h={0.55} r={0.13} /></Part>
+    <Part id="herbivore">
+      <Turf p={[-1.9, 1.35, 0]} seed={42} /><RealAnimal id="rabbit" size={1.15} position={[-1.95, 1.35, 0.1]} rotation={[0, Math.PI, 0]} />
+      <Turf p={[-1.6, -0.6, 0]} seed={43} /><RealAnimal id="mouse" size={1.35} position={[-1.6, -0.6, 0.15]} rotation={[0, -0.2, 0]} />
+      <Turf p={[-2.5, -2.45, 0]} seed={44} /><RealAnimal id="grasshopper" size={1.35} position={[-2.5, -2.42, 0.1]} rotation={[0, -0.15, 0]} />
+    </Part>
+    <Part id="carnivore">
+      <Turf p={[1.75, 1.35, 0]} seed={45} w={2.5} /><RealAnimal id="fox" size={2.1} position={[1.75, 1.35, 0.05]} rotation={[0, Math.PI - 0.15, 0]} />
+      <Turf p={[0.1, -2.45, 0]} seed={46} w={1.8} /><RealAnimal id="frog" size={1.0} position={[0.1, -2.43, 0.05]} rotation={[0, -0.9, 0]} />
+      <Turf p={[2.55, -2.45, 0]} seed={47} /><RealAnimal id="snake" size={1.55} position={[2.55, -2.43, 0.05]} rotation={[0, 0.3, 0]} />
+      <Turf p={[4.45, -0.6, 0]} seed={48} w={1.9} /><RealAnimal id="owl" size={1.6} position={[4.45, -0.62, 0]} rotation={[0, -1.9, 0]} />
+    </Part>
+    {([[[-3.7, 0.05, 0.3], [-3.3, 0.9, 0.3], [-2.75, 1.4, 0.3]], [[-3.45, -0.5, 0.3], [-3.1, -0.4, 0.3], [-2.65, -0.42, 0.3]], [[-4.2, -1.2, 0.3], [-4.0, -1.8, 0.3], [-3.5, -2.15, 0.3]]] as [number, number, number][][]).map((q, i) => <CurveArrow key={i} pts={q} c="#2f7d4f" r={0.035} />)}
+    {([[[-0.95, 1.75, 0.3], [-0.3, 1.85, 0.3], [0.45, 1.8, 0.3]], [[-0.8, 0.1, 0.3], [-0.1, 0.65, 0.3], [0.65, 1.05, 0.3]], [[-0.5, -0.35, 0.3], [1.4, -0.15, 0.3], [3.4, -0.25, 0.3]], [[-0.85, -0.85, 0.3], [0.6, -1.35, 0.3], [1.65, -1.85, 0.3]], [[-1.65, -2.15, 0.3], [-1.2, -2.1, 0.3], [-0.6, -2.15, 0.3]], [[0.85, -2.15, 0.3], [1.2, -2.1, 0.3], [1.6, -2.15, 0.3]], [[3.45, -2.0, 0.3], [3.95, -1.7, 0.3], [4.25, -1.15, 0.3]]] as [number, number, number][][]).map((q, i) => <CurveArrow key={i} pts={q} c="#c2742d" r={0.035} />)}
   </group>
 );
-
-/** Động vật cách điệu bo tròn: thân, đầu, tai/mắt, đuôi */
-const Animal: React.FC<{ p: V3; c: string; belly?: string; s?: number; ears?: boolean; tail?: string; flip?: boolean }> =
-  ({ p, c, belly = '#fef3c7', s = 1, ears, tail, flip }) => (
-    <group position={p} scale={[s * (flip ? -1 : 1), s, s]}>
-      <OrgBall r={0.42} c={c} s={[1.35, 0.85, 0.8]} amp={0.03} />
-      <OrgBall p={[0.18, -0.18, 0.24]} r={0.3} c={belly} s={[1.2, 0.7, 0.55]} />
-      <OrgBall p={[0.62, 0.28, 0.08]} r={0.3} c={c} amp={0.03} />
-      <Ball p={[0.78, 0.38, 0.3]} r={0.055} c="#1e293b" />
-      <Ball p={[0.88, 0.18, 0.18]} r={0.07} c="#fda4af" />
-      {ears && (<>
-        <OrgBall p={[0.5, 0.78, 0.05]} r={0.13} c={c} s={[0.55, 1.9, 0.55]} rot={[0, 0, -0.18]} />
-        <OrgBall p={[0.72, 0.78, -0.05]} r={0.13} c={c} s={[0.55, 1.9, 0.55]} rot={[0, 0, 0.15]} />
-      </>)}
-      {tail && <Tube pts={[[-0.55, 0.05, 0], [-0.95, 0.3, 0.05], [-1.1, 0.62, 0]]} r={0.11} c={tail} seg={28} />}
-      {[[-0.32, -0.42], [0.32, -0.42]].map(([x, y], i) => (
-        <OrgBall key={i} p={[x, y, 0.18]} r={0.15} c={c} s={[0.8, 0.55, 0.8]} />
-      ))}
-    </group>
-  );
-
-/** Ếch xanh bo tròn */
-const Frog: React.FC<{ p: V3 }> = ({ p }) => (
-  <group position={p}>
-    <OrgBall r={0.4} c="#22c55e" s={[1.25, 0.8, 0.85]} amp={0.03} />
-    <OrgBall p={[0.12, -0.16, 0.26]} r={0.28} c="#fef9c3" s={[1.15, 0.65, 0.5]} />
-    {[-0.2, 0.28].map((x, i) => (
-      <group key={i} position={[x, 0.36, 0.22]}>
-        <Ball r={0.13} c="#4ade80" /><Ball p={[0.03, 0.04, 0.1]} r={0.06} c="#1e293b" />
-      </group>
-    ))}
-    <Tube pts={[[-0.45, -0.3, 0.1], [-0.8, -0.15, 0.15], [-0.85, -0.45, 0.2]]} r={0.11} c="#16a34a" seg={28} />
-    <Tube pts={[[0.45, -0.32, 0.15], [0.72, -0.5, 0.2]]} r={0.1} c="#16a34a" seg={20} />
-  </group>
-);
-
-/** Rắn cuộn mềm */
-const Snake: React.FC<{ p: V3 }> = ({ p }) => (
-  <group position={p}>
-    <Tube pts={[[-0.85, -0.35, 0], [-0.35, -0.5, 0.15], [0.25, -0.38, -0.05], [0.55, -0.05, 0.1], [0.85, 0.35, 0.15]]} r={0.16} c="#65a30d" seg={60} />
-    {[[-0.6, -0.42], [-0.05, -0.45], [0.42, -0.2]].map(([x, y], i) => <Ball key={i} p={[x, y, 0.14]} r={0.1} c="#facc15" />)}
-    <OrgBall p={[0.95, 0.45, 0.18]} r={0.22} c="#84cc16" s={[1.25, 0.8, 0.85]} />
-    <Ball p={[1.05, 0.55, 0.34]} r={0.045} c="#1e293b" />
-    <Tube pts={[[1.18, 0.42, 0.2], [1.38, 0.45, 0.22]]} r={0.028} c="#ef4444" seg={12} />
-  </group>
-);
-
-/** Diều hâu sải cánh */
-const Hawk: React.FC<{ p: V3 }> = ({ p }) => (
-  <group position={p}>
-    <OrgBall r={0.36} c="#92400e" s={[1.3, 0.8, 0.75]} amp={0.03} />
-    <OrgBall p={[0.55, 0.22, 0.1]} r={0.26} c="#f8fafc" amp={0.03} />
-    <Ball p={[0.72, 0.3, 0.28]} r={0.05} c="#1e293b" />
-    <Tube pts={[[0.82, 0.18, 0.15], [1.0, 0.05, 0.18]]} r={0.06} c="#f59e0b" seg={14} />
-    <Tube pts={[[-0.1, 0.25, 0], [-0.85, 0.75, -0.1], [-1.55, 0.95, -0.15]]} r={0.17} c="#b45309" seg={36} />
-    <Tube pts={[[0.15, 0.3, 0.05], [0.75, 0.85, 0], [1.35, 1.15, -0.05]]} r={0.17} c="#b45309" seg={36} />
-    <Tube pts={[[-0.45, -0.05, 0], [-0.95, -0.3, 0.05]]} r={0.13} c="#78350f" seg={20} />
-  </group>
-);
-
-/** Nấm phân giải */
-const Mushroom: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
-  <group position={p} scale={s}>
-    <OrgBall p={[0, -0.25, 0]} r={0.2} c="#fef3c7" s={[0.75, 1.25, 0.75]} />
-    <OrgBall p={[0, 0.12, 0]} r={0.42} c="#dc2626" s={[1.25, 0.62, 1.05]} amp={0.02} />
-    {[[-0.25, 0.3], [0.1, 0.38], [0.32, 0.26]].map(([x, y], i) => <Ball key={i} p={[x, y, 0.3]} r={0.07} c="#ffffff" />)}
-  </group>
-);
-
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const pyr = kf(t, [0.001, 0.001, 1, 1]);
-  const decomp = kf(t, [0.55, 0.55, 0.55, 1.15]);
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      {/* Mặt đất đồng cỏ */}
-      <OrgBall p={[-0.7, -2.55, -0.35]} r={1} c="#86efac" o={0.55} s={[4.3, 0.55, 1.5]} amp={0.015} />
-      <Sun p={[-3.9, 2.55, 0]} target={[-2.9, -1.2, 0]} partId="sun" />
+      <Damp exact s={w(0)}><Web />
+        <Tag show={stage === 0} p={[-4.5, -1.35, 0.5]} tone="emerald">Cỏ</Tag><Tag show={stage === 0} p={[-1.9, 0.95, 0.6]} tone="slate">Thỏ</Tag><Tag show={stage === 0} p={[-1.6, -1.0, 0.6]} tone="slate">Chuột</Tag><Tag show={stage === 0} p={[-2.5, -2.88, 0.6]} tone="slate">Châu chấu</Tag>
+        <Tag show={stage === 0} p={[1.75, 0.95, 0.6]} tone="slate">Cáo</Tag><Tag show={stage === 0} p={[0.1, -2.88, 0.6]} tone="slate">Ếch</Tag><Tag show={stage === 0} p={[2.55, -2.88, 0.6]} tone="slate">Rắn</Tag><Tag show={stage === 0} p={[4.45, -1.05, 0.6]} tone="slate">Cú</Tag>
+        <Tag show={stage === 0} p={[0, 3.1, 0]} tone="sky">Chuột bị cáo, rắn, cú ăn: nhiều chuỗi đan nhau thành lưới</Tag>
+      </Damp>
+      <Damp exact s={w(1)}><Web />
+        <Tag show={stage === 1} p={[-4.5, -1.35, 0.5]} tone="emerald">Bậc 1</Tag>
+        <Tag show={stage === 1} p={[-1.9, 0.95, 0.6]} tone="sky">Bậc 2</Tag><Tag show={stage === 1} p={[-1.6, -1.0, 0.6]} tone="sky">Bậc 2</Tag><Tag show={stage === 1} p={[-2.5, -2.88, 0.6]} tone="sky">Bậc 2</Tag>
+        <Tag show={stage === 1} p={[1.75, 0.95, 0.6]} tone="amber">Bậc 3</Tag><Tag show={stage === 1} p={[0.1, -2.88, 0.6]} tone="amber">Bậc 3</Tag><Tag show={stage === 1} p={[2.55, -2.88, 0.6]} tone="rose">Bậc 3 hoặc 4</Tag><Tag show={stage === 1} p={[4.45, -1.05, 0.6]} tone="rose">Bậc 3, 4 hoặc 5</Tag>
+        <Tag show={stage === 1} p={[0, 3.1, 0]} tone="slate">Bậc 1: sinh vật sản xuất; bậc 2: ăn thực vật; từ bậc 3: ăn thịt</Tag>
+      </Damp>
 
-      <Part id="producer">
-        <Grass p={[-3.15, -1.35, 0.25]} s={1.25} />
-        <Grass p={[-1.85, -1.55, 0.45]} s={1.05} />
-        <Grass p={[-0.55, -1.7, 0.3]} s={0.9} />
-      </Part>
+      {/* 3. Tháp năng lượng */}
+      <Damp exact s={w(2)}>
+        <Part id="sun"><SunGlow p={[-4.4, 2.7, -0.4]} target={[-3.4, -1.4, 0]} /></Part>
+        <Part id="pyramid">
+          {([[7.6, '#4f8f4a', -2.35], [5.2, '#86a84a', -1.45], [3.0, '#d29a3c', -0.55], [1.35, '#bd5a3c', 0.35]] as [number, string, number][]).map(([wd, c, y], i) => <mesh key={i} position={[0, y, 0]} castShadow receiveShadow><boxGeometry args={[wd, 0.84, 1.5 - i * 0.12]} /><meshPhysicalMaterial color={c} roughness={0.55} clearcoat={0.3} /></mesh>)}
+        </Part>
+        <Part id="producer"><Daisies p={[3.2, -1.93, 0.25]} at={[[-0.35, 0], [0, 0.15], [0.35, -0.05]]} h={0.5} r={0.13} /><Meadow p={[-3.2, -1.95, 0]} w={1.15} d={1.3} grass={260} len={0.4} seed={51} /></Part>
+        <Part id="herbivore"><RealAnimal id="mouse" size={1.0} position={[-2.1, -1.03, 0.2]} rotation={[0, Math.PI + 0.2, 0]} /><RealAnimal id="grasshopper" size={0.95} position={[2.1, -1.03, 0.2]} rotation={[0, -0.2, 0]} /></Part>
+        <Part id="carnivore"><RealAnimal id="frog" size={0.72} position={[1.1, -0.13, 0.25]} rotation={[0, -1.0, 0]} /><RealAnimal id="snake" size={0.78} position={[-1.1, -0.13, 0.2]} rotation={[0, 0.3, 0]} /><RealAnimal id="owl" size={1.35} position={[0, 0.76, 0]} rotation={[0, -1.7, 0]} /></Part>
+        {[0, 1, 2].map(i => <CurveArrow key={i} pts={[[[3.95, 3.0, 1.9][i], -2.0 + i * 0.9, 0.3], [[4.3, 3.4, 2.35][i], -1.6 + i * 0.9, 0.3], [[4.35, 3.5, 2.5][i], -1.05 + i * 0.9, 0.3]]} c="#d1553a" r={0.03} />)}
+        <Tag show={stage === 2} p={[0, -2.35, 0.95]} tone="emerald">Bậc 1: 1000</Tag><Tag show={stage === 2} p={[0, -1.45, 0.9]} tone="sky">Bậc 2: 100</Tag><Tag show={stage === 2} p={[0, -0.55, 0.85]} tone="amber">Bậc 3: 10</Tag><Tag show={stage === 2} p={[0, 0.35, 0.8]} tone="rose">Bậc 4: 1</Tag>
+        <Tag show={stage === 2} p={[3.6, 1.5, 0.3]} tone="rose">Khoảng 90% mất đi: hô hấp toả nhiệt, chất thải</Tag>
+        <Tag show={stage === 2} p={[0.3, 2.95, 0]} tone="slate">Ví dụ hiệu suất 10%; bề rộng các tầng không vẽ đúng tỉ lệ</Tag>
+      </Damp>
 
-      <Part id="herbivore">
-        {/* châu chấu */}
-        <Bob amp={0.09} speed={1.6}>
-          <group position={[-2.15, -0.35, 0.55]}>
-            <OrgBall r={0.3} c="#65a30d" s={[1.7, 0.7, 0.7]} rot={[0, 0, 0.25]} />
-            <Ball p={[0.52, 0.22, 0.18]} r={0.09} c="#1e293b" />
-            <Tube pts={[[-0.35, -0.05, 0.1], [-0.7, 0.35, 0.15], [-0.95, -0.25, 0.2]]} r={0.06} c="#4d7c0f" seg={28} />
-            <Tube pts={[[0.35, -0.15, 0.12], [0.55, -0.5, 0.18]]} r={0.05} c="#4d7c0f" seg={16} />
-          </group>
-        </Bob>
-        <Animal p={[-0.75, -0.95, 0.55]} c="#cbd5e1" belly="#ffffff" s={0.92} ears tail="#f1f5f9" />
-        <Animal p={[0.95, -1.45, 0.6]} c="#a8a29e" belly="#fef3c7" s={0.62} tail="#fda4af" />
-      </Part>
+      {/* 4. Phân giải, tuần hoàn vật chất */}
+      <Damp exact s={w(3)}>
+        <Meadow p={[0, -2.2, -0.2]} w={10.4} d={4.6} grass={2500} len={0.24} seed={53} />
+        <Part id="sun"><SunGlow p={[-4.3, 2.9, -0.6]} target={[-3.2, -0.6, 0]} /></Part>
+        <Part id="producer"><RealPlant id="oak" h={4.4} p={[-3.0, -2.2, -0.9]} /></Part>
+        <Part id="decomposer"><RottenLog p={[2.5, -1.88, 0.35]} rot={[0, 0.2, 0]} len={2.9} /><RealAnimal id="mushroom" size={1.05} position={[1.6, -2.2, 1.2]} /><RealAnimal id="mushroom" size={0.72} position={[2.5, -2.2, 1.35]} rotation={[0, 1, 0.06]} /><RealAnimal id="mushroom" size={0.5} position={[3.25, -2.2, 1.25]} rotation={[0, 2, -0.08]} /><RealAnimal id="mushroom" size={0.42} position={[2.9, -1.55, 0.6]} rotation={[0.2, 0, 0]} /></Part>
+        <Part id="herbivore"><RealAnimal id="rabbit" size={1.15} position={[-0.6, -2.2, 0.9]} rotation={[0, Math.PI, 0]} /></Part>
+        <CurveArrow pts={[[-1.6, 0.2, 0.4], [0.4, 0.75, 0.5], [2.2, -0.75, 0.6]]} c="#8a6f3f" /><CurveArrow pts={[[1.7, -2.75, 1.0], [-0.7, -3.05, 1.0], [-2.8, -2.65, 0.6]]} c="#2f7d4f" />
+        <CurveArrow pts={[[3.7, -1.0, 0.4], [4.2, 0.0, 0.4], [4.2, 1.2, 0.4]]} c="#d1553a" r={0.035} />
+        <Tag show={stage === 3} p={[0.9, 1.25, 0.5]} tone="amber">Lá rụng, xác, chất thải</Tag>
+        <Tag show={stage === 3} p={[-0.6, -3.3, 1.0]} tone="emerald">Chất vô cơ trả lại đất, cây hấp thụ: vật chất tuần hoàn</Tag>
+        <Tag show={stage === 3} p={[3.9, 1.65, 0.4]} tone="rose">Nhiệt toả ra: năng lượng đi một chiều</Tag>
+      </Damp>
 
-      <Part id="carnivore">
-        <Frog p={[-1.15, 0.55, 0.45]} />
-        <Snake p={[0.65, -0.15, 0.45]} />
-        <Animal p={[2.4, -1.05, 0.5]} c="#ea580c" belly="#ffedd5" s={1.0} tail="#c2410c" flip />
-        <Bob amp={0.1} speed={0.9}>
-          <group scale={0.82}><Hawk p={[1.65, 2.35, 0.2]} /></group>
-        </Bob>
-      </Part>
-
-      {/* Mũi tên năng lượng: thức ăn -> vật ăn */}
-      <Arrow a={[-2.75, -0.95, 0.6]} b={[-2.35, -0.55, 0.6]} c="#16a34a" r={0.04} />
-      <Arrow a={[-1.95, -0.1, 0.6]} b={[-1.45, 0.35, 0.6]} c="#65a30d" r={0.04} />
-      <Arrow a={[-0.6, 0.75, 0.6]} b={[0.15, 0.15, 0.6]} c="#ea580c" r={0.04} />
-      <Arrow a={[-1.15, -1.35, 0.65]} b={[-0.95, -1.1, 0.65]} c="#16a34a" r={0.04} />
-      <Arrow a={[-0.15, -0.75, 0.65]} b={[1.35, -0.85, 0.65]} c="#ea580c" r={0.04} />
-      <Arrow a={[1.25, -1.2, 0.65]} b={[1.05, -0.7, 0.65]} c="#a16207" r={0.04} />
-      <Arrow a={[1.15, 0.25, 0.55]} b={[1.45, 1.25, 0.45]} c="#92400e" r={0.04} />
-      <Flow path={[[-3.15, -0.7, 0.7], [-2.4, -0.25, 0.7], [-1.5, 0.45, 0.7], [0.2, 0.2, 0.7], [1.4, 1.3, 0.6]]} n={5} c="#fbbf24" r={0.06} speed={0.32} />
-
-      <Tag show={stage === 1} p={[-2.55, -2.25, 0.5]} tone="emerald">Bậc 1 · sản xuất</Tag>
-      <Tag show={stage === 1} p={[-0.55, -2.25, 0.5]} tone="emerald">Bậc 2 · ăn thực vật</Tag>
-      <Tag show={stage === 1} p={[1.65, -2.25, 0.5]} tone="amber">Bậc 3–4 · ăn thịt</Tag>
-      <Tag show={stage === 0} p={[-1.15, 2.9, 0.3]} tone="sky">Lưới thức ăn: một loài ăn nhiều loài, bị nhiều loài ăn</Tag>
-
-      {/* Sinh vật phân giải + vòng vật chất */}
-      <Part id="decomposer">
-        <group position={[-3.35, -2.0, 0.75]} scale={decomp}><Mushroom p={[0, 0, 0]} /></group>
-        <group position={[-2.55, -2.15, 0.85]} scale={decomp * 0.75}><Mushroom p={[0, 0, 0]} /></group>
-        {[[-3.0, -1.55], [-2.75, -1.75], [-3.25, -1.7]].map(([x, y], i) => (
-          <Ball key={i} p={[x, y, 0.85]} r={0.09 * decomp} c="#f59e0b" />
-        ))}
-      </Part>
-      <Flow path={[[-3.1, -1.8, 0.9], [-3.35, -1.15, 0.8], [-3.15, -0.55, 0.6]]} n={3} c="#a16207" r={0.055} speed={0.4} />
-      <Tag show={stage === 3} p={[-2.35, -2.7, 0.7]} tone="amber">Chất vô cơ trả lại đất → cây hấp thụ (vật chất tuần hoàn)</Tag>
-
-      {/* Tháp năng lượng bên phải, hiện ở giai đoạn 2-3 */}
-      <Part id="pyramid">
-        <group position={[3.55, -1.95, 0.35]} scale={Math.max(0.001, pyr)}>
-          {[
-            { w: 1.55, c: '#16a34a', label: '1000' },
-            { w: 1.15, c: '#65a30d', label: '100' },
-            { w: 0.75, c: '#f59e0b', label: '10' },
-            { w: 0.38, c: '#dc2626', label: '1' },
-          ].map((b, i) => (
-            <group key={i} position={[0, i * 0.52, 0]}>
-              <OrgBall r={0.5} c={b.c} s={[b.w, 0.46, 0.72]} amp={0.015} />
-            </group>
-          ))}
-        </group>
-      </Part>
-      <Tag show={stage >= 2} p={[3.55, 0.55, 0.4]} tone="rose">1000 → 100 → 10 → 1 (≈10%/bậc)</Tag>
-      <Tag show={stage >= 2} p={[3.55, -2.55, 0.4]} tone="slate">Tháp năng lượng</Tag>
-
-      <Label id="sun" p={[-3.9, 3.1, 0]} anchor={[-3.9, 3.0, 0]} onlySelected />
-      <Label id="producer" p={[-3.5, 0.65, 0.4]} anchor={[-3.2, -0.8, 0.4]} />
-      <Label id="herbivore" p={[-0.75, 0.35, 0.6]} anchor={[-0.75, -0.55, 0.6]} onlySelected />
-      <Label id="carnivore" p={[2.55, 3.05, 0.3]} anchor={[1.85, 2.6, 0.3]} />
-      <Label id="decomposer" p={[-3.35, -0.95, 0.8]} anchor={[-3.35, -1.65, 0.8]} onlySelected />
-      <Label id="pyramid" p={[3.55, 1.25, 0.4]} anchor={[3.55, 0.15, 0.4]} />
+      <Label id="sun" p={[-2.2, 3.3, 0.4]} anchor={[-4.1, 2.6, 0]} onlySelected />
+      <Label id="producer" p={[-4.3, 1.9, 0.4]} anchor={[-4.4, 0.0, 0.2]} onlySelected />
+      <Label id="herbivore" p={[-3.6, 2.6, 0.4]} anchor={[-1.95, 1.9, 0.3]} onlySelected />
+      <Label id="carnivore" p={[3.9, 2.5, 0.4]} anchor={[2.0, 1.9, 0.3]} onlySelected />
+      <Label id="decomposer" p={[3.6, 0.5, 0.4]} anchor={[2.4, -1.4, 1.2]} />
+      <Label id="pyramid" p={[2.7, 2.2, 0.4]} anchor={[0.7, 0.4, 0.6]} onlySelected />
     </group>
   );
 };
@@ -193,7 +101,7 @@ const def: ModelDef = {
   source: 'SGK Sinh học 12 KNTT – Bài 29',
   parts,
   stages: [
-    { titleVi: 'Lưới thức ăn đồng cỏ', titleEn: 'Grassland food web', descVi: 'Cỏ nuôi châu chấu, thỏ, chuột; ếch, rắn, cáo, diều hâu ăn các loài bậc dưới. Nhiều chuỗi đan xen thành lưới thức ăn.', descEn: 'Grass feeds grasshoppers, rabbits and mice; frogs, snakes, foxes and hawks feed on lower levels.' },
+    { titleVi: 'Lưới thức ăn đồng cỏ', titleEn: 'Grassland food web', descVi: 'Cỏ nuôi châu chấu, thỏ, chuột; ếch, rắn, cáo, cú ăn các loài bậc dưới. Nhiều chuỗi đan xen thành lưới thức ăn.', descEn: 'Grass feeds grasshoppers, rabbits and mice; frogs, snakes, foxes and owls feed on lower levels.' },
     { titleVi: 'Bậc dinh dưỡng', titleEn: 'Trophic levels', descVi: 'Sinh vật sản xuất bậc 1, động vật ăn thực vật bậc 2, động vật ăn thịt bậc 3–4. Mũi tên chỉ chiều năng lượng: thức ăn → vật ăn.', descEn: 'Producers are level 1, herbivores level 2, carnivores levels 3–4; arrows show energy flow.' },
     { titleVi: 'Dòng năng lượng và tháp năng lượng', titleEn: 'Energy flow and pyramid', descVi: 'Năng lượng giảm dần qua mỗi bậc, hiệu suất sinh thái thường khoảng 10%: 1000 → 100 → 10 → 1, nên chuỗi chỉ 4–5 bậc.', descEn: 'Energy decreases at each level with about 10% efficiency: 1000 → 100 → 10 → 1.' },
     { titleVi: 'Phân giải – vật chất tuần hoàn', titleEn: 'Decomposition and matter cycling', descVi: 'Nấm, vi khuẩn phân giải xác và chất thải thành chất vô cơ cho cây; vật chất tuần hoàn, năng lượng một chiều thoát ra dạng nhiệt.', descEn: 'Decomposers recycle matter to plants, while energy flows one way and leaves as heat.' },
@@ -204,5 +112,6 @@ const def: ModelDef = {
   theme: 'daylight',
   timeline: true,
   transitionSec: 4,
+  sceneCuts: [0, 1, 2],
 };
 export default def;

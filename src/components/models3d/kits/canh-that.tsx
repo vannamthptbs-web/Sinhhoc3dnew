@@ -134,7 +134,7 @@ function bladeGeo() {
 let _blade: THREE.BufferGeometry | null = null;
 let _bladeMat: THREE.Material | null = null;
 /** Thảm đất cỏ hình bầu dục, mặt trên ở y = p.y */
-export const Meadow: React.FC<{ p?: V3; w?: number; d?: number; grass?: number; len?: number; dry?: boolean; seed?: number }> = ({ p = [0, 0, 0], w = 10, d = 4.4, grass = 2600, len = 0.3, dry = false, seed = 1 }) => {
+export const Meadow: React.FC<{ p?: V3; w?: number; d?: number; grass?: number; len?: number; dry?: boolean; seed?: number; holes?: [number, number, number, number][] }> = ({ p = [0, 0, 0], w = 10, d = 4.4, grass = 2600, len = 0.3, dry = false, seed = 1, holes }) => {
   const ground = useMemo(() => {
     const g = new THREE.CircleGeometry(1, 72, 0, Math.PI * 2);
     const seg = 14, ang = 80, pos: number[] = [], uv: number[] = [], idx: number[] = [], r = rng(seed * 13 + 5);
@@ -164,14 +164,16 @@ export const Meadow: React.FC<{ p?: V3; w?: number; d?: number; grass?: number; 
       const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * 0.93, tuft = 0.7 + 0.6 * r();
       const x = Math.cos(a) * rr * w / 2, z = Math.sin(a) * rr * d / 2;
       e.set((r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5); q.setFromEuler(e);
-      const h = len * tuft * (0.55 + 0.45 * Math.abs(Math.sin(x * 2.1 + z * 3.3)));
+      const inHole = holes?.some(([hx, hz, rx, rz]) => ((x - hx) / rx) ** 2 + ((z - hz) / rz) ** 2 < 1);
+      const h = (inHole ? 0.0001 : 1) * len * tuft * (0.55 + 0.45 * Math.abs(Math.sin(x * 2.1 + z * 3.3)));
       m.compose(new THREE.Vector3(x, 0.03 * Math.sin(x * 1.9 + seed) * Math.cos(z * 2.4) - 0.05 * Math.pow(rr, 6) - 0.01, z), q, new THREE.Vector3(0.035 + r() * 0.02, h, h));
       ref.current.setMatrixAt(i, m);
       ref.current.setColorAt(i, c.set(pal[Math.floor(r() * pal.length)]).multiplyScalar(0.8 + r() * 0.4));
     }
     ref.current.instanceMatrix.needsUpdate = true;
     if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
-  }, [w, d, grass, len, dry, seed]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w, d, grass, len, dry, seed, JSON.stringify(holes)]);
   return (
     <group position={p}>
       <mesh geometry={ground} receiveShadow><meshStandardMaterial map={soilTex()} roughness={0.95} envMapIntensity={0.5} color={dry ? '#e8d9b0' : '#ffffff'} /></mesh>

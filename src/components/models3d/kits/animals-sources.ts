@@ -121,7 +121,7 @@ export const REAL_ANIMAL_SOURCES: RealAnimalSource[] = [
     id: "fox", nameVi: "Cáo", title: "Fox", author: "Alexei Ostapenko",
     url: "https://sketchfab.com/3d-models/4e37c303f8a241aaa2511bd9f3019273",
     license: "CC BY 4.0", file: "fox.glb.b64", triangles: 9274, bytes: 583536,
-    rotation: [0, 0, 0],
+    rotation: [1.57080, 0.00000, -1.57080],
     note: "Đã bỏ animation/skin, giữ tư thế nằm.",
   },
   {

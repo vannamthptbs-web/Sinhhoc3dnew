@@ -1,7 +1,8 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Tag, Arrow, kf } from '../engine';
-import { OrgBall } from './b11_shared';
-import { Ground, Grass, Flower, Animal, Quadrat, Bar, stageScale } from './b12_eco_shared';
+import { ModelDef, Part, Label, Tag, Damp, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow, rng } from '../kits/canh-that';
+import { Board, Daisies, QuadratFrame, axes, curve, word } from '../kits/sinh-thai';
 
 /** Bài 25 Sinh 12 – Thực hành đặc trưng quần thể. */
 const parts: ModelDef['parts'] = [
@@ -11,80 +12,88 @@ const parts: ModelDef['parts'] = [
   { id: 'bao_cao', nameVi: 'Bảng số liệu – sai số', nameEn: 'Data table and error', ipa: '/ˈdeɪtə ˈteɪbl/', color: '#0284c7', stages: [3], descVi: 'Ghi số liệu gốc thật, tính trung bình, vẽ biểu đồ, nêu sai số và cách giảm.', descEn: 'Record real data, calculate means and discuss error.' },
 ];
 
+const COUNTS = [12, 15, 9, 14, 10];
+/** n điểm trong ô vuông cạnh a, cách nhau đủ xa để đếm được */
+const scatter = (n: number, seed: number, a: number): [number, number][] => { const q = rng(seed * 97), out: [number, number][] = []; let g = 0; while (out.length < n && g++ < 4000) { const x = (q() - 0.5) * a, z = (q() - 0.5) * a; if (out.every(o => Math.hypot(o[0] - x, o[1] - z) > 0.27 - g * 0.00004)) out.push([x, z]); } return out; };
+const FIELD: [number, number][] = (() => { const q = rng(71), o: [number, number][] = []; for (let i = 0; i < 95; i++) { const a = q() * 6.28, r = Math.sqrt(q()) * 0.9; o.push([Math.cos(a) * r * 5.2, Math.sin(a) * r * 2.7 - 0.1]); } return o; })();
+const MarkedSnail: React.FC<{ p: [number, number, number]; r: number; mark?: boolean }> = ({ p, r, mark }) => (
+  <group position={p} rotation={[0, r, 0]}><RealAnimal id="snail" size={1.15} />{mark && <mesh position={[-0.24, 0.325, 0.02]} rotation={[0.1, 0, 0.12]}><cylinderGeometry args={[0.085, 0.09, 0.022, 28]} /><meshPhysicalMaterial color="#e02b2b" roughness={0.3} clearcoat={0.9} /></mesh>}</group>
+);
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => stageScale(kf, t, i);
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      <group scale={w(0)} position={[0, 0.1, 0]}>
-        <Ground />
+      {/* 1. Đặt ô mẫu */}
+      <Damp exact s={w(0)}>
+        <group position={[0, 0.75, 0]} rotation={[0.42, 0, 0]}>
+        <Meadow p={[0, -2.2, -0.1]} w={10.6} d={5.6} grass={2900} len={0.16} seed={6} />
+        <Daisies p={[0, -2.2, 0]} at={FIELD} h={0.34} r={0.1} />
         <Part id="o_mau">
-          <Quadrat p={[-2.35, -0.75, 0]} w={3.1} h={2.5} />
-          <Grass p={[-3.15, -1.55, 0.35]} /><Grass p={[-2.25, -1.25, 0.4]} s={1.1} /><Grass p={[-1.55, -1.7, 0.35]} s={0.9} />
-          <Flower p={[-2.75, -0.55, 0.45]} s={0.85} /><Flower p={[-1.75, -0.35, 0.45]} s={0.75} c="#f59e0b" />
-          <Quadrat p={[1.85, -0.95, 0]} w={2.5} h={2.1} c="#0284c7" />
-          <Grass p={[1.35, -1.65, 0.35]} /><Grass p={[2.35, -1.45, 0.4]} s={1.05} />
-          <Animal p={[3.65, -1.7, 0.5]} c="#cbd5e1" belly="#ffffff" s={0.7} ears flip />
+          <QuadratFrame p={[-1.4, -2.1, 1.0]} a={1.9} grid={3} />
+          <QuadratFrame p={[2.6, -2.1, 0.7]} a={1.6} /><QuadratFrame p={[0.7, -2.1, -1.4]} a={1.35} /><QuadratFrame p={[-3.6, -2.1, -1.0]} a={1.4} />
         </Part>
-        <Tag show={stage === 0} p={[-2.35, 1.25, 0.4]} tone="rose">Ô mẫu 1 m × 1 m</Tag>
-        <Tag show={stage === 0} p={[1.85, 0.85, 0.4]} tone="sky">Đặt ngẫu nhiên · lặp lại 5–10 ô</Tag>
-        <Tag show={stage === 0} p={[0, -2.85, 0.4]} tone="slate">Đếm cá thể trong ô, không chọn chỗ đông nhất</Tag>
-      </group>
+        </group>
+        <Tag show={stage === 0} p={[-1.4, 0.55, 0.9]} tone="rose">Ô mẫu vuông 1 m × 1 m</Tag>
+        <Tag show={stage === 0} p={[2.7, 0.95, 0.4]} tone="sky">Đặt ngẫu nhiên, lặp lại nhiều ô</Tag>
+        <Tag show={stage === 0} p={[0, -3.1, 0.8]} tone="slate">Đếm cây trong từng ô, không chọn chỗ mọc dày nhất</Tag>
+      </Damp>
 
-      <group scale={w(1)} position={[0, 0.1, 0]}>
+      {/* 2. Đếm, tính mật độ: số bông trong ô đúng bằng số ghi */}
+      <Damp exact s={w(1)}>
         <Part id="mat_do">
-          {[12, 15, 9, 14, 10].map((n, i) => (
-            <Bar key={i} p={[-3.2 + i * 1.55, -1.85, 0.2]} h={n / 5.2} c={['#22c55e', '#16a34a', '#84cc16', '#059669', '#65a30d'][i]} w={0.62} />
+          {COUNTS.map((n, i) => (
+            <group key={i} position={[(i - 2) * 2.02, -0.45, 0]} rotation={[1.0, 0, 0]}>
+              <Meadow w={2.0} d={2.0} grass={420} len={0.1} seed={30 + i} />
+              <Daisies at={scatter(n, i + 2, 1.5)} h={0.2} r={0.1} /><QuadratFrame a={1.68} />
+            </group>
           ))}
-          <Grass p={[-3.2, -2.25, 0.45]} s={0.7} /><Grass p={[3.0, -2.25, 0.45]} s={0.7} />
         </Part>
-        <Tube pts={[[-4.0, -1.85, 0.4], [4.0, -1.85, 0.4]]} r={0.04} c="#475569" seg={24} />
-        <Tag show={stage === 1} p={[0, 2.35, 0.4]} tone="emerald">12 · 15 · 9 · 14 · 10 cây mỗi ô 1 m²</Tag>
-        <Tag show={stage === 1} p={[0, 1.55, 0.4]} tone="amber">Mật độ = 60 / 5 = 12 cây/m² (ví dụ minh hoạ)</Tag>
-        <Tag show={stage === 1} p={[0, -2.75, 0.4]} tone="slate">Ước lượng kích thước = mật độ × diện tích toàn khu</Tag>
-      </group>
+        {COUNTS.map((n, i) => <Tag key={i} show={stage === 1} p={[(i - 2) * 2.02, -1.75, 0.6]} tone="emerald">{`Ô ${i + 1}: ${n} cây`}</Tag>)}
+        <Tag show={stage === 1} p={[0, 1.35, 0.4]} tone="amber">Mật độ = (12 + 15 + 9 + 14 + 10) / 5 ô = 12 cây/m²</Tag>
+        <Tag show={stage === 1} p={[0, -2.5, 0.4]} tone="slate">Kích thước quần thể ≈ mật độ × diện tích toàn khu (số liệu ví dụ)</Tag>
+      </Damp>
 
-      <group scale={w(2)} position={[0, 0.1, 0]}>
-        <Ground />
+      {/* 3. Bắt – đánh dấu – bắt lại */}
+      <Damp exact s={w(2)}>
+        <group position={[0, 0.9, 0]} rotation={[0.62, 0, 0]}>
+        <Meadow p={[-2.75, -1.9, -0.1]} w={4.9} d={4.2} grass={1200} len={0.13} seed={7} /><Meadow p={[2.75, -1.9, -0.1]} w={4.9} d={4.2} grass={1200} len={0.13} seed={8} />
         <Part id="bat_danh_dau">
-          {/* lần 1: đánh dấu chấm đỏ */}
-          {([[-3.4, -0.6], [-2.45, -1.5], [-1.55, -0.55]] as [number, number][]).map(([x, y], i) => (
-            <Animal key={i} p={[x, y, 0.5]} c="#f8fafc" belly="#ffffff" s={0.72} ears mark="#dc2626" />
-          ))}
-          {/* quần thể trộn đều */}
-          {([[-0.25, -1.55], [0.75, -0.65], [1.7, -1.6], [2.65, -0.7], [3.55, -1.55]] as [number, number][]).map(([x, y], i) => (
-            <Animal key={i} p={[x, y, 0.5]} c={i % 2 ? '#cbd5e1' : '#f8fafc'} belly="#ffffff" s={0.68} ears flip={i % 2 === 1} mark={i === 1 || i === 3 ? '#dc2626' : undefined} />
-          ))}
+          {([[-3.9, 0.9, 0.2], [-2.6, 1.1, 2.7], [-1.5, 0.6, 0.4], [-3.4, -0.5, 2.9], [-2.0, -0.6, 0.1]] as number[][]).map(([x, z, r], i) => <MarkedSnail key={i} p={[x, -1.88, z]} r={r} mark />)}
+          {([[1.5, 1.0, 0.3, 1], [2.9, 1.1, 2.6, 0], [4.0, 0.5, 0.2, 0], [1.9, -0.4, 2.8, 0], [3.4, -0.5, 0.4, 1], [2.6, 0.25, 3.0, 0]] as number[][]).map(([x, z, r, m], i) => <MarkedSnail key={i} p={[x, -1.88, z]} r={r} mark={!!m} />)}
         </Part>
-        <Arrow a={[-1.15, 0.35, 0.6]} b={[0.15, 0.35, 0.6]} c="#f59e0b" r={0.045} />
-        <Tag show={stage === 2} p={[-2.5, 1.05, 0.4]} tone="rose">Lần 1: bắt M, đánh dấu, thả lại</Tag>
-        <Tag show={stage === 2} p={[1.75, 1.05, 0.4]} tone="sky">Lần 2: bắt C, đếm R con có dấu</Tag>
-        <Tag show={stage === 2} p={[0, 2.35, 0.4]} tone="amber">N ≈ M × C / R</Tag>
-        <Tag show={stage === 2} p={[0, -2.85, 0.4]} tone="slate">Thả lại đúng nơi, không làm hại động vật</Tag>
-      </group>
+        </group>
+        <Tag show={stage === 2} p={[-2.75, 1.15, 0.3]} tone="rose">Lần 1: bắt M con, chấm sơn lên vỏ, thả lại</Tag>
+        <Tag show={stage === 2} p={[2.75, 1.15, 0.3]} tone="sky">Lần 2: bắt C con, đếm R con có dấu</Tag>
+        <Tag show={stage === 2} p={[0, 2.5, 0.4]} tone="amber">N ≈ M × C / R</Tag>
+        <Tag show={stage === 2} p={[0, 1.9, 0.4]} tone="emerald">Trong hình: 5 × 6 / 2 = 15 con</Tag>
+        <Tag show={stage === 2} p={[0, -2.85, 0.6]} tone="slate">Điều kiện: không có nhập cư, di cư; dấu không bị mất</Tag>
+      </Damp>
 
-      <group scale={w(3)} position={[0, 0.1, 0]}>
+      {/* 4. Báo cáo */}
+      <Damp exact s={w(3)}>
         <Part id="bao_cao">
-          <OrgBall p={[-1.85, 0.05, 0]} r={1} c="#f8fafc" s={[2.15, 1.85, 0.28]} amp={0.008} />
-          {[-1.15, -0.35, 0.45, 1.25].map((y, i) => (
-            <Tube key={i} pts={[[-3.55, y, 0.35], [-0.2, y, 0.35]]} r={0.045} c={i === 0 ? '#0284c7' : '#94a3b8'} seg={20} />
-          ))}
-          {[-2.65, -1.75].map((x, i) => (
-            <Tube key={i} pts={[[x, -1.45, 0.35], [x, 1.55, 0.35]]} r={0.04} c="#cbd5e1" seg={20} />
-          ))}
-          {[1.7, 2.55, 3.4].map((x, i) => (
-            <Bar key={i} p={[x, -1.7, 0.2]} h={[2.2, 2.9, 1.8][i]} c={['#22c55e', '#f59e0b', '#db2777'][i]} w={0.5} />
-          ))}
-          <Animal p={[2.55, 2.15, 0.5]} c="#cbd5e1" belly="#ffffff" s={0.55} ears />
+          <Board p={[-2.55, 0.35, 0]} w={4.4} h={4.2} k="b25-bang" draw={(x, W, He) => {
+            word(x, 'BẢNG SỐ LIỆU (ví dụ)', W / 2, 92, '#14303f', 62, 700); const y0 = 140, rh = 138; x.fillStyle = '#dbe7f3'; x.fillRect(70, y0, W - 140, rh);
+            x.strokeStyle = '#46607e'; x.lineWidth = 4; for (let r = 0; r <= 7; r++) { x.beginPath(); x.moveTo(70, y0 + r * rh); x.lineTo(W - 70, y0 + r * rh); x.stroke(); } [70, W / 2, W - 70].forEach(a => { x.beginPath(); x.moveTo(a, y0); x.lineTo(a, y0 + 7 * rh); x.stroke(); });
+            word(x, 'Ô mẫu', W * 0.28, y0 + 88, '#14303f', 56, 700); word(x, 'Số cây', W * 0.72, y0 + 88, '#14303f', 56, 700);
+            COUNTS.forEach((n, i) => { word(x, String(i + 1), W * 0.28, y0 + rh * (i + 1) + 90, '#1e293b', 58); word(x, String(n), W * 0.72, y0 + rh * (i + 1) + 90, '#1e293b', 58); });
+            word(x, 'Trung bình', W * 0.28, y0 + rh * 6 + 90, '#2f7d4f', 56, 700); word(x, '12', W * 0.72, y0 + rh * 6 + 90, '#2f7d4f', 62, 700);
+          }} />
+          <Board p={[2.55, 0.35, 0]} w={4.8} h={4.2} k="b25-cot" draw={(x, W, He) => {
+            const L = 170, B = He - 150, T = 190, Y = (v: number) => B - (v / 16) * (B - T - 30); word(x, 'SỐ CÂY MỖI Ô (ví dụ)', W / 2, 92, '#14303f', 60, 700); axes(x, L, T, W - 80, B, '', 'Số cây');
+            [0, 4, 8, 12, 16].forEach(v => { word(x, String(v), L - 24, Y(v) + 16, '#334155', 44, 600, 'right'); if (v) { x.strokeStyle = '#d5dde6'; x.lineWidth = 3; x.beginPath(); x.moveTo(L + 6, Y(v)); x.lineTo(W - 90, Y(v)); x.stroke(); } });
+            COUNTS.forEach((n, i) => { const c = L + 125 + i * 212; x.fillStyle = '#4f8f5b'; x.fillRect(c - 62, Y(n), 124, B - Y(n) - 3); word(x, String(n), c, Y(n) - 18, '#1f4d2c', 52, 700); word(x, `Ô ${i + 1}`, c, B + 62, '#1e293b', 48, 600); });
+            curve(x, [[L + 10, Y(12)], [W - 90, Y(12)]], '#c2412d', 7, [24, 16]); word(x, 'trung bình 12', W - 92, Y(12) - 16, '#c2412d', 42, 700, 'right');
+          }} />
         </Part>
-        <Tag show={stage === 3} p={[-1.85, 2.45, 0.4]} tone="sky">Bảng số liệu gốc thật</Tag>
-        <Tag show={stage === 3} p={[2.55, -2.55, 0.4]} tone="emerald">Biểu đồ · trung bình</Tag>
-        <Tag show={stage === 3} p={[-1.85, -2.55, 0.4]} tone="rose">Nêu sai số, không sửa số cho đẹp</Tag>
-      </group>
+        <Tag show={stage === 3} p={[-2.55, -2.3, 0.4]} tone="sky">Ghi đúng số đếm được</Tag>
+        <Tag show={stage === 3} p={[2.55, -2.3, 0.4]} tone="rose">Các ô chênh nhau: tăng số ô để giảm sai số</Tag>
+      </Damp>
 
-      <Label id="o_mau" p={[3.9, 1.9, 0.4]} anchor={[3.65, -1.2, 0.4]} onlySelected />
-      <Label id="mat_do" p={[-3.9, 2.35, 0.4]} anchor={[-3.2, 0.6, 0.4]} onlySelected />
-      <Label id="bat_danh_dau" p={[3.9, 2.35, 0.4]} anchor={[3.55, -1.0, 0.4]} onlySelected />
-      <Label id="bao_cao" p={[3.9, 0.2, 0.4]} anchor={[3.4, -0.4, 0.4]} onlySelected />
+      <Label id="o_mau" p={[-3.9, 1.2, 0.4]} anchor={[-3.6, -0.75, -1.2]} />
+      <Label id="mat_do" p={[3.6, 1.2, 0.4]} anchor={[2.3, -0.1, 0.2]} />
+      <Label id="bat_danh_dau" p={[-4.0, 2.0, 0.4]} anchor={[-3.9, -0.7, 0.6]} />
+      <Label id="bao_cao" p={[0, 3.1, 0.4]} anchor={[1.0, 1.7, 0.2]} />
     </group>
   );
 };

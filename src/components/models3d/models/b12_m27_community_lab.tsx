@@ -1,7 +1,8 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Tag, Arrow, kf } from '../engine';
-import { OrgBall } from './b11_shared';
-import { Ground, Tree, Grass, Flower, Animal, Bird, Bee, Quadrat, Bar, stageScale } from './b12_eco_shared';
+import { ModelDef, Part, Label, Tag, Damp, Bob, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow, RealPlant, Branch } from '../kits/canh-that';
+import { Board, Daisies, QuadratFrame, TransectLine, axes, word } from '../kits/sinh-thai';
 
 /** Bài 27 Sinh 12 – Thực hành đặc trưng quần xã. */
 const parts: ModelDef['parts'] = [
@@ -11,86 +12,79 @@ const parts: ModelDef['parts'] = [
   { id: 'bao_cao_qx', nameVi: 'Báo cáo – bảo vệ quần xã', nameEn: 'Report and habitat protection', ipa: '/ˈhæbɪtæt prəˈtekʃn/', color: '#f59e0b', stages: [3], descVi: 'Bảng loài, biểu đồ, nhận xét đa dạng; không phá sinh cảnh, trả mẫu về tự nhiên.', descEn: 'Tables, charts and protecting the surveyed habitat.' },
 ];
 
+const H = Math.PI / 2;
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  const w = (i: number) => stageScale(kf, t, i);
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      <group scale={w(0)} position={[0, 0.1, 0]}>
-        <Ground />
-        <Tree p={[-3.55, -0.7, -0.1]} s={0.95} />
-        <Part id="khao_sat">
-          <Quadrat p={[-1.55, -1.05, 0]} w={2.7} h={2.1} />
-          <Grass p={[-2.25, -1.75, 0.35]} /><Grass p={[-1.25, -1.55, 0.4]} s={1.1} />
-          <Flower p={[-1.85, -0.85, 0.45]} s={0.85} /><Flower p={[-0.85, -0.65, 0.45]} s={0.75} c="#f59e0b" />
-          <Tube pts={[[0.85, -2.05, 0.55], [1.85, -1.15, 0.55], [2.75, -0.35, 0.55], [3.65, 0.55, 0.55]]} r={0.05} c="#0284c7" seg={48} />
-          {[[0.85, -2.05], [1.85, -1.15], [2.75, -0.35], [3.65, 0.55]].map(([x, y], i) => <Ball key={i} p={[x, y, 0.65]} r={0.13} c="#f59e0b" />)}
-          <Bee p={[1.35, 0.25, 0.55]} s={0.8} />
-          <Bird p={[3.15, 1.55, 0.45]} s={0.75} />
-          <Animal p={[2.35, -1.95, 0.5]} c="#cbd5e1" belly="#ffffff" s={0.62} ears />
-        </Part>
-        <Tag show={stage === 0} p={[-1.55, 0.75, 0.4]} tone="rose">Ô mẫu ngẫu nhiên</Tag>
-        <Tag show={stage === 0} p={[2.35, -0.95, 0.4]} tone="sky">Tuyến khảo sát</Tag>
-        <Tag show={stage === 0} p={[0, -2.9, 0.4]} tone="slate">Đếm từng loài · chụp ảnh · ghi thời gian, thời tiết</Tag>
-      </group>
+      {/* 1. Ô mẫu và tuyến khảo sát */}
+      <Damp exact s={w(0)}>
+        <group position={[0, 0.7, 0]} rotation={[0.36, 0, 0]}>
+          <Part id="khao_sat">
+            <Meadow p={[0, -2.3, -0.1]} w={10.8} d={6.2} grass={2900} len={0.2} seed={16} />
+            <RealPlant id="ash" h={3.8} p={[-4.1, -2.3, -1.6]} /><RealPlant id="bush" h={1.2} p={[3.4, -2.3, -1.5]} /><RealPlant id="bush" h={0.95} p={[-0.3, -2.3, -1.7]} rotY={2} />
+            <QuadratFrame p={[-2.1, -2.2, 0.9]} a={2.0} grid={3} />
+            <Daisies p={[-2.1, -2.28, 0.9]} at={[[-0.6, 0.3], [-0.2, -0.5], [0.35, 0.1], [0.7, -0.3], [0.1, 0.7]]} h={0.32} r={0.12} />
+            <Daisies p={[-2.1, -2.28, 0.9]} at={[[-0.7, -0.3], [0.55, 0.65], [-0.1, 0.15]]} h={0.3} r={0.1} c="#f3a9c9" />
+            <TransectLine a={[0.4, -2.3, 1.9]} b={[4.5, -2.3, -0.5]} n={6} />
+            <Daisies p={[2.5, -2.28, 1.1]} at={[[-1.2, 0.6], [-0.4, 0.35], [0.5, -0.3], [1.3, -0.6]]} h={0.3} r={0.11} c="#f5d24c" />
+            <RealAnimal id="snail" size={0.6} position={[1.6, -2.28, 1.9]} rotation={[0, 2.6, 0]} />
+          </Part>
+        </group>
+        <Tag show={stage === 0} p={[-2.1, 0.35, 0.8]} tone="rose">Ô mẫu đặt ngẫu nhiên</Tag>
+        <Tag show={stage === 0} p={[2.7, 0.25, 0.4]} tone="sky">Đi theo tuyến, ghi loài gặp hai bên dây</Tag>
+        <Tag show={stage === 0} p={[0, -3.05, 0.9]} tone="slate">Đếm từng loài, chụp ảnh, ghi thời gian và thời tiết</Tag>
+      </Damp>
 
-      <group scale={w(1)} position={[0, 0.1, 0]}>
+      {/* 2. Độ phong phú tương đối */}
+      <Damp exact s={w(1)}>
         <Part id="phong_phu">
-          {[
-            { x: -3.0, h: 3.1, c: '#22c55e' },
-            { x: -1.45, h: 1.35, c: '#f59e0b' },
-            { x: 0.1, h: 0.8, c: '#db2777' },
-            { x: 1.65, h: 0.55, c: '#0284c7' },
-          ].map((b, i) => <Bar key={i} p={[b.x, -1.85, 0.2]} h={b.h} c={b.c} w={0.72} />)}
-          <Grass p={[-3.0, -2.3, 0.45]} s={0.75} />
-          <Flower p={[-1.45, -2.15, 0.45]} s={0.75} c="#f59e0b" />
-          <Bee p={[2.95, 0.35, 0.55]} />
-          <Bird p={[3.45, 1.55, 0.45]} s={0.72} c="#db2777" />
+          <Board p={[0, 0.3, 0]} w={5.6} h={3.7} s={1.35} k="b27-cot" draw={(x, W, He) => {
+            const L = 190, B = He - 190, T = 210, Y = (v: number) => B - (v / 70) * (B - T - 20), D: [string, number, string][] = [['Cỏ', 60, '#4f8f5b'], ['Cúc dại', 25, '#d9a42a'], ['Cây bụi', 10, '#8a6f9e'], ['Cây gỗ non', 5, '#a5673f']];
+            word(x, 'ĐỘ PHONG PHÚ TƯƠNG ĐỐI (số liệu ví dụ)', W / 2, 88, '#14303f', 56, 700); axes(x, L, T, W - 80, B, '', '% số cá thể');
+            [0, 20, 40, 60].forEach(v => { word(x, String(v), L - 24, Y(v) + 15, '#334155', 42, 600, 'right'); if (v) { x.strokeStyle = '#d5dde6'; x.lineWidth = 3; x.beginPath(); x.moveTo(L + 6, Y(v)); x.lineTo(W - 90, Y(v)); x.stroke(); } });
+            D.forEach(([n, v, c], i) => { const cx = L + 200 + i * 330; x.fillStyle = c; x.fillRect(cx - 90, Y(v), 180, B - Y(v) - 3); word(x, `${v}%`, cx, Y(v) - 20, '#1e293b', 54, 700); word(x, n, cx, B + 66, '#1e293b', 48, 600); });
+          }} />
         </Part>
-        <Tube pts={[[-4.0, -1.85, 0.4], [2.6, -1.85, 0.4]]} r={0.04} c="#475569" seg={24} />
-        <Tag show={stage === 1} p={[-3.0, 1.75, 0.4]} tone="emerald">Cỏ 60% · loài ưu thế</Tag>
-        <Tag show={stage === 1} p={[-0.65, 0.65, 0.4]} tone="amber">25% · 10% · 5% (ví dụ minh hoạ)</Tag>
-        <Tag show={stage === 1} p={[0, -2.85, 0.4]} tone="slate">Độ phong phú = cá thể loài / tổng cá thể × 100%</Tag>
-      </group>
+        <Tag show={stage === 1} p={[1.6, 1.35, 0.4]} tone="emerald">Cỏ chiếm nhiều nhất: loài ưu thế</Tag>
+        <Tag show={stage === 1} p={[0, -2.7, 0.4]} tone="slate">Độ phong phú = số cá thể của loài / tổng số cá thể × 100%</Tag>
+      </Damp>
 
-      <group scale={w(2)} position={[0, 0.1, 0]}>
-        <Ground />
+      {/* 3. Phân tầng, quan hệ loài */}
+      <Damp exact s={w(2)}>
+        <Meadow p={[0, -2.4, -0.2]} w={10.6} d={4.6} grass={2700} len={0.26} seed={18} />
         <Part id="tang_quan_he">
-          <Tree p={[-2.85, -0.55, 0]} s={1.25} />
-          <Bird p={[-2.15, 1.65, 0.45]} s={0.78} />
-          <OrgBall p={[0.15, -1.45, 0.25]} r={0.62} c="#22c55e" s={[1.35, 0.9, 0.85]} amp={0.04} />
-          <Flower p={[1.75, -1.55, 0.45]} s={1.1} />
-          <Bee p={[2.35, -0.15, 0.6]} />
-          <Grass p={[3.35, -2.0, 0.4]} />
-          <Animal p={[0.95, -2.05, 0.55]} c="#84cc16" belly="#fef9c3" s={0.5} />
-          <Ball p={[1.35, -1.72, 0.75]} r={0.09} c="#65a30d" />
+          <RealPlant id="oak" h={5.4} p={[-3.4, -2.4, -1.1]} /><RealPlant id="bush" h={1.7} p={[-0.4, -2.4, -0.6]} /><RealPlant id="ash" h={4.0} p={[3.9, -2.4, -1.5]} />
+          <Daisies p={[2.2, -2.38, 0.9]} at={[[-0.5, 0], [0, 0.25], [0.45, -0.1]]} h={0.85} r={0.26} c="#f7c7dd" />
+          <Bob amp={0.05}><RealAnimal id="bee" size={0.55} position={[2.35, -1.18, 1.3]} rotation={[0.2, -0.4, 0]} ground={false} /></Bob>
+          <RealAnimal id="caterpillar" size={1.05} position={[0.75, -1.2, 0.75]} ground={false} />
+          <Branch p={[-1.75, 0.95, 0.1]} len={1.9} r={0.06} rot={[0, 0, H]} /><RealAnimal id="finch" size={0.95} position={[-1.7, 0.98, 0.15]} rotation={[0, -0.3, 0]} />
         </Part>
-        <Arrow a={[2.15, -0.55, 0.65]} b={[1.95, -0.95, 0.65]} c="#f59e0b" r={0.04} />
-        <Tag show={stage === 2} p={[-2.85, 2.75, 0.4]} tone="emerald">Tầng cây cao</Tag>
-        <Tag show={stage === 2} p={[0.15, -0.25, 0.4]} tone="sky">Tầng cây bụi</Tag>
-        <Tag show={stage === 2} p={[2.55, -2.8, 0.4]} tone="amber">Thảm cỏ · ong thụ phấn · sâu ăn lá</Tag>
-      </group>
+        <Tag show={stage === 2} p={[-3.4, 3.35, 0]} tone="emerald">Tầng cây cao</Tag>
+        <Tag show={stage === 2} p={[-0.9, -0.35, 0.6]} tone="sky">Tầng cây bụi</Tag>
+        <Tag show={stage === 2} p={[-3.4, -3.05, 0.9]} tone="slate">Thảm cỏ</Tag>
+        <Tag show={stage === 2} p={[2.9, -0.45, 0.8]} tone="amber">Ong hút mật, thụ phấn cho hoa</Tag>
+        <Tag show={stage === 2} p={[0.5, 0.35, 0.6]} tone="rose">Sâu ăn lá; chim sẻ bắt sâu</Tag>
+      </Damp>
 
-      <group scale={w(3)} position={[0, 0.1, 0]}>
-        <Ground />
+      {/* 4. Báo cáo */}
+      <Damp exact s={w(3)}>
         <Part id="bao_cao_qx">
-          <OrgBall p={[-2.05, 0.15, 0]} r={1} c="#f8fafc" s={[1.95, 1.75, 0.28]} amp={0.008} />
-          {[-0.95, -0.2, 0.55, 1.3].map((y, i) => (
-            <Tube key={i} pts={[[-3.6, y, 0.35], [-0.55, y, 0.35]]} r={0.045} c={i === 0 ? '#16a34a' : '#94a3b8'} seg={20} />
-          ))}
-          <Tree p={[1.65, -0.85, 0]} s={1.0} />
-          <Bird p={[2.45, 1.05, 0.45]} s={0.75} c="#db2777" />
-          <Animal p={[3.35, -1.8, 0.5]} c="#cbd5e1" belly="#ffffff" s={0.68} ears flip />
-          <Flower p={[0.65, -1.7, 0.45]} />
-          <Grass p={[2.75, -2.1, 0.4]} s={0.9} />
+          <Board p={[-2.0, 0.35, 0]} w={5.4} h={4.2} s={1.05} k="b27-bang" draw={(x, W, He) => {
+            word(x, 'BẢNG LOÀI TRONG Ô MẪU', W / 2, 96, '#14303f', 66, 700); const c = [70, 640, 980, 1290, W - 60], y0 = 150, rh = 150; x.fillStyle = '#dbe7f3'; x.fillRect(c[0], y0, c[4] - c[0], rh);
+            x.strokeStyle = '#46607e'; x.lineWidth = 4; for (let r = 0; r <= 6; r++) { x.beginPath(); x.moveTo(c[0], y0 + r * rh); x.lineTo(c[4], y0 + r * rh); x.stroke(); } c.forEach(a => { x.beginPath(); x.moveTo(a, y0); x.lineTo(a, y0 + 6 * rh); x.stroke(); });
+            ['Tên loài', 'Số cá thể', 'Tỉ lệ %', 'Tầng'].forEach((n, i) => word(x, n, (c[i] + c[i + 1]) / 2, y0 + 96, '#14303f', 54, 700));
+          }} />
+          <Meadow p={[3.2, -1.75, 0]} w={3.4} d={2.4} grass={650} len={0.2} seed={19} /><RealPlant id="ash" h={2.9} p={[3.6, -1.75, -0.4]} rotY={1.5} /><RealAnimal id="rabbit" size={0.95} position={[2.6, -1.75, 0.55]} rotation={[0, Math.PI, 0]} />
         </Part>
-        <Tag show={stage === 3} p={[-2.05, 2.5, 0.4]} tone="emerald">Bảng loài · biểu đồ · nhận xét đa dạng</Tag>
-        <Tag show={stage === 3} p={[1.95, -2.85, 0.4]} tone="sky">Trả mẫu về tự nhiên, giữ cây xanh</Tag>
-      </group>
+        <Tag show={stage === 3} p={[-2.0, -2.25, 0.4]} tone="emerald">Ô trống để nhóm ghi số liệu thật</Tag>
+        <Tag show={stage === 3} p={[3.2, -2.6, 0.5]} tone="sky">Trả mẫu về chỗ cũ, không bẻ cây</Tag>
+      </Damp>
 
-      <Label id="khao_sat" p={[-3.9, 1.95, 0.4]} anchor={[-3.55, 0.4, 0.4]} onlySelected />
-      <Label id="phong_phu" p={[3.9, -1.15, 0.4]} anchor={[2.95, 0.35, 0.4]} onlySelected />
-      <Label id="tang_quan_he" p={[3.9, 1.85, 0.4]} anchor={[2.35, -0.15, 0.4]} onlySelected />
-      <Label id="bao_cao_qx" p={[3.9, 2.35, 0.4]} anchor={[2.45, 1.05, 0.4]} onlySelected />
+      <Label id="khao_sat" p={[-4.0, 2.6, 0.4]} anchor={[-3.2, -0.9, 0.9]} onlySelected />
+      <Label id="phong_phu" p={[-3.2, 3.1, 0.4]} anchor={[-2.2, 0.9, 0.2]} onlySelected />
+      <Label id="tang_quan_he" p={[1.6, 2.4, 0.4]} anchor={[-1.3, 1.3, 0.3]} />
+      <Label id="bao_cao_qx" p={[2.6, 2.4, 0.4]} anchor={[0.4, 1.6, 0.2]} />
     </group>
   );
 };
