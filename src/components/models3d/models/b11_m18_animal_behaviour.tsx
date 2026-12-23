@@ -1,13 +1,14 @@
 import React from 'react';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Caps, Ring, Damp, kf } from '../engine';
-import { OrgBall, Sun } from './b11_shared';
+import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, Bob, kf } from '../engine';
+import { RealAnimal } from '../kits/animals-real';
+import { Meadow, RealPlant, OrbWeb, GardenSpider, Branch, HoneyFrame, HandBell, FoodBowl, LeverChamber, Scarecrow, Drops } from '../kits/canh-that';
 
 const parts: ModelDef['parts'] = [
   { id: 'innate', nameVi: 'Tập tính bẩm sinh', nameEn: 'Innate behaviour', ipa: '/ɪˈneɪt bɪˈheɪvjə/', color: '#7c3aed', stages: [0], descVi: 'Sinh ra đã có, di truyền từ bố mẹ, đặc trưng cho loài, tương đối ổn định, không cần học tập.', descEn: 'Present at birth, inherited, typical of the species and relatively stable.' },
   { id: 'spider_web', nameVi: 'Nhện giăng tơ', nameEn: 'Spider web building', ipa: '/ˈspaɪdə web/', color: '#64748b', stages: [0], descVi: 'Ví dụ tập tính bẩm sinh: nhện giăng lưới tơ để bắt mồi mà không cần học từ bố mẹ.', descEn: 'An innate behaviour: spiders build webs to catch prey without learning.' },
   { id: 'instinct', nameVi: 'Bản năng', nameEn: 'Instinct', ipa: '/ˈɪnstɪŋkt/', color: '#a855f7', stages: [0], descVi: 'Kiểu tập tính di truyền giúp con non phản ứng đúng ngay từ khi mới sinh, như bú mẹ, há miệng đòi ăn.', descEn: 'Inherited behaviour patterns that help newborns respond correctly.' },
   { id: 'conditioning', nameVi: 'Điều kiện hoá', nameEn: 'Conditioning', ipa: '/kənˈdɪʃənɪŋ/', color: '#db2777', stages: [1], descVi: 'Học bằng liên hệ giữa kích thích, hành vi và phần thưởng hoặc hình phạt; cơ sở huấn luyện vật nuôi.', descEn: 'Learning by association between stimulus, behaviour and reward or punishment.' },
-  { id: 'bell', nameVi: 'Kích thích có điều kiện', nameEn: 'Conditioned stimulus', ipa: '/kənˈdɪʃnd ˈstɪmjələs/', color: '#f59e0b', stages: [1], descVi: 'Tiếng chuông báo hiệu thức ăn trở thành kích thích có điều kiện làm chó tiết nước bọt.', descEn: 'A bell signalling food becomes a conditioned stimulus for salivation.' },
+  { id: 'bell', nameVi: 'Kích thích có điều kiện', nameEn: 'Conditioned stimulus', ipa: '/kənˈdɪʃnd ˈstɪmjələs/', color: '#f59e0b', stages: [1], descVi: 'Tiếng chuông luôn đi trước thức ăn nên trở thành kích thích có điều kiện: chỉ nghe chuông, chó đã tiết nước bọt.', descEn: 'A bell signalling food becomes a conditioned stimulus for salivation.' },
   { id: 'reward', nameVi: 'Phần thưởng', nameEn: 'Reward', ipa: '/rɪˈwɔːd/', color: '#ea580c', stages: [1], descVi: 'Thức ăn, lời khen đúng lúc củng cố hành vi mong muốn trong điều kiện hoá thao tác.', descEn: 'Food or praise given at the right time reinforces desired behaviour.' },
   { id: 'imprinting', nameVi: 'In dấu', nameEn: 'Imprinting', ipa: '/ɪmˈprɪntɪŋ/', color: '#0284c7', stages: [2], descVi: 'Con non mới nở ghi nhớ và đi theo vật chuyển động đầu tiên nhìn thấy, thường là mẹ, trong giai đoạn nhạy cảm ngắn.', descEn: 'Young animals follow the first moving object they see during a sensitive period.' },
   { id: 'habituation', nameVi: 'Học quen', nameEn: 'Habituation', ipa: '/həˌbɪtʃuˈeɪʃn/', color: '#0d9488', stages: [2], descVi: 'Giảm dần đáp ứng với kích thích lặp lại vô hại, ví dụ chim không còn sợ bù nhìn.', descEn: 'A gradual decrease in response to a repeated harmless stimulus.' },
@@ -17,214 +18,89 @@ const parts: ModelDef['parts'] = [
   { id: 'territorial', nameVi: 'Bảo vệ lãnh thổ', nameEn: 'Territorial behaviour', ipa: '/ˌterɪˈtɔːriəl/', color: '#dc2626', stages: [3], descVi: 'Đánh dấu, bảo vệ khu vực sống, kiếm ăn, sinh sản trước cá thể cùng loài khác.', descEn: 'Marking and defending an area for feeding and breeding.' },
 ];
 
-const Dog: React.FC<{ p: [number, number, number]; s?: number }> = ({ p, s = 1 }) => (
-  <group position={p} scale={s}>
-    <OrgBall r={0.72} c="#d6a35c" s={[1.45, 0.9, 0.78]} amp={0.02} />
-    <OrgBall p={[0.98, 0.45, 0.12]} r={0.46} c="#e7c08a" s={[1, 0.95, 0.82]} />
-    <Caps p={[0.72, 0.72, 0.18]} len={0.5} r={0.14} c="#92400e" rot={[0, 0, 0.55]} />
-    <OrgBall p={[1.42, 0.25, 0.3]} r={0.24} c="#ffedd5" s={[1.15, 0.75, 0.8]} />
-    <Ball p={[1.62, 0.34, 0.42]} r={0.09} c="#0f172a" />
-    <Ball p={[1.18, 0.62, 0.5]} r={0.09} c="#0f172a" />
-    <Tube pts={[[-0.95, 0.3, 0], [-1.45, 0.65, 0.05], [-1.75, 0.45, 0.1]]} r={0.11} c="#b45309" seg={36} />
-    {[[-0.62, -0.85], [0.55, -0.85], [-0.35, -0.9], [0.78, -0.8]].map(([x, y], i) => (
-      <Caps key={i} p={[x, y, i % 2 ? -0.18 : 0.2]} len={0.55} r={0.14} c="#c68b4e" />
-    ))}
-    {/* giọt nước bọt */}
-    <Ball p={[1.55, -0.08, 0.48]} r={0.09} c="#38bdf8" s={[0.75, 1.35, 0.75]} />
-    <Ball p={[1.42, -0.38, 0.48]} r={0.07} c="#7dd3fc" s={[0.75, 1.35, 0.75]} />
-  </group>
-);
-
-const Duck: React.FC<{ p: [number, number, number]; s?: number; c?: string }> = ({ p, s = 1, c = '#f8fafc' }) => (
-  <group position={p} scale={s}>
-    <OrgBall r={0.58} c={c} s={[1.45, 0.9, 0.82]} amp={0.02} />
-    <OrgBall p={[0.72, 0.52, 0.1]} r={0.34} c={c} s={[1, 0.95, 0.85]} />
-    <OrgBall p={[1.12, 0.42, 0.28]} r={0.2} c="#f59e0b" s={[1.45, 0.55, 0.85]} />
-    <Ball p={[0.82, 0.66, 0.4]} r={0.07} c="#0f172a" />
-    <OrgBall p={[-0.15, 0.12, 0.42]} r={0.42} c={c === '#f8fafc' ? '#e2e8f0' : '#fde68a'} s={[1.35, 0.62, 0.4]} rot={[0, 0, -0.18]} />
-    <Tube pts={[[-0.78, 0.18, 0], [-1.1, 0.42, 0.05]]} r={0.1} c={c} seg={20} />
-    <Caps p={[0.18, -0.68, 0.12]} len={0.32} r={0.07} c="#f59e0b" />
-    <Caps p={[-0.28, -0.68, 0.12]} len={0.32} r={0.07} c="#f59e0b" />
-  </group>
-);
-
-const Bird: React.FC<{ p: [number, number, number]; s?: number; c?: string }> = ({ p, s = 1, c = '#38bdf8' }) => (
-  <group position={p} scale={s}>
-    <OrgBall r={0.4} c={c} s={[1.5, 0.82, 0.75]} amp={0.02} />
-    <Ball p={[0.55, 0.18, 0.12]} r={0.26} c={c} />
-    <OrgBall p={[0.88, 0.12, 0.25]} r={0.14} c="#f59e0b" s={[1.5, 0.55, 0.8]} />
-    <Ball p={[0.62, 0.3, 0.34]} r={0.06} c="#0f172a" />
-    <OrgBall p={[-0.18, 0.42, 0.05]} r={0.42} c={c} s={[1.45, 0.42, 0.65]} rot={[0, 0, 0.62]} />
-    <OrgBall p={[0.05, -0.42, 0.05]} r={0.38} c={c} s={[1.35, 0.4, 0.6]} rot={[0, 0, -0.55]} />
-    <Tube pts={[[-0.55, 0.05, 0], [-0.95, 0.18, 0.05]]} r={0.08} c={c} seg={20} />
-  </group>
-);
-
+const H = Math.PI / 2;
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
     <group>
-      {/* Cảnh 0: bẩm sinh - nhện giăng tơ */}
+      {/* 1. Bẩm sinh: nhện giăng lưới, bê con bú mẹ */}
       <Damp exact s={w(0)}>
-        <Tube pts={[[-4.1, 2.55, -0.2], [-2.6, 1.9, -0.1], [-1.15, 2.35, 0]]} r={0.09} c="#65a30d" seg={40} />
-        <Tube pts={[[4.1, 2.55, -0.2], [2.7, 1.85, -0.1], [1.25, 2.35, 0]]} r={0.09} c="#65a30d" seg={40} />
-        {[-3.5, -2.7, 2.85, 3.6].map((x, i) => (
-          <OrgBall key={i} p={[x, 2.35, 0]} r={0.42} c="#22c55e" s={[1.55, 0.6, 0.4]} rot={[0, 0, i % 2 ? -0.45 : 0.5]} />
-        ))}
+        <Meadow p={[0.9, -2.55, -0.2]} w={9.6} d={4.4} />
         <Part id="spider_web">
-          {Array.from({ length: 10 }).map((_, i) => {
-            const a = (i / 10) * Math.PI * 2;
-            return <Tube key={i} pts={[[0, 0.15, 0.25], [Math.cos(a) * 1.35, 0.15 + Math.sin(a) * 1.15, 0.28], [Math.cos(a) * 2.65, 0.15 + Math.sin(a) * 2.25, 0.22]]} r={0.022} c="#cbd5e1" seg={28} />;
-          })}
-          {[0.55, 1.05, 1.6, 2.2, 2.65].map((R, i) => (
-            <Ring key={i} p={[0, 0.15, 0.3]} R={R} r={0.022} c="#e2e8f0" />
-          ))}
-          {/* côn trùng mắc lưới */}
-          <group position={[1.85, 1.15, 0.5]}>
-            <OrgBall r={0.24} c="#f59e0b" s={[1.3, 0.85, 0.8]} />
-            <OrgBall p={[-0.18, 0.28, 0.05]} r={0.3} c="#e0f2fe" o={0.65} s={[1.35, 0.42, 0.6]} rot={[0, 0, 0.65]} />
-            <OrgBall p={[0.22, 0.28, 0.05]} r={0.3} c="#e0f2fe" o={0.65} s={[1.35, 0.42, 0.6]} rot={[0, 0, -0.65]} />
-          </group>
-          <Tag show={stage === 0} p={[2.85, -1.85, 0]} tone="slate">Lưới tơ bắt mồi</Tag>
+          <Branch p={[-4.75, 0.35, -0.1]} len={5.6} r={0.12} rot={[0, 0, 0.06]} /><Branch p={[-0.35, 0.35, -0.25]} len={5.6} r={0.1} rot={[0, 0, -0.05]} />
+          <OrbWeb p={[-2.6, 0.7, 0]} R={1.9} />
         </Part>
-        <Part id="innate">
-          <group position={[-0.55, -0.35, 0.55]}>
-            <OrgBall r={0.52} c="#7c3aed" s={[1.15, 0.95, 0.85]} amp={0.02} />
-            <OrgBall p={[0.55, 0.08, 0.18]} r={0.34} c="#5b21b6" s={[1, 0.9, 0.85]} />
-            <Ball p={[0.72, 0.24, 0.48]} r={0.08} c="#f8fafc" />
-            <Ball p={[0.5, 0.34, 0.48]} r={0.06} c="#f8fafc" />
-            {[-0.85, -0.45, 0.05, 0.5].map((rz, i) => (
-              <React.Fragment key={i}>
-                <Tube pts={[[-0.15, 0.25, 0.1], [-0.85, 0.75 + rz * 0.35, 0.12], [-1.35, 0.35 + rz * 0.8, 0.12]]} r={0.045} c="#4c1d95" seg={32} />
-                <Tube pts={[[0.25, -0.3, 0.1], [0.95, -0.65 + rz * 0.3, 0.12], [1.45, -1.05 + rz * 0.7, 0.12]]} r={0.045} c="#4c1d95" seg={32} />
-              </React.Fragment>
-            ))}
-          </group>
-          <Tag show={stage === 0} p={[-2.85, -2.15, 0]} tone="slate">Sinh ra đã biết giăng tơ</Tag>
-        </Part>
+        <Part id="innate"><GardenSpider p={[-2.6, 0.55, 0.12]} s={0.62} rot={[0.05, 0, Math.PI]} /></Part>
         <Part id="instinct">
-          {[[-3.35, -1.15], [-2.8, -1.55], [-3.75, -1.7]].map(([x, y], i) => (
-            <Ball key={i} p={[x, y, 0.45]} r={0.24} c="#f8fafc" s={[0.85, 1.1, 0.8]} />
-          ))}
-          <Tag show={stage === 0} p={[-3.3, -2.45, 0]} tone="amber">Trứng · con non phản ứng theo bản năng</Tag>
+          <RealAnimal id="cow" size={4.5} position={[2.75, -2.55, -0.55]} />
+          <RealAnimal id="cow" size={2.15} position={[2.72, -2.55, 0.55]} rotation={[0, 2.72, 0]} />
         </Part>
+        <Tag show={stage === 0} p={[-2.6, -1.75, 0.6]} tone="slate">Nhện sinh ra đã biết giăng lưới</Tag>
+        <Tag show={stage === 0} p={[2.75, 0.55, 0]} tone="amber">Bê con tự tìm vú mẹ để bú</Tag>
       </Damp>
-
-      {/* Cảnh 1: điều kiện hoá */}
+      {/* 2. Điều kiện hoá: chuông – thức ăn; ấn cần – thức ăn */}
       <Damp exact s={w(1)}>
-        <Part id="bell">
-          <group position={[-3.15, 1.55, 0.3]}>
-            <OrgBall r={0.55} c="#f59e0b" s={[1.05, 1.2, 0.85]} amp={0.015} />
-            <Ball p={[0, 0.72, 0.1]} r={0.16} c="#b45309" />
-            <Ball p={[0, -0.72, 0.25]} r={0.17} c="#92400e" />
-            {[0.75, 1.05].map((R, i) => (
-              <Ring key={i} p={[0.45, 0.25, 0.35]} R={R * 0.55} r={0.035} c="#fbbf24" arc={Math.PI * 1.05} rot={[0, 0, -0.5]} />
-            ))}
-          </group>
-          <Tag show={stage === 1} p={[-3.15, 2.75, 0]} tone="amber">Chuông báo thức ăn</Tag>
-          <Flow path={[[-2.45, 1.55, 0.6], [-1.55, 1.35, 0.65], [-0.65, 1.15, 0.6]]} n={4} c="#fbbf24" r={0.065} speed={0.55} />
-        </Part>
-        <Part id="conditioning">
-          <Dog p={[-0.35, -0.55, 0]} s={1.25} />
-          <Tag show={stage === 1} p={[-0.35, -2.55, 0]} tone="rose">Nghe chuông → tiết nước bọt</Tag>
-        </Part>
-        <Part id="reward">
-          <OrgBall p={[2.85, -1.55, 0.25]} r={0.62} c="#0284c7" s={[1.45, 0.62, 0.9]} amp={0.02} />
-          {[2.45, 2.85, 3.25].map((x, i) => (
-            <Ball key={i} p={[x, -1.18, 0.5]} r={0.22} c={i === 1 ? '#92400e' : '#b45309'} s={[1.2, 0.75, 0.85]} />
-          ))}
-          <Arrow a={[2.15, -0.55, 0.55]} b={[2.65, -1.05, 0.55]} c="#ea580c" r={0.045} />
-          <Tag show={stage === 1} p={[2.85, -2.55, 0]} tone="amber">Thức ăn củng cố hành vi</Tag>
-          {/* cần gạt điều kiện hoá thao tác */}
-          <Caps p={[3.35, 0.55, 0.35]} len={0.85} r={0.09} c="#64748b" rot={[0, 0, -0.45]} />
-          <Ball p={[3.62, 1.05, 0.45]} r={0.2} c="#dc2626" />
-          <OrgBall p={[3.15, -0.05, 0.2]} r={0.42} c="#cbd5e1" s={[1.25, 0.65, 0.85]} />
-          <Tag show={stage === 1} p={[3.15, 1.75, 0]} tone="slate">Ấn cần → nhận thưởng</Tag>
-        </Part>
-        <Tag show={stage === 1} p={[0.45, 2.55, 0]} tone="slate">Liên hệ kích thích – hành vi – thưởng</Tag>
+        <Meadow p={[-2.1, -2.2, -0.1]} w={5.6} d={3.6} grass={1500} len={0.2} seed={3} />
+        <Part id="bell"><HandBell p={[-4.15, 1.05, 0.2]} s={0.95} rot={[0, 0, -0.42]} />
+          <Flow path={[[-3.75, 0.75, 0.5], [-3.45, 0.45, 0.5], [-3.15, 0.15, 0.45]]} n={3} c="#f2b84b" r={0.045} speed={0.5} /></Part>
+        <Part id="conditioning"><RealAnimal id="dog" size={3.0} position={[-1.55, -2.2, 0]} rotation={[0, Math.PI, 0]} />
+          <Drops pts={[[-2.88, -1.02, 0.02], [-2.86, -1.22, 0.02], [-2.88, -1.45, 0.02]]} /></Part>
+        <Part id="reward"><FoodBowl p={[-3.7, -2.18, 0.35]} s={0.72} />
+          <LeverChamber p={[2.65, -1.55, 0]} s={1.18}>
+            <RealAnimal id="mouse" size={2.0} position={[-0.02, 0.04, 0.16]} rotation={[0, 0.06, 0]} />
+          </LeverChamber></Part>
+        <Tag show={stage === 1} p={[-2.1, 2.55, 0]} tone="amber">Chuông + thức ăn, lặp lại nhiều lần</Tag>
+        <Tag show={stage === 1} p={[-1.9, -2.9, 0.6]} tone="rose">Chỉ nghe chuông → đã tiết nước bọt</Tag>
+        <Tag show={stage === 1} p={[2.65, -2.35, 0.8]} tone="slate">Chuột ấn cần → được thưởng thức ăn</Tag>
       </Damp>
-
-      {/* Cảnh 2: in dấu, học quen, quan sát */}
+      {/* 3. In vết, quen nhờn, học qua quan sát */}
       <Damp exact s={w(2)}>
-        <OrgBall p={[0, -2.35, -0.2]} r={0.7} c="#86efac" s={[4.6, 0.65, 0.9]} amp={0.05} />
-        <Part id="imprinting">
-          <Duck p={[2.35, -0.85, 0]} s={1.25} />
-          <Duck p={[0.65, -1.25, 0.15]} s={0.62} c="#fde68a" />
-          <Duck p={[-0.55, -1.35, 0.15]} s={0.58} c="#fde68a" />
-          <Duck p={[-1.7, -1.45, 0.15]} s={0.54} c="#fef3c7" />
-          <Flow path={[[-2.35, -1.85, 0.5], [-0.9, -1.95, 0.55], [0.7, -1.9, 0.5], [2.1, -1.75, 0.45]]} n={5} c="#0284c7" r={0.06} speed={0.5} />
-          <Tag show={stage === 2} p={[0.35, -2.85, 0]} tone="sky">Vịt con đi theo mẹ ngay sau khi nở</Tag>
-        </Part>
-        <Part id="habituation">
-          {/* bù nhìn bo tròn + chim đậu gần */}
-          <Caps p={[-3.25, 0.35, 0]} len={1.35} r={0.16} c="#92400e" />
-          <OrgBall p={[-3.25, 1.55, 0.15]} r={0.42} c="#fde68a" s={[1, 1.05, 0.82]} />
-          <OrgBall p={[-3.25, 1.98, 0.2]} r={0.5} c="#f59e0b" s={[1.55, 0.38, 0.9]} />
-          <Caps p={[-3.25, 0.85, 0.15]} len={1.25} r={0.13} c="#65a30d" rot={[0, 0, Math.PI / 2]} />
-          <Bird p={[-1.95, 1.25, 0.3]} s={0.85} c="#38bdf8" />
-          <Tag show={stage === 2} p={[-2.75, 2.65, 0]} tone="emerald">Chim hết sợ bù nhìn</Tag>
-        </Part>
-        <Part id="observational">
-          <Bird p={[1.65, 1.55, 0.2]} s={1.05} c="#f472b6" />
-          <Bird p={[2.95, 0.85, 0.3]} s={0.72} c="#fbcfe8" />
-          <Ball p={[2.65, 0.05, 0.5]} r={0.17} c="#dc2626" />
-          <Ball p={[3.05, -0.08, 0.5]} r={0.15} c="#b91c1c" />
-          <Arrow a={[2.35, 1.15, 0.55]} b={[2.75, 0.45, 0.55]} c="#16a34a" r={0.04} />
-          <Tag show={stage === 2} p={[2.35, 2.65, 0]} tone="emerald">Chim non học kiếm ăn từ mẹ</Tag>
-        </Part>
+        <Meadow p={[0, -2.35, -0.2]} w={10.6} d={4.6} grass={2900} len={0.24} seed={5} />
+        <Part id="imprinting"><RealAnimal id="chicken" size={2.35} position={[1.15, -2.35, 0.35]} />
+          <RealAnimal id="chick" size={0.68} position={[-0.6, -2.35, 0.75]} />
+          <RealAnimal id="chick" size={0.66} position={[-1.35, -2.35, 0.55]} rotation={[0, 0.25, 0]} />
+          <RealAnimal id="chick" size={0.64} position={[-2.05, -2.35, 0.85]} rotation={[0, -0.2, 0]} /></Part>
+        <Part id="habituation"><Scarecrow p={[-3.35, -0.35, -0.75]} s={1.12} rot={[0, 0.2, 0]} />
+          <RealAnimal id="crow" size={1.0} position={[-2.55, 0.72, -0.72]} rotation={[0, -0.97, 0]} />
+          <RealAnimal id="crow" size={0.95} position={[-4.35, -2.35, 0.35]} rotation={[0, -0.57, 0]} /></Part>
+        <Part id="observational"><Branch p={[3.2, 1.25, -0.4]} len={3.6} r={0.1} rot={[0, 0, H - 0.08]} />
+          <RealAnimal id="finch" size={1.25} position={[2.6, 1.22, -0.35]} rotation={[0, -0.35, 0]} />
+          <RealAnimal id="finch" size={0.92} position={[4.05, 1.22, -0.35]} rotation={[0, Math.PI + 0.35, 0]} /></Part>
+        <Tag show={stage === 2} p={[0.35, -3.0, 0.8]} tone="sky">Gà con mới nở đi theo mẹ</Tag>
+        <Tag show={stage === 2} p={[-3.3, 2.35, 0]} tone="emerald">Quạ quen dần, hết sợ bù nhìn</Tag>
+        <Tag show={stage === 2} p={[3.3, 2.75, 0]} tone="emerald">Chim non nhìn chim lớn mà làm theo</Tag>
       </Damp>
-
-      {/* Cảnh 3: xã hội, di cư, lãnh thổ */}
+      {/* 4. Xã hội, di cư, lãnh thổ */}
       <Damp exact s={w(3)}>
-        <Sun p={[-3.65, 2.35, 0]} target={[-2.2, 1.5, 0]} />
+        <Meadow p={[1.5, -2.45, -0.4]} w={8.4} d={4.2} grass={2300} seed={8} />
         <Part id="migration">
-          <Bird p={[0.35, 1.75, 0.25]} s={1.05} c="#0369a1" />
-          <Bird p={[-0.95, 1.15, 0.2]} s={0.9} c="#0284c7" />
-          <Bird p={[1.65, 1.15, 0.2]} s={0.9} c="#0ea5e9" />
-          <Bird p={[-2.15, 0.55, 0.15]} s={0.78} c="#38bdf8" />
-          <Bird p={[2.85, 0.55, 0.15]} s={0.78} c="#7dd3fc" />
-          <Arrow a={[-1.65, 2.35, 0.5]} b={[1.85, 2.35, 0.5]} c="#0369a1" r={0.045} />
-          <Tag show={stage === 3} p={[0.35, 2.85, 0]} tone="sky">Đàn chim di cư hình chữ V</Tag>
-        </Part>
-        <Part id="social">
-          {/* tổ ong + ong */}
-          <group position={[-2.75, -1.15, 0.15]}>
-            <OrgBall r={0.72} c="#f59e0b" s={[1.05, 1.3, 0.85]} amp={0.025} />
-            {[-0.45, -0.12, 0.22, 0.55].map((dy, i) => (
-              <Ring key={i} p={[0, dy, 0.52]} R={0.52 - Math.abs(dy) * 0.35} r={0.035} c="#b45309" />
-            ))}
-            <Ball p={[0, -0.15, 0.72]} r={0.17} c="#78350f" />
-          </group>
-          {[[-1.55, -0.55], [-1.25, -1.45], [-3.75, -0.35]].map(([x, y], i) => (
-            <group key={i} position={[x, y, 0.5]}>
-              <OrgBall r={0.24} c="#facc15" s={[1.3, 0.85, 0.8]} />
-              <OrgBall p={[-0.12, 0.28, 0.05]} r={0.28} c="#e0f2fe" o={0.65} s={[1.35, 0.42, 0.6]} rot={[0, 0, 0.65]} />
-              <OrgBall p={[0.18, 0.28, 0.05]} r={0.28} c="#e0f2fe" o={0.65} s={[1.35, 0.42, 0.6]} rot={[0, 0, -0.65]} />
-            </group>
-          ))}
-          <Tag show={stage === 3} p={[-2.55, -2.65, 0]} tone="amber">Đàn ong phân công lao động</Tag>
-        </Part>
-        <Part id="territorial">
-          <Ring p={[2.35, -1.45, 0.35]} R={1.25} r={0.05} c="#dc2626" rot={[Math.PI / 2.35, 0, 0]} />
-          <Dog p={[2.35, -1.05, 0.15]} s={0.82} />
-          <Tube pts={[[3.55, -2.25, 0.2], [3.6, -1.35, 0.25], [3.55, -0.65, 0.25]]} r={0.09} c="#92400e" seg={32} />
-          <OrgBall p={[3.55, -0.3, 0.25]} r={0.48} c="#22c55e" s={[1.25, 0.95, 0.8]} amp={0.04} />
-          <Tag show={stage === 3} p={[2.35, -2.85, 0]} tone="rose">Đánh dấu, bảo vệ lãnh thổ</Tag>
-        </Part>
+          {([[-0.6, 1.55, 0.2, 1.15, 0.25], [0.75, 2.25, -0.3, 1.0, -0.2], [1.7, 1.35, 0.3, 1.1, 0.1], [2.85, 2.1, -0.4, 0.95, -0.3], [3.75, 1.45, 0.0, 0.9, 0.3], [-1.6, 2.4, -0.6, 0.85, 0.1]] as number[][]).map(([x, y, z, sz, r], i) => (
+            <Bob key={i} amp={0.07} speed={1.6 + i * 0.13} phase={i * 1.3}><RealAnimal id="butterfly" size={sz} position={[x, y, z]} rotation={[-0.25, 0.35 + r, -0.35 + r * 0.6]} ground={false} /></Bob>))}
+          <Arrow a={[-0.4, 0.62, 0.3]} b={[3.6, 0.62, 0.3]} c="#0369a1" r={0.035} /></Part>
+        <Part id="social"><HoneyFrame p={[-3.05, -0.9, -0.1]} s={0.98} w={3.0} h={2.1} rot={[0, 0.16, 0]} />
+          <RealAnimal id="bee" size={0.62} position={[-3.5, -0.95, 0.2]} rotation={[H, 0.6, 0]} ground={false} />
+          <RealAnimal id="bee" size={0.62} position={[-2.75, -0.35, 0.28]} rotation={[H, -0.8, 0]} ground={false} />
+          <RealAnimal id="bee" size={0.62} position={[-2.35, -1.35, 0.32]} rotation={[H, 2.2, 0]} ground={false} />
+          <RealAnimal id="bee" size={0.62} position={[-3.95, -0.3, 0.12]} rotation={[H, 2.9, 0]} ground={false} />
+          <RealAnimal id="bee" size={0.72} position={[-1.35, -0.1, 0.75]} rotation={[0.1, -0.7, 0]} ground={false} /></Part>
+        <Part id="territorial"><RealPlant id="oak" h={4.4} p={[4.35, -2.45, -1.1]} rotY={1.2} />
+          <RealAnimal id="dog" size={2.3} position={[2.35, -2.45, 0.35]} /></Part>
+        <Tag show={stage === 3} p={[1.2, 3.1, 0]} tone="sky">Bướm vua bay di cư theo mùa</Tag>
+        <Tag show={stage === 3} p={[-3.0, -2.55, 0.5]} tone="amber">Đàn ong sống chung, chia việc</Tag>
+        <Tag show={stage === 3} p={[2.5, -3.0, 0.6]} tone="rose">Chó đánh dấu gốc cây, giữ lãnh thổ</Tag>
       </Damp>
-
-      <Label id="innate" p={[-2.15, 2.85, 0.5]} anchor={[-0.7, 0.15, 0.75]} onlySelected />
-      <Label id="spider_web" p={[3.15, 2.35, 0.4]} anchor={[1.95, 1.25, 0.6]} />
-      <Label id="instinct" p={[-3.65, -0.25, 0.5]} anchor={[-3.3, -1.25, 0.6]} onlySelected />
-      <Label id="conditioning" p={[-0.35, 1.85, 0.5]} anchor={[-0.1, 0.25, 0.6]} onlySelected />
-      <Label id="bell" p={[-3.35, 0.35, 0.55]} anchor={[-3.15, 1.25, 0.65]} onlySelected />
-      <Label id="reward" p={[3.65, -0.75, 0.55]} anchor={[3.0, -1.35, 0.65]} onlySelected />
-      <Label id="imprinting" p={[2.85, 0.35, 0.45]} anchor={[2.75, -0.65, 0.55]} />
-      <Label id="habituation" p={[-3.65, 0.85, 0.45]} anchor={[-3.25, 1.45, 0.55]} onlySelected />
-      <Label id="observational" p={[3.65, 2.15, 0.5]} anchor={[2.85, 1.0, 0.6]} onlySelected />
-      <Label id="social" p={[-3.65, 0.25, 0.55]} anchor={[-2.85, -0.75, 0.65]} onlySelected />
-      <Label id="migration" p={[0.35, 0.15, 0.5]} anchor={[0.4, 1.55, 0.6]} onlySelected />
-      <Label id="territorial" p={[3.75, 0.75, 0.5]} anchor={[2.85, -0.85, 0.6]} onlySelected />
+      <Label id="innate" p={[-3.9, 2.9, 0.5]} anchor={[-2.6, 0.55, 0.3]} onlySelected />
+      <Label id="spider_web" p={[-2.6, 3.0, 0.4]} anchor={[-2.2, 1.9, 0.1]} />
+      <Label id="instinct" p={[4.1, 1.35, 0.5]} anchor={[2.4, -1.3, 0.4]} />
+      <Label id="conditioning" p={[-0.4, 1.2, 0.5]} anchor={[-2.3, -0.75, 0.2]} />
+      <Label id="bell" p={[-3.2, 1.85, 0.55]} anchor={[-4.0, 0.9, 0.5]} />
+      <Label id="reward" p={[2.65, 1.45, 0.55]} anchor={[3.95, -0.9, 0.3]} />
+      <Label id="imprinting" p={[1.1, 0.75, 0.45]} anchor={[0.9, -1.0, 0.5]} />
+      <Label id="habituation" p={[-1.5, 1.75, 0.45]} anchor={[-2.6, 1.0, -0.5]} />
+      <Label id="observational" p={[4.1, 0.2, 0.5]} anchor={[3.6, 1.35, -0.2]} />
+      <Label id="social" p={[-3.9, 1.2, 0.55]} anchor={[-3.0, 0.2, 0.2]} />
+      <Label id="migration" p={[-2.9, 2.9, 0.5]} anchor={[-1.6, 2.4, -0.4]} />
+      <Label id="territorial" p={[1.2, -0.35, 0.5]} anchor={[2.4, -1.4, 0.5]} />
     </group>
   );
 };
@@ -236,10 +112,10 @@ const def: ModelDef = {
   source: 'SGK Sinh học 11 KNTT – Bài 18',
   parts,
   stages: [
-    { titleVi: 'Tập tính bẩm sinh', titleEn: 'Innate behaviour', descVi: 'Nhện giăng tơ bắt mồi theo bản năng di truyền, sinh ra đã có, đặc trưng cho loài.', descEn: 'Spiders build webs by inherited instinct, present at birth.' },
-    { titleVi: 'Điều kiện hoá', titleEn: 'Conditioning', descVi: 'Chuông báo thức ăn làm chó tiết nước bọt; hành vi được củng cố bằng phần thưởng đúng lúc.', descEn: 'A bell signalling food makes the dog salivate; rewards reinforce behaviour.' },
-    { titleVi: 'In dấu, học quen, quan sát', titleEn: 'Imprinting, habituation, observation', descVi: 'Vịt con đi theo mẹ, chim hết sợ bù nhìn, chim non học kiếm ăn qua quan sát bố mẹ.', descEn: 'Ducklings follow their mother, birds habituate to scarecrows and learn by watching.' },
-    { titleVi: 'Xã hội, di cư, lãnh thổ', titleEn: 'Social, migratory and territorial behaviour', descVi: 'Đàn ong phân công lao động, chim di cư theo mùa, động vật đánh dấu và bảo vệ lãnh thổ.', descEn: 'Bees divide labour, birds migrate seasonally and animals defend territories.' },
+    { titleVi: 'Tập tính bẩm sinh', titleEn: 'Innate behaviour', descVi: 'Nhện giăng lưới bắt mồi, bê con mới sinh tìm vú mẹ để bú: sinh ra đã có, di truyền, đặc trưng cho loài.', descEn: 'Spiders build webs and newborn calves suckle by inherited instinct, present at birth.' },
+    { titleVi: 'Điều kiện hoá', titleEn: 'Conditioning', descVi: 'Chuông báo thức ăn làm chó tiết nước bọt; chuột ấn cần được thưởng thức ăn nên lặp lại việc ấn cần.', descEn: 'A bell signalling food makes the dog salivate; rewards reinforce behaviour.' },
+    { titleVi: 'In dấu, học quen, quan sát', titleEn: 'Imprinting, habituation, observation', descVi: 'Gà con đi theo mẹ, quạ hết sợ bù nhìn, chim non học kiếm ăn qua quan sát chim bố mẹ.', descEn: 'Chicks follow their mother, crows habituate to scarecrows and learn by watching.' },
+    { titleVi: 'Xã hội, di cư, lãnh thổ', titleEn: 'Social, migratory and territorial behaviour', descVi: 'Đàn ong phân công lao động, bướm vua di cư theo mùa, chó đánh dấu và bảo vệ lãnh thổ.', descEn: 'Bees divide labour, monarch butterflies migrate seasonally and animals defend territories.' },
   ],
   Scene,
   camera: [0, 0.3, 9.8],
