@@ -34,7 +34,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <LeafReal p={[0, 1.72, 0.05]} rot={[0.18, 0, 2.8]} s={0.8} variant={0} droop={0.2} />
         <LeafReal p={[0.06, 1.92, 0.05]} rot={[-0.14, 0, 0.38]} s={0.85} variant={1} droop={0.24} />
         <Part id="root_hair">
-          <RootSystemReal p={[0, -0.32, 0.3]} spread={1.75} depth={1.72} seed={211} hairCount={700} />
+          <RootSystemReal p={[0, -0.32, 0.3]} spread={1.75} depth={1.72} seed={211} hairCount={700} floor={2.2} />
         </Part>
         <Part id="osmosis">
           <Flow path={[[-3.3, -0.7, 0.55], [-2.3, -0.85, 0.55], [-1.35, -0.95, 0.5]]} n={4} c="#38bdf8" r={0.075} speed={0.45} />
@@ -66,7 +66,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 1: vận chuyển trong thân */}
       <Damp exact s={w(1)}>
         <SoilBlock p={[0, -2.5, -0.3]} w={5.4} h={1.05} d={1.0} seed={97} grains={300} />
-        <RootSystemReal p={[0, -1.92, 0.28]} s={0.46} spread={1.5} depth={1.55} seed={97} hairCount={380} />
+        <RootSystemReal p={[0, -1.92, 0.28]} s={0.46} spread={1.5} depth={1.55} seed={97} hairCount={380} floor={2.1} />
         {/* thân cắt dọc mở nêm trước: ruột, gỗ, tầng sinh, rây, vỏ */}
         <StemSlab p={[0, -1.85, 0.1]} h={3.7} rot={[0.05, 0, 0]} />
         <Part id="xylem">
@@ -134,7 +134,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="nitrogen">
           {/* nốt sần rễ họ Đậu: u sần sùi bám rễ + nốt cắt lòng hồng */}
-          <Nodules p={[-2.35, -1.95, 0.5]} s={0.72} />
+          <Nodules p={[-2.35, -1.85, 0.5]} s={0.6} />
           <NoduleCut p={[-4.35, -1.15, 0.5]} s={0.62} rot={[0, 0.25, 0]} />
           <Arrow a={[-2.62, -1.85, 0.75]} b={[-3.6, -1.4, 0.65]} c="#db2777" r={0.035} />
           <Tag show={stage === 3} p={[-4.2, -2.15, 0.6]} tone="emerald">Nốt sần họ Đậu cắt đôi: cố định N₂</Tag>

@@ -1222,7 +1222,7 @@ const StageCopy = React.memo(function StageCopy({ def, index, active, stage, tSc
 });
 
 /** Biên dịch sẵn chương trình đổ bóng của mọi giai đoạn dựng sẵn ngay khi
- *  mở bài (compileAsync chạy nền, không chặn khung hình), để lần chuyển
+ *  mở bài (lúc máy rảnh), để lần chuyển
  *  giai đoạn đầu không khựng vì compile shader/vật liệu mới */
 const PreloadWarm: React.FC<{ defId: string }> = ({ defId }) => {
   const { gl, scene, camera } = useThree();
@@ -1231,15 +1231,15 @@ const PreloadWarm: React.FC<{ defId: string }> = ({ defId }) => {
     const run = () => {
       if (cancelled) return;
       // compile chỉ duyệt vật đang hiện: bật tạm mọi bản giai đoạn,
-      // gọi compileAsync xong tắt lại ngay (không nhấp nháy)
+      // biên dịch xong tắt lại ngay (không nhấp nháy)
       const copies: THREE.Object3D[] = [];
       scene.traverse(o => { if (o.userData.__stageCopy) copies.push(o); });
       const prev = copies.map(o => o.visible);
       copies.forEach(o => { o.visible = true; });
       try {
-        const p = (gl as any).compileAsync?.(scene, camera) as Promise<unknown> | undefined;
-        if (p) p.catch(() => {});
-        else gl.compile(scene, camera);
+        // dùng compile thay compileAsync: vẫn biên dịch nền, nhưng không có vòng chờ
+        // kiểm tra lại vật liệu (vòng đó báo lỗi isReady khi vật liệu vừa bị gỡ)
+        gl.compile(scene, camera);
       } catch { /* compile là tối ưu, lỗi thì bỏ qua */ }
       copies.forEach((o, i) => { o.visible = prev[i]; });
     };

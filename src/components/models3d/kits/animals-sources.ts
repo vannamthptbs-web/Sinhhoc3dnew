@@ -31,13 +31,6 @@ export const REAL_ANIMAL_SOURCES: RealAnimalSource[] = [
     rotation: [0, Math.PI / 2, 0],
   },
   {
-    id: "tadpole", nameVi: "Nòng nọc", title: "ツチガエル おたまじゃくし Tadpole, Glandirana rugosa", author: "ffish.asia / floraZia.com",
-    url: "https://sketchfab.com/3d-models/af5f1d0dd4854759aefa122520714a52",
-    license: "CC BY 4.0", file: "tadpole.glb.b64", triangles: 13160, bytes: 325644,
-    rotation: [0, Math.PI, 0],
-    note: "Bỏ khối chuẩn màu, vá kín lỗ lưới.",
-  },
-  {
     id: "chicken", nameVi: "Gà mái", title: "Chicken", author: "pooiloui2",
     url: "https://sketchfab.com/3d-models/98830a78e8c54354a7fbe5ca8346fbf9",
     license: "CC BY 4.0", file: "chicken.glb.b64", triangles: 14999, bytes: 299928,
