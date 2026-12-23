@@ -80,7 +80,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
             word(x, 'Trung bình', W * 0.28, y0 + rh * 6 + 90, '#2f7d4f', 56, 700); word(x, '12', W * 0.72, y0 + rh * 6 + 90, '#2f7d4f', 62, 700);
           }} />
           <Board p={[2.55, 0.35, 0]} w={4.8} h={4.2} k="b25-cot" draw={(x, W, He) => {
-            const L = 170, B = He - 150, T = 190, Y = (v: number) => B - (v / 16) * (B - T - 30); word(x, 'SỐ CÂY MỖI Ô (ví dụ)', W / 2, 92, '#14303f', 60, 700); axes(x, L, T, W - 80, B, '', 'Số cây');
+            const L = 170, B = He - 150, T = 190, Y = (v: number) => B - (v / 16) * (B - T - 30); word(x, 'SỐ CÂY MỖI Ô (ví dụ)', W / 2, 92, '#14303f', 60, 700); axes(x, L, T, W - 80, B, '', 'Số cây', true);
             [0, 4, 8, 12, 16].forEach(v => { word(x, String(v), L - 24, Y(v) + 16, '#334155', 44, 600, 'right'); if (v) { x.strokeStyle = '#d5dde6'; x.lineWidth = 3; x.beginPath(); x.moveTo(L + 6, Y(v)); x.lineTo(W - 90, Y(v)); x.stroke(); } });
             COUNTS.forEach((n, i) => { const c = L + 125 + i * 212; x.fillStyle = '#4f8f5b'; x.fillRect(c - 62, Y(n), 124, B - Y(n) - 3); word(x, String(n), c, Y(n) - 18, '#1f4d2c', 52, 700); word(x, `Ô ${i + 1}`, c, B + 62, '#1e293b', 48, 600); });
             curve(x, [[L + 10, Y(12)], [W - 90, Y(12)]], '#c2412d', 7, [24, 16]); word(x, 'trung bình 12', W - 92, Y(12) - 16, '#c2412d', 42, 700, 'right');

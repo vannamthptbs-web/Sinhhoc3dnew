@@ -57,9 +57,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       </Damp>
       <Damp exact s={w(3)}>
         <Part id="fruit"><TomatoFruit p={[-4.35, 0.15, -0.3]} s={1.75} /><TomatoCut p={[-3.2, -0.25, 0.35]} s={0.86} rot={[-0.15, 0.2, 0]} /></Part>
-        <SoilBlock p={[1.15, -2.35, -0.3]} w={7.4} h={1.2} d={1.3} />
-        <Part id="seed"><SeedlingReal p={[-1.1, -1.55, 0.1]} s={0.95} /></Part><Part id="vegetative"><StrawberryRunner p={[2.0, -1.65, 0.1]} s={1.12} /><PotatoSprout p={[4.45, -1.35, 0.3]} s={0.8} /></Part>
-        <Tag show={stage === 3} p={[-3.7, -1.65, 0.8]} tone="rose">Bầu nhuỵ thành quả, noãn thành hạt</Tag><Tag show={stage === 3} p={[1.9, 0.75, 0.8]} tone="emerald">Dâu tây: thân bò mọc cây con</Tag><Tag show={stage === 3} p={[4.6, -0.1, 0.8]} tone="amber">Khoai tây: mầm từ thân củ</Tag>
+        <SoilBlock p={[1.15, -1.66, -0.68]} w={7.4} h={1.55} d={1.3} />
+        <Part id="seed"><SeedlingReal p={[-1.1, -1.55, 0.1]} s={0.95} /></Part><Part id="vegetative"><StrawberryRunner p={[2.0, -1.65, 0.1]} s={1.12} /><PotatoSprout p={[4.3, -1.95, 0.2]} s={0.75} /></Part>
+        <Tag show={stage === 3} p={[-3.7, -1.65, 0.8]} tone="rose">Bầu nhuỵ thành quả, noãn thành hạt</Tag><Tag show={stage === 3} p={[1.9, 0.75, 0.8]} tone="emerald">Dâu tây: thân bò mọc cây con</Tag><Tag show={stage === 3} p={[4.5, -0.75, 0.8]} tone="amber">Khoai tây: mầm từ thân củ</Tag>
         <Label id="fruit" p={[-3.9, 2.2, 0.8]} anchor={[-3.4, 0.4, 0.5]} /><Label id="seed" p={[-1.1, 1.9, 0.8]} anchor={[-1.1, -0.4, 0.3]} /><Label id="vegetative" p={[2.6, 2.2, 0.8]} anchor={[2.0, -0.6, 0.4]} />
       </Damp>
     </group>

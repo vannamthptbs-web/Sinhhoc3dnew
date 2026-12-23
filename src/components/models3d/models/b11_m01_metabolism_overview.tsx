@@ -118,10 +118,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* Cảnh 3: tự dưỡng – dị dưỡng */}
       <Damp exact s={w(3)}>
         <Part id="autotroph">
-          <PlantReal p={[-2.8, -1.45, -0.3]} s={0.9} soilW={3.9} stemH={2.7} leaves={7} seed={47} />
+          <PlantReal p={[-3.05, -1.45, -0.3]} s={0.9} soilW={3.0} stemH={2.7} leaves={7} seed={47} />
           <SunReal p={[-3.85, 2.3, -0.3]} target={[-2.9, 0.85, 0]} scale={0.82} />
-          <CyanobacteriaFilament p={[-1.0, -1.92, 0.5]} s={0.82} rot={[0, 0, 0.14]} />
-          <RodBacterium p={[-0.75, -0.72, 0.55]} s={0.78} rot={[0.1, -0.15, 0.3]} L={0.45} dnaX={-0.2} tailL={0.7} seed={5} />
+          <CyanobacteriaFilament p={[-0.7, -1.95, 0.5]} s={0.82} rot={[0, 0, 0.14]} />
+          <RodBacterium p={[-0.35, -0.75, 0.55]} s={0.72} rot={[0.1, -0.15, 0.3]} L={0.45} dnaX={-0.2} tailL={0.7} seed={5} />
           <Tag show={stage === 3} p={[-2.35, -2.62, 0]} tone="emerald">Quang tự dưỡng · hoá tự dưỡng</Tag>
         </Part>
         <Arrow a={[-0.55, 0.4, 0.45]} b={[0.55, 0.4, 0.45]} c="#16a34a" r={0.05} />
@@ -129,7 +129,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="heterotroph">
           <BranchReal pts={[[1.3, -0.28, -0.12], [2.4, -0.1, 0], [3.9, 0.02, -0.1]]} r={0.1} leaves={5} />
           <ScanFinch p={[2.45, 0.02, 0.08]} size={2.15} beak="medium" tone={[1.55, 1.55, 1.6]} rotY={-0.25} />
-          <RealAnimal id="mushroom" size={1.75} position={[1.5, -2.2, 0.28]} />
+          <RealAnimal id="mushroom" size={1.7} position={[1.75, -2.2, 0.28]} />
           <RodBacterium p={[3.35, -1.5, 0.5]} s={0.82} rot={[0.1, 0.15, -0.25]} L={0.45} dnaX={-0.2} tailL={0.7} seed={17} />
           <Tag show={stage === 3} p={[2.35, -2.62, 0]} tone="amber">Động vật · nấm · đa số vi khuẩn</Tag>
         </Part>

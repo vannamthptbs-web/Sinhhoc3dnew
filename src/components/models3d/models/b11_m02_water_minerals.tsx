@@ -46,7 +46,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="mineral_uptake">
           {[[-2.6, -1.9, '#7c3aed', 'K⁺'], [2.65, -0.85, '#db2777', 'NO₃⁻'], [-2.95, -2.45, '#f59e0b', 'Mg²⁺']].map(([x, y, c, tx], i) => (
             <React.Fragment key={i}>
-              <Ball p={[x as number, y as number, 0.6]} r={0.17} c={c as string} />
+              {i === 1 ? <Mol kind="nitrate" p={[x as number, y as number, 0.6]} s={1.15} /> : <Ball p={[x as number, y as number, 0.6]} r={0.17} c={c as string} />}
               <Tag show={stage === 0} p={[x as number, (y as number) + 0.42, 0.6]} tone="slate">{tx as string}</Tag>
             </React.Fragment>
           ))}
@@ -125,7 +125,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="minerals">
           {([[-2.85, 1.85, '#2563eb', 'N · protein, diệp lục'], [-3.05, 0.75, '#db2777', 'P · ATP, DNA'], [-2.85, -0.35, '#7c3aed', 'K · khí khổng, enzyme'], [3.0, 0.55, '#f59e0b', 'Mg · diệp lục'], [3.05, -0.55, '#0d9488', 'Ca · thành tế bào']] as [number, number, string, string][]).map(([x, y, c, tx], i) => (
             <React.Fragment key={i}>
-              <Ball p={[x, y, 0.5]} r={0.2} c={c} />
+              {i < 2 ? <Mol kind={i ? 'phosphate' : 'nitrate'} p={[x, y, 0.5]} s={1.3} /> : <Ball p={[x, y, 0.5]} r={0.2} c={c} />}
               <Tag show={stage === 3} p={[x, y + 0.48, 0.5]} tone="slate">{tx}</Tag>
               <Flow path={[[x, y - 0.15, 0.5], [x * 0.55, y * 0.55, 0.45], [0.4, 0.15, 0.4]]} n={2} c={c} r={0.055} speed={0.4} offset={i * 0.2} />
             </React.Fragment>
@@ -138,7 +138,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <NoduleCut p={[-4.35, -1.15, 0.5]} s={0.62} rot={[0, 0.25, 0]} />
           <Arrow a={[-2.62, -1.85, 0.75]} b={[-3.6, -1.4, 0.65]} c="#db2777" r={0.035} />
           <Tag show={stage === 3} p={[-4.2, -2.15, 0.6]} tone="emerald">Nốt sần họ Đậu cắt đôi: cố định N₂</Tag>
-          <Ball p={[2.55, -1.85, 0.55]} r={0.17} c="#2563eb" />
+          <Mol kind="ammonium" p={[2.35, -1.85, 0.6]} s={1.15} /><Mol kind="nitrate" p={[2.85, -1.85, 0.6]} s={1.15} />
           <Tag show={stage === 3} p={[2.55, -1.38, 0.55]} tone="sky">NH₄⁺ · NO₃⁻</Tag>
           <Flow path={[[2.35, -1.95, 0.55], [1.7, -2.05, 0.5], [1.1, -2.05, 0.45]]} n={3} c="#60a5fa" r={0.06} speed={0.45} />
         </Part>

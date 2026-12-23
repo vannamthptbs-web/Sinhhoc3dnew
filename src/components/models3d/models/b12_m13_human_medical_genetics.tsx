@@ -26,7 +26,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <PedSym p={[-3.55, 2.1, 0]} carrier /><PedSym p={[-0.65, 2.1, 0]} f carrier /><PedSym p={[-3.9, 0.4, 0]} f /><PedSym p={[-2.1, 0.4, 0]} sick /><PedSym p={[-0.3, 0.4, 0]} f carrier /><PedSym p={[1.95, 0.4, 0]} carrier /><PedSym p={[-0.6, -1.3, 0]} /><PedSym p={[0.8, -1.3, 0]} f sick /><PedSym p={[2.2, -1.3, 0]} carrier />
           <RedCellSickle p={[-2.1, -0.4, 0]} s={0.34} rotZ={0.5} /><RedCellSickle p={[0.8, -2.05, 0]} s={0.34} rotZ={0.5} /><RedCellNormal p={[-3.9, -0.35, 0]} s={0.3} /><RedCellNormal p={[-0.6, -2.0, 0]} s={0.3} />
         </Part>
-        <Tag show={stage === 0} p={[-4.65, 2.1, 0]} tone="slate">Đời I</Tag><Tag show={stage === 0} p={[-4.95, 0.4, 0]} tone="slate">Đời II</Tag><Tag show={stage === 0} p={[-1.9, -1.3, 0]} tone="slate">Đời III</Tag>
+        <Tag show={stage === 0} p={[-4.65, 2.1, 0]} tone="slate">Đời I</Tag><Tag show={stage === 0} p={[-5.3, 0.4, 0]} tone="slate">Đời II</Tag><Tag show={stage === 0} p={[-1.9, -1.3, 0]} tone="slate">Đời III</Tag>
         <Tag show={stage === 0} p={[3.95, 2.5, 0]} tone="slate">Ô vuông: nam. Hình tròn: nữ</Tag><Tag show={stage === 0} p={[3.95, 1.9, 0]} tone="slate">Tô đen: mắc bệnh</Tag><Tag show={stage === 0} p={[3.95, 1.3, 0]} tone="slate">Chấm giữa: khoẻ, mang allele bệnh</Tag><Tag show={stage === 0} p={[4.4, 0.4, 0]} tone="rose">Bố mẹ khoẻ sinh con bệnh: allele bệnh là lặn</Tag><Tag show={stage === 0} p={[4.4, -0.2, 0]} tone="rose">Con gái bệnh có bố khoẻ: gene trên NST thường</Tag><Tag show={stage === 0} p={[0, -2.85, 0]} tone="amber">Ví dụ minh hoạ: bệnh hồng cầu hình liềm</Tag>
       </Damp>
       <Damp exact s={w(1)}>

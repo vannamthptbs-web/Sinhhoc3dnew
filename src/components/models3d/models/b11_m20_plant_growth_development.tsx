@@ -1,9 +1,10 @@
 import React from 'react';
 import { RealFlower, TomatoFruit } from '../kits/nang-cap';
+import { Hormones, WaterDrops } from '../kits/bo-sung';
 import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { LeafReal, PotReal, SeedlingReal, SoilBlock } from '../kits/plant';
 import { MoonCrater, RealSeed, SunGlow } from '../kits/nature';
-import { BeanPlant, BeanPod, HormoneDrops, NightPanel, TrunkSection } from '../kits/c3-plant-growth';
+import { BeanPlant, BeanPod, NightPanel, TrunkSection } from '../kits/c3-plant-growth';
 
 const parts: ModelDef['parts'] = [
   { id: 'apical_meristem', nameVi: 'Mô phân sinh đỉnh', nameEn: 'Apical meristem', ipa: '/ˈeɪpɪkl ˈmerɪstem/', color: '#16a34a', stages: [0], descVi: 'Ở đỉnh ngọn, đỉnh rễ, tạo tế bào mới làm thân, rễ dài ra (sinh trưởng sơ cấp).', descEn: 'At shoot and root tips, producing primary growth in length.' },
@@ -52,19 +53,19 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(1)}>
         <BeanPlant p={[-0.15, -2.45, -0.1]} s={1.08} h={3.7} flower pods />
         <Part id="auxin_gibberellin">
-          <HormoneDrops p={[-3.15, 1.65, 0.55]} c="#db2777" />
+          <Hormones at={[['auxin', [-3.4, 1.85, 0.55]], ['ga3', [-2.75, 1.3, 0.55], 0.5]]} s={1.15} />
           <Flow path={[[-2.85, 1.5, 0.65], [-1.75, 1.35, 0.65], [-0.55, 1.3, 0.6]]} n={3} c="#db2777" r={0.055} speed={0.45} />
           <RealSeed p={[-3.2, -1.55, 0.35]} s={0.95} sprout />
           <Tag show={stage === 1} p={[-2.95, -2.75, 0]} tone="rose">Auxin + gibberellin: kéo dài · ưu thế ngọn · nảy mầm</Tag>
         </Part>
         <Part id="cytokinin">
-          <HormoneDrops p={[-2.15, -1.15, 0.6]} c="#0d9488" n={4} />
+          <Hormones at={[['zeatin', [-2.1, -1.1, 0.6], 0.5]]} s={1.15} />
           <Flow path={[[-1.9, -1.15, 0.65], [-1.25, -0.45, 0.65], [-0.72, 0.05, 0.6]]} n={3} c="#14b8a6" r={0.05} speed={0.45} offset={0.3} />
           <LeafReal p={[-0.78, 0.02, 0.35]} rot={[0.1, -0.5, 0.72]} s={0.55} len={1.55} wid={0.8} variant={0} droop={0.22} petiole={0.2} />
           <Tag show={stage === 1} p={[-1.85, 0.72, 0]} tone="emerald">Cytokinin: phân chia · chồi bên</Tag>
         </Part>
         <Part id="aba_ethylene">
-          <HormoneDrops p={[3.05, 1.75, 0.55]} c="#ea580c" />
+          <Hormones at={[['aba', [2.95, 1.85, 0.55], 0.4], ['ethylene', [3.65, 1.4, 0.55]], ['ethylene', [3.45, 0.95, 0.55]]]} s={1.15} />
           <Flow path={[[2.8, 1.55, 0.65], [2.25, 0.85, 0.65], [1.95, 0.25, 0.6]]} n={3} c="#f97316" r={0.055} speed={0.45} />
           <TomatoFruit p={[2.15, -0.72, 0.35]} s={1.05} ripe />
           <TomatoFruit p={[3.25, -1.72, 0.25]} s={0.78} ripe={false} />
@@ -108,16 +109,16 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <RealSeed p={[-0.95, -1.35, 0.35]} s={1.25} sprout />
           <Tag show={stage === 3} p={[-0.95, 0.35, 0]} tone="sky">Hút nước · rễ mầm ra trước</Tag>
           <Arrow a={[-0.05, -1.1, 0.6]} b={[0.6, -1.1, 0.6]} c="#0284c7" r={0.04} />
-          <SeedlingReal p={[1.25, -1.72, 0.25]} s={1.05} rootLen={0.95} seed={2021} />
+          <SeedlingReal p={[1.25, -1.72, 0.25]} s={1.05} rootLen={0.95} seed={2021} box={{ r: 0.95, y: -1.3 }} />
           <BeanPlant p={[2.85, -2.42, -0.05]} s={0.92} h={3.55} flower pods senescent soil={false} />
           <BeanPod p={[3.72, -0.72, 0.5]} rot={[0, -0.25, 0.32]} s={0.82} ripe />
-          <HormoneDrops p={[-1.95, -0.18, 0.78]} c="#38bdf8" n={4} />
+          <WaterDrops at={[[-2.05, 0.15, 0.7], [-1.75, -0.2, 0.7], [-2.2, -0.35, 0.7], [-1.45, -0.55, 0.7]]} r={0.085} />
           <Flow path={[[-3.0, -0.55, 0.75], [-1.95, -0.25, 0.75], [-1.05, -0.35, 0.75]]} n={3} c="#38bdf8" r={0.04} speed={0.45} />
           <Tag show={stage === 3} p={[2.55, -3.05, 0]} tone="rose">Sinh dưỡng → hoa → quả đậu, hạt</Tag>
           <Tag show={stage === 3} p={[-1.95, 1.65, 0]} tone="slate">Cần nước · oxy · nhiệt độ thích hợp</Tag>
         </Part>
         <Part id="aba_ethylene">
-          <HormoneDrops p={[-3.55, 1.15, 0.6]} c="#ea580c" n={3} />
+          <Hormones at={[['aba', [-3.55, 0.95, 0.6], 0.4]]} s={1.1} />
           <LeafReal p={[3.55, -2.45, 0.55]} rot={[1.25, 0.3, 0.8]} s={0.58} len={1.5} wid={0.8} variant={2} droop={0.52} petiole={0.2} />
         </Part>
         <SunGlow p={[3.65, 2.45, 0]} s={0.78} target={[2.7, 0.75, 0.2]} />
@@ -127,7 +128,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="lateral_meristem" p={[1.85, 3.05, 0.4]} anchor={[1.85, 1.25, 0.75]} />
       <Label id="auxin_gibberellin" p={[-3.05, 3.05, 0.4]} anchor={[-3.12, 1.82, 0.65]} />
       <Label id="cytokinin" p={[-3.35, -0.15, 0.4]} anchor={[-2.12, -1.0, 0.68]} onlySelected />
-      <Label id="aba_ethylene" p={[3.05, 3.05, 0.4]} anchor={[3.05, 1.92, 0.65]} />
+      <Label id="aba_ethylene" p={[3.05, 3.05, 0.4]} anchor={[3.05, 1.92, 0.65]} at={{ 3: { p: [-3.75, 2.45, 0.4], anchor: [-3.55, 1.05, 0.7] } }} />
       <Label id="photoperiodism" p={[-2.45, 3.05, 0.4]} anchor={[-2.0, 1.55, 0.7]} onlySelected />
       <Label id="phytochrome" p={[2.5, 3.05, 0.4]} anchor={[2.52, 1.05, 0.68]} />
       <Label id="dormancy_germination" p={[-0.95, 2.55, 0.4]} anchor={[-0.95, -0.75, 0.68]} />

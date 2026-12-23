@@ -23,7 +23,7 @@ const parts: ModelDef['parts'] = [
 ];
 
 const Plant: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
-  <PlantReal p={[p[0], p[1] - 1.55 * s, p[2]]} s={s} soil={false} leaves={7} stemH={2.95} seed={11} />
+  <PlantReal p={[p[0], p[1] - 1.55 * s, p[2]]} s={s} soil={false} leaves={7} stemH={2.95} seed={11} rootFloor={1.08} />
 );
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
@@ -147,7 +147,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       </Damp>
 
       <Label id="plant_resp" p={[0, 3.0, 0]} anchor={[0.35, 1.85, 0.4]} />
-      <Label id="glucose_o2" p={[kf(t, [-3.15, -2.35, 5.5, 5.5]), kf(t, [1.45, -2.55, 0, 0]), 0.5]} anchor={[kf(t, [-3.1, -2.35, 5.5, 5.5]), kf(t, [0.55, 1.35, 0, 0]), 0.55]} onlySelected={stage === 1} />
+      <Label id="glucose_o2" p={[kf(t, [-3.15, -4.0, 5.5, 5.5]), kf(t, [1.45, 2.05, 0, 0]), 0.5]} anchor={[kf(t, [-3.1, -2.35, 5.5, 5.5]), kf(t, [0.55, 1.35, 0, 0]), 0.55]} onlySelected={stage === 1} />
       <Label id="atp_heat" p={[3.05, 1.35, 0]} anchor={[2.95, -0.1, 0.6]} onlySelected />
       <Label id="glycolysis" p={[-3.35, 0.75, 0]} anchor={[-2.7, 0.45, 0.55]} />
       <Label id="krebs" p={[1.55, -2.55, 0]} anchor={[1.55, -0.55, 0.95]} />

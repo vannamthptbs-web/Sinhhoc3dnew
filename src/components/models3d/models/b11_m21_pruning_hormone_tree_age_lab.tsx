@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { GlovedHand } from '../kits/c1b';
 import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, BoxM, M, Damp, kf } from '../engine';
 import { LeafReal, PotReal, SoilBlock, PaperSheet } from '../kits/plant';
 
@@ -284,14 +285,6 @@ const Notebook: React.FC<{ p: V3 }> = ({ p }) => {
   </group>;
 };
 
-const Glove: React.FC<{ p: V3; rot?: V3; flip?: boolean }> = ({ p, rot, flip }) => {
-  const shape = useMemo(() => { const s = new THREE.Shape(); s.moveTo(-.34, -.72); s.lineTo(.34, -.72); s.quadraticCurveTo(.42, -.25, .36, .12); s.lineTo(.34, .58); s.quadraticCurveTo(.34, .76, .22, .76); s.lineTo(.18, .34); s.lineTo(.13, .82); s.quadraticCurveTo(.12, .98, 0, .96); s.lineTo(-.04, .38); s.lineTo(-.1, .86); s.quadraticCurveTo(-.12, 1, -.24, .94); s.lineTo(-.28, .34); s.quadraticCurveTo(-.58, .48, -.62, .3); s.quadraticCurveTo(-.58, .05, -.38, -.12); s.quadraticCurveTo(-.42, -.45, -.34, -.72); return extrude(`b21-glove-${flip ? 'f' : 'n'}`, s, .13, .035); }, [flip]);
-  return <group position={p} rotation={rot} scale={[flip ? -1 : 1, 1, 1]}>
-    <mesh geometry={shape} material={mat('b21-glove-mat', () => phys({ color: '#14b8a6', roughness: .82, sheen: .45, sheenColor: new THREE.Color('#99f6e4') }))} />
-    <BoxM p={[0, -.72, .02]} s={[.76, .2, .18]} c="#0f766e" />
-  </group>;
-};
-
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => k === i ? 1 : 0));
   return <group>
@@ -342,8 +335,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Part id="control"><BranchPlant p={[-.55, -2.32, -.18]} mode="control" seed={9} />
         <Tag show={stage === 3} p={[-.55, 2.55, 0]} tone="sky">Đối chứng cùng điều kiện</Tag></Part>
       <Part id="safety_record"><Notebook p={[2.45, .28, .18]} />
-        <Glove p={[3.72, -1.72, .55]} rot={[0, 0, -.42]} />
-        <Glove p={[2.72, -2.02, .62]} rot={[0, 0, .72]} flip />
+        <GlovedHand p={[3.75, -1.35, .55]} s={.78} rot={[0, .3, 2.75]} />
+        <GlovedHand p={[2.75, -1.45, .62]} s={.78} rot={[0, -.3, -2.85]} flip />
         <Secateurs p={[1.18, -2.08, .72]} rot={[0, 0, .28]} s={.72} open={.12} />
         <Tag show={stage === 3} p={[2.45, 2.62, 0]} tone="slate">Bảng, ảnh theo ngày · kết luận theo bằng chứng</Tag>
         <Tag show={stage === 3} p={[2.75, -2.52, .45]} tone="rose">Găng tay · cắt xa tay · rửa tay</Tag></Part>
@@ -351,9 +344,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
     <Label id="pruning" p={[3.15, 3.02, .4]} anchor={[2.45, .25, .8]} />
     <Label id="apical_dominance" p={[-3.25, 3.08, .4]} anchor={[-2.77, 1.2, .55]} onlySelected />
-    <Label id="side_buds" p={[.1, 3.08, .4]} anchor={[1.15, .55, .45]} />
+    <Label id="side_buds" p={[.1, 3.08, .4]} anchor={[1.15, .55, .45]} at={{ 3: { p: [-2.2, 3.08, .4], anchor: [-2.75, .35, .45] } }} />
     <Label id="rooting_hormone" p={[-2.45, 2.82, .4]} anchor={[-2.55, -1.85, .55]} />
-    <Label id="control" p={[2.75, 2.82, .4]} anchor={[2.15, -.35, .5]} />
+    <Label id="control" p={[2.75, 2.82, .4]} anchor={[2.15, -.35, .5]} at={{ 0: { p: [-3.95, 2.1, .4], anchor: [-2.85, .15, .4] }, 3: { p: [.35, 3.08, .4], anchor: [-.5, .55, .4] } }} />
     <Label id="annual_rings" p={[-3.25, 3.08, .4]} anchor={[-2.55, 1.25, .45]} />
     <Label id="cambium" p={[3.25, 3.08, .4]} anchor={[2.85, .35, .35]} onlySelected />
     <Label id="safety_record" p={[3.15, 3.02, .4]} anchor={[2.45, 1.25, .35]} />

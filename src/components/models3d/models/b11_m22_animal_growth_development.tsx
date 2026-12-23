@@ -1,5 +1,6 @@
 import React from 'react';
 import { RealFlower } from '../kits/nang-cap';
+import { Tadpole3 } from '../kits/bo-sung';
 import { ModelDef, Part, Label, Arrow, Flow, Tag, Damp, kf } from '../engine';
 import { RealAnimal } from '../kits/animals-real';
 import { Meadow, Branch } from '../kits/canh-that';
@@ -98,7 +99,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Femur p={[0.95, -2.55, 0]} h={2.75} />
         </Part>
         <Part id="thyroxine_sex">
-          <RealAnimal id="tadpole" size={1.6} position={[3.65, 0.95, 0]} rotation={[0, -0.35, 0]} ground={false} />
+          <Tadpole3 p={[3.6, 1.05, 0]} s={1.55} rot={[0.1, 0.3, 0]} />
           <Flow path={[[2.6, 2.0, 0.5], [2.85, 1.65, 0.5], [3.15, 1.25, 0.45]]} n={5} c="#e879f9" r={0.05} speed={0.4} />
           <Arrow a={[3.6, 0.4, 0.4]} b={[3.6, -0.35, 0.4]} c="#c026d3" r={0.04} />
           <RealAnimal id="frog" size={2.0} position={[3.6, -1.95, 0]} rotation={[0, -1.15, 0]} />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { TomatoFruit } from '../kits/nang-cap';
+import { Hormones } from '../kits/bo-sung';
 import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { SunGlow, RealSeed } from '../kits/nature';
 import {
@@ -76,7 +77,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Arrow a={[3.85, 2.5, 0.45]} b={[3.85, 1.35, 0.45]} c="#0284c7" r={0.05} />
         <Tag show={stage === 1} p={[3.85, 2.95, 0]} tone="sky">Trọng lực ↓</Tag>
         {/* hạt nằm ngang trên mặt đất */}
-        <RealSeed p={[-0.55, -0.72, 0.35]} s={0.85} rot={[0, 0, 1.25]} sprout />
+        <RealSeed p={[-0.55, -0.72, 0.35]} s={0.85} rot={[0, 0, 1.25]} />
         <Part id="shoot_tip">
           <Tube pts={[[-0.3, -0.6, 0.35], [0.45, -0.3, 0.35], [0.95, 0.45, 0.35], [1.05, 1.45, 0.35]]} r={0.075} c="#4d8a34" seg={64} />
           <LeafReal p={[1.02, 1.5, 0.3]} rot={[0.12, 0, 2.55]} s={0.78} variant={0} droop={0.2} />
@@ -87,7 +88,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="root_tip">
           {/* rễ chính cong xuống trong đất + rễ bên, lông hút */}
           <Tube pts={[[-0.85, -0.85, 0.42], [-1.6, -1.1, 0.45], [-1.95, -1.8, 0.45], [-2.0, -2.6, 0.45]]} r={0.065} c="#c9a15e" seg={64} />
-          <Mass p={[-2.0, -2.68, 0.48]} r={0.13} c="#e8cf9a" c2="#f7ecc4" s={[0.85, 1.25, 0.85]} seed={17} amp={0.05} />
+          <Mass p={[-2.0, -2.62, 0.45]} r={0.075} c="#e8cf9a" c2="#f7ecc4" s={[0.85, 1.25, 0.85]} seed={17} amp={0.05} />
           <RootSystemReal p={[-0.75, -0.95, 0.3]} s={0.62} spread={1.35} depth={1.9} seed={151} primaries={5} hairCount={220} />
           <Arrow a={[-2.85, -1.15, 0.55]} b={[-2.85, -2.35, 0.55]} c="#b45309" r={0.045} />
           <Tag show={stage === 1} p={[-2.9, -0.45, 0]} tone="amber">Rễ cong xuống ↓</Tag>
@@ -163,26 +164,22 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <TomatoFruit p={[-1.65, -1.05, 0.4]} s={0.8} ripe={0.15} />
         <Tube pts={[[0.45, 0.15, 0.25], [1.15, -0.05, 0.38], [1.72, 0.18, 0.42]]} r={0.04} c="#4d7c2e" seg={40} />
         <Part id="gibberellin">
-          <RealSeed p={[-3.2, -2.15, 0.3]} s={0.8} rot={[0, 0, 0.35]} sprout />
+          <RealSeed p={[-3.2, -2.15, 0.3]} s={0.8} rot={[0, 0, 0.35]} />
           <Tube pts={[[-3.15, -1.85, 0.35], [-3.05, -1.1, 0.35], [-3.15, -0.45, 0.35]]} r={0.055} c="#65a30d" seg={40} />
           <LeafReal p={[-3.15, -0.4, 0.3]} rot={[0.1, 0, 2.5]} s={0.55} variant={1} droop={0.18} />
           <LeafReal p={[-3.1, -0.3, 0.3]} rot={[-0.1, 0, 0.5]} s={0.55} variant={0} droop={0.18} />
           <Arrow a={[-3.85, -1.5, 0.5]} b={[-3.85, -0.35, 0.5]} c="#65a30d" r={0.045} />
           <Flow path={[[-2.85, 1.55, 0.55], [-1.9, 1.3, 0.55], [-0.85, 1.05, 0.5]]} n={3} c="#84cc16" r={0.06} speed={0.45} />
-          <Ball p={[-3.05, 1.75, 0.5]} r={0.14} c="#65a30d" />
-          <Ball p={[-2.68, 1.98, 0.5]} r={0.1} c="#a3e635" />
+          <Hormones at={[['ga3', [-3.1, 1.75, 0.5]]]} s={1.05} />
           <Tag show={stage === 3} p={[-3.15, -3.05, 0]} tone="emerald">Vươn dài · hạt nảy mầm</Tag>
         </Part>
         <Part id="cytokinin">
-          {[[-3.5, -3.35], [-3.05, -3.2], [-3.3, -3.02]].map(([x, y], i) => (
-            <Ball key={i} p={[x, y, 0.55]} r={0.11} c="#0d9488" />
-          ))}
+          <Hormones at={[['zeatin', [-3.45, -3.2, 0.55], 0.2]]} s={0.95} />
           <Flow path={[[-2.9, -3.05, 0.6], [-1.85, -2.6, 0.6], [-0.9, -1.85, 0.55]]} n={3} c="#14b8a6" r={0.06} speed={0.45} offset={0.3} />
           <Tag show={stage === 3} p={[-1.55, -3.35, 0]} tone="emerald">Phân chia tế bào · chậm già lá</Tag>
         </Part>
         <Part id="aba_ethylene">
-          <Ball p={[3.15, 1.8, 0.5]} r={0.14} c="#ea580c" />
-          <Ball p={[2.78, 2.02, 0.5]} r={0.1} c="#fdba74" />
+          <Hormones at={[['aba', [3.2, 1.8, 0.5], 0.4], ['ethylene', [2.55, 2.05, 0.5]]]} s={1.05} />
           <Flow path={[[2.9, 1.6, 0.55], [2.25, 0.8, 0.55], [1.85, 0.15, 0.52]]} n={3} c="#f97316" r={0.06} speed={0.45} />
           <LeafReal p={[3.05, -0.75, 0.25]} rot={[0.2, 0.3, -1.9]} s={0.72} variant={3} droop={0.45} />
           <LeafReal p={[2.55, -2.35, 0.3]} rot={[1.25, 0.2, -0.4]} s={0.65} variant={3} droop={0.3} />

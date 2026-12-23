@@ -633,7 +633,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="sunlight" p={[-3.35, 3.15, 0]} anchor={[-3.35, 2.6, 0]} onlySelected />
       <Label id="thylakoid" onlySelected={stage !== 1} p={[kf(t, [3.3, -3.35, -3.35, 5.5]), kf(t, [-0.95, 0.5, -0.95, 0]), 0.4]} anchor={[kf(t, [2.45, -1.75, -1.85, 5.5]), kf(t, [-0.35, 0.55, -0.35, 0]), 0.4]} />
       <Label id="photolysis" p={[-2.75, -1.85, 0.5]} anchor={[-1.35, -1.5, 0.5]} />
-      <Label id="atp_nadph" p={[kf(t, [5.5, 2.7, -3.15, 5.5]), kf(t, [0, 0.55, -0.55, 0]), 0.5]} anchor={[kf(t, [5.5, 1.85, -2.7, 5.5]), kf(t, [0, 0.55, -1.15, 0]), 0.5]} />
+      <Label id="atp_nadph" p={[kf(t, [5.5, 4.45, -3.35, 5.5]), kf(t, [0, 0.55, -0.35, 0]), 0.5]} anchor={[kf(t, [5.5, 2.65, -2.95, 5.5]), kf(t, [0, 0.55, -1.15, 0]), 0.5]} />
       <Label id="stroma" p={[3.35, 0.3, 0.6]} anchor={[1.9, 0.6, 0.6]} onlySelected />
       <Label id="calvin" p={[-0.55, -2.55, 1.2]} anchor={[-0.8, -1.6, 1.25]} />
       <Label id="c3" p={[-3.0, 1.95, 0]} anchor={[-3.4, 0.5, 0.3]} />

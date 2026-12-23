@@ -99,7 +99,7 @@ export const PdbModel: React.FC<PdbModelProps> = ({
         return (
           <group key={name + i} position={nodeOffsets?.[name]}>
             <mesh geometry={core} material={darkCore(mat)} visible={op > 0.8} />
-            <Atoms items={atoms} o={op > 0.8 ? 1 : op} />
+            <Atoms items={atoms} o={op > 0.8 ? 1 : op} far={grain > 4.5 && scale < 0.02} />
           </group>
         );
       })}
@@ -181,5 +181,5 @@ const NUC_C = { dnaI: '#2272b8', dnaJ: '#8fc9ee', h3: '#e2a24a', h4: '#d9694f', 
 /** Nucleosome thật: DNA quấn quanh lõi histone, trục đĩa hướng ra người xem. */
 export const NucleosomePdb: React.FC<{ p: [number, number, number]; s?: number; rot?: [number, number, number] }> =
   ({ p, s = 1, rot = [0.28, -0.35, 0.1] }) => (
-    <PdbModel file="pdb-nucleosome.glb.b64" scale={0.03 * s} position={p} rotation={rot} grain={s < 0.45 ? 5.6 : s < 0.8 ? 3.8 : 2.5} nodeColor={NUC_C} />
+    <PdbModel file="pdb-nucleosome.glb.b64" scale={0.03 * s} position={p} rotation={rot} grain={s < 0.45 ? 6.6 : s < 0.8 ? 4.8 : 3} nodeColor={NUC_C} />
   );

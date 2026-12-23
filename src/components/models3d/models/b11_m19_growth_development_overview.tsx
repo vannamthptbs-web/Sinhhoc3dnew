@@ -1,5 +1,6 @@
 import React from 'react';
 import * as THREE from 'three';
+import { Hormones, Tadpole3, WaterDrops, Granules } from '../kits/bo-sung';
 import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { PlantReal, LeafReal, SoilBlock, SeedlingReal } from '../kits/plant';
 import { FlowerReal, TomatoFruit } from '../kits/nang-cap';
@@ -493,9 +494,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(0)}>
         <SoilBlock p={[0, -2.72, -0.35]} w={8.8} h={1.65} d={1.1} seed={119} grains={380} />
         <Part id="growth">
-          <PlantReal p={[-3.35, -1.92, 0]} soil={false} stemH={1.05} leaves={4} seed={11} s={0.92} />
-          <PlantReal p={[-1.85, -1.92, 0]} soil={false} stemH={1.95} leaves={6} seed={23} s={0.95} />
-          <PlantReal p={[-0.3, -1.92, 0]} soil={false} stemH={2.95} leaves={8} seed={37} s={0.98} />
+          <PlantReal p={[-3.35, -1.92, 0]} soil={false} rootFloor={1.52} stemH={1.05} leaves={4} seed={11} s={0.92} />
+          <PlantReal p={[-1.85, -1.92, 0]} soil={false} rootFloor={1.52} stemH={1.95} leaves={6} seed={23} s={0.95} />
+          <PlantReal p={[-0.3, -1.92, 0]} soil={false} rootFloor={1.52} stemH={2.95} leaves={8} seed={37} s={0.98} />
           <Ruler p={[-4.05, -1.92, 0.35]} h={3.4} />
           <Arrow a={[-3.35, -0.55, 0.55]} b={[-3.35, 0.05, 0.55]} c="#16a34a" r={0.04} />
           <Arrow a={[-1.85, 0.45, 0.55]} b={[-1.85, 1.25, 0.55]} c="#16a34a" r={0.04} />
@@ -503,7 +504,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 0} p={[-1.85, 2.75, 0]} tone="emerald">Cao hơn · nặng hơn · nhiều tế bào hơn</Tag>
         </Part>
         <Part id="development">
-          <PlantReal p={[1.55, -1.92, -0.1]} soil={false} stemH={2.5} leaves={7} seed={53} s={0.95} />
+          <PlantReal p={[1.55, -1.92, -0.1]} soil={false} rootFloor={1.52} stemH={2.5} leaves={7} seed={53} s={0.95} />
           <FlowerReal p={[2.75, 0.55, 0.25]} s={1.05} petalC="#f472b6" />
           <TomatoFruit p={[3.65, -0.95, 0.35]} s={1.05} />
           <Tag show={stage === 0} p={[2.75, 2.6, 0]} tone="rose">Ra hoa · kết quả: chức năng mới</Tag>
@@ -542,7 +543,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 1} p={[0.62, -2.95, 0]} tone="slate">Cùng gene → mạch gỗ, lá, lông hút</Tag>
         </Part>
         <Part id="cell_death">
-          <RealAnimal id="tadpole" size={2.0} position={[2.5, 0.75, 0]} rotation={[0, 0.3, 0]} /><Arrow a={[2.6, 0.45, 0.2]} b={[2.6, 0.05, 0.2]} c="#475569" r={0.035} /><RealAnimal id="frog" size={1.35} position={[2.65, -1.0, 0]} rotation={[0, -0.6, 0]} />
+          <Tadpole3 p={[2.55, 1.0, 0]} s={1.75} rot={[0.1, 0.3, 0]} /><Arrow a={[2.6, 0.45, 0.2]} b={[2.6, 0.05, 0.2]} c="#475569" r={0.035} /><RealAnimal id="frog" size={1.35} position={[2.65, -1.0, 0]} rotation={[0, -0.6, 0]} />
           <Tag show={stage === 1} p={[3.15, -2.18, 0]} tone="amber">Nòng nọc thành ếch: tế bào đuôi chết đi</Tag>
         </Part>
       </Damp>
@@ -553,7 +554,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="life_cycle">
           <RealSeed p={[-3.7, -1.45, 0.25]} s={1.25} sprout rot={[0, 0.2, 0.25]} />
           <SeedlingReal p={[-2.45, -1.55, 0.1]} s={1.05} seed={19} rootLen={0.7} />
-          <PlantReal p={[-0.95, -1.92, -0.05]} soil={false} stemH={2.35} leaves={7} seed={71} s={0.92} />
+          <PlantReal p={[-0.95, -1.92, -0.05]} soil={false} rootFloor={1.52} stemH={2.35} leaves={7} seed={71} s={0.92} />
           <FlowerReal p={[0.75, -0.35, 0.2]} s={1.15} petalC="#f9a8d4" />
           <TomatoFruit p={[2.05, -1.05, 0.3]} s={1.1} />
           <RealSeed p={[2.85, -1.72, 0.45]} s={0.72} rot={[0.4, 0.3, 1.2]} />
@@ -577,13 +578,13 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* ---------- GĐ4: gene/hormone + môi trường ---------- */}
       <Damp exact s={w(3)}>
         <SoilBlock p={[0, -2.72, -0.35]} w={8.8} h={1.65} d={1.1} seed={319} grains={380} />
-        <PlantReal p={[0.15, -1.92, -0.1]} soil={false} stemH={2.75} leaves={8} seed={83} s={0.98} />
+        <PlantReal p={[0.15, -1.92, -0.1]} soil={false} rootFloor={1.52} stemH={2.75} leaves={8} seed={83} s={0.98} />
         <FlowerReal p={[1.35, 0.75, 0.3]} s={0.95} petalC="#f472b6" />
         <Part id="hormone_gene">
           {/* chuỗi xoắn kép DNA: hai mạch + bậc thang cặp base */}
           <DnaAtoms p={[-3.35, 0.25, 0.2]} rot={[0, 0.4, 0.08]} />
           {/* phân tử hormone bề mặt gồ ghề trôi về cây */}
-          <Beads at={[[-2.2, 1.6, 0.5], [-1.95, 1.2, 0.5], [-2.35, 0.95, 0.5], [-1.75, 0.8, 0.5], [-2.3, 0.35, 0.5], [-1.9, 0.2, 0.5]]} r={0.075} c="#c23fc0" />
+          <Hormones at={[['auxin', [-2.15, 1.6, 0.5]], ['ga3', [-2.05, 0.85, 0.5]], ['zeatin', [-2.2, 0.1, 0.5]]]} s={0.95} />
           <Flow path={[[-1.95, 1.3, 0.6], [-1.05, 1.05, 0.6], [-0.25, 0.85, 0.6]]}
             n={3} c="#c026d3" r={0.06} speed={0.45} />
           <Tag show={stage === 3} p={[-2.75, -2.5, 0]} tone="rose">Gene: giới hạn · Hormone: nhịp</Tag>
@@ -591,23 +592,12 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="environment">
           <SunGlow p={[3.75, 2.65, -0.3]} s={0.78} target={[1.2, 0.7, 0]} photons={false} />
           {/* mưa tưới: giọt loft thuôn rơi về gốc */}
-          {[0, 1, 2, 3, 4, 5, 6, 7].map(i => (
-            <mesh key={i} geometry={loft(`b19-rain-${i}`,
-              [[2.35 + (i % 4) * 0.42, 1.15 - Math.floor(i / 4) * 0.85, 0.45],
-               [2.3 + (i % 4) * 0.42, 0.82 - Math.floor(i / 4) * 0.85, 0.45]],
-              u => 0.012 + 0.05 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.8,
-              '#7dd3fc', '#0284c7', 10, 16)}
-              material={vMat('b19-rain', 0.18, { transparent: true, opacity: 0.82, clearcoat: 0.8 })} />
-          ))}
+          <WaterDrops at={[[2.35, 1.0, 0.45], [2.8, 0.82, 0.5], [3.2, 1.02, 0.45], [2.55, 0.35, 0.5], [3.0, 0.15, 0.45], [3.35, 0.4, 0.5], [2.3, -0.2, 0.5]]} r={0.085} />
           <Flow path={[[2.9, -0.75, 0.6], [1.9, -1.25, 0.6], [0.95, -1.6, 0.55]]}
             n={3} c="#38bdf8" r={0.06} speed={0.45} />
           <ThermometerReal p={[3.95, -0.55, 0.35]} s={1.25} level={0.62} />
           {/* hạt phân bón khoáng trên mặt đất */}
-          {[[-1.15, '#f59e0b'], [-0.72, '#84cc16'], [1.05, '#f97316'], [1.5, '#eab308'], [2.15, '#65a30d']].map(([x, c], i) => (
-            <mesh key={i} geometry={blob(`b19-fertilizer-${i}`, [0.17, 0.13, 0.15], 90 + i, c as string, '#fef3c7', 0.18)}
-              position={[x as number, -1.86, 0.42]} rotation={[i * 1.3, i * 2.1, 0]}
-              material={vMat('b19-fertilizer', 0.8)} />
-          ))}
+          <Granules p={[-0.85, -1.84, 0.3]} w={0.75} d={0.34} n={34} /><Granules p={[1.55, -1.84, 0.3]} w={0.95} d={0.34} n={44} />
           <Tag show={stage === 3} p={[3.0, -2.5, 0]} tone="sky">Ánh sáng · nước · nhiệt độ · dinh dưỡng</Tag>
           <Tag show={stage === 3} p={[0.15, 2.8, 0]} tone="slate">Thiếu, thừa đều rối loạn phát triển</Tag>
         </Part>

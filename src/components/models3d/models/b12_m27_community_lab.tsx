@@ -41,7 +41,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="phong_phu">
           <Board p={[0, 0.3, 0]} w={5.6} h={3.7} s={1.35} k="b27-cot" draw={(x, W, He) => {
             const L = 190, B = He - 190, T = 210, Y = (v: number) => B - (v / 70) * (B - T - 20), D: [string, number, string][] = [['Cỏ', 60, '#4f8f5b'], ['Cúc dại', 25, '#d9a42a'], ['Cây bụi', 10, '#8a6f9e'], ['Cây gỗ non', 5, '#a5673f']];
-            word(x, 'ĐỘ PHONG PHÚ TƯƠNG ĐỐI (số liệu ví dụ)', W / 2, 88, '#14303f', 56, 700); axes(x, L, T, W - 80, B, '', '% số cá thể');
+            word(x, 'ĐỘ PHONG PHÚ TƯƠNG ĐỐI (số liệu ví dụ)', W / 2, 88, '#14303f', 56, 700); axes(x, L, T, W - 80, B, '', '% số cá thể', true);
             [0, 20, 40, 60].forEach(v => { word(x, String(v), L - 24, Y(v) + 15, '#334155', 42, 600, 'right'); if (v) { x.strokeStyle = '#d5dde6'; x.lineWidth = 3; x.beginPath(); x.moveTo(L + 6, Y(v)); x.lineTo(W - 90, Y(v)); x.stroke(); } });
             D.forEach(([n, v, c], i) => { const cx = L + 200 + i * 330; x.fillStyle = c; x.fillRect(cx - 90, Y(v), 180, B - Y(v) - 3); word(x, `${v}%`, cx, Y(v) - 20, '#1e293b', 54, 700); word(x, n, cx, B + 66, '#1e293b', 48, 600); });
           }} />

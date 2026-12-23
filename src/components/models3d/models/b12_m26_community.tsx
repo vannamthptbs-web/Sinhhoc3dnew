@@ -1,5 +1,6 @@
 import React from 'react';
 import * as THREE from 'three';
+import { Bark } from '../kits/bo-sung';
 import { ModelDef, Part, Label, Tag, Arrow, Damp, Bob, kf } from '../engine';
 import { RealAnimal } from '../kits/animals-real';
 import { Meadow, RealPlant, tubeG } from '../kits/canh-that';
@@ -13,11 +14,6 @@ const parts: ModelDef['parts'] = [
   { id: 'quan_he', nameVi: 'Quan hệ giữa loài – khống chế sinh học', nameEn: 'Species interactions and biological control', ipa: '/ˌbaɪəˈlɒdʒɪkl kənˈtrəʊl/', color: '#db2777', stages: [3], descVi: 'Cộng sinh, hội sinh, cạnh tranh, kí sinh, ăn thịt; thiên địch kìm hãm sâu hại.', descEn: 'Mutualism to predation; natural enemies control pests.' },
 ];
 
-/** Đoạn thân cây có vỏ nứt để lan bám */
-const TreeTrunk: React.FC = () => {
-  const g = React.useMemo(() => { const x = tubeG([[0.05, -2.2, 0], [0, -0.8, 0], [0.06, 0.9, 0], [0, 2.4, 0]], 0.52, 0.42, 90, 60), P = x.attributes.position, N = x.attributes.normal; const c = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), y = P.getY(i), f = Math.min(1, Math.abs(Math.sin(a * 6.5 + 0.5 * Math.sin(y * 1.4 + a * 2) + 0.22 * Math.sin(y * 5.3 + a * 5))) + 0.25 * Math.max(0, Math.sin(y * 3.7 + a * 11))), k = 0.07 * Math.pow(f, 0.6) + 0.012 * Math.sin(y * 17 + a * 23) * Math.sin(y * 29 - a * 9); P.setXYZ(i, P.getX(i) + N.getX(i) * k, y, P.getZ(i) + N.getZ(i) * k); const s = 0.35 + 0.65 * Math.pow(f, 0.6); c.set([0.2 * s, 0.135 * s, 0.085 * s], i * 3); } x.computeVertexNormals(); x.setAttribute('color', new THREE.BufferAttribute(c, 3)); return x; }, []);
-  return <mesh geometry={g} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.95} /></mesh>;
-};
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
   return (
@@ -76,7 +72,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Meadow p={[-3.75, -1.95, 0]} w={3.0} d={2.2} grass={520} len={0.15} seed={14} />
           <Daisies p={[-3.75, -1.93, 0.1]} at={[[-0.5, 0], [0.1, 0.15], [0.6, -0.1], [-0.1, -0.3]]} h={0.95} r={0.3} c="#f7c7dd" />
           <Bob amp={0.04}><RealAnimal id="bee" size={0.62} position={[-3.6, -0.72, 0.45]} rotation={[0.2, -0.5, 0]} ground={false} /></Bob>
-          <group position={[-0.95, -0.5, -0.2]}><TreeTrunk /><Orchid p={[0.05, 0.25, 0.42]} s={1.5} /></group>
+          <group position={[-0.95, -0.5, -0.2]}><Bark p={[0.02, 0.1, 0]} h={4.6} r0={0.44} r1={0.53} seed={7} caps="both" /><Orchid p={[0.05, 0.25, 0.42]} s={1.5} /></group>
           <Meadow p={[2.95, -1.95, 0]} w={4.6} d={2.6} grass={900} len={0.16} seed={15} />
           <RealAnimal id="frog" size={1.35} position={[2.0, -1.93, 0.4]} rotation={[0, -0.15, 0]} />
           <RealAnimal id="grasshopper" size={1.15} position={[4.1, -1.9, 0.35]} rotation={[0, 0.2, 0]} />

@@ -298,12 +298,12 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(0)}>
         <Part id="tube_leaf">
           <GlassTube p={[-2.55, -0.55, 0]} waterY={-0.75} oil />
-          <SeedlingReal p={[-2.55, 0.95, 0.1]} leaves rootLen={1.8} rootSpread={0.3} />
+          <SeedlingReal p={[-2.55, 0.95, 0]} leaves rootLen={1.8} rootSpread={0.3} box={{ r: 0.33, y: -2.72 }} />
           <Tag show={stage === 0} p={[-2.55, -2.5, 0]} tone="emerald">Mực nước giảm nhiều nhất</Tag>
         </Part>
         <Part id="tube_noleaf">
           <GlassTube p={[0, -0.55, 0]} waterY={-0.1} oil />
-          <SeedlingReal p={[0, 0.95, 0.1]} leaves={false} rootLen={1.8} rootSpread={0.3} seed={29} />
+          <SeedlingReal p={[0, 0.95, 0]} leaves={false} rootLen={1.8} rootSpread={0.3} seed={29} box={{ r: 0.33, y: -2.72 }} />
           <Tag show={stage === 0} p={[0, -2.5, 0]} tone="amber">Giảm ít hơn</Tag>
         </Part>
         <Part id="control_tube">
@@ -323,11 +323,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(1)}>
         <Part id="dye_flower">
           <GlassBeaker p={[-2.65, -1.55, 0]} liquidC="#e11d48" s={1.15} />
-          <StemReal p={[-2.65, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} />
+          <StemReal p={[-2.65, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} green />
           <LeafReal p={[-2.62, -0.1, 0.12]} rot={[0.1, 0.3, 2.8]} s={0.5} len={1.6} wid={0.8} variant={0} droop={0.32} petiole={0.24} />
           <RealFlower p={[-2.65, 1.32, 0.18]} rot={[-0.38, 0, 0]} scale={1.25} c="#f472b6" c2="#fbcfe8" petals={20} stem={false} />
           <GlassBeaker p={[0, -1.55, 0]} liquidC="#2563eb" s={1.15} />
-          <StemReal p={[0, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} />
+          <StemReal p={[0, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} green />
           <LeafReal p={[0.03, 0.15, 0.12]} rot={[-0.08, -0.4, 0.45]} s={0.46} len={1.6} wid={0.8} variant={1} droop={0.36} petiole={0.22} />
           <RealFlower p={[0, 1.32, 0.18]} rot={[-0.38, 0, 0.4]} scale={1.25} c="#60a5fa" c2="#dbeafe" petals={20} stem={false} />
           <Flow path={[[-2.65, -1.25, 0.45], [-2.58, -0.3, 0.45], [-2.65, 0.85, 0.45]]} n={4} c="#f43f5e" r={0.06} speed={0.45} />
@@ -336,7 +336,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="control_flower">
           <GlassBeaker p={[2.65, -1.55, 0]} liquidC="#bae6fd" s={1.15} />
-          <StemReal p={[2.65, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} />
+          <StemReal p={[2.65, -1.3, 0.05]} h={2.4} r={0.05} nodes={2} green />
           <LeafReal p={[2.68, -0.05, 0.12]} rot={[0.1, 0.3, 2.8]} s={0.5} len={1.6} wid={0.8} variant={2} droop={0.32} petiole={0.24} />
           <RealFlower p={[2.65, 1.32, 0.18]} rot={[-0.38, 0, 0.8]} scale={1.25} c="#ffffff" c2="#f1f5f9" petals={20} stem={false} />
           <Tag show={stage === 1} p={[2.65, -2.65, 0]} tone="slate">Đối chứng nước thường</Tag>
@@ -374,7 +374,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(3)}>
         <Part id="hydroponics">
           <HydroTank p={[-2.1, -1.15, 0]} />
-          <SeedlingReal p={[-2.1, 0.32, 0.15]} leaves rootLen={1.35} rootSpread={0.72} seed={41} />
+          <SeedlingReal p={[-2.1, 0.32, 0]} leaves rootLen={1.35} rootSpread={0.72} seed={41} box={{ r: 0.86, y: -2.2 }} />
           {[-0.45, -0.15, 0.18, 0.45].map((dx, i) => (
             <Flow key={i} path={[[-2.1 + dx, -1.85, 0.55], [-2.05 + dx, -1.25, 0.6], [-2.12 + dx, -0.7, 0.55]]} n={3} c="#e0f2fe" r={0.055} speed={0.55} offset={i * 0.25} />
           ))}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelDef, Part, Label, Tag, Damp, kf } from '../engine';
+import { ModelDef, Part, Label, Tag, Damp, BoxM, kf } from '../engine';
 import { RealAnimal } from '../kits/animals-real';
 import { Meadow, RealPlant } from '../kits/canh-that';
 import { WaterTank } from '../kits/phat-trien';
@@ -31,7 +31,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     <group>
       <Damp exact s={w(0)}>
         <Bench p={[0, -1.68, 0]} w={10.6} d={2.8} />
-        <Part id="medicine"><HeartGLB scale={11} offset={[-4.0, -0.55, 0]} beatAmp={0.04} /><StethoscopeReal p={[-2.2, -1.35, 0.5]} s={0.85} /><BPMonitorReal p={[-0.75, -0.72, -0.1]} s={0.85} /></Part>
+        <Part id="medicine"><HeartGLB scale={11} offset={[-4.0, -0.55, 0]} beatAmp={0.04} /><BoxM p={[-2.35, -1.5, -0.35]} s={[1.5, 0.32, 0.9]} c="#7d2f38" /><BoxM p={[-2.35, -1.5, -0.33]} s={[1.44, 0.24, 0.92]} c="#efe7d6" /><StethoscopeReal p={[-2.2, -1.3, 0.05]} s={0.75} rot={[-1.22, 0, 0]} /><BPMonitorReal p={[-0.75, -0.72, -0.1]} s={0.85} /></Part>
         <Part id="lab_tech"><LabMicroscope p={[1.05, -0.12, 0]} s={0.98} rot={[0, 0.45, 0]} /><BloodTube p={[2.25, -0.75, 0.35]} s={0.62} /><BloodTube p={[2.7, -0.75, 0.25]} s={0.62} cap="#c0392b" spun={false} /></Part>
         <Part id="nutrition"><group position={[4.25, -1.1, 0.25]} rotation={[-0.1, 0.4, 0]}><Banana s={0.8} /></group><TomatoFruit p={[3.65, -1.28, 0.75]} s={0.8} /><TomatoFruit p={[4.35, -1.3, 0.95]} s={0.72} ripe={0.8} rot={[0.3, 0, 0.3]} /><CornEar p={[4.85, -1.35, 0.6]} len={0.95} s={0.72} rot={[0, 0.3, 1.45]} /></Part>
         <Tag show={stage === 0} p={[0, -2.45, 0.8]} tone="slate">Hiểu cơ thể hoạt động thế nào thì mới chẩn đoán, chữa bệnh, tư vấn ăn uống được</Tag>

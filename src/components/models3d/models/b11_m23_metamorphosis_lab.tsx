@@ -1,5 +1,6 @@
 import React from 'react';
 import { RealFlower } from '../kits/nang-cap';
+import { Tadpole3 } from '../kits/bo-sung';
 import { ModelDef, Part, Label, Tag, Arrow, Damp, kf } from '../engine';
 import { LeafReal } from '../kits/plant';
 import { RealAnimal } from '../kits/animals-real';
@@ -62,8 +63,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
         <Part id="tadpole_frog">
           <WaterTank p={[2.15, -2.45, -0.1]} w={4.7} h={2.5} d={2.1} level={0.6}>
-            <RealAnimal id="tadpole" size={1.35} position={[-1.35, 0.85, 0.45]} rotation={[0, -0.25, 0]} ground={false} />
-            <RealAnimal id="tadpole" size={1.05} position={[-0.55, 0.5, -0.25]} rotation={[0, 2.6, 0.1]} ground={false} />
+            <Tadpole3 p={[-1.35, 0.95, 0.45]} s={1.3} rot={[0.1, 0.25, 0]} />
+            <Tadpole3 p={[-0.6, 0.45, -0.2]} s={1.0} rot={[0.1, 2.7, 0.1]} wave={-0.06} />
             <Branch p={[0.6, 0.85, -0.05]} len={2.5} r={0.2} rot={[0, -0.2, 0.62 - H]} />
             <RealAnimal id="frog" size={1.35} position={[1.3, 1.3, 0.02]} rotation={[0, -1.0, 0]} />
           </WaterTank>

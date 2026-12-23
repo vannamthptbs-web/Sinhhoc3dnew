@@ -2,7 +2,8 @@ import React from 'react';
 import { ModelDef, Part, Label, Tag, Damp, Bob, kf } from '../engine';
 import { RealAnimal } from '../kits/animals-real';
 import { Meadow, Branch } from '../kits/canh-that';
-import { Rock, RottenLog, CurveArrow } from '../kits/sinh-thai';
+import { Rock, RottenLog, CurveArrow, Sand } from '../kits/sinh-thai';
+import { WaterTank } from '../kits/phat-trien';
 import { Smoke } from '../kits/sinh-thai2';
 
 /** Bài 22 Sinh 12 – Tiến hoá lớn và phát sinh chủng loại. */
@@ -65,7 +66,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Damp exact s={w(3)}>
         <Part id="chieu_huong">
           <Meadow p={[-3.7, -1.7, 0]} w={3.3} d={2.5} grass={600} len={0.14} seed={125} /><RealAnimal id="snail" size={0.7} position={[-4.5, -1.7, 0.5]} rotation={[0, -0.4, 0]} /><RealAnimal id="frog" size={0.7} position={[-3.4, -1.7, 0.7]} rotation={[0, -0.8, 0]} /><RealAnimal id="rabbit" size={0.85} position={[-3.1, -1.7, -0.2]} rotation={[0, Math.PI, 0]} /><RealAnimal id="crow" size={0.7} position={[-4.3, -1.7, -0.3]} rotation={[0, -0.6, 0]} /><RealAnimal id="mushroom" size={0.45} position={[-2.6, -1.7, 0.4]} /><Bob amp={0.06}><RealAnimal id="butterfly" size={0.65} position={[-3.8, -0.35, 0.3]} rotation={[-0.4, 0.4, 0.2]} ground={false} /></Bob>
-          <group position={[0, -1.7, 0]}><RealAnimal id="starfish" size={0.75} position={[-1.05, 0, 0.2]} rotation={[0.5, 0, 0]} /><RealAnimal id="fish" size={1.05} position={[0, 0.65, 0]} ground={false} rotation={[0, 0.2, 0]} /><RealAnimal id="fox" size={1.55} position={[1.15, 0, 0]} rotation={[0, -0.15, 0]} /></group>
+          <Sand p={[-1.45, -1.7, 0.1]} w={1.15} d={1.0} /><RealAnimal id="starfish" size={0.72} position={[-1.45, -1.66, 0.2]} rotation={[0.55, 0, 0]} /><WaterTank p={[0, -1.72, 0]} w={1.6} h={1.15} d={0.9} level={0.8}><RealAnimal id="fish" size={1.0} position={[0, 0.6, 0]} ground={false} rotation={[0, 0.2, 0]} /></WaterTank><Meadow p={[1.7, -1.7, 0]} w={1.75} d={1.3} grass={260} len={0.12} seed={126} /><RealAnimal id="fox" size={1.35} position={[1.7, -1.7, 0]} rotation={[0, -0.15, 0]} />
           <Branch p={[3.7, -0.75, -0.1]} len={2.7} r={0.07} rot={[0, 0, H]} /><RealAnimal id="grasshopper" size={1.25} position={[3.35, -0.72, 0.05]} rotation={[0, 0.2, 0]} /><RealAnimal id="caterpillar" size={1.2} position={[4.75, -1.3, 0.1]} ground={false} />
         </Part>
         <Tag show={stage === 3} p={[-3.7, 0.6, 0]} tone="rose">Ngày càng đa dạng, phong phú</Tag><Tag show={stage === 3} p={[0, 0.6, 0]} tone="sky">Tổ chức cơ thể ngày càng cao</Tag><Tag show={stage === 3} p={[3.7, 0.6, 0]} tone="emerald">Thích nghi ngày càng hợp lí</Tag>

@@ -39,7 +39,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           <CuttingStem p={[2.35, -0.72, 0.52]} seed={4} shoot />
         </Part>
         <Part id="adventitious_root">
-          <RootCluster p={[2.35, -0.72, 0.56]} nodes={[-0.42, -0.95, -1.42]} spread={1.18} depth={1.05} seed={9} n={11} />
+          <RootCluster p={[2.35, -0.72, 0.56]} nodes={[-0.42, -0.95, -1.42]} spread={1.18} depth={1.05} seed={9} n={11} box={[1.36, 1.86]} />
         </Part>
         <Arrow a={[-0.78, 0.25, 0.7]} b={[0.58, 0.25, 0.7]} c="#16a34a" r={0.055} />
         <Label id="cutting" p={[-3.3, 2.5, 0.9]} anchor={[-2.55, 0.72, 0.62]} />
@@ -95,7 +95,7 @@ const Scene: ModelDef['Scene'] = ({ t }) => {
           <ResultsBoard p={[1.55, 0.15, -0.15]} />
         </Part>
         <Label id="young_plant" p={[-3.62, 2.68, 0.9]} anchor={[-3.42, 0.92, 0.5]} />
-        <Label id="fruit_set" p={[-1.68, 2.68, 0.9]} anchor={[-2.38, 0.38, 0.55]} />
+        <Label id="fruit_set" p={[-1.68, 2.68, 0.9]} anchor={[-2.44, 0.85, 0.6]} />
         <Label id="results_chart" p={[1.72, 2.78, 0.9]} anchor={[1.55, 1.98, 0.3]} />
       </Damp>
     </group>

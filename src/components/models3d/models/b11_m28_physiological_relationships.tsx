@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { ModelDef, Part, Label, Flow, Tag, Damp, kf } from '../engine';
 import { UrinaryGLB } from '../kits/c1c';
 import { PlantReal, SoilBlock } from '../kits/plant';
 import { SunGlow } from '../kits/nature';
@@ -7,6 +7,9 @@ import { BodyGLB, HeartGLB, AirwayGLB } from '../kits/organ';
 import { DigestiveGLB } from '../kits/c1a';
 import { HypothalamusPituitaryGLB } from '../kits/c1c';
 import { NeuronReal } from '../kits/nang-cap';
+import { Femur } from '../kits/phat-trien';
+import { VesselOpen } from '../kits/cam-ung';
+import { CurveArrow } from '../kits/sinh-thai';
 
 const parts: ModelDef['parts'] = [
   { id: 'photosynthesis', nameVi: 'Quang hợp', nameEn: 'Photosynthesis', ipa: '/ˌfəʊtəʊˈsɪnθəsɪs/', color: '#16a34a', stages: [0], descVi: 'Tạo chất hữu cơ và oxygen từ CO₂, nước nhờ ánh sáng; nguồn vật chất cho sinh trưởng, ra hoa.', descEn: 'Makes organic matter and oxygen, supplying growth and flowering.' },
@@ -21,66 +24,79 @@ const parts: ModelDef['parts'] = [
   { id: 'disorder_chain', nameVi: 'Rối loạn liên hoàn', nameEn: 'Chain of disorders', ipa: '/tʃeɪn ɒv dɪsˈɔːdəz/', color: '#ea580c', stages: [3], descVi: 'Một hệ rối loạn kéo theo nhiều hệ khác: suy thận gây tăng huyết áp, thiếu máu, xương yếu.', descEn: 'Disorder in one system affects many others.' },
 ];
 
-const SystemsBody: React.FC<{ alert?: boolean }> = ({ alert }) => (
-  <group>
-    <BodyGLB offset={[0, -.25, -.72]} />
+/** Thân trên phóng to (cắt dưới hông) để thấy rõ bốn hệ cơ quan; nội tạng thật đúng vị trí giải phẫu */
+const SystemsBody: React.FC<{ stage: number; on: number; alert?: boolean }> = ({ stage, on, alert }) => (
+  <group scale={1.42} position={[0, -0.8, 0]}>
+    <BodyGLB offset={[0, -.25, -.72]} cropBelowY={-0.42} />
     <Part id="respiration"><AirwayGLB center={[0,0,0]} offset={[0, -.25, -.28]} /></Part>
     <Part id="digestion"><DigestiveGLB variant="tract" scale={3.35} offset={[0, -.25, -.42]} /></Part>
     <Part id="circulation"><HeartGLB offset={[.064, 1.4, -.2]} scale={3.7} beatAmp={alert ? .09 : .045} /></Part>
     <Part id="excretion_immunity"><UrinaryGLB mode="system" scale={3.35} offset={[0, -.25, -.18]} /></Part>
-    {/* dòng chất chạy giữa bốn hệ trong cùng một bóng người */}
-    <Flow path={[[-.55, 1.55, .75], [-.25, 1.0, .85], [-.12, .55, .9]]} n={9} r={.045} c="#38bdf8" />
-    <Tag p={[-1.55, 1.85, .9]} tone="sky">O₂</Tag>
-    <Flow path={[[-.45, -.75, .8], [-.2, -.15, .9], [-.08, .42, .92]]} n={9} r={.045} c="#f59e0b" />
-    <Tag p={[-1.75, -.75, .9]} tone="amber">chất dinh dưỡng</Tag>
-    <Flow path={[[.15, .55, .92], [.35, 1.05, .85], [.55, 1.6, .75]]} n={8} r={.04} c="#94a3b8" />
-    <Tag p={[1.45, 1.9, .9]} tone="slate">CO₂</Tag>
-    <Flow path={[[.12, .35, .92], [.42, -.45, .85], [.48, -1.35, .75]]} n={9} r={.045} c="#a855f7" />
-    <Tag p={[1.55, -1.45, .9]} tone="rose">urea</Tag>
+    {!alert && <><Flow path={[[-.02, 2.35, .3], [0, 1.95, .5], [-.2, 1.6, .6]]} n={6} r={.03} c="#38bdf8" />
+    <Flow path={[[.22, 1.6, .6], [.04, 1.95, .5], [.06, 2.35, .3]]} n={6} r={.028} c="#94a3b8" />
+    <Flow path={[[-.1, .15, .6], [-.05, .7, .65], [.05, 1.25, .5]]} n={7} r={.03} c="#f59e0b" />
+    <Flow path={[[.22, .45, .5], [.2, -.05, .55], [.05, -.5, .5]]} n={7} r={.03} c="#a855f7" /></>}
+    <Tag show={stage === on && !alert} p={[-.95, 2.3, .3]} tone="sky">O₂ vào</Tag>
+    <Tag show={stage === on && !alert} p={[.95, 2.3, .3]} tone="slate">CO₂ ra</Tag>
   </group>
 );
-const Scene: ModelDef['Scene'] = ({ t }) => {
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0,1,2,3].map(k => k === i ? 1 : 0));
   return (<group>
     <Damp exact s={w(0)}>
       <SunGlow p={[-3.7, 2.55, -.4]} s={.85} target={[0, 0, 0]} />
       <SoilBlock p={[0, -2.8, -.3]} w={8.8} h={1.4} d={1.1} grains={340} />
-      <Part id="photosynthesis"><PlantReal p={[0, -1.95, 0]} s={1.25} soil={false} leaves={9} seed={81} /></Part>
+      <Part id="photosynthesis"><PlantReal p={[0, -1.95, 0]} s={1.25} soil={false} leaves={9} seed={81} rootFloor={1.12} /></Part>
       <Flow path={[[-3.1, 2.1, .6], [-1.5, 1.25, .7], [-.35, .65, .7]]} n={14} r={.045} c="#f59e0b" />
       <Part id="water_minerals"><Flow path={[[.15, -2.35, .75], [.1, -1.2, .8], [.05, .15, .8]]} n={14} r={.05} c="#38bdf8" /></Part>
-      <Tag p={[2.9, 1.9, .85]} tone="emerald">hormone · quang chu kì → ra hoa</Tag>
+      <Tag show={stage === 0} p={[2.9, 1.9, .85]} tone="emerald">hormone · quang chu kì → ra hoa</Tag>
       <Label id="photosynthesis" p={[-3.25, .75, .9]} anchor={[-.8, .55, .7]} />
       <Label id="water_minerals" p={[3.25, -.85, .9]} anchor={[.25, -1.6, .8]} />
       <Label id="plant_hormone" p={[3.15, 2.8, .9]} anchor={[2.9, 1.95, .85]} onlySelected />
     </Damp>
     <Damp exact s={w(1)}>
-      <SystemsBody />
-      <Label id="respiration" p={[-3.55, 2.35, .95]} anchor={[-.75, 1.55, .6]} />
-      <Label id="circulation" p={[3.55, 1.25, .95]} anchor={[.35, .65, .8]} />
-      <Label id="digestion" p={[-3.55, -1.15, .95]} anchor={[-.55, -.85, .65]} />
-      <Label id="excretion_immunity" p={[3.6, -2.35, .95]} anchor={[.55, -1.55, .65]} />
+      <SystemsBody stage={stage} on={1} />
+      <Tag show={stage === 1} p={[-3.0, -2.35, .5]} tone="amber">Ruột hấp thụ chất dinh dưỡng vào máu</Tag>
+      <Tag show={stage === 1} p={[3.0, -2.35, .5]} tone="rose">Thận lọc máu, thải urea theo nước tiểu</Tag>
+      <Label id="respiration" p={[-3.55, 1.95, .95]} anchor={[-.55, 1.45, .4]} />
+      <Label id="circulation" p={[3.55, 1.95, .95]} anchor={[.15, 1.15, .5]} />
+      <Label id="digestion" p={[-3.55, -.6, .95]} anchor={[-.35, -.55, .4]} />
+      <Label id="excretion_immunity" p={[3.6, -.6, .95]} anchor={[.35, -.1, .4]} />
     </Damp>
     <Damp exact s={w(2)}>
-      <SystemsBody />
+      <SystemsBody stage={stage} on={2} />
       <Part id="nervous_endocrine">
-        <HypothalamusPituitaryGLB scale={.72} offset={[-2.95, 1.65, .2]} rotation={[0, .35, 0]} />
-        <NeuronReal p={[-2.75, -0.55, 0.2]} s={0.62} />
+        <HypothalamusPituitaryGLB scale={.95} offset={[-3.35, 1.25, .2]} rotation={[0, .35, 0]} />
+        <group position={[-3.45, -1.55, 0.2]} rotation={[0, 0, .25]}><NeuronReal s={0.5} /></group>
       </Part>
-      <Arrow a={[-2.25, 1.45, .85]} b={[-.85, 1.15, .85]} c="#db2777" r={.045} />
-      <Arrow a={[.85, -.9, .85]} b={[-2.2, -.25, .85]} c="#0d9488" r={.04} />
-      <Tag p={[2.85, 2.45, .9]} tone="emerald">nhiệt độ · glucose · nước · pH ổn định</Tag>
-      <Label id="nervous_endocrine" p={[-3.25, 2.85, .95]} anchor={[-2.95, 1.95, .7]} />
-      <Label id="homeostasis" p={[3.55, 1.45, .95]} anchor={[.65, .25, .8]} />
-      <Label id="circulation" p={[3.55, -2.55, .95]} anchor={[.35, -.35, .8]} onlySelected />
+      <CurveArrow pts={[[-2.7, 1.2, .6], [-1.9, 1.55, .7], [-.9, 1.35, .7]]} c="#b03a78" r={.035} />
+      <Part id="homeostasis"><CurveArrow pts={[[1.2, -.3, .7], [2.1, .7, .6], [2.0, 2.0, .5], [.75, 2.55, .4]]} c="#0d8a7c" r={.04} /></Part>
+      <Tag show={stage === 2} p={[-3.2, 2.45, .5]} tone="rose">Hormone theo máu tới cơ quan</Tag>
+      <Tag show={stage === 2} p={[-3.3, -2.6, .5]} tone="amber">Xung thần kinh nhanh</Tag>
+      <Tag show={stage === 2} p={[3.55, .45, .5]} tone="emerald">Điều hoà ngược báo về trung ương</Tag>
+      <Tag show={stage === 2} p={[3.1, -2.35, .9]} tone="emerald">Nhiệt độ · glucose · nước · pH ổn định</Tag>
+      <Label id="nervous_endocrine" p={[-3.35, .25, .95]} anchor={[-3.35, .95, .6]} />
+      <Label id="homeostasis" p={[3.6, 1.6, .95]} anchor={[2.1, 1.25, .6]} />
+      <Label id="circulation" p={[3.4, -1.3, .95]} anchor={[.15, 1.15, .5]} onlySelected />
     </Damp>
     <Damp exact s={w(3)}>
-      <group position={[-1.15, 0, 0]}><SystemsBody alert /></group>
+      <group position={[-2.55, 0, 0]}><SystemsBody stage={stage} on={3} alert /></group>
       <Part id="disorder_chain">
-        <Tag p={[2.85, -1.35, .9]} tone="rose">suy thận → huyết áp · thiếu máu · xương yếu</Tag>
-        <Tag p={[2.85, -2.1, .9]} tone="emerald">ăn uống · vận động · khám định kì</Tag>
+        <UrinaryGLB mode="kidney" scale={13} offset={[.55, .1, .2]} rotation={[0, -.18, 0]} />
+        <CurveArrow pts={[[1.3, .55, .3], [1.75, 1.3, .3], [2.3, 1.7, .3]]} c="#c2502c" r={.03} />
+        <CurveArrow pts={[[1.4, .1, .3], [1.85, .12, .3], [2.3, .05, .3]]} c="#c2502c" r={.03} />
+        <CurveArrow pts={[[1.3, -.35, .3], [1.75, -1.1, .3], [2.35, -1.5, .3]]} c="#c2502c" r={.03} />
+        <HeartGLB scale={9} offset={[3.05, 1.75, 0]} beatAmp={.09} />
+        <VesselOpen pts={[[2.5, -.1, 0], [3.2, .1, 0], [3.95, .02, 0]]} r={.3} n={5} />
+        <Femur p={[3.0, -2.75, 0]} h={2.0} />
+        <Tag show={stage === 3} p={[.55, -1.05, .5]} tone="rose">Suy thận</Tag>
+        <Tag show={stage === 3} p={[4.05, 2.5, .5]} tone="rose">Tăng huyết áp, hại tim</Tag>
+        <Tag show={stage === 3} p={[3.75, -.65, .5]} tone="amber">Thiếu máu: ít hồng cầu</Tag>
+        <Tag show={stage === 3} p={[4.1, -1.8, .5]} tone="slate">Xương yếu</Tag>
+        <Tag show={stage === 3} p={[-.2, -2.95, .9]} tone="emerald">Phòng bệnh: ăn uống, vận động, khám định kì</Tag>
       </Part>
-      <Label id="disorder_chain" p={[-3.35, -2.8, .95]} anchor={[-1.55, -1.45, .7]} />
-      <Label id="excretion_immunity" p={[.55, 2.75, .95]} anchor={[-.65, -1.35, .7]} onlySelected />
+      <Label id="disorder_chain" p={[.6, 2.1, .95]} anchor={[.55, .6, .5]} />
+      <Label id="excretion_immunity" p={[-4.3, -1.3, .95]} anchor={[-2.2, -.1, .4]} onlySelected />
     </Damp>
   </group>);
 };

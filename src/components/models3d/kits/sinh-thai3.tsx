@@ -1,3 +1,4 @@
+import { Bark } from './bo-sung';
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -68,16 +69,12 @@ export const WatermelonHalf: React.FC<Base & { seeds?: boolean }> = ({ p = [0, 0
     for (let i = 0; i < 66; i++) { const a = r() * 6.28, d = 190 + r() * 175, X = 512 + Math.cos(a) * d, Y = 512 + Math.sin(a) * d; x.save(); x.translate(X, Y); x.rotate(a); if (seeds) { x.fillStyle = '#1c120d'; x.beginPath(); x.ellipse(0, 0, 21, 11, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(-5, -4, 7, 2.5, 0, 0, 7); x.fill(); } else if (i < 20) { x.fillStyle = 'rgba(255,238,220,.65)'; x.beginPath(); x.ellipse(0, 0, 10, 4.5, 0, 0, 7); x.fill(); } x.restore(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { rind: g, face: t };
   }, [seeds]);
-  return <group position={p} scale={s} rotation={rot}><mesh geometry={rind} castShadow receiveShadow><meshPhysicalMaterial vertexColors roughness={0.4} clearcoat={0.5} /></mesh><mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[1, 96]} /><meshPhysicalMaterial map={face} roughness={0.35} clearcoat={0.6} clearcoatRoughness={0.25} /></mesh></group>;
+  return <group position={p} scale={s} rotation={rot}><mesh geometry={rind} castShadow receiveShadow><meshPhysicalMaterial vertexColors roughness={0.4} clearcoat={0.5} /></mesh><mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[1, 96]} /><meshPhysicalMaterial map={face} roughness={0.55} clearcoat={0.12} clearcoatRoughness={0.3} envMapIntensity={0.35} /></mesh></group>;
 };
 /** Gốc cây bị cưa, thấy vòng năm */
-export const Stump: React.FC<Base> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0] }) => {
-  const { bark, top } = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.42, 0.62, 0.7, 90, 24, true), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), y = P.getY(i), fl = 1 + 0.12 * Math.max(0, -y) * (1 + Math.sin(a * 5)), k = fl * (1 + 0.045 * Math.abs(Math.sin(a * 9 + Math.sin(y * 3))) + 0.02 * Math.sin(a * 27 + y * 9)); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } g.computeVertexNormals(); tint(g, v => new THREE.Color('#3b2a1c').lerp(new THREE.Color('#86684a'), Math.pow(Math.abs(Math.sin(Math.atan2(v.z, v.x) * 9 + Math.sin(v.y * 3))), 0.6)));
-    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')!; x.fillStyle = '#d3ab74'; x.fillRect(0, 0, 512, 512); for (let r = 250; r > 4; r -= 9) { x.strokeStyle = r % 2 ? '#a8794a' : '#8d6238'; x.lineWidth = 2.5; x.beginPath(); for (let a = 0; a <= 6.3; a += 0.06) { const q = r * (1 + 0.03 * Math.sin(a * 3 + 1) + 0.015 * Math.sin(a * 8)); x.lineTo(256 + Math.cos(a) * q, 256 + Math.sin(a) * q); } x.stroke(); } x.strokeStyle = '#6b4826'; x.lineWidth = 3; [0.4, 2.3, 4.4].forEach(a => { x.beginPath(); x.moveTo(256, 256); x.lineTo(256 + Math.cos(a) * 190, 256 + Math.sin(a) * 190); x.stroke(); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { bark: g, top: t };
-  }, []);
-  return <group position={p} scale={s} rotation={rot}><mesh geometry={bark} position={[0, 0.35, 0]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.97} /></mesh><mesh position={[0, 0.7, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[0.45, 60]} /><meshStandardMaterial map={top} roughness={0.85} /></mesh></group>;
-};
+export const Stump: React.FC<Base> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0] }) => (
+  <group position={p} scale={s} rotation={rot}><Bark p={[0, 0.35, 0]} h={0.7} r0={0.45} r1={0.5} seed={2} flare={1.1} /></group>
+);
 /** Pin mặt trời trên khung nghiêng */
 export const SolarPanel: React.FC<Base> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0] }) => {
   const tex = useMemo(() => { const c = document.createElement('canvas'); c.width = 768; c.height = 512; const x = c.getContext('2d')!; x.fillStyle = '#c9d0d6'; x.fillRect(0, 0, 768, 512); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const X = 10 + i * 126, Y = 10 + j * 124, g = x.createLinearGradient(X, Y, X + 118, Y + 116); g.addColorStop(0, '#16305c'); g.addColorStop(0.5, '#1f4580'); g.addColorStop(1, '#132a52'); x.fillStyle = g; x.beginPath(); x.roundRect(X, Y, 118, 116, 14); x.fill(); x.strokeStyle = 'rgba(200,215,230,.55)'; x.lineWidth = 2; for (let k = 1; k < 4; k++) { x.beginPath(); x.moveTo(X + (k * 118) / 4, Y); x.lineTo(X + (k * 118) / 4, Y + 116); x.stroke(); } } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }, []);

@@ -1,3 +1,4 @@
+import { Bark } from './bo-sung';
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { noise } from './te-bao-kinh';
@@ -106,10 +107,10 @@ export const Board: React.FC<Base & { w?: number; h?: number; k: string; draw: D
   );
 };
 /** Trục toạ độ có mũi tên, tên trục */
-export const axes = (x: CanvasRenderingContext2D, L: number, T: number, R: number, B: number, xn: string, yn: string) => {
+export const axes = (x: CanvasRenderingContext2D, L: number, T: number, R: number, B: number, xn: string, yn: string, ngang = false) => {
   x.strokeStyle = '#1e293b'; x.fillStyle = '#1e293b'; x.lineWidth = 6; x.lineJoin = 'round'; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(R, B); x.stroke();
   x.beginPath(); x.moveTo(L - 13, T + 4); x.lineTo(L, T - 24); x.lineTo(L + 13, T + 4); x.fill(); x.beginPath(); x.moveTo(R - 4, B - 13); x.lineTo(R + 24, B); x.lineTo(R - 4, B + 13); x.fill();
-  x.font = `600 38px ${FONT}`; x.textAlign = 'right'; x.fillText(xn, R + 14, B + 54); x.save(); x.translate(L - 34, T + 6); x.rotate(-Math.PI / 2); x.textAlign = 'right'; x.fillText(yn, 0, 0); x.restore();
+  x.font = `600 38px ${FONT}`; x.textAlign = 'right'; x.fillText(xn, R + 14, B + 54); if (ngang) { x.textAlign = 'left'; x.fillText(yn, L + 26, T + 2); return; } x.save(); x.translate(L - 34, T + 6); x.rotate(-Math.PI / 2); x.textAlign = 'right'; x.fillText(yn, 0, 0); x.restore();
 };
 export const curve = (x: CanvasRenderingContext2D, pts: [number, number][], color: string, width = 11, dash: number[] = []) => { x.save(); x.strokeStyle = color; x.lineWidth = width; x.lineCap = 'round'; x.lineJoin = 'round'; x.setLineDash(dash); x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); x.restore(); };
 export const word = (x: CanvasRenderingContext2D, t: string, a: number, b: number, color = '#1e293b', size = 38, weight = 600, al: CanvasTextAlign = 'center') => { x.fillStyle = color; x.font = `${weight} ${size}px ${FONT}`; x.textAlign = al; x.fillText(t, a, b); };
@@ -181,19 +182,13 @@ export const RiceField: React.FC<Base & { w?: number; d?: number; nx?: number; n
   );
 };
 /** Khúc gỗ mục trên nền rừng, mặt cắt có vòng năm */
-export const RottenLog: React.FC<Base & { len?: number }> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0], len = 2.4 }) => {
-  const { bark, cut } = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.36, 0.4, len, 60, 40, true), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), y = P.getY(i), k = 1 + 0.05 * Math.sin(a * 9 + Math.sin(y * 4) * 1.5) + 0.03 * Math.sin(a * 23 + y * 7) + 0.05 * Math.sin(y * 2.2 + a * 2); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } g.computeVertexNormals();
-    let i = 0; const N = g.attributes.normal; tint(g, v => { const n = N.getZ(i); i++; const a = Math.atan2(v.z, v.x), k = 0.5 + 0.5 * Math.sin(a * 23 + v.y * 7), b = new THREE.Color('#3f2d1f').lerp(new THREE.Color('#7f6246'), k); if (n > 0.35 && Math.sin(v.y * 5 + 1) * Math.sin(a * 4) + n > 1) b.lerp(new THREE.Color('#6d8a36'), 0.8); return b; });
-    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!; x.fillStyle = '#b08a5a'; x.fillRect(0, 0, 256, 256); for (let r = 124; r > 3; r -= 6) { x.strokeStyle = r % 4 ? '#8a6438' : '#6b4a28'; x.lineWidth = 2; x.beginPath(); for (let a = 0; a <= 6.3; a += 0.1) { const q = r * (1 + 0.03 * Math.sin(a * 3) + 0.02 * Math.sin(a * 7)); x.lineTo(128 + Math.cos(a) * q, 128 + Math.sin(a) * q); } x.stroke(); }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { bark: g, cut: t };
-  }, [len]);
-  return <group position={p} scale={s} rotation={rot}><group rotation={[0, 0, Math.PI / 2]}><mesh geometry={bark} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.97} /></mesh>{[1, -1].map(d => <mesh key={d} position={[0, (d * len) / 2, 0]} rotation={[d > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0]}><circleGeometry args={[d > 0 ? 0.37 : 0.41, 40]} /><meshStandardMaterial map={cut} roughness={0.9} /></mesh>)}</group></group>;
-};
+export const RottenLog: React.FC<Base & { len?: number }> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0], len = 2.4 }) => (
+  <group position={p} scale={s} rotation={rot}><Bark rot={[0, 0, Math.PI / 2]} h={len} r0={0.37} r1={0.41} seed={4} moss={[1, 0, 0.15]} caps="both" /></group>
+);
 /** Mũi tên cong dày, có đầu nhọn */
 export const CurveArrow: React.FC<{ pts: V3[]; c?: string; r?: number }> = ({ pts, c = '#2f7d4f', r = 0.045 }) => {
-  const { g, tip, q } = useMemo(() => { const cv = new THREE.CatmullRomCurve3(pts.map(a => new THREE.Vector3(...a))), e = cv.getPointAt(1), d = cv.getTangentAt(1), pp = Array.from({ length: 20 }, (_, i) => cv.getPointAt((i / 19) * 0.95).toArray() as V3); return { g: tubeG(pp, r, r, 50, 12), tip: e, q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d) }; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [JSON.stringify(pts), r]);
-  return <group><mesh geometry={g}><meshPhysicalMaterial color={c} roughness={0.4} clearcoat={0.4} emissive={c} emissiveIntensity={0.15} /></mesh><mesh position={tip} quaternion={q}><coneGeometry args={[r * 3, r * 7, 24]} /><meshPhysicalMaterial color={c} roughness={0.4} clearcoat={0.4} emissive={c} emissiveIntensity={0.15} /></mesh></group>;
+  const { g, tip, q } = useMemo(() => { const cv = new THREE.CatmullRomCurve3(pts.map(a => new THREE.Vector3(...a))), e = cv.getPointAt(1), d = cv.getTangentAt(1), pp = Array.from({ length: 20 }, (_, i) => cv.getPointAt((i / 19) * Math.max(0.6, 1 - (r * 2.6) / cv.getLength())).toArray() as V3); return { g: tubeG(pp, r, r, 50, 12), tip: e, q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d) }; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [JSON.stringify(pts), r]);
+  return <group><mesh geometry={g} userData={{ noCast: true }}><meshPhysicalMaterial color={c} roughness={0.4} clearcoat={0.4} emissive={c} emissiveIntensity={0.15} /></mesh><mesh position={tip} quaternion={q} userData={{ noCast: true }}><coneGeometry args={[r * 3, r * 7, 24]} /><meshPhysicalMaterial color={c} roughness={0.4} clearcoat={0.4} emissive={c} emissiveIntensity={0.15} /></mesh></group>;
 };
 /** Phong lan bám vỏ cây: rễ khí sinh, lá dày, chùm hoa */
 export const Orchid: React.FC<Base> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0] }) => {

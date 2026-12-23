@@ -22,6 +22,7 @@
  */
 import { Cloth } from './thuc-hanh';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { SoilBlock } from './plant';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -131,19 +132,7 @@ export const PulseRing: React.FC<{ p: V3; r: number; c: string; speed?: number }
 /* ------------------------------------------------------------------ */
 
 export const SoilBed: React.FC<{ p?: V3; w?: number }> = ({ p = [0, -2.18, -0.25], w = 9.2 }) => (
-  <group position={p}>
-    <RoundedSlab s={[w, 0.5, 2.5]} c="#66503a" rough={0.92} r={0.24} />
-    <Membrane origin={[-w / 2 + 0.3, 0.24, 0.55]} axisU={[0, 0, 1]} axisV={[1, 0.02, 0]}
-      width={2.1} length={w - 0.6} taper={0.02} curl={0.1} bend={0.03} c="#77563a" o={0.96} rough={0.95} seed={11} />
-    {[-3.6, -2.2, -0.7, 0.9, 2.4, 3.7].map((x, i) => (
-      <TissueBlob key={i} p={[x, 0.26, 0.45 - (i % 3) * 0.4]} r={0.17 + (i % 3) * 0.05}
-        s={[1.5, 0.42, 0.9]} c={i % 2 ? '#6b5138' : '#86755e'} seed={20 + i} rough={0.95} />
-    ))}
-    {[-3.1, -1.2, 1.6, 3.2].map((x, i) => (
-      <Membrane key={'leaf' + i} origin={[x, 0.32, 0.62]} axisU={[0.5, 0.12, 0.4]} axisV={[1, 0.05, -0.2]}
-        width={0.5} length={0.85} taper={0.75} curl={0.14} c={i % 2 ? '#7d8f43' : '#a08a4a'} o={0.94} rough={0.8} seed={30 + i} />
-    ))}
-  </group>
+  <SoilBlock p={[p[0], p[1] + 0.07, p[2] + 0.1]} w={w} h={0.72} d={2.5} seed={67} grains={520} />
 );
 
 export const WaterTank: React.FC<{ p?: V3 }> = ({ p = [0, 0, -0.55] }) => (
@@ -1048,6 +1037,15 @@ export const ForearmHandReal: React.FC<{
     {/* tay áo: phủ bắp tay kéo tới mép khung (cắt gọn), gấu áo + đường may rõ;
         xắn gọn thì dồn nếp phía trên, chừa bắp tay trần cho vòng bít */}
     {sleeve === 'long' ? <Cloth pts={[[-4.4, 0.08, 0.05], [-3.2, 0.12, 0.12], [-1.75, 0.2, 0.14]]} r0={[0.64, 0.74]} r1={[0.6, 0.74]} c="#e6ebf0" /> : <Cloth pts={[[-4.4, 0.1, -0.02], [-3.6, 0.08, 0], [-2.68, 0.05, 0]]} r0={[0.62, 0.66]} r1={[0.61, 0.65]} c="#e6ebf0" seed={4} />}
+  </group>
+);
+
+/** Găng tay y tế đang đeo trên bàn tay thật (cùng bàn tay HRA), cổ găng cuộn viền */
+const glovePart = (name: string): OrganPartStyle => name.toLowerCase().includes('skin') ? { id: null, c: '#3f9fb5', rough: 0.34, noiseScale: 18 } : { id: null, c: '#3f9fb5', hide: true };
+export const GlovedHand: React.FC<{ p?: V3; s?: number; rot?: V3; flip?: boolean }> = ({ p = [0, 0, 0], s = 1, rot = [0, 0, 0], flip }) => (
+  <group position={p} rotation={rot} scale={[flip ? -s : s, s, s]}>
+    <OrganGLB url={`${import.meta.env.BASE_URL}models/body.glb.b64`} mapPart={glovePart} center={[-0.44, 0.1, 0]} scale={8.5} rotation={[0, 0, 0.55]}
+      cropBox={{ min: [-0.56, -0.1, -0.13], max: [-0.32, 0.2, 0.13] }} />
   </group>
 );
 

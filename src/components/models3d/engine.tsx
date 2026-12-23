@@ -5,6 +5,7 @@
  * - Nhãn 3D song ngữ Việt–Anh chống chồng lấp, có ghim định vị 3D (Pin Anchor) và phát âm trực tiếp.
  * - Hỗ trợ phóng to toàn màn hình, chọn nhanh góc nhìn camera và trò chơi "Find the part".
  */
+import { NHAN_TRO } from './nhan-tro';
 import React, { createContext, useContext, useMemo, useRef, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame, useThree, ThreeEvent, ThreeElements } from '@react-three/fiber';
 import { OrbitControls, Html, Environment, Lightformer, ContactShadows } from '@react-three/drei';
@@ -93,6 +94,8 @@ interface Ctx {
   /** Bản giai đoạn dựng sẵn đang ẩn (preload): không nhãn, không bấm,
    *  không chạy hiệu ứng vòng lặp — chỉ giữ hình học/vật liệu sẵn sàng */
   preload?: boolean;
+  /** điểm trỏ nhãn riêng theo giai đoạn (nhan-tro.ts) */
+  tro?: Record<string, Record<number, V3 | null>>;
 }
 
 const SceneCtx = createContext<Ctx>({
@@ -572,17 +575,21 @@ export const M: React.FC<{
 
 /** Nhóm bộ phận bấm được với hiệu ứng phản hồi mượt khi chọn */
 export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<ThreeElements['group'], 'id'>> = ({
-  id,
+  id: ownId,
   children,
   ...rest
 }) => {
   const { onPick, setHovered, partsById, t, preload } = useContext(SceneCtx);
+  // Nội tạng dùng chung mang tên bộ phận của bài gốc: bài này không có tên đó thì tính vào bộ phận bao ngoài
+  const outer = useContext(PartIdCtx);
+  const id = !partsById[ownId] && outer && partsById[outer] ? outer : ownId;
   const info = partsById[id];
   if (!visibleAtT(info?.stages, t)) return null;
 
   return (
     <PartIdCtx.Provider value={id}>
       <group
+        userData={{ part: id }}
         {...rest}
         onClick={preload ? undefined : (e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
@@ -606,15 +613,21 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
 };
 
 /** Nhãn 3D song ngữ hiện đại có ghim định vị (3D Anchor Pin) & chống đè nhãn */
-export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3; onlySelected?: boolean }> = ({ id, p, anchor, onlySelected }) => {
-  const { labelMode, quizActive, partsById, selected, hovered, t, stage, perf, preload, onPick, setHovered } = useContext(SceneCtx);
-  const info = partsById[id];
+export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3; onlySelected?: boolean;
+  /** vị trí / điểm trỏ riêng cho từng giai đoạn (đếm từ 0) khi bộ phận nằm chỗ khác nhau */
+  at?: Record<number, { p?: V3; anchor?: V3 }> }> = ({ id, p: p0, anchor: anchor0, onlySelected, at }) => {
+  const { labelMode, quizActive, partsById, selected, hovered, t, stage, perf, preload, onPick, setHovered, tro } = useContext(SceneCtx);
+  const info = partsById[id], own = at?.[stage], fix = own ? undefined : tro?.[id]?.[stage];
+  const anchor = own?.anchor ?? fix ?? anchor0;
+  // điểm trỏ dời xa thì dời nhãn theo để đường kẻ không băng ngang cả hình
+  const far = fix && anchor0 && Math.hypot(fix[0] - anchor0[0], fix[1] - anchor0[1]) > 1.6;
+  const p: V3 = own?.p ?? (far ? [Math.max(-4.4, Math.min(4.4, p0[0] + fix[0] - anchor0[0])), Math.max(-2.9, Math.min(3, p0[1] + fix[1] - anchor0[1])), p0[2]] : p0);
   const isSel = selected === id;
   const isHov = hovered === id;
 
   // C3: Sinh 11/12 nhãn ẩn theo đúng giai đoạn hiện tại (mốc gần nhất),
   // không treo sang giai đoạn bộ phận đã ẩn trong lúc chuyển
-  const hiddenByStage = !info || (perf
+  const hiddenByStage = !info || fix === null || (perf
     ? (!!info.stages && !info.stages.includes(stage))
     : !visibleAtT(info.stages, t));
   const hiddenByMode =
@@ -643,15 +656,15 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
   if (preload) return null;
 
   return (
-    <group position={p}>
+    <group position={p} userData={{ nhan: hiddenByStage || !dampVisible ? null : id, tro: anchor }}>
       {/* Đường dẫn từ nhãn tới đúng bộ phận */}
       {!hidden && info && leader && (
         <>
-          <mesh position={leader.pos} quaternion={leader.quat} raycast={() => null}>
+          <mesh position={leader.pos} quaternion={leader.quat} raycast={() => null} userData={{ noCast: true }}>
             <cylinderGeometry args={[0.008, 0.008, leader.len, 6]} />
             <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} transparent opacity={0.85} />
           </mesh>
-          <mesh position={leader.end} raycast={() => null}>
+          <mesh position={leader.end} raycast={() => null} userData={{ noCast: true }}>
             <sphereGeometry args={[0.034, 12, 10]} />
             <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} />
           </mesh>
@@ -659,7 +672,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
       )}
       {/* Điểm neo 3D phát sáng tại vị trí nhãn */}
       {!hidden && info && (
-        <mesh scale={isSel ? 1.45 : isHov ? 1.2 : 1}>
+        <mesh scale={isSel ? 1.45 : isHov ? 1.2 : 1} userData={{ noCast: true }}>
           <sphereGeometry args={[0.042, 16, 12]} />
           <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} />
         </mesh>
@@ -734,7 +747,7 @@ export const Ball: React.FC<{ p?: V3; r?: number; c: string; o?: number; seg?: n
   r = 0.2,
   c,
   o,
-  seg = 28,
+  seg = r < 0.12 ? 16 : 28,
   s,
 }) => (
   <mesh position={p} scale={s}>
@@ -745,12 +758,13 @@ export const Ball: React.FC<{ p?: V3; r?: number; c: string; o?: number; seg?: n
 
 const UP = new THREE.Vector3(0, 1, 0);
 /** Thanh trụ nối 2 điểm */
-export const Rod: React.FC<{ a: V3; b: V3; r?: number; c: string; o?: number }> = ({
+export const Rod: React.FC<{ a: V3; b: V3; r?: number; c: string; o?: number; noCast?: boolean }> = ({
   a,
   b,
   r = 0.04,
   c,
   o,
+  noCast,
 }) => {
   const { pos, quat, len } = useMemo(() => {
     const va = new THREE.Vector3(...a);
@@ -761,7 +775,7 @@ export const Rod: React.FC<{ a: V3; b: V3; r?: number; c: string; o?: number }> 
     return { pos: va.add(vb).multiplyScalar(0.5), quat, len };
   }, [a[0], a[1], a[2], b[0], b[1], b[2]]);
   return (
-    <mesh position={pos} quaternion={quat}>
+    <mesh position={pos} quaternion={quat} userData={{ noCast }}>
       <cylinderGeometry args={[r, r, len, 20]} />
       <M c={c} o={o} />
     </mesh>
@@ -953,7 +967,7 @@ export const Flow: React.FC<{
     });
   });
   return (
-    <group>
+    <group userData={{ dong: true }}>
       {Array.from({ length: n }).map((_, i) => (
         <group key={i} ref={el => (refs.current[i] = el)}>
           <mesh>
@@ -993,15 +1007,13 @@ export const Arrow: React.FC<{ a: V3; b: V3; c?: string; r?: number }> = ({ a, b
     const dir = vb.clone().sub(va).normalize();
     return { tip: vb, quat: new THREE.Quaternion().setFromUnitVectors(UP, dir) };
   }, [a.join(), b.join()]);
-  const shaftEnd: V3 = [
-    tip.x - (tip.x - a[0]) * 0.08,
-    tip.y - (tip.y - a[1]) * 0.08,
-    tip.z - (tip.z - a[2]) * 0.08,
-  ];
+  // thân mũi tên luôn chạm vào đầu nhọn, kể cả mũi tên dài
+  const L = Math.max(1e-6, Math.hypot(tip.x - a[0], tip.y - a[1], tip.z - a[2])), kk = Math.min(0.5, (r * 2.6) / L);
+  const shaftEnd: V3 = [tip.x - (tip.x - a[0]) * kk, tip.y - (tip.y - a[1]) * kk, tip.z - (tip.z - a[2]) * kk];
   return (
     <group>
-      <Rod a={a} b={shaftEnd} r={r} c={c} />
-      <mesh position={tip} quaternion={quat}>
+      <Rod a={a} b={shaftEnd} r={r} c={c} noCast />
+      <mesh position={tip} quaternion={quat} userData={{ noCast: true }}>
         <coneGeometry args={[r * 3.2, r * 7.5, 20]} />
         <M c={c} e={0.35} />
       </mesh>
@@ -1126,6 +1138,23 @@ const AutoFitCamera: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, size.width, size.height]);
   return null;
+};
+
+/** Bóng đổ gần như đứng yên nên không cần tính lại từng khung hình: cập nhật thưa (~10 lần/giây)
+ *  để điện thoại chỉ phải vẽ cảnh một lượt mỗi khung thay vì ba. */
+const ShadowThrottle: React.FC = () => {
+  const gl = useThree(s => s.gl), scene = useThree(s => s.scene), camera = useThree(s => s.camera);
+  useEffect(() => { const W = window as unknown as { __thu?: boolean; __canh?: unknown }; if (W.__thu) W.__canh = { scene, camera }; }, [scene, camera]);
+  const st = useRef({ n: 0, last: 0 });
+  useEffect(() => { gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true; return () => { gl.shadowMap.autoUpdate = true; }; }, [gl]);
+  useFrame(() => { const s = st.current, now = performance.now(); if (++s.n < 3 || now - s.last < 95) return; s.n = 0; s.last = now; gl.shadowMap.needsUpdate = true; });
+  return null;
+};
+/** Bóng tiếp đất: mỗi lần tick chỉ vẽ lại một khung (frames=1) */
+const ThrottledContact: React.FC<{ children: (tick: number) => React.ReactElement }> = ({ children }) => {
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const id = setInterval(() => { if (!document.hidden) setTick(v => (v + 1) % 1000); }, 450); return () => clearInterval(id); }, []);
+  return children(tick);
 };
 
 /** Bật cast/receive shadow cho mọi mesh của mô hình (vật trong suốt nhẹ không đổ bóng đặc) */
@@ -1567,6 +1596,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     onPick,
     setHovered,
     perf,
+    tro: NHAN_TRO[def.id.slice(0, 7)],
   };
   /* Ctx tĩnh cho bản giai đoạn dựng sẵn đang ẩn: không đổi theo timeline
      nên React.memo giữ nguyên bản ẩn, không render lại lúc chuyển */
@@ -1784,7 +1814,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                     <StudioLighting theme={visualTheme} />
                     <BioStageDecor theme={visualTheme} showGrid={showGrid} />
                     {/* Bóng tiếp xúc mềm dưới mô hình: neo vật vào không gian, hết cảm giác dán phẳng */}
-                    <ContactShadows position={[0, -3.05, 0]} scale={15} far={4.6} blur={2.6} opacity={visualTheme === 'daylight' ? 0.34 : 0.62} resolution={512} color="#0a1620" />
+                    {perf ? <><ShadowThrottle /><ThrottledContact>{() => <ContactShadows position={[0, -3.05, 0]} scale={15} far={4.6} blur={2.6} opacity={visualTheme === 'daylight' ? 0.34 : 0.62} resolution={512} color="#0a1620" frames={1} />}</ThrottledContact></> : <ContactShadows position={[0, -3.05, 0]} scale={15} far={4.6} blur={2.6} opacity={visualTheme === 'daylight' ? 0.34 : 0.62} resolution={512} color="#0a1620" />}
                     <Suspense fallback={null}>
                       <group ref={sceneGroupRef}>
                         {perf ? (

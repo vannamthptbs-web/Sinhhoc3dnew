@@ -68,7 +68,7 @@ export const BeanPlant:React.FC<{p?:V3;s?:number;flower?:boolean;pods?:boolean;s
     u=>.018*(1-u*.55),'#65a30d','#a3d65c',1,8,48);
   return <group position={p} scale={s}>
     {soil&&<><SoilBlock p={[0,-.72,-.18]} w={2.5} h={1.35} d={.95} seed={731} grains={260}/>
-      <RootSystemReal p={[0,-.08,.1]} spread={.85} depth={1.05} seed={733} hairCount={360}/></>}
+      <RootSystemReal p={[0,-.08,.1]} spread={.85} depth={1.05} seed={733} hairCount={360} floor={1.16}/></>}
     {/* cọc tre có mấu */}
     <mesh geometry={loft('bean-stake',[[.28,-.5,-.16],[.3,h*.45,-.16],[.28,h+.45,-.16]],
       u=>.055*(1+0.22*Math.exp(-((u-.33)**2)/.001)+0.22*Math.exp(-((u-.68)**2)/.001)),'#a97c46','#d9b77c',1,18,56)}

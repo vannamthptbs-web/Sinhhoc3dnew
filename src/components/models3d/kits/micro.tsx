@@ -138,10 +138,10 @@ export const CellBlob: React.FC<{
 interface InstItem { p: V3; s?: number; sy?: number; rot?: V3; c: string }
 const Instanced: React.FC<{ items: InstItem[]; r: number; detail?: 'sphere' | 'blob' | 'tail'; o?: number; rough?: number }> =
   ({ items, r, detail = 'sphere', o, rough = 0.6 }) => {
-    const ref = useRef<THREE.InstancedMesh>(null);
+    const ref = useRef<THREE.InstancedMesh>(null), many = items.length > 90;
     const geo = useMemo(() => {
-      if (detail === 'tail') return new THREE.CylinderGeometry(r * 0.55, r * 0.32, 1, 7, 3); // audit-allow: đuôi phospholipid instanced nhỏ
-      const g = new THREE.SphereGeometry(r, detail === 'blob' ? 20 : 14, detail === 'blob' ? 15 : 10); // audit-allow: hạt instanced nhỏ (ribosome/protein màng/đầu phospholipid), blob còn bị dời đỉnh
+      if (detail === 'tail') return new THREE.CylinderGeometry(r * 0.55, r * 0.32, 1, 6, 1, true); // audit-allow: đuôi phospholipid instanced nhỏ
+      const g = many ? new THREE.SphereGeometry(r, detail === 'blob' ? 12 : 10, detail === 'blob' ? 9 : 7) : new THREE.SphereGeometry(r, detail === 'blob' ? 20 : 14, detail === 'blob' ? 15 : 10); // audit-allow: hạt instanced nhỏ (ribosome/protein màng/đầu phospholipid), blob còn bị dời đỉnh
       if (detail === 'blob') {
         const pos = g.attributes.position as THREE.BufferAttribute;
         const v = new THREE.Vector3();
@@ -155,7 +155,7 @@ const Instanced: React.FC<{ items: InstItem[]; r: number; detail?: 'sphere' | 'b
         g.computeVertexNormals();
       }
       return g;
-    }, [r, detail]);
+    }, [r, detail, many]);
     useLayoutEffect(() => {
       const mesh = ref.current;
       if (!mesh) return;

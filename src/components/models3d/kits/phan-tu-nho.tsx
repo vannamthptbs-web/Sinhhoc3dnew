@@ -10,8 +10,8 @@ import { MOL_XYZ } from './phan-tu-du-lieu';
  */
 type V3 = [number, number, number];
 const EL: Record<string, [string, number]> = { C: ['#4b525c', 1.7], O: ['#d8392c', 1.52], H: ['#eef1f4', 1.12], N: ['#3f6fd8', 1.55], P: ['#ee8b2f', 1.8], S: ['#e3c234', 1.8], I: ['#7d3fa8', 1.98] };
-const K: Record<string, number> = { o2: 0.125, co2: 0.108, h2o: 0.12, glucose: 0.078, galactose: 0.078, lactose: 0.078, atp: 0.042, nadph: 0.036, pyruvate: 0.12, lactate: 0.12, ethanol: 0.12, rubp: 0.055, apg: 0.066, g3p: 0.072 };
-export type MolKind = 'o2' | 'co2' | 'h2o' | 'glucose' | 'galactose' | 'lactose' | 'atp' | 'nadph' | 'pyruvate' | 'lactate' | 'ethanol' | 'rubp' | 'apg' | 'g3p' | 'malate' | 'urea' | 'acetylcholine' | 'auxin' | 'adrenaline' | 'thyroxine' | 'ethylene' | 'glycerol' | 'fatty' | 'citrate' | 'isocitrate' | 'akg' | 'succinate' | 'fumarate' | 'oaa';
+const K: Record<string, number> = { o2: 0.125, co2: 0.108, h2o: 0.12, glucose: 0.078, galactose: 0.078, lactose: 0.078, atp: 0.042, nadph: 0.036, pyruvate: 0.12, lactate: 0.12, ethanol: 0.12, rubp: 0.055, nitrate: 0.12, ammonium: 0.13, phosphate: 0.105, apg: 0.066, g3p: 0.072 };
+export type MolKind = 'o2' | 'co2' | 'h2o' | 'glucose' | 'galactose' | 'lactose' | 'atp' | 'nadph' | 'pyruvate' | 'lactate' | 'ethanol' | 'rubp' | 'apg' | 'g3p' | 'malate' | 'nitrate' | 'ammonium' | 'phosphate' | 'urea' | 'acetylcholine' | 'auxin' | 'adrenaline' | 'thyroxine' | 'ethylene' | 'glycerol' | 'fatty' | 'ga3' | 'zeatin' | 'aba' | 'citrate' | 'isocitrate' | 'akg' | 'succinate' | 'fumarate' | 'oaa';
 const cache = new Map<string, THREE.BufferGeometry>();
 const sphere = (d: number) => { let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, d); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); return g; };
 export const molGeo = (kind: string, fill = 0.6): THREE.BufferGeometry => {

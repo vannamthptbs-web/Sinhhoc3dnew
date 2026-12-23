@@ -2,7 +2,7 @@ import React from 'react';
 import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { Loft, Strands, V3 } from '../kits/organ';
 import {
-  LabBench, ForearmHandReal, PressingFingers, StethoscopeReal, StopwatchReal,
+  LabBench, ForearmHandReal, PressingFingers, StopwatchReal,
   CuffReal, BPMonitorReal, FrogDissectionReal, ScalpelReal, ForcepsReal,
   DropperReal, SalineBottleReal, StimulatorReal, GloveReal, NerveReal,
   PulseRing, RoundedSlab, FrogHeartReal,
@@ -76,7 +76,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     })), []);
   return (
     <group>
-      {/* GĐ1: bắt mạch cổ tay + đồng hồ bấm giờ + tim thật + ống nghe */}
+      {/* GĐ1: bắt mạch cổ tay + đồng hồ bấm giờ + điện tim */}
       <Damp exact s={w(0)}>
         <Part id="pulse_count">
           <LabBench />
@@ -90,17 +90,14 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 0} p={[3.35, -2.42, 0]} tone="slate">Đếm trong 1 phút</Tag>
         </Part>
         <Part id="rest_exercise">
-          {/* tim thật HRA đập + ống nghe trên bàn + điện tim nghỉ/vận động */}
-          <StethoscopeReal p={[-1.55, -1.52, 1.05]} s={0.72} rot={[-1.15, 0, 0.5]} />
-          <RoundedSlab p={[0.95, 1.22, 0.08]} s={[2.7, 2.05, 0.09]} c="#e3ebef" rough={0.55} r={0.08} />
-          <Loft pts={[[0.05, 0.52, 0.02], [0.05, -2.0, 0.02]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
-          <Loft pts={[[1.85, 0.52, 0.02], [1.85, -2.0, 0.02]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
-          <EcgStrip p={[0.55, 1.74, 0.35]} />
-          <Tag show={stage === 0} p={[0.55, 2.3, 0]} tone="sky">Lúc nghỉ: chậm, đều</Tag>
-          <EcgStrip p={[1.35, 0.72, 0.35]} fast />
-          <Tag show={stage === 0} p={[1.35, 1.28, 0]} tone="rose">Sau vận động 2 phút: nhanh hơn</Tag>
-          <Flow path={[[0.75, 0.28, 0.8], [1.35, 0.42, 0.85], [1.95, 0.5, 0.8]]}
-            n={4} c="#dc2626" r={0.055} speed={0.95} />
+          {/* điện tim lúc nghỉ và sau vận động */}
+          <RoundedSlab p={[-2.2, 1.22, -0.3]} s={[2.7, 2.05, 0.09]} c="#e3ebef" rough={0.55} r={0.08} />
+          <Loft pts={[[-3.1, 0.52, -0.36], [-3.1, -2.0, -0.36]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
+          <Loft pts={[[-1.3, 0.52, -0.36], [-1.3, -2.0, -0.36]]} radii={[0.035, 0.04]} c="#7c8a99" rough={0.3} seg={24} radial={10} />
+          <EcgStrip p={[-2.2, 1.7, -0.1]} />
+          <Tag show={stage === 0} p={[-2.2, 2.42, 0]} tone="sky">Lúc nghỉ: chậm, đều</Tag>
+          <EcgStrip p={[-2.2, 0.68, -0.1]} fast />
+          <Tag show={stage === 0} p={[-2.2, 0.0, 0]} tone="rose">Sau vận động 2 phút: nhanh hơn</Tag>
         </Part>
       </Damp>
 
@@ -119,12 +116,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           ]} />
           <Tag show={stage === 1} p={[-3.3, -0.55, 0]} tone="rose">Tay ngang mức tim</Tag>
           <Tag show={stage === 1} p={[-2.42, -2.52, 0.6]} tone="sky">Vòng bít phẳng ôm bắp tay, trên khuỷu ~1 cm</Tag>
-          <StethoscopeReal p={[0.55, -1.38, 0.95]} s={0.68} rot={[-1.15, 0, -0.45]} />
         </Part>
         <Part id="bp_values">
           <BPMonitorReal p={[3.05, -0.72, 0.35]} s={1.02} rot={[0, -0.14, 0]} />
           <Tag show={stage === 1} p={[3.05, 0.68, 0.95]} tone="sky">118 / 76 mmHg</Tag>
-          <Tag show={stage === 1} p={[1.5, -0.35, 0.95]} tone="slate">Tâm thu / tâm trương</Tag>
+          <Tag show={stage === 1} p={[1.05, 0.15, 0.95]} tone="slate">Tâm thu / tâm trương</Tag>
           <Tag show={stage === 1} p={[3.05, 1.05, 0]} tone="sky">Huyết áp kế điện tử</Tag>
           <Tag show={stage === 1} p={[2.35, -2.62, 0]} tone="slate">Máy tự bơm, xả khí · đo lại sau ~3 phút</Tag>
           <Flow path={[[1.9, -1.55, 0.85], [2.35, -1.3, 0.88], [2.68, -1.05, 0.85]]}
@@ -203,7 +199,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       </Damp>
 
       <Label id="pulse_count" p={[0.35, 2.72, 0]} anchor={[1.22, -0.95, 0.95]} />
-      <Label id="rest_exercise" p={[1.95, 2.72, 0]} anchor={[1.95, 1.9, 0.6]} onlySelected />
+      <Label id="rest_exercise" p={[-4.2, 2.95, 0]} anchor={[-3.4, 1.9, 0.1]} onlySelected />
       <Label id="blood_pressure" p={[-1.35, 1.15, 0]} anchor={[-2.42, -0.8, 0.85]} />
       <Label id="bp_values" p={[3.05, 2.72, 0]} anchor={[3.05, 1.45, 0.7]} onlySelected />
       <Label id="frog_heart" p={[kf(t, [5.5, 5.5, -0.85, -0.95]), kf(t, [0, 0, 2.05, 2.05]), 0]}

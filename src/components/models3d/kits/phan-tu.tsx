@@ -9,14 +9,17 @@ export interface Atom { p: V3; r: number; c: string | THREE.Color }
 let _sp: THREE.BufferGeometry | null = null, _spLo: THREE.BufferGeometry | null = null;
 /** Quả cầu ít mặt, pháp tuyến mượt, đỉnh dùng chung (nhẹ cho điện thoại) */
 const ball = (d: number) => { let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, d); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); g.setAttribute('normal', g.attributes.position.clone()); return g; };
-export const atomGeo = (lo = false) => (lo ? (_spLo ??= ball(1)) : (_sp ??= new THREE.SphereGeometry(1, 16, 12)));
+let _spMid: THREE.BufferGeometry | null = null;
+/** lo: khối nhiều nguyên tử; mid: khối vừa; còn lại là cụm vài chục nguyên tử nhìn gần */
+export const atomGeo = (lo = false, mid = false) => (mid && !lo ? (_spMid ??= new THREE.SphereGeometry(1, 11, 8)) : lo ? (_spLo ??= ball(1)) : (_sp ??= new THREE.SphereGeometry(1, 16, 12)));
 const noPick = () => null, NO_CAST = { noCast: true, noRecv: true };
 /** Vẽ một loạt nguyên tử bằng instancing; không nhận bấm (khối lõi bên trong nhận bấm) */
-export const Atoms: React.FC<{ items: Atom[]; o?: number; rough?: number; cc?: number }> = ({ items, o = 1, rough = 0.42, cc = 0.38 }) => {
+export const Atoms: React.FC<{ items: Atom[]; o?: number; rough?: number; cc?: number; far?: boolean }> = ({ items, o = 1, rough = 0.42, cc = 0.38, far = false }) => {
+  const many = far || items.length > 150;
   const ref = useRef<THREE.InstancedMesh>(null!);
-  useLayoutEffect(() => { ref.current?.layers.set(items.length > 150 ? 1 : 0); const m = new THREE.Matrix4(), c = new THREE.Color(); items.forEach((a, i) => { m.makeScale(a.r, a.r, a.r); m.setPosition(a.p[0], a.p[1], a.p[2]); ref.current.setMatrixAt(i, m); ref.current.setColorAt(i, typeof a.c === 'string' ? c.set(a.c) : a.c); }); ref.current.instanceMatrix.needsUpdate = true; if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true; }, [items]);
+  useLayoutEffect(() => { ref.current?.layers.set(many ? 1 : 0); const m = new THREE.Matrix4(), c = new THREE.Color(); items.forEach((a, i) => { m.makeScale(a.r, a.r, a.r); m.setPosition(a.p[0], a.p[1], a.p[2]); ref.current.setMatrixAt(i, m); ref.current.setColorAt(i, typeof a.c === 'string' ? c.set(a.c) : a.c); }); ref.current.instanceMatrix.needsUpdate = true; if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true; }, [items, many]);
   if (!items.length) return null;
-  return <instancedMesh key={items.length} ref={ref} args={[atomGeo(items.length > 150), undefined, items.length]} castShadow={o >= 1} receiveShadow={o >= 1 && items.length <= 150} userData={items.length > 150 ? NO_CAST : undefined} frustumCulled={false} raycast={noPick} renderOrder={o < 1 ? 3 : 0}><meshPhysicalMaterial roughness={rough} clearcoat={cc} clearcoatRoughness={0.4} transparent={o < 1} opacity={o} /></instancedMesh>;
+  return <instancedMesh key={items.length} ref={ref} args={[atomGeo(many, items.length > 36), undefined, items.length]} castShadow={o >= 1} receiveShadow={o >= 1 && !many} userData={many ? NO_CAST : undefined} frustumCulled={false} raycast={noPick} renderOrder={o < 1 ? 3 : 0}><meshPhysicalMaterial roughness={rough} clearcoat={cc} clearcoatRoughness={0.4} transparent={o < 1} opacity={o} /></instancedMesh>;
 };
 /** Lọc điểm theo lưới băm sao cho các điểm cách nhau ít nhất d */
 const spaced = (d: number) => { const g = new Map<string, THREE.Vector3[]>(), d2 = d * d; return (v: THREE.Vector3) => { const a = Math.floor(v.x / d), b = Math.floor(v.y / d), c = Math.floor(v.z / d); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const l = g.get(`${a + i},${b + j},${c + k}`); if (l) for (const q of l) if (q.distanceToSquared(v) < d2) return false; } const K = `${a},${b},${c}`, l = g.get(K); if (l) l.push(v); else g.set(K, [v]); return true; }; };

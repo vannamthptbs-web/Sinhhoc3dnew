@@ -665,12 +665,14 @@ export interface StemRealProps {
   p?: V3; rot?: V3; s?: number;
   h?: number; r?: number; nodes?: number;
   cut?: boolean; bundles?: boolean; lean?: number;
+  /** Thân thảo xanh thay vì vỏ gỗ nâu */
+  green?: boolean;
 }
 const WEDGE = 1.95; // góc nêm cắt mở ra mặt trước (+z)
 
 export const StemReal: React.FC<StemRealProps> = ({
   p = [0, 0, 0], rot, s = 1, h = 2.2, r = 0.16, nodes = 3,
-  cut = false, bundles = true, lean = 0.04,
+  cut = false, bundles = true, lean = 0.04, green,
 }) => {
   const parts = useMemo(() => {
     const axis: V3[] = [[0, 0, 0], [lean * h * 0.4, h * 0.5, 0], [lean * h, h, 0]];
@@ -746,7 +748,7 @@ export const StemReal: React.FC<StemRealProps> = ({
 
   return (
     <group position={p} rotation={rot} scale={s}>
-      <mesh geometry={parts.bark} material={barkMat} />
+      <mesh geometry={parts.bark} material={green ? sharedMat('stem-green', () => phys({ color: '#6b9a4a', roughness: 0.55, sheen: 0.4, sheenColor: new THREE.Color('#cfe3a8') })) : barkMat} />
       {cut && parts.faces && <mesh geometry={parts.faces} material={faceMat} />}
       {cut && parts.pith && <mesh geometry={parts.pith}><M c="#e9e2c8" r={0.9} /></mesh>}
       {cut && parts.innerCore && <mesh geometry={parts.innerCore} material={coreMat} />}
@@ -833,10 +835,12 @@ export interface RootSystemRealProps {
   p?: V3; rot?: V3; s?: number;
   spread?: number; depth?: number; seed?: number;
   hairCount?: number; primaries?: number;
+  /** đáy khối đất (toạ độ riêng của rễ, số dương): nén rễ để không thò ra dưới đất */
+  floor?: number;
 }
 export const RootSystemReal: React.FC<RootSystemRealProps> = ({
   p = [0, 0, 0], rot, s = 1, spread = 1.55, depth = 2.15,
-  seed = 211, hairCount = 650, primaries = 7,
+  seed = 211, hairCount = 650, primaries = 7, floor,
 }) => {
   const { roots, hairMats } = useMemo(() => {
     const rnd = seeded(seed);
@@ -875,6 +879,7 @@ export const RootSystemReal: React.FC<RootSystemRealProps> = ({
       const dir = new THREE.Vector3(f * 2.1 * (spread / 1.55), -1, (rnd() - 0.5) * 0.55);
       grow(new THREE.Vector3(f * 0.14, 0.02, (rnd() - 0.5) * 0.1), dir, depth * (0.82 + rnd() * 0.3), 0.052, 0);
     }
+    if (floor) branches.forEach(b => b.pts.forEach(q => { if (q[1] < 0) q[1] = -floor * Math.tanh(-q[1] / floor); }));
     const baseC = new THREE.Color('#b07a3f');
     const tipC = new THREE.Color('#f3e2b8');
     const roots = mergeGeos(branches.map(b => ({
@@ -908,7 +913,7 @@ export const RootSystemReal: React.FC<RootSystemRealProps> = ({
       hairMats.push(composeMtx(a.p.toArray() as V3, dir, [1, len, 1]));
     }
     return { roots, hairMats };
-  }, [spread, depth, seed, hairCount, primaries]);
+  }, [spread, depth, seed, hairCount, primaries, floor]);
 
   const rootMat = sharedMat('root', () => phys({
     vertexColors: true, roughness: 0.78,
@@ -1124,11 +1129,11 @@ export const StomaReal: React.FC<StomaRealProps> = ({ p = [0, 0, 0], rot, s = 1,
 export interface PlantRealProps {
   p?: V3; rot?: V3; s?: number;
   soil?: boolean; leaves?: number; seed?: number;
-  soilW?: number; stemH?: number;
+  soilW?: number; stemH?: number; rootFloor?: number;
 }
 export const PlantReal: React.FC<PlantRealProps> = ({
   p = [0, 0, 0], rot, s = 1, soil = true, leaves = 7, seed = 7,
-  soilW = 5.6, stemH = 2.5,
+  soilW = 5.6, stemH = 2.5, rootFloor,
 }) => {
   const leafSpecs = useMemo(() => {
     const rnd = seeded(seed * 17 + 3);
@@ -1155,7 +1160,7 @@ export const PlantReal: React.FC<PlantRealProps> = ({
   return (
     <group position={p} rotation={rot} scale={s}>
       {soil && <SoilBlock p={[0, -0.78, -0.28]} w={soilW} h={1.55} d={1.05} seed={seed + 40} grains={340} />}
-      <RootSystemReal p={[0, -0.04, 0.16]} spread={1.35} depth={1.32} seed={seed + 90} hairCount={520} />
+      <RootSystemReal p={[0, -0.04, 0.16]} spread={1.35} depth={1.32} seed={seed + 90} hairCount={520} floor={rootFloor ?? (soil ? 1.34 : undefined)} />
       <StemReal h={stemH} r={0.13} nodes={4} lean={0.04} />
       {leafSpecs.map((lf, i) => (
         <group key={i} position={[lf.x, lf.y, 0]} rotation={[0, lf.azimuth, 0]}>
@@ -1898,7 +1903,9 @@ export const SeedlingReal: React.FC<{
   p?: V3; rot?: V3; s?: number; leaves?: boolean; rootLen?: number; seed?: number;
   /** 1 = rễ xoè tự do; nhỏ hơn = nén chùm rễ trong ống nghiệm hẹp */
   rootSpread?: number;
-}> = ({ p = [0, 0, 0], rot, s = 1, leaves = true, rootLen = 0.85, seed = 17, rootSpread = 1 }) => {
+  /** Bình chứa: rễ không vượt bán kính r và đáy y (toạ độ của cây), chạm đáy thì cuộn lại */
+  box?: { r: number; y: number };
+}> = ({ p = [0, 0, 0], rot, s = 1, leaves = true, rootLen = 0.85, seed = 17, rootSpread = 1, box }) => {
   const { stem, roots, hairMats } = useMemo(() => {
     const rnd = seeded(seed * 613 + 3);
     const stem = loftGeometry([[0, -rootLen * 0.55, 0], [0.04, 0.15, 0], [0.01, 0.72, 0], [0, 1.05, 0]],
@@ -1914,6 +1921,13 @@ export const SeedlingReal: React.FC<{
       for (let i = 1; i <= 5; i++) {
         d.x += (rnd() - 0.5) * 0.4; d.y -= 0.14; d.z += (rnd() - 0.5) * 0.25; d.normalize();
         cur.addScaledVector(d, len / 5);
+        if (box) {
+          const lo = box.y + 0.05 + 0.16 * rnd();
+          if (cur.y < lo) { cur.y = lo; d.y = 0.25 * rnd(); d.x += (rnd() - 0.5) * 1.6; d.z += (rnd() - 0.5) * 1.6; }
+          // đáy ống tròn: càng gần đáy bán kính càng hẹp
+          const R = box.r * Math.min(1, 0.55 + (cur.y - box.y) / (box.r * 1.6)), q = Math.hypot(cur.x, cur.z);
+          if (q > R) { cur.x *= R / q; cur.z *= R / q; d.x *= -0.4; d.z *= -0.4; }
+        }
         pts.push(cur.toArray() as V3);
       }
       rootPts.push(pts);
@@ -1940,10 +1954,12 @@ export const SeedlingReal: React.FC<{
       const pts = rootPts[Math.floor(rnd() * rootPts.length)];
       const base = pts[1 + Math.floor(rnd() * (pts.length - 1))];
       const dir = new THREE.Vector3((rnd() - 0.5) * 1.6, -0.25 - rnd() * 0.5, 0.5 + rnd() * 0.7);
-      hairMats.push(composeMtx(base, dir, [1, 0.07 + rnd() * 0.1, 1]));
+      const hl = 0.07 + rnd() * 0.1;
+      if (box) { const e = dir.clone().normalize().multiplyScalar(hl).add(new THREE.Vector3(...base)); if (Math.hypot(e.x, e.z) > box.r || e.y < box.y) continue; }
+      hairMats.push(composeMtx(base, dir, [1, hl, 1]));
     }
     return { stem, roots: mergeGeos(rootGeos), hairMats };
-  }, [rootLen, seed, rootSpread]);
+  }, [rootLen, seed, rootSpread, box?.r, box?.y]);
   const hairGeo = useMemo(
     () => loftGeometry([[0, 0, 0], [0.01, 0.5, 0], [0.025, 1, 0]], u => lerp(0.0045, 0.0014, u), { radial: 5, segs: 6 }),
     [],

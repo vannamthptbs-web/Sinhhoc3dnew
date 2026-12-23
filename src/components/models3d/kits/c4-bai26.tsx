@@ -247,8 +247,12 @@ export const SoilProfile: React.FC<{ p?: V3; w?: number; h?: number; seed?: numb
   );
 
 /* ---------- Rễ bất định phân nhánh + lông hút, mọc từ các đốt thân ---------- */
-export const RootCluster: React.FC<{ p?: V3; nodes?: number[]; spread?: number; depth?: number; seed?: number; n?: number }> =
-  ({ p = [0, 0, 0], nodes = [-.5, -1.05, -1.45], spread = 1.15, depth = 1.15, seed = 9, n = 11 }) => {
+export const RootCluster: React.FC<{ p?: V3; nodes?: number[]; spread?: number; depth?: number; seed?: number; n?: number;
+  /** giữ rễ trong khối đất [nửa rộng, đáy] hoặc trong bầu [tâm x, tâm y, bán kính x, bán kính y] */
+  box?: [number, number]; ball?: [number, number, number, number] }> =
+  ({ p = [0, 0, 0], nodes = [-.5, -1.05, -1.45], spread = 1.15, depth = 1.15, seed = 9, n = 11, box, ball }) => {
+    const soft = (v: number, m: number) => { const a = Math.abs(v), k = m * .78; return a <= k ? v : Math.sign(v) * (k + (m - k) * Math.tanh((a - k) / (m - k))); };
+    const lim = (q: V3): V3 => { if (box) return [soft(q[0], box[0]), soft(q[1], box[1]), q[2]]; if (ball) { const x = q[0] - ball[0], y = q[1] - ball[1], m = Math.hypot(x / ball[2], y / ball[3]); if (m < .78) return q; const k = soft(m, 1) / m; return [ball[0] + x * k, ball[1] + y * k, q[2]]; } return q; };
     const { branches, hairs } = useMemo(() => {
       const rnd = seeded(seed);
       const br: { pts: V3[]; r: number }[] = [];
@@ -262,6 +266,7 @@ export const RootCluster: React.FC<{ p?: V3; nodes?: number[]; spread?: number; 
           d = [d[0] + (rnd() - .5) * .5, d[1] - .16 - rnd() * .14, d[2] + (rnd() - .5) * .16];
           const m = Math.hypot(d[0], d[1], d[2]) || 1;
           cur = [cur[0] + (d[0] / m) * (len / steps), cur[1] + (d[1] / m) * (len / steps), cur[2] + (d[2] / m) * (len / steps) * .4];
+          cur = lim(cur);
           pts.push([...cur] as V3);
           // lông hút quanh đoạn rễ
           for (let q = 0; q < 7; q++) {
@@ -293,7 +298,7 @@ export const RootCluster: React.FC<{ p?: V3; nodes?: number[]; spread?: number; 
         new THREE.LineBasicMaterial({ color: '#f7ead0', transparent: true, opacity: .6 }));
       return { branches: br, hairs: line };
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [nodes.join(','), spread, depth, seed, n]);
+    }, [nodes.join(','), spread, depth, seed, n, box?.join(), ball?.join()]);
     return (
       <group position={p}>
         {branches.map((b, i) => (
@@ -380,8 +385,8 @@ export const AirLayerUnit: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [
         c1="#4c3420" c2="#7d5a36" rough={.97} flat={.72} radial={24} segs={56} wrinkle={.035} />
       <Granules p={[.08, .02, .1]} n={90} spread={[.62, .42, .05]} r={.05} c1="#4c3420" c2="#96703f" seed={31} />
       {/* rễ trắng mọc từ mép trên khoanh, lan trong bầu */}
-      <RootCluster p={[.4, .1, .34]} nodes={[0]} spread={.8} depth={.85} seed={37} n={9} />
-      <RootCluster p={[-.05, .02, .36]} nodes={[.05]} spread={.65} depth={.7} seed={43} n={7} />
+      <RootCluster p={[.4, .1, .34]} nodes={[0]} spread={.8} depth={.62} seed={37} n={9} ball={[-.32, -.02, .74, .5]} />
+      <RootCluster p={[-.05, .02, .36]} nodes={[.05]} spread={.65} depth={.55} seed={43} n={7} ball={[.13, .05, .74, .5]} />
       {/* nilon trong bọc bầu: vỏ nhăn trong suốt + vệt sáng */}
       <L k="air-plastic" pts={[[-1.02, .0, .02], [-.55, .03, .04], [.1, .05, .05], [.72, .08, .04], [1.08, .12, .02]]}
         r={u => .13 + .58 * Math.sin(Math.PI * Math.min(1, .06 + u * .9)) ** .8}
@@ -412,7 +417,7 @@ export const GraftUnit: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s =
   <group position={p} scale={s}>
     <SoilProfile p={[0, -.02, -.28]} w={2.15} h={1.5} seed={17} />
     {/* rễ gốc ghép trên mặt cắt đất */}
-    <RootCluster p={[0, -.28, .24]} nodes={[0, -.32]} spread={.72} depth={.8} seed={53} n={8} />
+    <RootCluster p={[0, -.28, .24]} nodes={[0, -.32]} spread={.72} depth={.8} seed={53} n={8} box={[.94, 1.1]} />
     {/* gốc ghép to, vỏ sần */}
     <L k="graft-stock" pts={[[0, -.55, .22], [.02, -.05, .23], [0, .5, .24], [0, .78, .24]]}
       r={u => .21 - u * .05 + .03 * Math.exp(-((u - .12) ** 2) / .01)}
@@ -680,7 +685,7 @@ export const PollenBrush: React.FC<{ p?: V3; rot?: V3; s?: number }> = ({ p = [0
 export const YoungPlant: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <group position={p} scale={s}>
     <SoilProfile p={[0, -.02, -.3]} w={2.3} h={1.7} seed={79} />
-    <RootCluster p={[0, -.18, .22]} nodes={[0, -.42, -.8]} spread={.82} depth={1.0} seed={83} n={10} />
+    <RootCluster p={[0, -.18, .22]} nodes={[0, -.42, -.8]} spread={.82} depth={1.0} seed={83} n={10} box={[1.02, 1.4]} />
     <L k="young-stem" pts={[[0, -.75, .22], [.03, -.1, .23], [-.02, .65, .24], [.04, 1.35, .24], [.1, 1.85, .23]]}
       r={u => .075 - u * .04} c1="#7a9a3a" c2="#4d6b24" rough={.72} colorAt={BARK_GREEN} radial={16} segs={60} />
     <LeafReal p={[-.02, .55, .3]} rot={[.1, .2, 2.6]} s={.62} len={1.52} wid={.78} variant={0} droop={.36} petiole={.3} />
