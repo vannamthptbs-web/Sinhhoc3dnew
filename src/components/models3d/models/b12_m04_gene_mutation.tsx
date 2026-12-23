@@ -66,6 +66,8 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
         <Tag p={[1.2, 3.35, 0.3]} tone="rose">Protein sai hàng loạt amino acid</Tag>
       )}
 
+      <Tag p={[0, -4.15, 0.3]} tone="slate">Trình tự minh hoạ, không phải gene β-globin thật</Tag>
+
       {/* Hàng dưới: hemoglobin thật + hồng cầu theo từng giai đoạn */}
       {stage === 0 && (
         <>
@@ -74,7 +76,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           </Part>
           <Tag p={[-2.7, -3.35, 0.3]} tone="rose">Hemoglobin bình thường</Tag>
           <Part id="hong_cau">
-            <RedCellNormal p={[1.6, -2.3, 0.1]} s={1.25} />
+            <RedCellNormal p={[1.6, -2.3, 0.1]} s={1.25} rot={[0.7, 0.35, 0.2]} />
             <RedCellNormal p={[3.35, -2.55, -0.15]} s={0.95} rot={[1.35, 0.55, 0.15]} />
           </Part>
           <Tag p={[2.45, -3.4, 0.3]} tone="rose">Hồng cầu đĩa lõm hai mặt</Tag>
@@ -100,7 +102,7 @@ const Scene: ModelDef['Scene'] = ({ stage }) => {
           </Part>
           <Tag p={[-2.7, -3.45, 0.3]} tone="rose">Chuỗi polypeptide gập sai, kết tụ</Tag>
           <Part id="hong_cau">
-            <RedCellNormal p={[2.2, -2.4, 0.1]} s={1.1} />
+            <RedCellNormal p={[2.2, -2.4, 0.1]} s={1.1} rot={[0.7, 0.35, 0.2]} />
           </Part>
           <Tag p={[2.2, -3.45, 0.3]} tone="slate">Mất 1 cặp cũng dịch khung như vậy</Tag>
         </>

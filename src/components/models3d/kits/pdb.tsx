@@ -16,6 +16,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
  *   trục DNA gốc căn theo x, thân enzyme ở phía +y).
  * - pdb-ligase: 1X9N DNA ligase I người ôm DNA đứt mạch (chỉ protein,
  *   màu theo miền, trục DNA gốc căn theo x).
+ * - pdb-nucleosome: 1AOI hạt lõi nucleosome, DNA 146 bp (hai mạch xanh)
+ *   quấn quanh lõi histone H3/H4/H2A/H2B bốn màu, trục đĩa căn theo z.
  */
 const cache = new Map<string, Promise<THREE.Group>>();
 function load(file: string): Promise<THREE.Group> {
@@ -154,4 +156,10 @@ export const EcoRiPdb: React.FC<{ p: [number, number, number]; s?: number; rotZ?
 export const LigasePdb: React.FC<{ p?: [number, number, number]; s?: number }> =
   ({ p = [0, 0, 0], s = 1 }) => (
     <PdbModel file="pdb-ligase.glb.b64" scale={0.013 * s} position={p} rotation={[0.15, 0, 0]} />
+  );
+
+/** Nucleosome thật: DNA quấn quanh lõi histone, trục đĩa hướng ra người xem. */
+export const NucleosomePdb: React.FC<{ p: [number, number, number]; s?: number; rot?: [number, number, number] }> =
+  ({ p, s = 1, rot = [0.35, -0.45, 0.1] }) => (
+    <PdbModel file="pdb-nucleosome.glb.b64" scale={0.03 * s} position={p} rotation={rot} />
   );

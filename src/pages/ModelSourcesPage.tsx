@@ -184,6 +184,15 @@ const SOURCES = [
     usedIn: 'Sinh học 12 – Bài 5 Công nghệ DNA tái tổ hợp (enzyme cắt giới hạn tại hai vị trí cắt gene insulin và một vị trí trên plasmid, ligase hàn hai mối nối)',
     note: 'Lấy toạ độ nguyên tử thật từ mmCIF (1ERI: X-ray structure of the DNA-Eco RI endonuclease-DNA recognition complex — dùng dimer protein của assembly sinh học; 1X9N: Crystal structure of human DNA ligase I bound to 5\'-adenylated, nicked DNA — dùng chuỗi protein, tô màu theo miền), dựng mặt Gauss bằng marching tetrahedra, ambient occlusion vào màu đỉnh, giảm lưới còn khoảng 13–15 nghìn tam giác, tải lười. Link mục ligase: https://www.rcsb.org/structure/1X9N',
   },
+  {
+    name: 'Protein Data Bank — Hạt lõi nucleosome (1AOI)',
+    author: 'Luger, K., Mader, A.W., Richmond, R.K., Sargent, D.F., Richmond, T.J. — RCSB Protein Data Bank / wwPDB',
+    license: 'CC0',
+    licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
+    url: 'https://www.rcsb.org/structure/1AOI',
+    usedIn: 'Sinh học 12 – Bài 7 Cấu trúc nhiễm sắc thể (nucleosome: DNA quấn quanh lõi histone, sợi nhiễm sắc 30 nm xếp từ các nucleosome)',
+    note: 'Lấy toạ độ nguyên tử thật từ mmCIF (1AOI: Crystal structure of the nucleosome core particle at 2.8 A resolution — phức hợp lõi histone H3/H4/H2A/H2B với đoạn DNA 146 cặp base), dựng mặt Gauss bằng marching cubes, tô màu theo chuỗi DNA và từng loại histone, ambient occlusion vào màu đỉnh, giảm lưới còn khoảng 13 nghìn tam giác, nén meshopt, tải lười.',
+  },
 ];
 
 export const ModelSourcesPage: React.FC = () => (
