@@ -132,9 +132,9 @@ export const MutationRows: React.FC<{ variant: MutationVariant }> = ({ variant }
           </group>
         );
       })}
-      <Tag p={[-4.72, dnaY, 0.25]} tone="sky">DNA</Tag>
-      <Tag p={[-4.72, mrnaY, 0.25]} tone="rose">mRNA</Tag>
-      <Tag p={[-4.72, aaY, 0.25]} tone="emerald">Amino acid</Tag>
+      <Tag anHep p={[-4.72, dnaY, 0.25]} tone="sky">DNA</Tag>
+      <Tag anHep p={[-4.72, mrnaY, 0.25]} tone="rose">mRNA</Tag>
+      <Tag anHep p={[-4.72, aaY, 0.25]} tone="emerald">Amino acid</Tag>
     </group>
   );
 };

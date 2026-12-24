@@ -130,7 +130,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           não + hành não điều hoà theo CO2/pH */}
       <Damp exact s={w(3)}>
         <Part id="air_sac">
-          <SoilBed p={[0, -1.72, -0.35]} />
+          <SoilBed p={[-1.95, -1.72, -0.35]} w={3.7} />
           {/* chim sẻ b12_bai20 thân bán trong: phổi + túi khí trong thân */}
           <BirdOrgans p={[-1.95, -1.42, 0.1]} size={3.9} />
           {/* khí một chiều: khí quản -> túi sau -> phổi -> túi trước -> ra */}

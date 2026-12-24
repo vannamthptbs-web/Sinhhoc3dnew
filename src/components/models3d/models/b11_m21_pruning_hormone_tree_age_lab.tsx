@@ -290,15 +290,15 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   return <group>
     <Bench />
     <Damp exact s={w(0)}>
-      <Part id="control"><BranchPlant p={[-2.75, -2.32, -.15]} mode="control" seed={3} />
-        <Flow path={[[-2.77, 1.18, .42], [-2.72, .35, .42], [-2.78, -.45, .38]]} n={5} c="#db2777" r={.052} speed={.48} />
+      <Part id="control"><BranchPlant p={[-2.75, -1.85, -.15]} mode="control" seed={3} />
+        <Flow path={[[-2.77, 1.65, .42], [-2.72, .82, .42], [-2.78, .02, .38]]} n={5} c="#db2777" r={.052} speed={.48} />
         <Tag show={stage === 0} p={[-2.75, 2.72, 0]} tone="rose">Đối chứng: ngọn cao, chồi bên bị ức chế</Tag></Part>
       <Part id="apical_dominance"><Tag show={stage === 0} p={[-2.75, -1.15, .25]} tone="slate">Auxin từ đỉnh ngọn đi xuống</Tag></Part>
-      <Part id="pruning"><BranchPlant p={[1.15, -2.32, -.12]} mode="pruned" seed={5} />
-        <Secateurs p={[2.72, .22, .72]} rot={[0, -.12, 2.72]} s={.92} open={.3} />
+      <Part id="pruning"><BranchPlant p={[1.15, -1.85, -.12]} mode="pruned" seed={5} />
+        <Secateurs p={[2.72, .69, .72]} rot={[0, -.12, 2.72]} s={.92} open={.3} />
         <Tag show={stage === 0} p={[1.15, 2.78, 0]} tone="emerald">Bấm trên mắt lá · tỉa cành yếu</Tag></Part>
       <Part id="side_buds"><Tag show={stage === 0} p={[1.15, -1.18, .25]} tone="emerald">Mất đỉnh ngọn → chồi bên mọc, tán xoè</Tag></Part>
-      <PaperSheet p={[3.55, -2.28, .42]} rot={[-Math.PI / 2, 0, -.18]} w={1.15} h={.78} c="#fef3c7" seed={21} />
+      <PaperSheet p={[3.55, -2.595, .42]} rot={[-Math.PI / 2, 0, -.18]} w={1.15} h={.78} c="#fef3c7" seed={21} />
       <Tag show={stage === 0} p={[3.55, -1.72, .45]} tone="amber">Nhãn A thí nghiệm · B đối chứng</Tag>
     </Damp>
 
@@ -330,9 +330,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     </Damp>
 
     <Damp exact s={w(3)}>
-      <Part id="side_buds"><BranchPlant p={[-3.05, -2.32, -.15]} mode="result" seed={7} />
+      <Part id="side_buds"><BranchPlant p={[-3.05, -1.85, -.15]} mode="result" seed={7} />
         <Tag show={stage === 3} p={[-3.05, 2.55, 0]} tone="emerald">Sau 1–3 tuần: đếm chồi, đo chiều dài</Tag></Part>
-      <Part id="control"><BranchPlant p={[-.55, -2.32, -.18]} mode="control" seed={9} />
+      <Part id="control"><BranchPlant p={[-.55, -1.85, -.18]} mode="control" seed={9} />
         <Tag show={stage === 3} p={[-.55, 2.55, 0]} tone="sky">Đối chứng cùng điều kiện</Tag></Part>
       <Part id="safety_record"><Notebook p={[2.45, .28, .18]} />
         <GlovedHand p={[3.75, -1.35, .55]} s={.78} rot={[0, .3, 2.75]} />
@@ -342,11 +342,11 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Tag show={stage === 3} p={[2.75, -2.52, .45]} tone="rose">Găng tay · cắt xa tay · rửa tay</Tag></Part>
     </Damp>
 
-    <Label id="pruning" p={[3.15, 3.02, .4]} anchor={[2.45, .25, .8]} />
-    <Label id="apical_dominance" p={[-3.25, 3.08, .4]} anchor={[-2.77, 1.2, .55]} onlySelected />
-    <Label id="side_buds" p={[.1, 3.08, .4]} anchor={[1.15, .55, .45]} at={{ 3: { p: [-2.2, 3.08, .4], anchor: [-2.75, .35, .45] } }} />
+    <Label id="pruning" p={[3.15, 3.02, .4]} anchor={[2.45, .72, .8]} />
+    <Label id="apical_dominance" p={[-3.25, 3.08, .4]} anchor={[-2.77, 1.67, .55]} onlySelected />
+    <Label id="side_buds" p={[.1, 3.08, .4]} anchor={[1.15, 1.02, .45]} at={{ 3: { p: [-2.2, 3.08, .4], anchor: [-2.75, .82, .45] } }} />
     <Label id="rooting_hormone" p={[-2.45, 2.82, .4]} anchor={[-2.55, -1.85, .55]} />
-    <Label id="control" p={[2.75, 2.82, .4]} anchor={[2.15, -.35, .5]} at={{ 0: { p: [-3.95, 2.1, .4], anchor: [-2.85, .15, .4] }, 3: { p: [.35, 3.08, .4], anchor: [-.5, .55, .4] } }} />
+    <Label id="control" p={[2.75, 2.82, .4]} anchor={[2.15, -.35, .5]} at={{ 0: { p: [-3.95, 2.1, .4], anchor: [-2.85, .62, .4] }, 3: { p: [.35, 3.08, .4], anchor: [-.5, 1.02, .4] } }} />
     <Label id="annual_rings" p={[-3.25, 3.08, .4]} anchor={[-2.55, 1.25, .45]} />
     <Label id="cambium" p={[3.25, 3.08, .4]} anchor={[2.85, .35, .35]} onlySelected />
     <Label id="safety_record" p={[3.15, 3.02, .4]} anchor={[2.45, 1.25, .35]} />

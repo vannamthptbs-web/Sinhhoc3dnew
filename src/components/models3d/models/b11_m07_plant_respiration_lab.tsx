@@ -509,7 +509,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Part id="why_not_plant">
           <group position={[2.75, -0.35, 0]}>
             <SoilBlock p={[0, -1.85, -0.25]} w={2.3} h={0.85} d={0.9} seed={73} grains={130} />
-            <PlantReal p={[0, -1.42, 0]} s={0.78} soil={false} leaves={6} stemH={2.6} seed={19} />
+            <PlantReal p={[0, -1.42, 0]} s={0.78} soil={false} leaves={6} stemH={2.6} seed={19} rootFloor={1} />
           </group>
           <Mol kind="co2" p={[1.55, 1.65, 0.55]} s={1.2} />
           <Flow path={[[1.85, 1.45, 0.6], [2.25, 1.2, 0.6], [2.6, 1.05, 0.55]]} n={3} c="#64748b" r={0.06} speed={0.45} />

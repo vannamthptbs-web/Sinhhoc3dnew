@@ -74,8 +74,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <group position={[-1.55, -1.92, 0.42]} scale={[1, 1.25, 1]}>
             <UrinaryGLB mode="bladder" scale={23} offset={[0, 0.3, 0]} rotation={[0, 0.1, 0]} partOverride="kidney" />
           </group>
-          <Tube1 pts={[[-0.62, -1.95, 0.55], [-0.38, -1.95, 0.55]]}
-            r={0.02} c="#d97706" c2="#d97706" seg={8} radial={8} seed={73} rough={0.5} />
           <Tag show={stage === 0} p={[-1.56, 3.28, 0]} tone="rose">Động mạch chủ · tĩnh mạch chủ</Tag>
           <Tag show={stage === 0} p={[0.12, -1.15, 0]} tone="amber">Ống dẫn nước tiểu</Tag>
           <Tag show={stage === 0} p={[-0.05, -1.95, 0]} tone="amber">Bàng quang</Tag>

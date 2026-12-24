@@ -129,6 +129,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0, 0.35, 10.6],
+  khung: [-5.7, -2.6, 5.5, 2.9],
   autoRotate: false,
   theme: 'daylight',
   timeline: true,

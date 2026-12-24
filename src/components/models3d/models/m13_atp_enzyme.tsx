@@ -60,23 +60,23 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
     <group>
       {/* ============ ATP ============ */}
       <Damp exact s={wa}>
-        <group position={[-0.25 - 0.55 * brk, 0.1, 0]}>
+        <group position={[-0.25 - 0.85 * brk, 0.1, 0]}>
           <Part id="adenine"><MolBS kind="atp" s={S} only={['ade']} tint={TINT} ball={1.12} stick={0.16} /></Part>
           <Part id="ribose"><MolBS kind="atp" s={S} only={['rib']} tint={TINT} ball={1.12} stick={0.16} /></Part>
           <Part id="phosphate"><MolBS kind="atp" s={S} only={['p1']} ball={1.15} stick={0.17} />
-            {brk < 0.02 ? <MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /> : <Ride f={T => { const u = off(T) * brk; return { p: [2.15 * u, -0.55 * u, 0.25 * u] }; }}><MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /></Ride>}</Part>
+            {brk < 0.02 ? <MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /> : <Ride f={T => { const u = off(T) * brk; return { p: [1.45 * u, -0.5 * u, 0.25 * u] }; }}><MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /></Ride>}</Part>
           <Part id="hebond"><Bond k={0} />{brk < 0.02 ? <Bond k={1} /> : <Ride f={T => ({ p: [0, 0, 0], s: off(T) * brk > 0.02 ? 0 : 1 })}><Bond k={1} /></Ride>}</Part>
           {brk > 0.5 && <Part id="energy"><Burst p={[3.05, 0.0, 0.35]} /></Part>}
         </group>
         <Tag show={stage === 0} p={[2.6, -1.75, 0.5]} tone="amber">Hai liên kết giàu năng lượng (vàng)</Tag>
         <Tag show={stage === 1} p={[-1.0, 2.45, 0.5]} tone="slate">ADP</Tag>
-        <Tag show={stage === 1} p={[4.6, -1.5, 0.5]} tone="slate">Pi</Tag>
+        <Tag show={stage === 1} p={[3.7, -1.75, 0.5]} tone="slate">Pi</Tag>
         <Tag show={stage === 1} p={[0.2, -2.5, 0.5]} tone="amber">ATP → ADP + Pi + năng lượng, rồi nạp lại thành ATP</Tag>
-        <Label id="adenine" p={[-3.3, 2.2, 0.5]} anchor={[-3.0, 0.55, 0.2]} at={{ 1: { p: [-3.9, 1.95, 0.5], anchor: [-3.55, 0.55, 0.2] } }} />
-        <Label id="ribose" p={[-1.35, -1.85, 0.5]} anchor={[-0.95, -0.75, 0.2]} at={{ 1: { p: [-2.1, -1.85, 0.5], anchor: [-1.5, -0.75, 0.2] } }} />
-        <Label id="phosphate" p={[1.2, 2.2, 0.5]} anchor={[1.05, 0.65, 0.2]} at={{ 1: { p: [0.75, 1.95, 0.5], anchor: [0.5, 0.65, 0.2] } }} />
-        <Label id="hebond" p={[3.4, 1.75, 0.5]} anchor={[2.72, 0.15, 0.25]} at={{ 1: { p: [0.9, -1.35, 0.5], anchor: [1.05, 0.15, 0.25] } }} />
-        <Label id="energy" p={[3.3, 1.75, 0.5]} anchor={[2.3, 0.15, 0.4]} />
+        <Label id="adenine" p={[-3.3, 2.2, 0.5]} anchor={[-3.0, 0.55, 0.2]} at={{ 1: { p: [-3.9, 1.95, 0.5], anchor: [-3.85, 0.55, 0.2] } }} />
+        <Label id="ribose" p={[-1.35, -1.85, 0.5]} anchor={[-0.95, -0.75, 0.2]} at={{ 1: { p: [-2.1, -1.85, 0.5], anchor: [-1.8, -0.75, 0.2] } }} />
+        <Label id="phosphate" p={[1.2, 2.2, 0.5]} anchor={[1.05, 0.65, 0.2]} at={{ 1: { p: [0.75, 1.95, 0.5], anchor: [0.2, 0.65, 0.2] } }} />
+        <Label id="hebond" p={[3.4, 1.75, 0.5]} anchor={[2.72, 0.15, 0.25]} at={{ 1: { p: [0.9, -1.35, 0.5], anchor: [0.75, 0.15, 0.25] } }} />
+        <Label id="energy" p={[3.0, 1.75, 0.5]} anchor={[1.95, 0.1, 0.4]} />
       </Damp>
 
       {/* ============ Enzyme: kết hợp → xúc tác → nhả sản phẩm (một quá trình liền) ============ */}

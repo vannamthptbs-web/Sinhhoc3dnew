@@ -73,6 +73,7 @@ const def: ModelDef = {
   ],
   Scene,
   camera: [0, 0.1, 9.8],
+  khung: [-4.3, -2.9, 4.3, 3],
   timeline: true,
   real: true,
   sceneCuts: [0, 1], // chuyển cảnh sạch, không morph: HIV ↔ virus cúm ↔ HIV tấn công T4 là các cảnh khác nhau

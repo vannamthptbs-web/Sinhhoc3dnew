@@ -5,9 +5,14 @@
  * - Nhãn 3D song ngữ Việt–Anh chống chồng lấp, có ghim định vị 3D (Pin Anchor) và phát âm trực tiếp.
  * - Hỗ trợ phóng to toàn màn hình, chọn nhanh góc nhìn camera và trò chơi "Find the part".
  */
-import { NHAN_TRO } from './nhan-tro';
+import { NHAN_TRO, THE_TRO } from './nhan-tro';
+import { XepNhan } from './xep-nhan';
+import { flushSync } from 'react-dom';
+import { chuyenCanh, vatChung, type Canh, type KieuChuyen } from './chuyen-canh';
+import { KIEU_CHUYEN } from './kieu-chuyen';
+import { KHUNG_NHIN } from './khung-nhin';
 import React, { createContext, useContext, useMemo, useRef, useState, useEffect, Suspense } from 'react';
-import { Canvas, useFrame, useThree, ThreeEvent, ThreeElements } from '@react-three/fiber';
+import { Canvas, addAfterEffect, useFrame, useThree, ThreeEvent, ThreeElements } from '@react-three/fiber';
 import { OrbitControls, Html, Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { Volume2, Play, Pause, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Settings2 } from 'lucide-react';
@@ -67,6 +72,8 @@ export interface ModelDef {
    *  Chỉ nội suy liên tục khi cùng một đối tượng biến đổi theo quá trình
    *  thật (nguyên phân, giảm phân, phage xâm nhập, bơm màng, phân đôi…). */
   sceneCuts?: number[];
+  /** Khoảng phải thấy trọn [trái, dưới, phải, trên]: dùng khi vật dựng bằng nhiều bản sao nên máy không tự đo được cỡ */
+  khung?: [number, number, number, number];
   /** Bài Sinh 10 đã dựng lại theo chuẩn mô hình thật: dùng chung cơ chế chống giật, nhãn rộng, tự đẩy nhãn của Sinh 11/12 */
   real?: boolean;
   /** Môi trường mặc định: microscope = nền tối kiểu hiển vi (hình thái), daylight = nền sáng (cơ chế) */
@@ -76,6 +83,10 @@ export interface ModelDef {
 export type LabelMode = 'both' | 'vi' | 'en' | 'focus' | 'none';
 export type VisualTheme = 'studio' | 'microscope' | 'daylight';
 
+interface TheTro { tro?: V3; p?: V3 }
+/** Chữ thuần của nội dung thẻ, dùng làm khoá tra bảng THE_TRO */
+const chuCua = (n: React.ReactNode): string => Array.isArray(n) ? n.map(chuCua).join('') : typeof n === 'string' || typeof n === 'number' ? String(n)
+  : React.isValidElement(n) ? chuCua((n.props as { children?: React.ReactNode }).children) : '';
 interface Ctx {
   selected: string | null;
   hovered: string | null;
@@ -95,6 +106,10 @@ interface Ctx {
   preload?: boolean;
   /** điểm trỏ nhãn riêng theo giai đoạn (nhan-tro.ts) */
   tro?: Record<string, Record<number, V3 | null>>;
+  /** đường kẻ và chỗ đặt thẻ tên theo giai đoạn (nhan-tro.ts) */
+  the?: Record<number, Record<string, TheTro>>;
+  /** bộ xếp nhãn và kẻ đường trỏ (xep-nhan.ts) */
+  xep?: XepNhan;
 }
 
 const SceneCtx = createContext<Ctx>({
@@ -144,50 +159,21 @@ export function visibleAtT(stages: number[] | undefined, t: number): boolean {
   if (!stages) return true;
   return stages.includes(Math.floor(t)) || stages.includes(Math.ceil(t));
 }
-/** t đưa vào Scene: đoạn chuyển cảnh (sceneCuts) giữ nguyên cảnh cũ tới giữa
- *  đoạn rồi nhảy thẳng sang cảnh mới dưới lớp mờ — không morph trộn cấu trúc */
+/** t đưa vào Scene: đoạn nằm trong sceneCuts là hai cảnh khác nhau nên không nội suy cấu trúc,
+ *  việc di chuyển giữa hai cảnh do chuyen-canh.ts lo */
 export function sceneT(cuts: number[] | undefined, t: number): number {
   const i = Math.floor(t);
   if (!cuts?.includes(i)) return t;
   return t - i < 0.5 ? i : i + 1;
 }
-/** Độ mờ của lớp phủ crossfade ở đoạn chuyển cảnh: 0 ngoài đoạn,
- *  mờ dần tới 1 ở giữa đoạn (lúc đổi cảnh) rồi hiện dần cảnh mới */
-export function cutFade(cuts: number[] | undefined, t: number): number {
-  const i = Math.floor(t);
-  const f = t - i;
-  if (!cuts?.includes(i) || f <= 0) return 0;
-  return f < 0.5 ? smootherstep((f - 0.2) / 0.3) : 1 - smootherstep((f - 0.5) / 0.3);
-}
-
 /** Lớp phủ DOM tự quản lý cho nhãn <Html>, tránh lỗi removeChild khi gỡ mô hình (React 19 + drei) */
 const PortalCtx = createContext<React.MutableRefObject<HTMLDivElement | null> | null>(null);
 
-/** Chiếu vị trí 3D -> px và kẹp trong khung canvas để nhãn không bị cắt ở mép (điện thoại) */
+/** Chiếu vị trí 3D sang px. Không kẹp lề ở đây: xep-nhan.ts giữ hộp chữ trong khung theo đúng cỡ của nó */
 const _v = new THREE.Vector3();
-function clampCalculatePosition(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }): number[] {
+function viTriNhan(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }): number[] {
   el.getWorldPosition(_v).project(camera);
-  const x = (_v.x * 0.5 + 0.5) * size.width;
-  const y = (-_v.y * 0.5 + 0.5) * size.height;
-  const mx = Math.min(104, size.width / 2);
-  const my = 52;
-  return [
-    Math.max(mx, Math.min(size.width - mx, x)),
-    Math.max(my, Math.min(size.height - my, y)),
-  ];
-}
-/** Kẹp nhãn Sinh 11/12 (đợt 2 C4): lề rộng hơn theo nhãn tối thiểu 140px
- *  và chiều cao 2 dòng, nhãn không bị cắt ở mép trên/dưới khung */
-function clampCalculatePositionPerf(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }): number[] {
-  el.getWorldPosition(_v).project(camera);
-  const x = (_v.x * 0.5 + 0.5) * size.width;
-  const y = (-_v.y * 0.5 + 0.5) * size.height;
-  const mx = Math.min(118, size.width / 2);
-  const my = Math.min(66, size.height / 2);
-  return [
-    Math.max(mx, Math.min(size.width - mx, x)),
-    Math.max(my, Math.min(size.height - my, y)),
-  ];
+  return [(_v.x * 0.5 + 0.5) * size.width, (-_v.y * 0.5 + 0.5) * size.height];
 }
 function usePortal() {
   const ref = useContext(PortalCtx);
@@ -611,6 +597,25 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
   );
 };
 
+/** Thời gian một lần chuyển cảnh (ms). Khoảng một giây là vừa mắt: nhanh hơn thì không kịp theo, chậm hơn thì sốt ruột */
+const MS_CHUYEN = 1050;
+
+/** Giữ bộ vẽ để chụp cảnh cũ lúc chuyển giai đoạn */
+const LuuCanh: React.FC<{ vao: React.MutableRefObject<Canh | null>; moc: number }> = ({ vao, moc }) => {
+  const gl = useThree(s => s.gl), scene = useThree(s => s.scene), camera = useThree(s => s.camera);
+  useEffect(() => { vao.current = { gl, scene, camera, moc: -1 }; return () => { vao.current = null; }; }, [gl, scene, camera, vao]);
+  useEffect(() => { if (vao.current) vao.current.moc = moc; }, [moc, vao, gl, scene, camera]);
+  return null;
+};
+
+/** Xếp nhãn ngay sau khi khung hình vẽ xong (ảnh mô hình còn trong bộ đệm nên dò được chỗ trống) */
+const GiuNhan: React.FC<{ xep: XepNhan; host: React.RefObject<HTMLDivElement | null>; lop: React.RefObject<HTMLDivElement | null>; moc: number }> = ({ xep, host, lop, moc }) => {
+  const gl = useThree(s => s.gl), camera = useThree(s => s.camera), m = useRef(moc);
+  m.current = moc;
+  useEffect(() => addAfterEffect(() => { if (host.current && lop.current) xep.khung(host.current, lop.current, gl, camera, m.current); }), [xep, gl, camera, host, lop]);
+  return null;
+};
+
 /** Báo khi mô hình đã vẽ xong khung hình đầu tiên */
 const BaoDaVe: React.FC<{ xong: () => void }> = ({ xong }) => {
   const dem = useRef(0);
@@ -622,9 +627,9 @@ const BaoDaVe: React.FC<{ xong: () => void }> = ({ xong }) => {
 export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3; onlySelected?: boolean;
   /** vị trí / điểm trỏ riêng cho từng giai đoạn (đếm từ 0) khi bộ phận nằm chỗ khác nhau */
   at?: Record<number, { p?: V3; anchor?: V3 }> }> = ({ id, p: p0, anchor: anchor0, onlySelected, at }) => {
-  const { labelMode, quizActive, partsById, selected, hovered, t, stage, perf, preload, onPick, setHovered, tro } = useContext(SceneCtx);
-  const info = partsById[id], own = at?.[stage], fix = own ? undefined : tro?.[id]?.[stage];
-  const anchor = own?.anchor ?? fix ?? anchor0;
+  const { labelMode, quizActive, partsById, selected, hovered, t, stage, perf, preload, onPick, setHovered, tro, xep } = useContext(SceneCtx);
+  const info = partsById[id], own = at?.[stage], fix = tro?.[id]?.[stage];
+  const anchor = fix ?? own?.anchor ?? anchor0;
   // điểm trỏ dời xa thì dời nhãn theo để đường kẻ không băng ngang cả hình
   const far = fix && anchor0 && Math.hypot(fix[0] - anchor0[0], fix[1] - anchor0[1]) > 1.6;
   const p: V3 = own?.p ?? (far ? [Math.max(-4.4, Math.min(4.4, p0[0] + fix[0] - anchor0[0])), Math.max(-2.9, Math.min(3, p0[1] + fix[1] - anchor0[1])), p0[2]] : p0);
@@ -647,37 +652,21 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
 
   const portal = usePortal();
 
-  const leader = useMemo(() => {
-    if (!anchor) return null;
-    const from = new THREE.Vector3(0, 0, 0);
-    const to = new THREE.Vector3(anchor[0] - p[0], anchor[1] - p[1], anchor[2] - p[2]);
-    const len = to.length();
-    if (len < 0.05) return null;
-    const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().normalize());
-    return { pos: from.add(to).multiplyScalar(0.5), quat, len, end: to };
-  }, [anchor?.[0], anchor?.[1], anchor?.[2], p[0], p[1], p[2]]);
+  const khoa = 'n' + React.useId(), nhom = useRef<THREE.Group>(null);
+  const gan = React.useCallback((el: HTMLElement | null) => xep?.gan(khoa, el), [xep, khoa]);
+  const mau = info?.color ?? '#334155';
+  useEffect(() => { if (!preload && !hidden) xep?.dat(khoa, { nhom: nhom.current, diem: anchor ?? null, mau, chon: isSel, the: false }); },
+    [xep, khoa, preload, hidden, labelMode, mau, isSel, anchor?.[0], anchor?.[1], anchor?.[2], p[0], p[1], p[2]]);
+  useEffect(() => () => xep?.bo(khoa), [xep, khoa]);
 
   // Bản giai đoạn dựng sẵn đang ẩn: không dựng nhãn/đường dẫn (đợt 2 B).
   // Đặt sau hooks để số hooks không đổi khi bản này thành giai đoạn hiện.
   if (preload) return null;
 
   return (
-    <group position={p} userData={{ nhan: hiddenByStage || !dampVisible ? null : id, tro: anchor }}>
-      {/* Đường dẫn từ nhãn tới đúng bộ phận */}
-      {!hidden && info && leader && (
-        <>
-          <mesh position={leader.pos} quaternion={leader.quat} raycast={() => null} userData={{ noCast: true }}>
-            <cylinderGeometry args={[0.008, 0.008, leader.len, 6]} />
-            <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} transparent opacity={0.85} />
-          </mesh>
-          <mesh position={leader.end} raycast={() => null} userData={{ noCast: true }}>
-            <sphereGeometry args={[0.034, 12, 10]} />
-            <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} />
-          </mesh>
-        </>
-      )}
+    <group ref={nhom} position={p} userData={{ nhan: hiddenByStage || !dampVisible ? null : id, tro: anchor }}>
       {/* Điểm neo 3D phát sáng tại vị trí nhãn */}
-      {!hidden && info && !leader && (
+      {!hidden && info && !anchor && (
         <mesh scale={isSel ? 1.45 : isHov ? 1.2 : 1} userData={{ noCast: true }}>
           <sphereGeometry args={[0.042, 16, 12]} />
           <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} />
@@ -687,20 +676,20 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
         portal={portal}
         position={[0, 0.08, 0]}
         center
-        calculatePosition={perf ? clampCalculatePositionPerf : clampCalculatePosition}
+        calculatePosition={viTriNhan}
         zIndexRange={isSel ? [90, 60] : isHov ? [55, 35] : [25, 0]}
         style={{ pointerEvents: hidden ? 'none' : 'auto' }}
       >
         {!hidden && info && (
-          <div className="flex flex-col items-center select-none" {...(perf ? { 'data-bio-label': id, 'data-bio-selected': isSel ? '1' : undefined } : {})}>
+          <div ref={gan} className="flex flex-col items-center select-none" data-bio-label={id}>
             <button
               onClick={() => onPick(id)}
               onMouseEnter={() => setHovered(id)}
               onMouseLeave={() => setHovered(null)}
-              style={perf ? labelMode === 'both' ? { minWidth: 140, maxWidth: 200 } : { width: 'max-content', maxWidth: 150 } : undefined}
+              style={{ width: 'max-content', maxWidth: labelMode === 'both' ? 190 : 150 }}
               className={`group relative max-w-[min(44vw,190px)] whitespace-normal break-words rounded px-1.5 py-0.5 sm:px-2 text-left transition-all duration-150 ${
                 isSel
-                  ? 'bg-teal-950 text-white ring-2 ring-amber-300 scale-110'
+                  ? 'bg-teal-950 text-white ring-2 ring-amber-300'
                   : isHov
                   ? 'bg-white text-slate-900 ring-1 ring-teal-700 shadow-md scale-105'
                   : 'bg-white text-slate-800 border border-slate-900/15 hover:border-teal-700/60 shadow-sm'
@@ -734,15 +723,6 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                 </div>
               </div>
             </button>
-            {/* Chân kim nối xuống điểm 3D */}
-            <div
-              className="w-[1.5px] h-2 transition-colors"
-              style={{
-                // Nhãn đã có đường kẻ tới bộ phận thì không cần chân kim (giữ chỗ để nhãn không xê dịch)
-                visibility: leader ? 'hidden' : undefined,
-                background: `linear-gradient(to bottom, ${isSel ? '#fbbf24' : info.color}, transparent)`,
-              }}
-            />
           </div>
         )}
       </Html>
@@ -1029,14 +1009,21 @@ export const Arrow: React.FC<{ a: V3; b: V3; c?: string; r?: number }> = ({ a, b
   );
 };
 
+const MAU_THE = { amber: '#b45309', sky: '#0369a1', rose: '#be123c', emerald: '#047857', slate: '#334155' };
 /** Chữ nổi công thức / chú thích trong không gian */
 export const Tag: React.FC<{
   p: V3;
   children: React.ReactNode;
   tone?: 'amber' | 'sky' | 'rose' | 'emerald' | 'slate';
   show?: boolean;
-}> = ({ p, children, tone = 'slate', show = true }) => {
-  const { labelMode, perf, preload } = useContext(SceneCtx);
+  /** khung hẹp (điện thoại) thì cất đi vì đã có nhãn cùng nghĩa */
+  anHep?: boolean;
+  /** khung hẹp: bề ngang tối đa (px) để cả hàng thẻ vẫn đứng thẳng cột với vật của nó */
+  rongHep?: number;
+}> = ({ p: p0, children, tone = 'slate', show = true, anHep, rongHep }) => {
+  const hep = useThree(s => s.size.width < 600);
+  const { labelMode, quizActive, perf, preload, the, stage, xep } = useContext(SceneCtx);
+  const chu = chuCua(children).trim(), bang = the?.[stage], rieng = bang?.[chu + '|' + tone] ?? bang?.[chu], p = rieng?.p ?? p0, tro = rieng?.tro;
   const dampVisible = useContext(DampVisibleCtx);
   const tones: Record<string, string> = {
     amber: 'bg-amber-400/95 text-slate-950 border-amber-200',
@@ -1046,18 +1033,28 @@ export const Tag: React.FC<{
     slate: 'bg-slate-900/90 text-slate-100 border-white/20',
   };
   const portal = usePortal();
+  // đang chơi tìm bộ phận thì cất cả thẻ chú thích
+  const hien = show && dampVisible && !(anHep && hep) && labelMode !== 'none' && !quizActive, khoa = 't' + React.useId(), nhom = useRef<THREE.Group>(null);
+  const gan = React.useCallback((el: HTMLElement | null) => xep?.gan(khoa, el), [xep, khoa]);
+  useEffect(() => { if (!preload && hien) xep?.dat(khoa, { nhom: nhom.current, diem: tro ?? null, mau: MAU_THE[tone], chon: false, the: true }); },
+    [xep, khoa, preload, hien, chu, tone, tro?.[0], tro?.[1], tro?.[2], p[0], p[1], p[2]]);
+  useEffect(() => () => xep?.bo(khoa), [xep, khoa]);
   if (preload) return null; // bản giai đoạn dựng sẵn đang ẩn (đợt 2 B)
   return (
-    <Html portal={portal} position={p} center calculatePosition={perf ? clampCalculatePositionPerf : clampCalculatePosition} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
-      {show && dampVisible && labelMode !== 'none' && (
+    <group ref={nhom} position={p} userData={{ the: show && dampVisible ? chu : null, tro }}>
+    <Html portal={portal} center calculatePosition={viTriNhan} zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
+      {hien && (
         <div
-          {...(perf ? { 'data-bio-tag': '1' } : {})}
-          className={`max-w-[82vw] whitespace-normal text-center sm:max-w-none sm:whitespace-nowrap rounded-lg border px-2 py-0.5 text-[10px] sm:text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}
+          ref={gan}
+          data-bio-tag="1"
+          style={hep && rongHep ? { maxWidth: rongHep, paddingInline: 4 } : undefined}
+          className={`w-max max-w-[min(40vw,164px)] whitespace-normal text-balance text-center leading-tight sm:max-w-none sm:whitespace-nowrap sm:leading-normal rounded-lg border px-2 py-1 sm:py-0.5 text-[10px] sm:text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}
         >
           {children}
         </div>
       )}
     </Html>
+    </group>
   );
 };
 
@@ -1087,12 +1084,36 @@ const AutoFitCamera: React.FC<{
   controlsRef: React.RefObject<any>;
   /** Timeline: fit một lần, không tiến gần hơn camera tác giả (mốc sau trải rộng hơn mốc đầu) */
   timeline?: boolean;
-}> = ({ groupRef, stage, defCamera, fov, controlsRef, timeline }) => {
+  /** đã vẽ xong mô hình: bài nặng tải lâu nên phải căn lại, nếu không khung hình lệch */
+  daVe?: boolean;
+  khung?: [number, number, number, number];
+  /** nơi ghi lại góc nhìn đã căn, để các nút Chuẩn, Gần, Từ trên, Nghiêng dùng chung */
+  vua: React.MutableRefObject<{ tam: THREE.Vector3; xa: number } | null>;
+}> = ({ groupRef, stage, defCamera, fov, controlsRef, timeline, daVe, khung, vua }) => {
   const { camera, size } = useThree();
+  const daKeo = useRef(false); // học sinh đã tự xoay thì không giật góc nhìn về nữa
+  useEffect(() => { daKeo.current = false; }, [stage, size.width, size.height]);
   useEffect(() => {
+    const ctrl = controlsRef.current, keo = () => { daKeo.current = true; };
+    ctrl?.addEventListener?.('start', keo);
     const fit = () => {
+      if (size.width < 50 || daKeo.current) return;
+      const dat = (target: THREE.Vector3, dist: number) => {
+        vua.current = { tam: target.clone(), xa: dist };
+        camera.position.copy(target).add(new THREE.Vector3(...defCamera).normalize().multiplyScalar(dist));
+        const ctrl = controlsRef.current;
+        if (ctrl) { ctrl.target.copy(target); ctrl.update(); } else camera.lookAt(target);
+      };
+      const tanV = Math.tan((fov * Math.PI) / 360), tyLe = size.width / size.height, xaGoc = Math.hypot(...defCamera) * (timeline ? 1 : 0.7);
+      if (khung) {
+        // cỡ đã đo sẵn trên hình vẽ thật: không phụ thuộc mạng nhanh hay chậm, máy nào cũng thấy trọn mô hình
+        const [x0, y0, x1, y1] = khung, tx = THREE.MathUtils.clamp((x0 + x1) / 2, -1.2, 1.2), ty = THREE.MathUtils.clamp((y0 + y1) / 2, -1, 1);
+        const nuaRong = Math.max(x1 - tx, tx - x0) + (tyLe < 1 ? 0.2 : 0.95), nuaCao = Math.max(y1 - ty, ty - y0) + 0.6; // chừa chỗ cho nhãn quanh mô hình
+        dat(new THREE.Vector3(tx, ty, 0), Math.min(24, Math.max(xaGoc, nuaCao / tanV, nuaRong / (tanV * tyLe))));
+        return;
+      }
       const g = groupRef.current;
-      if (!g || size.width < 50) return;
+      if (!g) return;
       const box = new THREE.Box3();
       let has = false;
       g.traverse(o => {
@@ -1120,33 +1141,22 @@ const AutoFitCamera: React.FC<{
       // lề cho nhãn HTML quanh mô hình
       const w = dims.x + 0.85;
       const h = dims.y + 0.75;
-      const aspect = size.width / size.height;
-      const vFov = (fov * Math.PI) / 180;
-      const distH = h / 2 / Math.tan(vFov / 2);
-      const distW = w / 2 / (Math.tan(vFov / 2) * aspect);
+      const distH = h / 2 / tanV;
+      const distW = w / 2 / (tanV * tyLe);
       const needed = Math.max(distH, distW) + dims.z / 2;
-      const defDist = Math.hypot(defCamera[0], defCamera[1], defCamera[2]);
-      const dist = Math.min(17, Math.max(needed, defDist * (timeline ? 1 : 0.7)));
-      const dir = new THREE.Vector3(defCamera[0], defCamera[1], defCamera[2]).normalize();
+      const dist = Math.min(17, Math.max(needed, xaGoc));
       // tâm nhìn: giữ gần gốc nhưng dịch theo tâm mô hình nếu lệch nhiều
       const target = center.clone();
       target.x = THREE.MathUtils.clamp(target.x, -1.2, 1.2);
       target.y = THREE.MathUtils.clamp(target.y, -1.0, 1.0);
       target.z = 0;
-      camera.position.copy(target).add(dir.multiplyScalar(dist));
-      const ctrl = controlsRef.current;
-      if (ctrl) {
-        ctrl.target.copy(target);
-        ctrl.update();
-      } else {
-        camera.lookAt(target);
-      }
+      dat(target, dist);
     };
-    const t1 = setTimeout(fit, 450);
-    const t2 = setTimeout(fit, 1400);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    if (daVe || khung) fit();
+    const t1 = khung ? undefined : setTimeout(fit, 450), t2 = khung ? undefined : setTimeout(fit, 1400);
+    return () => { clearTimeout(t1); clearTimeout(t2); ctrl?.removeEventListener?.('start', keo); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, size.width, size.height]);
+  }, [stage, size.width, size.height, khung ? true : daVe, khung]);
   return null;
 };
 
@@ -1293,6 +1303,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const speedRef = useRef(1);
   const targetRef = useRef<number | null>(null);
   const dwellRef = useRef(0);
+  const doiCanhRef = useRef<(toi: number, ms: number) => void>(() => {});
   const setTBoth = (v: number) => { tRef.current = v; setT(v); };
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -1338,7 +1349,11 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const khoaVe = `${def.id}-${resetKey}`;
   const [voiceGender, setVoiceGender] = useVoiceGender();
   const controlsRef = useRef<any>(null);
+  const vuaRef = useRef<{ tam: THREE.Vector3; xa: number } | null>(null);
   const sceneGroupRef = useRef<THREE.Group>(null);
+  const canhRef = useRef<Canh | null>(null);
+  const [xep] = useState(() => new XepNhan());
+  /** đang lướt sang cảnh khác: giấu đường kẻ nhãn, chờ hình đứng yên mới hiện cùng nhãn */
 
   // Quiz
   const [quiz, setQuiz] = useState<{
@@ -1358,8 +1373,6 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   /* Đoạn chuyển cảnh sạch: Scene/nhãn/danh sách bộ phận chỉ thấy t đã chốt
      về mốc cũ hoặc mốc mới, lớp phủ mờ che khoảnh khắc đổi cảnh */
   const tScene = isTl ? sceneT(def.sceneCuts, t) : stage;
-  const fadeOpacity = isTl ? cutFade(def.sceneCuts, t) : 0;
-  const inCut = isTl && !!def.sceneCuts?.includes(Math.floor(t)) && Math.abs(t - stage) > 0.04;
   const partsById = useMemo(() => Object.fromEntries(def.parts.map(p => [p.id, p])), [def]);
   const visibleParts = def.parts.filter(p => visibleAtT(p.stages, tScene));
   const selInfo = selected ? partsById[selected] : null;
@@ -1386,68 +1399,6 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
 
-  /* Đợt 2 C2/C4 (Sinh 11/12): tự đẩy nhãn/thẻ chú thích ra khi chồng lấn
-     và kẹp trong khung canvas. Chạy trên DOM nhãn thật (≤ ~14 nhãn) mỗi
-     160ms; reset transform rồi đo/đẩy đồng bộ trong cùng khung hình nên
-     không nhấp nháy. Đường dẫn 3D vẫn chỉ đúng vật, chỉ hộp chữ dịch đi. */
-  useEffect(() => {
-    if (!perf) return;
-    const resolve = () => {
-      const host = hostRef.current;
-      if (!host) return;
-      const els = Array.from(host.querySelectorAll<HTMLElement>('[data-bio-label],[data-bio-tag]'))
-        .filter(el => el.offsetWidth > 0 && el.offsetHeight > 0);
-      if (!els.length) return;
-      els.forEach(el => { el.style.transform = ''; });
-      const hostRect = host.getBoundingClientRect();
-      if (hostRect.bottom < 0 || hostRect.top > window.innerHeight) return; // ngoài màn hình thì thôi
-      const items = els.map(el => {
-        const r = el.getBoundingClientRect();
-        return { el, x: r.left - hostRect.left, y: r.top - hostRect.top, w: r.width, h: r.height, dx: 0, dy: 0 };
-      });
-      const pad = 5;
-      // Vật cố định trên khung: thẻ thông tin (góc trên trái) và thanh góc nhìn (góc dưới phải)
-      const fixed = Array.from(host.querySelectorAll<HTMLElement>('[data-bio-fixed]')).map(el => { const r = el.getBoundingClientRect(); return { card: el.dataset.bioFixed === 'card', l: r.left - hostRect.left, t: r.top - hostRect.top, r: r.right - hostRect.left, b: r.bottom - hostRect.top }; }).filter(f => f.r > f.l);
-      for (let iter = 0; iter < 7; iter++) {
-        let moved = false;
-        for (const a of items) for (const f of fixed) {
-          const x = a.x + a.dx, y = a.y + a.dy;
-          if (x >= f.r + pad || x + a.w <= f.l - pad || y >= f.b + pad || y + a.h <= f.t - pad) continue;
-          moved = true;
-          const h = f.card ? f.r + pad - x : f.l - pad - x - a.w, v = f.card ? f.b + pad - y : f.t - pad - y - a.h;
-          if (Math.abs(h) < Math.abs(v) && x + h > 4 && x + h + a.w < hostRect.width - 4) a.dx += h; else a.dy += v;
-        }
-        for (let i = 0; i < items.length; i++) {
-          for (let j = i + 1; j < items.length; j++) {
-            const a = items[i], b = items[j];
-            const ox = Math.min(a.x + a.dx + a.w, b.x + b.dx + b.w) - Math.max(a.x + a.dx, b.x + b.dx) + pad;
-            const oy = Math.min(a.y + a.dy + a.h, b.y + b.dy + b.h) - Math.max(a.y + a.dy, b.y + b.dy) + pad;
-            if (ox <= 0 || oy <= 0) continue;
-            moved = true;
-            if (ox < oy) {
-              const dir = (a.x + a.dx + a.w / 2) <= (b.x + b.dx + b.w / 2) ? 1 : -1;
-              a.dx -= (dir * ox) / 2; b.dx += (dir * ox) / 2;
-            } else {
-              const dir = (a.y + a.dy + a.h / 2) <= (b.y + b.dy + b.h / 2) ? 1 : -1;
-              a.dy -= (dir * oy) / 2; b.dy += (dir * oy) / 2;
-            }
-          }
-        }
-        if (!moved) break;
-      }
-      items.forEach(it => {
-        // Kẹp hộp chữ trong khung (C4), chừa lề 4px
-        it.dx = Math.max(4 - it.x, Math.min(hostRect.width - 4 - it.w - it.x, it.dx));
-        it.dy = Math.max(4 - it.y, Math.min(hostRect.height - 4 - it.h - it.y, it.dy));
-        const sel = it.el.dataset.bioSelected ? ' scale(1.1)' : '';
-        it.el.style.transform = `translate(${it.dx.toFixed(1)}px, ${it.dy.toFixed(1)}px)${sel}`;
-      });
-    };
-    const iv = setInterval(resolve, 300);
-    const t0 = setTimeout(resolve, 60);
-    return () => { clearInterval(iv); clearTimeout(t0); };
-  }, [perf, def.id]);
-
   /* Vòng rAF timeline: chạy chuyển đoạn, dừng ở mốc, animate tới target */
   useEffect(() => {
     if (!isTl) return;
@@ -1459,19 +1410,11 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
       // __dtMax: chỉ đặt khi thử tự động trên máy không có card đồ hoạ, để hoạt cảnh không bị trễ
       const dt = Math.min((window as unknown as { __dtMax?: number }).__dtMax ?? 0.05, (now - last) / 1000);
       last = now;
-      /* Đoạn chuyển cảnh sạch chạy nhanh hơn: chỉ mờ dần/hiện dần, không
-         cần 4s như đoạn quá trình thật nội suy liên tục. Sinh 11/12 (đợt 2)
-         rút còn ~0,9s như nhịp chuyển của b12 bài 1–8, hết mờ kéo dài. */
-      const segRate = (cur: number, dir: number) => {
-        const seg = dir >= 0 ? Math.floor(cur) : Math.ceil(cur) - 1;
-        const cutSec = perf ? 0.9 : 1.4;
-        const boost = def.sceneCuts?.includes(seg) ? transSec / cutSec : 1;
-        return (speedRef.current / transSec) * boost; // mốc/giây
-      };
+      const buoc = (speedRef.current / transSec) * dt; // mốc/giây
       if (targetRef.current !== null) {
         const target = targetRef.current;
         const cur = tRef.current;
-        const step = segRate(cur, Math.sign(target - cur)) * dt;
+        const step = buoc;
         if (Math.abs(target - cur) <= step) {
           setTBoth(target);
           targetRef.current = null;
@@ -1486,7 +1429,16 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
         return;
       }
       const cur = tRef.current;
-      const next = cur + segRate(cur, 1) * dt;
+      const doan = Math.floor(cur + 1e-6);
+      if (def.sceneCuts?.includes(doan)) {
+        // Sang cảnh khác: chuyển cảnh rồi dừng ở mốc mới để đọc
+        const ms = MS_CHUYEN / speedRef.current;
+        doiCanhRef.current(doan + 1, ms);
+        dwellRef.current = ms / 1000 + 1.5 / speedRef.current;
+        if (doan + 1 >= maxT) { playingRef.current = false; setPlaying(false); }
+        return;
+      }
+      const next = cur + buoc;
       const nextInt = Math.floor(cur) + 1;
       if (next >= maxT) {
         setTBoth(maxT);
@@ -1517,12 +1469,26 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     playingRef.current = true;
     setPlaying(true);
   };
+  /** Đổi sang mốc khác bằng chuyển động liền mạch (chuyen-canh.ts) */
+  const doiCanh = (toi: number, ms: number) => {
+    const tu = Math.round(sceneT(def.sceneCuts, tRef.current)), den = Math.round(toi), host = hostRef.current, canh = canhRef.current;
+    const doi = () => flushSync(() => setTBoth(toi));
+    if (!host || !canh || tu === den) { setTBoth(toi); return; }
+    const chung = vatChung(def.parts, tu, den), rieng = Math.abs(den - tu) === 1 ? KIEU_CHUYEN[def.id.slice(0, 7)]?.[Math.min(tu, den)] : undefined;
+    const kieu: KieuChuyen = rieng || (chung.length ? { tu: chung, vao: chung } : 'luot');
+    chuyenCanh({ host, nhan: overlayRef.current, canh, huong: den > tu ? 1 : -1, den, kieu, ms, doi, xong: () => {} });
+  };
+  doiCanhRef.current = doiCanh;
   const goToStage = (i: number) => {
     if (!isTl) { setStageState(((i % stages.length) + stages.length) % stages.length); return; }
     playingRef.current = false;
     setPlaying(false);
     dwellRef.current = 0;
-    targetRef.current = Math.min(maxT, Math.max(0, i));
+    const dich = Math.min(maxT, Math.max(0, i));
+    const a = Math.min(tRef.current, dich), b = Math.max(tRef.current, dich);
+    // Trên đường tới đích có chỗ sang cảnh khác: chuyển thẳng một lần, không lướt qua từng cảnh
+    if (def.sceneCuts?.some(c => c + 1 > a + 1e-6 && c < b - 1e-6)) { targetRef.current = null; doiCanh(dich, MS_CHUYEN); return; }
+    targetRef.current = dich;
   };
   const stepStage = (dir: 1 | -1) => {
     if (!isTl) { setStageState(s => (s + dir + stages.length) % stages.length); return; }
@@ -1535,7 +1501,9 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     setPlaying(false);
     targetRef.current = null;
     dwellRef.current = 0;
-    setTBoth(Math.min(maxT, Math.max(0, v)));
+    const moi = Math.min(maxT, Math.max(0, v)), a = sceneT(def.sceneCuts, tRef.current), b = sceneT(def.sceneCuts, moi);
+    if (def.sceneCuts?.some(c => (a <= c && b >= c + 1) || (b <= c && a >= c + 1))) doiCanh(moi, 520);
+    else setTBoth(moi);
   };
 
   useEffect(() => {
@@ -1582,18 +1550,22 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     const ctrl = controlsRef.current;
     if (!ctrl?.object) return;
     const baseCam = def.camera || [0, 1.5, 7];
-    const dist = Math.hypot(baseCam[0], baseCam[1], baseCam[2]) || 7.2;
-    ctrl.target.set(0, 0, 0);
+    // dựa trên góc nhìn đã căn vừa khung, nên trên điện thoại bấm Chuẩn vẫn thấy trọn mô hình
+    const goc = Math.hypot(baseCam[0], baseCam[1], baseCam[2]) || 7.2, { tam, xa: dist } = vuaRef.current ?? { tam: new THREE.Vector3(), xa: goc };
+    ctrl.enableDamping = false; ctrl.update(); // bỏ đà xoay còn sót, nếu không góc nhìn vừa chọn sẽ trôi tiếp
+    ctrl.target.copy(tam);
     if (preset === 'default') {
-      ctrl.object.position.set(baseCam[0], baseCam[1], baseCam[2]);
+      ctrl.object.position.set(baseCam[0], baseCam[1], baseCam[2]).multiplyScalar(dist / goc);
     } else if (preset === 'top') {
       ctrl.object.position.set(0, dist * 0.95, dist * 0.25);
     } else if (preset === 'side') {
       ctrl.object.position.set(dist * 0.85, dist * 0.25, dist * 0.45);
     } else if (preset === 'close') {
-      ctrl.object.position.set(baseCam[0] * 0.68, baseCam[1] * 0.68, baseCam[2] * 0.68);
+      ctrl.object.position.set(baseCam[0], baseCam[1], baseCam[2]).multiplyScalar(0.68 * dist / goc);
     }
+    ctrl.object.position.add(tam);
     ctrl.update();
+    ctrl.enableDamping = true;
   };
 
   const ctx: Ctx = {
@@ -1608,6 +1580,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     setHovered,
     perf,
     tro: NHAN_TRO[def.id.slice(0, 7)],
+    the: THE_TRO[def.id.slice(0, 7)],
+    xep,
   };
   /* Ctx tĩnh cho bản giai đoạn dựng sẵn đang ẩn: không đổi theo timeline
      nên React.memo giữ nguyên bản ẩn, không render lại lúc chuyển */
@@ -1721,6 +1695,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
               >
                 <PortalCtx.Provider value={overlayRef}>
                   <SceneCtx.Provider value={ctx}>
+                    <LuuCanh vao={canhRef} moc={Math.round(tScene)} />
+                    <GiuNhan xep={xep} host={hostRef} lop={overlayRef} moc={Math.round(tScene)} />
                     <StudioLighting theme={visualTheme} />
                     <BioStageDecor theme={visualTheme} showGrid={showGrid} />
                     {/* Bóng tiếp xúc mềm dưới mô hình: neo vật vào không gian, hết cảm giác dán phẳng */}
@@ -1757,6 +1733,9 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       fov={def.fov || 44}
                       controlsRef={controlsRef}
                       timeline={isTl}
+                      daVe={daVe === khoaVe}
+                      khung={KHUNG_NHIN[def.id.slice(0, 7)] ?? def.khung}
+                      vua={vuaRef}
                     />
                     <OrbitControls
                       ref={controlsRef}
@@ -1768,7 +1747,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       autoRotate={autoRotate && !hoverPause && !quiz?.active}
                       autoRotateSpeed={0.55}
                       minDistance={2.2}
-                      maxDistance={18}
+                      maxDistance={26}
                       /* Sinh 11/12: nhiều vật bày ngang và cắt mở phía trước, nhìn từ cạnh hay phía
                          sau thì vật và nhãn chồng nhau. Giới hạn góc kéo tay; nút Tự xoay vẫn quay trọn vòng. */
                       minAzimuthAngle={perf && !autoRotate ? -1.0 : -Infinity}
@@ -1787,18 +1766,6 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
           {/* Vignette hậu kỳ bằng CSS (nhẹ, không thêm dependency postprocessing) */}
           {visualTheme !== 'daylight' && <div className="pointer-events-none absolute inset-0 z-[4]" style={{ background: 'radial-gradient(ellipse 78% 68% at 50% 46%, transparent 62%, rgba(2,6,12,0.34) 100%)' }} />}
-          {/* Lớp phủ crossfade khi chuyển cảnh khác nhau hoàn toàn: mờ dần cảnh
-              cũ, đổi cảnh ở giữa, hiện dần cảnh mới — không morph trộn cấu trúc */}
-          {fadeOpacity > 0.001 && (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 z-[6]"
-              style={{
-                opacity: fadeOpacity,
-                background: visualTheme === 'daylight' ? '#f1f5f3' : visualTheme === 'microscope' ? '#04121a' : '#0b1220',
-              }}
-            />
-          )}
           {/* Chọn nhanh góc nhìn */}
           <div data-bio-fixed="bar" role="group" aria-label="Góc nhìn" className="absolute bottom-3 right-3 z-10 flex rounded-lg bg-white/95 p-1 text-sm font-medium text-slate-800 ring-1 ring-slate-900/10">
             {([['default', 'Chuẩn'], ['close', 'Gần'], ['top', 'Từ trên'], ['side', 'Nghiêng']] as const).map(([k, t]) => (

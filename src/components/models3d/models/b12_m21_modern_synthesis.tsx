@@ -41,7 +41,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Bob amp={0.05}><RealAnimal id="bee" size={0.5} position={[-2.0, -0.2, 0.5]} rotation={[0.2, 0.3, 0]} ground={false} /></Bob><CurveArrow pts={[[-3.4, 0.25, 0.4], [-2.9, 0.4, 0.4], [-2.35, 0.05, 0.4]]} c="#3b82b0" r={0.032} />
           <RealAnimal id="snail" size={0.6} position={[0.45, -1.15, 0.5]} rotation={[0, 2.6, 0]} />
         </Part>
-        <Tag show={stage === 1} p={[-4.35, 0.45, 0]} tone="slate">Đột biến</Tag><Tag show={stage === 1} p={[-2.15, 0.75, 0]} tone="sky">Di nhập gene</Tag><Tag show={stage === 1} p={[0.05, 0.45, 0]} tone="emerald">Chọn lọc tự nhiên</Tag><Tag show={stage === 1} p={[2.25, 0.45, 0]} tone="rose">Phiêu bạt di truyền</Tag><Tag show={stage === 1} p={[4.45, 0.85, 0]} tone="amber">Giao phối không ngẫu nhiên</Tag>
+        <Tag rongHep={62} show={stage === 1} p={[-4.35, 0.45, 0]} tone="slate">Đột biến</Tag><Tag rongHep={62} show={stage === 1} p={[-2.15, 0.75, 0]} tone="sky">Di nhập gene</Tag><Tag rongHep={62} show={stage === 1} p={[0.05, 0.45, 0]} tone="emerald">Chọn lọc tự nhiên</Tag><Tag rongHep={62} show={stage === 1} p={[2.25, 0.45, 0]} tone="rose">Phiêu bạt di truyền</Tag><Tag rongHep={62} show={stage === 1} p={[4.45, 0.85, 0]} tone="amber">Giao phối không ngẫu nhiên</Tag>
         <Tag show={stage === 1} p={[0, 1.75, 0]} tone="emerald">Chỉ chọn lọc tự nhiên làm tần số allele đổi theo một hướng xác định</Tag>
         <Tag show={stage === 1} p={[0, -2.6, 0.6]} tone="slate">Quần thể là đơn vị tiến hoá, không phải cá thể</Tag>
       </Damp>

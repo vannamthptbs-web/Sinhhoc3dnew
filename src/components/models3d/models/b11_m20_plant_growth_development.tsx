@@ -1,7 +1,7 @@
 import React from 'react';
 import { RealFlower, TomatoFruit } from '../kits/nang-cap';
 import { Hormones, WaterDrops } from '../kits/bo-sung';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
+import { ModelDef, Part, Label, Tube, Flow, Tag, Arrow, Damp, kf } from '../engine';
 import { LeafReal, PotReal, SeedlingReal, SoilBlock } from '../kits/plant';
 import { MoonCrater, RealSeed, SunGlow } from '../kits/nature';
 import { BeanPlant, BeanPod, NightPanel, TrunkSection } from '../kits/c3-plant-growth';
@@ -93,7 +93,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag show={stage === 2} p={[2.0, -3.18, 0]} tone="amber">Cây ngày dài · đêm ngắn → ra hoa</Tag>
         </Part>
         <Part id="phytochrome">
-          {[[-2.52, 0.82], [2.52, 1.05], [-2.52, -1.92], [2.52, -1.7]].map(([x, y], i) => <Ball key={i} p={[x, y, 0.62]} r={0.11} c="#65a30d" />)}
           <Flow path={[[-2.4, 0.98, 0.7], [-2.15, 1.28, 0.72], [-2.0, 1.48, 0.72]]} n={3} c="#84cc16" r={0.05} speed={0.5} />
           <Flow path={[[2.4, -1.58, 0.7], [2.15, -1.38, 0.72], [2.0, -1.2, 0.72]]} n={3} c="#84cc16" r={0.05} speed={0.5} offset={0.3} />
           <Tag show={stage === 2} p={[0, 2.78, 0]} tone="emerald">Lá cảm nhận độ dài đêm → tín hiệu ra hoa → đỉnh ngọn</Tag>
