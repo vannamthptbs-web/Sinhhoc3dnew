@@ -22,3 +22,10 @@ export const CutProtein: React.FC<{ id: string; c: string | Record<string, strin
   if (!G) return null;
   return <group ref={g0} position={p} rotation={rot} scale={s}>{G.map((S, k) => <group key={k} visible={k === 0}>{S.map((g, i) => <mesh key={i} geometry={g} frustumCulled={false} userData={NO}><meshPhysicalMaterial vertexColors roughness={P!.st[k][i].cap ? 0.62 : 0.42} clearcoat={P!.st[k][i].cap ? 0.1 : 0.35} clearcoatRoughness={0.4} /></mesh>)}</group>)}</group>;
 };
+
+/** Lưới một mảnh (đơn vị lặp lại của vỏ virus, gai, enzyme) đã tô màu theo nhóm, dùng cho instancing */
+export const useMat = (id: string, c: string | Record<string, string>, soft = 0): THREE.BufferGeometry | null => {
+  const [P, set] = useState<Pack | null>(ready.get(id) ?? null), ck = JSON.stringify(c);
+  useEffect(() => { let on = true; load(id).then(v => on && set(v)).catch(e => console.warn('[mat]', id, e)); return () => { on = false; }; }, [id]);
+  return useMemo(() => { if (!P) return null; const a = P.st[0][0], g = new THREE.BufferGeometry(), col = new Float32Array(a.n * 3), k = new THREE.Color(), cs = P.ch.map(n => new THREE.Color(typeof c === 'string' ? c : c[n] ?? '#9aa7b0')); for (let i = 0; i < a.n; i++) { k.copy(cs[a.grp[i]]).multiplyScalar(Math.min(1.08, a.sh[i] / 200 + soft)); col.set([k.r, k.g, k.b], i * 3); } g.setAttribute('position', new THREE.BufferAttribute(a.pos.slice(), 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(a.idx, 1)); g.computeVertexNormals(); return g; }, [P, ck, soft]);
+};

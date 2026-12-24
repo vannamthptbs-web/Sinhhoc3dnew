@@ -58,7 +58,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Tag show={stage === 1} p={[-0.95, 0.12, 0.6]} tone="slate">Kháng sinh ức chế vi khuẩn xung quanh</Tag>
         <Tag show={stage === 1} p={[4.05, 0.12, 0.6]} tone="slate">Nốt sần: vi khuẩn cố định N₂</Tag>
         <Tag show={stage === 1} p={[-0.35, -2.85, 0.6]} tone="slate">Khí methane làm chất đốt</Tag>
-        <Tag show={stage === 1} p={[3.45, -2.62, 0.7]} tone="slate">Kị khí → thiếu khí → hiếu khí</Tag>
+        <Tag show={stage === 1} p={[3.45, -2.62, 0.7]} tone="slate">Bể kị khí, thiếu khí, hiếu khí</Tag>
         <Label id="fermenter" p={[-3.7, 2.85, 0.5]} anchor={[-3.6, 1.55, 0.7]} />
         <Label id="medicine" p={[-0.4, 2.55, 0.5]} anchor={[-0.75, 1.35, 0.4]} />
         <Label id="farming" p={[3.3, 2.75, 0.5]} anchor={[2.55, 1.55, 0.25]} />

@@ -7,6 +7,15 @@ import { PROP_SOURCES } from '../components/models3d/kits/do-that';
  *  Chỉ dùng mô hình đã xác nhận giấy phép mở; không rõ giấy phép thì không dùng. */
 const BASE_SOURCES = [
   {
+    name: 'cellPACK_data — gai H, gai N của virus cúm (mô hình đủ cuống xuyên màng)',
+    author: 'mesoscope / cellPACK',
+    license: 'MIT',
+    licenseUrl: 'https://github.com/mesoscope/cellPACK_data/blob/master/LICENSE',
+    url: 'https://github.com/mesoscope/cellPACK_data',
+    usedIn: 'Sinh học 10 – Bài 24, 25 (virus cúm)',
+    note: 'Dựng bề mặt phân tử từ toạ độ nguyên tử rồi giảm lưới. Màng, lớp protein nền và 8 đoạn RNA vẽ theo cấu tạo đã biết; hình đầu, bao đuôi, tấm đế của thể thực khuẩn T4 vẽ theo hình dạng, số lượng và cách xếp đã biết, không lấy từ tệp cấu trúc.',
+  },
+  {
     name: 'VH_M_Heart + VH_M_Blood_Vasculature_Heart — Tim và mạch vành/mạch lớn (Visible Human Male)',
     author: 'HuBMAP Consortium / Human Reference Atlas (HRA) — CCF 3D Reference Object Library',
     license: 'CC BY 4.0',
@@ -186,7 +195,7 @@ const EXTRA_SOURCES = [
     license: 'CC0',
     licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
     url: 'https://www.rcsb.org/structure/4V51',
-    usedIn: 'Sinh học 12 – Bài 2 Gene, phiên mã và dịch mã (RNA polymerase đang phiên mã, ribosome hai tiểu đơn vị với tRNA ở vị trí A/P/E và mRNA, tRNA tự do hình chữ L)',
+    usedIn: 'Sinh học 12 – Bài 2 Gene, phiên mã và dịch mã (RNA polymerase đang phiên mã, ribosome hai tiểu đơn vị với tRNA ở vị trí A/P/E và mRNA, tRNA tự do hình chữ L); Sinh học 10 – Bài 7, 24, 25 (ribosome trong tế bào chất, lưới rút gọn)',
     note: 'Lấy toạ độ nguyên tử thật từ mmCIF (4V51: Structure of the Thermus thermophilus 70S ribosome complexed with mRNA, tRNA and paromomycin; 1EHZ: The crystal structure of yeast phenylalanine tRNA; 2O5I: Crystal structure of the T. thermophilus RNA polymerase elongation complex), dựng mặt Gauss độ phân giải khoảng 5–8 Å bằng marching cubes, tô màu theo tiểu đơn vị/chuỗi, ambient occlusion vào màu đỉnh, giảm lưới và nén meshopt, tải lười. Link từng mục: https://www.rcsb.org/structure/1EHZ và https://www.rcsb.org/structure/2O5I',
   },
   {
@@ -248,9 +257,9 @@ const EXTRA_SOURCES = [
     author: `${a.author} — RCSB Protein Data Bank / wwPDB (${a.code})`,
     license: 'CC0',
     licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
-    url: `https://www.rcsb.org/structure/${a.code.split(',')[0].trim()}`,
+    url: `https://www.rcsb.org/structure/${(/3J3Q/.exec(a.code)?.[0] ?? a.code.split(',')[0]).trim()}`,
     usedIn: a.usedIn,
-    note: `Mỗi quả cầu là một nguyên tử thật nằm ở mặt ngoài protein. ${a.note}`,
+    note: `${a.files.startsWith('mat') ? 'Bề mặt phân tử dựng từ toạ độ nguyên tử thật.' : 'Mỗi quả cầu là một nguyên tử thật nằm ở mặt ngoài protein.'} ${a.note}`,
   })),
   ...PROP_SOURCES.map(a => ({
     name: `Poly Haven — ${a.title} (${a.nameVi})`,

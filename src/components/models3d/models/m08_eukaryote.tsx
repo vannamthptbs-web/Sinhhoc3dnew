@@ -1,19 +1,9 @@
-import React, { useMemo, useRef } from 'react';
-import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Tube, Ring, Damp, organic, kf, kfV3, clamp01, smootherstep } from '../engine';
+import React from 'react';
+import { ModelDef, Part, Label, Damp, kf } from '../engine';
+import { AnimalCell, PlantCell } from '../kits/te-bao-cat';
 
-type V3 = [number, number, number];
 const ANIMAL = [0];
 const PLANT = [1];
-
-/**
- * Bài 8 – Tế bào nhân thực (dựng lại 05/12/2026 theo hình tham chiếu visualize).
- * Chuẩn: động vật mềm tròn, màng rung rất nhẹ, bào quan trôi nhẹ;
- * thực vật thành dày bo góc mềm (siêu ellipsoid, không hộp sắc cạnh),
- * không bào trung tâm ép nhân sát thành, dòng chảy tế bào chất (cyclosis)
- * chở lục lạp chạy quanh rìa.
- */
 
 const parts: ModelDef['parts'] = [
   { id: 'membrane', nameVi: 'Màng tế bào (màng sinh chất)', nameEn: 'Plasma membrane', ipa: '/ˈplæzmə ˈmembreɪn/', color: '#e58aa5', descVi: 'Lớp kép phospholipid và protein theo mô hình khảm động; ngăn cách tế bào với môi trường, kiểm soát chất ra vào (thấm chọn lọc), tiếp nhận và truyền thông tin.', descEn: 'A phospholipid bilayer with proteins (fluid mosaic model); it is selectively permeable and receives signals.' },
@@ -33,395 +23,31 @@ const parts: ModelDef['parts'] = [
   { id: 'vacuole', nameVi: 'Không bào trung tâm', nameEn: 'Central vacuole', ipa: '/ˈsentrəl ˈvækjuəʊl/', color: '#8fc8dd', stages: PLANT, descVi: 'Một lớp màng; không bào lớn giữa tế bào thực vật giúp điều hoà áp suất thẩm thấu, chứa sắc tố, chất dự trữ, chất thải và ép nhân cùng bào quan sát thành.', descEn: 'A large single-membrane sac in plant cells that controls osmotic pressure, stores substances and pushes the nucleus against the wall.' },
 ];
 
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
+/** Bài 8. Hai tế bào cắt mở phía trước; mỗi bào quan cũng cắt để thấy cấu tạo bên trong. */
+const ID: Record<string, string> = { centro: 'centrosome', lyso: 'lysosome', ribo: 'ribosome', cyto: 'cytoskeleton', pero: 'peroxisome', chloro: 'chloroplast' };
+const on = (id: string, n: React.ReactNode) => <Part id={ID[id] ?? id}>{n}</Part>;
 
-/** Bào quan trôi rất nhẹ quanh vị trí gốc cho tế bào "sống" */
-const Drift: React.FC<{ amp?: number; phase?: number; children: React.ReactNode }> = ({ amp = 0.045, phase = 0, children }) => {
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    const g = ref.current;
-    if (!g) return;
-    const t = clock.getElapsedTime();
-    g.position.set(Math.sin(t * 0.5 + phase) * amp, Math.cos(t * 0.42 + phase * 1.7) * amp, Math.sin(t * 0.36 + phase * 2.3) * amp * 0.7);
-    g.rotation.z = Math.sin(t * 0.3 + phase) * 0.04;
-  });
-  return <group ref={ref}>{children}</group>;
-};
-
-/** Vỏ cầu mềm cắt mở phía trước, bề mặt gon nhẹ hữu cơ (không đa giác thô) */
-const SoftShell: React.FC<{ r: number; c: string; o: number; s?: V3; cut?: number; gon?: number }> = ({ r, c, o, s, cut = 1.25, gon = 0.012 }) => {
-  const geo = useMemo(() => {
-    const g = new THREE.SphereGeometry(r, 80, 56, cut, Math.PI * 2 - cut);
-    const pos = g.attributes.position as THREE.BufferAttribute;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      const n = 1 + gon * Math.sin(v.x * 2.1 + v.y * 1.7) * Math.cos(v.z * 2.4 - v.y);
-      v.multiplyScalar(n);
-      pos.setXYZ(i, v.x, v.y, v.z);
-    }
-    return organic(g, 0.02, 2.0);
-  }, [r, cut, gon]);
-  return (
-    <mesh geometry={geo} scale={s} rotation={[0, 0.55, 0]} raycast={() => null}>
-      <M c={c} o={o} r={0.5} side={THREE.DoubleSide} />
-    </mesh>
-  );
-};
-
-/**
- * Hộp bo góc mềm kiểu siêu ellipsoid cắt mở phía trước:
- * tế bào thực vật có góc nhưng bo tròn hữu cơ, không cạnh hộp sắc.
- */
-const RoundedCellShell: React.FC<{ s: V3; c: string; o: number; cut?: number }> = ({ s, c, o, cut = 1.15 }) => {
-  const geo = useMemo(() => {
-    const g = new THREE.SphereGeometry(1, 88, 62, cut, Math.PI * 2 - cut);
-    const pos = g.attributes.position as THREE.BufferAttribute;
-    const v = new THREE.Vector3();
-    const e = 0.58; // càng nhỏ càng "hộp", 1 là ellipsoid thường
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i).normalize();
-      pos.setXYZ(
-        i,
-        Math.sign(v.x) * Math.pow(Math.abs(v.x), e) * s[0],
-        Math.sign(v.y) * Math.pow(Math.abs(v.y), e) * s[1],
-        Math.sign(v.z) * Math.pow(Math.abs(v.z), e) * s[2]
-      );
-    }
-    g.computeVertexNormals();
-    return g;
-  }, [s[0], s[1], s[2], cut]);
-  return (
-    <mesh geometry={geo} rotation={[0, 0.5, 0]} raycast={() => null}>
-      <M c={c} o={o} r={0.65} side={THREE.DoubleSide} />
-    </mesh>
-  );
-};
-
-/** Ti thể hạt đậu: màng ngoài bán trong, mào là phiến gấp xếp lớp bên trong */
-const Mito: React.FC<{ rot?: number }> = ({ rot = 0 }) => (
-  <group rotation={[0.2, rot, 0.35]}>
-    <Ball r={0.34} c="#b84a18" o={0.8} s={[1.6, 0.78, 0.78]} seg={48} />
-    <Ball r={0.34} c="#f5a65b" o={0.22} s={[1.7, 0.86, 0.86]} seg={40} />
-    {[-0.36, -0.18, 0, 0.18, 0.36].map((x, i) => (
-      <mesh key={i} position={[x, (i % 2 ? 1 : -1) * 0.045, 0]} scale={[0.16, 0.62, 0.52]} rotation={[0, 0, (i % 2 ? 1 : -1) * 0.22]}>
-        <sphereGeometry args={[0.34, 36, 24]} />
-        <M c={i % 2 ? '#e87a3c' : '#f09a52'} o={0.96} r={0.55} />
-      </mesh>
-    ))}
-    <Tube pts={[[-0.45, 0.12, 0.14], [-0.1, -0.16, 0.2], [0.3, 0.1, 0.12], [0.48, -0.08, 0.05]]} r={0.022} c="#f9d489" seg={60} />
-  </group>
-);
-
-/** Lục lạp thấu kính xanh, grana xếp chồng thấy rõ ở mặt trước */
-const ChloroplastBody: React.FC = () => (
+const Scene: ModelDef['Scene'] = ({ stage, t }) => (
   <group>
-    <Ball r={0.42} c="#3d7a2e" o={0.92} s={[1.35, 0.62, 0.72]} seg={48} />
-    <Ball r={0.42} c="#7cc45e" o={0.35} s={[1.42, 0.68, 0.78]} seg={40} />
-    {[-0.38, -0.14, 0.1, 0.34].map((x, gi) => (
-      <group key={gi} position={[x, (gi - 1) * 0.05, 0.24]}>
-        {[0, 1, 2, 3, 4, 5].map(k => (
-          <mesh key={k} position={[0, k * 0.034 - 0.085, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.1, 0.1, 0.024, 28]} />
-            <M c={k % 2 ? '#2f7a24' : '#3c8f2e'} r={0.55} />
-          </mesh>
-        ))}
-      </group>
-    ))}
-    <Tube pts={[[-0.45, 0.1, 0.18], [-0.1, -0.12, 0.26], [0.3, 0.08, 0.2], [0.48, -0.05, 0.12]]} r={0.02} c="#a8d88a" seg={60} />
+    <Damp exact s={kf(t, [1, 0])}><AnimalCell s={0.98} on={on} /></Damp>
+    <Damp exact s={kf(t, [0, 1])}><PlantCell s={0.96} on={on} /></Damp>
+    <Label id="membrane" p={[-4.0, 2.3, 0.6]} anchor={[-2.05, 1.3, 0.75]} at={{ 1: { p: [-0.9, 3.05, 0.6], anchor: [-0.6, 2.0, 0.9] } }} />
+    <Label id="wall" p={[3.6, 2.85, 0.6]} anchor={[2.9, 1.95, 0.8]} />
+    <Label id="nucleus" p={[-4.2, 0.95, 0.9]} anchor={[-1.15, 0.6, 0.5]} at={{ 1: { p: [-4.7, 1.6, 0.9], anchor: [-2.45, 0.85, 0.4] } }} />
+    <Label id="nucleolus" p={[-4.2, 0.2, 0.9]} anchor={[-0.55, 0.25, 0.5]} onlySelected at={{ 1: { p: [-4.7, 0.6, 0.9], anchor: [-2.05, 0.5, 0.4] } }} />
+    <Label id="rer" p={[-4.2, -0.6, 0.9]} anchor={[-1.75, -0.4, 0.5]} at={{ 1: { p: [-4.8, -0.35, 0.9], anchor: [-2.7, -0.15, 0.4] } }} />
+    <Label id="ser" p={[4.1, -1.75, 0.9]} anchor={[1.5, -1.25, 0.3]} at={{ 1: { p: [-3.3, 2.9, 0.9], anchor: [-2.65, 1.4, 0.4] } }} />
+    <Label id="golgi" p={[4.0, 1.05, 0.9]} anchor={[1.65, 0.55, 0.6]} at={{ 1: { p: [-4.7, -1.5, 0.9], anchor: [-1.75, -0.62, 0.7] } }} />
+    <Label id="mito" p={[-3.7, -2.1, 0.9]} anchor={[-1.8, -1.1, 0.5]} at={{ 1: { p: [-3.4, -2.65, 0.9], anchor: [-2.6, -1.3, 0.5] } }} />
+    <Label id="lysosome" p={[-2.1, 2.95, 0.9]} anchor={[-1.32, 1.52, 0.4]} />
+    <Label id="centrosome" p={[1.5, 2.95, 0.9]} anchor={[0.7, 0.72, 0.6]} />
+    <Label id="peroxisome" p={[3.5, 2.2, 0.9]} anchor={[1.6, 1.4, 0.4]} onlySelected={stage === 1} at={{ 1: { p: [-1.9, -2.95, 0.9], anchor: [-1.5, -1.3, 0.5] } }} />
+    <Label id="ribosome" p={[4.2, -0.4, 0.9]} anchor={[2.1, -0.9, 0.2]} onlySelected at={{ 1: { p: [0.4, -2.95, 0.9], anchor: [-0.6, -1.1, 0.2] } }} />
+    <Label id="cytoskeleton" p={[0.2, -2.95, 0.9]} anchor={[-0.6, -1.2, 0.0]} onlySelected />
+    <Label id="vacuole" p={[4.7, -0.1, 0.9]} anchor={[1.4, -0.1, 0.8]} />
+    <Label id="chloroplast" p={[3.6, -2.65, 0.9]} anchor={[1.62, -1.6, 0.4]} />
   </group>
 );
-
-/** Dòng chảy tế bào chất: lục lạp chạy vòng quanh rìa, ôm theo không bào */
-const Cyclosis: React.FC = () => {
-  const refs = useRef<(THREE.Group | null)[]>([]);
-  const N = 6;
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime() * 0.14;
-    refs.current.forEach((g, i) => {
-      if (!g) return;
-      const a = t + (i / N) * Math.PI * 2;
-      // quỹ đạo elip quanh không bào, sát rìa trong của thành
-      g.position.set(0.35 + Math.cos(a) * 2.62, Math.sin(a) * 1.62, 0.72 + Math.sin(a * 2 + i) * 0.14);
-      g.rotation.z = Math.atan2(Math.cos(a) * 1.62, -Math.sin(a) * 2.62) + Math.PI / 2;
-    });
-  });
-  return (
-    <group>
-      {Array.from({ length: N }).map((_, i) => (
-        <group key={i} ref={el => (refs.current[i] = el)}>
-          <ChloroplastBody />
-        </group>
-      ))}
-    </group>
-  );
-};
-
-const Scene: ModelDef['Scene'] = ({ t }) => {
-  /* Động vật và thực vật là hai đối tượng khác nhau: sceneCuts [0] khiến
-     engine chỉ đưa t = 0 hoặc t = 1 vào Scene (crossfade sạch), không bao
-     giờ nội suy trộn cấu trúc hai tế bào. Các kf theo t dưới đây chỉ còn
-     tác dụng chọn đúng bố cục của từng cảnh. */
-  const ss = (a: number, b: number) => smootherstep(clamp01((t - a) / (b - a)));
-  const plant = t > 0.85;
-  const membraneRef = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    const g = membraneRef.current;
-    if (!g || plant) return;
-    const t = clock.getElapsedTime();
-    // Màng tế bào động vật rung rất nhẹ, hữu cơ
-    const k = 1 + Math.sin(t * 1.15) * 0.008;
-    g.scale.set(k, 1 + Math.cos(t * 0.95) * 0.01, 1 + Math.sin(t * 0.8 + 2) * 0.008);
-  });
-
-  const freeRibos = useMemo(() => {
-    const rnd = seeded(445566);
-    return Array.from({ length: 55 }, () => {
-      const v = new THREE.Vector3().randomDirection().multiplyScalar(1.2 + rnd() * 1.5);
-      return [v.x, v.y * 0.82, Math.abs(v.z) * 0.7] as V3;
-    });
-  }, []);
-  const fibres = useMemo(() => {
-    const rnd = seeded(112233);
-    return Array.from({ length: 22 }, () => {
-      const a = new THREE.Vector3().randomDirection().multiplyScalar(2.55);
-      const b = new THREE.Vector3().randomDirection().multiplyScalar(2.55);
-      const mid = a.clone().add(b).multiplyScalar(0.32);
-      return [[a.x, a.y * 0.85, a.z * 0.7], [mid.x, mid.y, mid.z], [b.x, b.y * 0.85, b.z * 0.7]] as V3[];
-    });
-  }, []);
-  const nucPos: V3 = kfV3(t, [[-0.45, 0.25, 0], [-2.72, 0.18, 0.55]]);
-  const pores = useMemo(() => {
-    const rnd = seeded(778899);
-    return Array.from({ length: 16 }, () => {
-      const v = new THREE.Vector3().randomDirection();
-      v.z = Math.abs(v.z) * 0.9 + 0.25;
-      return v.normalize();
-    }).map(v => ({
-      p: [v.x * 0.95, v.y * 0.95, v.z * 0.95] as V3,
-      q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v),
-    }));
-  }, []);
-
-  return (
-    <group>
-      {/* ---- Vỏ tế bào: động vật mềm tròn / thực vật bo góc mềm ---- */}
-      <Part id="membrane">
-        <Damp exact s={kf(t, [1, 0.94]) * (1 - ss(0.55, 0.97))} to={[-1.1 * ss(0.55, 0.97), 0, 0]}>
-          <group ref={membraneRef}>
-            <SoftShell r={3.0} c="#c97b8e" o={0.5} s={[1.02, 0.9, 0.98]} />
-            <SoftShell r={2.92} c="#e8bfa8" o={0.26} s={[1.02, 0.9, 0.98]} cut={1.45} />
-          </group>
-        </Damp>
-        <Damp exact s={kf(t, [0.55, 1])}>
-          <RoundedCellShell s={[3.38, 2.18, 1.85]} c="#a8d88a" o={0.2} />
-        </Damp>
-      </Part>
-      <Part id="wall">
-        <Damp exact s={kf(t, [0.55, 1])}>
-          <RoundedCellShell s={[3.58, 2.38, 2.02]} c="#6d9a4e" o={0.42} />
-          <RoundedCellShell s={[3.66, 2.46, 2.1]} c="#9ccb6e" o={0.16} cut={1.35} />
-        </Damp>
-      </Part>
-
-      {/* ---- Nhân + hạch nhân + lưới nội chất hạt ---- */}
-      <Damp exact to={nucPos}>
-        <Drift amp={0.03} phase={1}>
-          <Part id="nucleus">
-            <group scale={[kf(t, [1, 0.82]), kf(t, [1, 0.95]), kf(t, [1, 0.9])]}>
-              <SoftShell r={0.95} c="#9a7a8e" o={0.66} cut={1.5} gon={0.006} />
-              <Ball r={0.88} c="#c4a3a8" o={0.32} seg={48} />
-              {pores.map(({ p, q }, i) => (
-                <mesh key={i} position={p} quaternion={q}>
-                  <torusGeometry args={[0.062, 0.024, 12, 24]} />
-                  <M c="#e6d9f7" r={0.45} />
-                </mesh>
-              ))}
-              <Tube pts={[[-0.45, 0.25, 0.1], [-0.1, -0.35, 0.3], [0.35, 0.12, 0], [0.12, 0.5, 0.25], [-0.35, 0.45, -0.1], [0.4, -0.4, 0.15]]} r={0.032} c="#8a6fc9" seg={120} />
-            </group>
-          </Part>
-          <Part id="nucleolus">
-            <Ball p={[0.18, -0.02, 0.28]} r={0.33} c="#a34a52" o={0.97} seg={44} />
-            {([[0.05, 0.18, 0.5], [0.34, 0.12, 0.48], [0.2, -0.22, 0.5]] as V3[]).map((p, i) => (
-              <Ball key={i} p={p} r={0.1} c="#d47e9a" seg={20} />
-            ))}
-          </Part>
-          <Part id="rer">
-            <group scale={kf(t, [1, 0.68])}>
-            {[0, 1, 2, 3].map(k => {
-              const R = 1.18 + k * 0.19;
-              const sacs = Array.from({ length: 7 }, (_, i) => {
-                const a = Math.PI * 0.62 + (i / 6) * Math.PI * 1.3;
-                return { a, p: [Math.cos(a) * R, Math.sin(a) * R * 0.92, 0.22 + Math.sin(i * 1.3 + k * 2) * 0.14] as V3 };
-              });
-              return (
-                <group key={k}>
-                  {sacs.map(({ a, p }, i) => (
-                    <group key={i} position={p} rotation={[0.15, 0, a + Math.PI / 2]}>
-                      <mesh scale={[1, 0.16, 0.42]}>
-                        <sphereGeometry args={[0.34, 36, 24]} />
-                        <M c={k % 2 ? '#d98a9e' : '#c97b8e'} o={0.96} r={0.55} />
-                      </mesh>
-                      {[-0.2, -0.05, 0.1, 0.24].map((dx, j) => (
-                        <Ball key={j} p={[dx, 0.075, 0.1 - (j % 2) * 0.16]} r={0.034} c="#f7e8f2" seg={10} />
-                      ))}
-                    </group>
-                  ))}
-                </group>
-              );
-            })}
-            </group>
-          </Part>
-        </Drift>
-      </Damp>
-
-      {/* Lưới nội chất trơn */}
-      <Part id="ser">
-        <Damp exact to={kfV3(t, [[0, 0, 0], [0.35, -0.2, -0.15]])}>
-        <Drift amp={0.04} phase={3}>
-          {[0, 1, 2].map(k => (
-            <Tube
-              key={k}
-              pts={Array.from({ length: 16 }, (_, i) => [0.95 + i * 0.085, -1.05 + Math.sin(i * 1.25 + k * 2) * 0.2 - k * 0.24, 0.65 + Math.cos(i * 0.8 + k) * 0.22] as V3)}
-              r={0.062}
-              c="#5fc4d4"
-              o={0.92}
-              seg={120}
-            />
-          ))}
-        </Drift>
-        </Damp>
-      </Part>
-
-      {/* Bộ máy Golgi: túi dẹp cong xếp lớp */}
-      <Damp exact to={kfV3(t, [[1.85, 0.7, 0.6], [-2.5, 1.62, -0.25]])} rot={[0.25, 0.35, 0.15]}>
-        <Drift amp={0.035} phase={5}>
-          <Part id="golgi">
-            {[0, 1, 2, 3, 4].map(i => (
-              <mesh key={i} position={[(i - 2) * 0.06, i * 0.14 - 0.28, 0]} scale={[1 - i * 0.06, 0.15, 0.62 - i * 0.035]} rotation={[0, 0, (i - 2) * 0.05]}>
-                <sphereGeometry args={[0.6, 44, 30]} />
-                <M c={i % 2 ? '#e8a13c' : '#d98a1f'} o={0.97} r={0.5} />
-              </mesh>
-            ))}
-            {([[0.72, 0.38, 0.22, 0.09], [0.82, 0.05, 0.3, 0.07], [0.78, -0.22, -0.12, 0.075], [0.6, -0.45, 0.18, 0.06], [-0.7, 0.28, 0.15, 0.07], [-0.78, -0.05, 0.28, 0.06], [-0.62, -0.38, -0.1, 0.055]] as number[][]).map(([x, y, z, r], i) => (
-              <Ball key={i} p={[x, y, z]} r={r} c="#f7cd8a" o={0.95} seg={20} />
-            ))}
-          </Part>
-        </Drift>
-      </Damp>
-
-      {/* Ti thể giữ danh tính trượt theo t; ti thể thứ 4 co mất dần */}
-      <Part id="mito">
-        {([
-          [[1.35, -0.45, -0.7], [2.95, 0.15, 0.55], 0.4, 1],
-          [[-0.95, -1.45, 0.85], [-1.15, -1.95, 0.75], 1.2, 1],
-          [[0.1, 1.8, -0.5], [1.5, 1.95, 0.6], 2.0, 1],
-          [[-2.0, -0.55, -0.7], [-3.0, -1.3, -0.7], 0.9, 0.001],
-        ] as [V3, V3, number, number][]).map(([a, b, r, endS], i) => (
-          <Damp key={i} exact to={kfV3(t, [a, b])} s={kf(t, [1, endS])}>
-            <Drift amp={0.05} phase={i * 1.9}>
-              <Mito rot={r} />
-            </Drift>
-          </Damp>
-        ))}
-      </Part>
-
-      <Part id="lysosome">
-        <Damp exact s={1 - ss(0.35, 0.95)} to={[-0.7 * ss(0.35, 0.95), -0.9 * ss(0.35, 0.95), 0]}>
-        <Drift amp={0.055} phase={2}>
-          {([[0.65, -1.25, 1.15, 0.21], [-1.85, 1.25, 0.55, 0.17], [2.15, -0.15, -0.5, 0.18]] as number[][]).map(([x, y, z, r], i) => (
-            <group key={i} position={[x, y, z]}>
-              <Ball r={r} c="#a87fd4" o={0.82} seg={36} />
-              <Ball p={[r * 0.3, r * 0.2, r * 0.75]} r={r * 0.32} c="#cdb2e8" seg={16} />
-              <Ball p={[-r * 0.35, -r * 0.25, r * 0.7]} r={r * 0.26} c="#8a6fc9" seg={16} />
-            </group>
-          ))}
-        </Drift>
-        </Damp>
-      </Part>
-      <Part id="peroxisome">
-        <Drift amp={0.05} phase={4}>
-          <Ball p={[0.25, -1.75, -0.4]} r={0.16} c="#7ab648" o={0.92} seg={32} /><Ball p={[0.25, -1.75, -0.28]} r={0.07} c="#d8edb8" seg={18} />
-          <Ball p={[-0.75, 1.55, -0.7]} r={0.15} c="#7ab648" o={0.92} seg={32} /><Ball p={[-0.75, 1.55, -0.58]} r={0.065} c="#d8edb8" seg={18} />
-        </Drift>
-      </Part>
-
-      <Part id="ribosome">
-        {freeRibos.map((p, i) => {
-          const inside = Math.abs(p[0] - 0.45) <= 1.9 && Math.abs(p[1]) <= 1.55;
-          const rim: V3 = inside
-            ? [0.45 + (p[0] - 0.45) * 1.6, p[1] * 1.55, p[2]]
-            : p;
-          return <Ball key={i} p={kfV3(t, [p, rim])} r={0.042} c="#d8c8e8" seg={12} />;
-        })}
-      </Part>
-
-      <Part id="centrosome">
-        <Damp exact s={1 - ss(0.2, 0.8)} to={[0.6 * ss(0.2, 0.8), 0.9 * ss(0.2, 0.8), 0]}>
-        <Drift amp={0.04} phase={6}>
-          <group position={[0.95, 0.3, 1.25]}>
-            <mesh rotation={[0, 0, 0.5]}>
-              <capsuleGeometry args={[0.085, 0.2, 10, 24]} />
-              <M c="#e58aa5" r={0.5} />
-            </mesh>
-            <mesh position={[0.2, 0.05, 0]} rotation={[Math.PI / 2, 0, 0.4]}>
-              <capsuleGeometry args={[0.085, 0.2, 10, 24]} />
-              <M c="#d47e9a" r={0.5} />
-            </mesh>
-            {Array.from({ length: 8 }).map((_, i) => {
-              const a = (i / 8) * Math.PI * 2;
-              return (
-                <Tube key={i} pts={[[0.08, 0.02, 0], [Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0.12]]} r={0.014} c="#f3b8c6" o={0.8} seg={24} />
-              );
-            })}
-          </group>
-        </Drift>
-        </Damp>
-      </Part>
-
-      <Part id="cytoskeleton">
-        {fibres.map((pts, i) => (
-          <Tube key={i} pts={pts} r={0.011} c="#7fa8bc" o={0.6} seg={60} />
-        ))}
-      </Part>
-
-      {/* Thực vật: không bào trung tâm + lục lạp chạy vòng */}
-      <Part id="vacuole">
-        <Damp exact to={[0.45, 0, -0.15]} s={kf(t, [0.12, 1])}>
-          <Ball r={1} c="#7fb3c4" o={0.55} s={[2.25, 1.78, 1.5]} seg={56} />
-          <Ball r={1} c="#c4e4f0" o={0.22} s={[2.4, 1.92, 1.64]} seg={48} />
-        </Damp>
-      </Part>
-      <Part id="chloroplast">
-        <Damp exact s={kf(t, [0.35, 1])}>
-          <Cyclosis />
-        </Damp>
-      </Part>
-
-      <Label id="membrane" p={kfV3(t, [[-2.55, 2.25, 0.8], [-1.55, 3.1, 0.8]])} anchor={kfV3(t, [[-2.15, 1.7, 0.85], [-2.45, 2.25, 0.8]])} />
-      <Label id="wall" p={kfV3(t, [[3.6, 3.3, 0.6], [2.85, 2.9, 0.6]])} anchor={kfV3(t, [[3.9, 2.7, 0.6], [3.5, 2.3, 0.6]])} />
-      <Label id="nucleus" p={kfV3(t, [[-1.4, 1.7, 0], [-3.95, 1.7, 0.55]])} anchor={kfV3(t, [[-0.85, 1.05, 0.2], [-3.12, 0.98, 0.75]])} />
-      <Label id="nucleolus" p={kfV3(t, [[1.1, -0.6, 0.6], [-1.45, -3.1, 1.0]])} anchor={kfV3(t, [[-0.23, 0.23, 0.55], [-2.5, 0.16, 1.1]])} onlySelected />
-      <Label id="rer" p={kfV3(t, [[-2.45, -0.55, 0.7], [-4.0, -0.6, 0.9]])} anchor={kfV3(t, [[-1.7, -0.2, 0.45], [-3.97, -0.27, 1.0]])} />
-      <Label id="ser" p={kfV3(t, [[3.15, -1.5, 0.8], [2.6, -2.35, 0.8]])} anchor={kfV3(t, [[1.5, -1.3, 0.75], [1.85, -1.5, 0.6]])} onlySelected />
-      <Label id="golgi" p={kfV3(t, [[2.6, 1.8, 0.3], [-0.55, 2.2, -0.2]])} anchor={kfV3(t, [[1.95, 0.85, 0.65], [-2.25, 1.7, -0.2]])} />
-      <Label id="mito" p={kfV3(t, [[-2.3, -2.55, 0.9], [-3.35, -2.5, 0.9]])} anchor={kfV3(t, [[-1.0, -1.5, 0.88], [-1.15, -1.95, 0.8]])} />
-      <Label id="lysosome" p={kfV3(t, [[1.65, -2.65, 1.2], [2.6, -3.8, 1.2]])} anchor={kfV3(t, [[0.67, -1.32, 1.18], [0.1, -2.4, 1.18]])} onlySelected />
-      <Label id="peroxisome" p={kfV3(t, [[-0.15, -2.95, -0.3], [0.6, -3.3, -0.3]])} anchor={[0.22, -1.8, -0.35]} onlySelected />
-      <Label id="ribosome" p={kfV3(t, [[-2.7, 0.85, 1.1], [-4.0, 0.55, 1.0]])} anchor={kfV3(t, [[-2.25, 0.45, 0.95], [-3.15, 0.75, 0.9]])} onlySelected />
-      <Label id="centrosome" p={kfV3(t, [[1.5, 0.9, 1.4], [2.7, 2.2, 1.4]])} anchor={kfV3(t, [[1.05, 0.38, 1.3], [1.8, 1.4, 1.3]])} onlySelected />
-      <Label id="cytoskeleton" p={kfV3(t, [[-3.55, -1.7, 0.4], [-3.85, -1.85, 0.4]])} anchor={[-2.05, -1.4, 0.45]} onlySelected />
-      <Label id="vacuole" p={kfV3(t, [[0.45, -2.7, 2.15], [0.45, -0.15, 2.15]])} anchor={kfV3(t, [[0.45, -1.9, 1.5], [0.45, -0.15, 1.5]])} />
-      <Label id="chloroplast" p={kfV3(t, [[4.1, -1.7, 0.9], [3.35, -0.85, 0.9]])} anchor={kfV3(t, [[3.5, -1.2, 0.85], [2.95, -0.45, 0.85]])} />
-    </group>
-  );
-};
 
 const def: ModelDef = {
   id: 'm08_eukaryote',
@@ -434,10 +60,12 @@ const def: ModelDef = {
     { titleVi: 'Tế bào thực vật', titleEn: 'Plant cell', descVi: 'Có thêm thành tế bào cellulose, lục lạp và không bào trung tâm lớn ép nhân sát thành; dòng chảy tế bào chất chở lục lạp chạy quanh rìa; không có trung thể.', descEn: 'It also has a cellulose cell wall, chloroplasts and a large central vacuole pushing the nucleus to the wall; cytoplasmic streaming carries chloroplasts around the edge; no centrosome.' },
   ],
   Scene,
-  camera: [0, 1.3, 9.4],
+  camera: [0, 0.1, 9.8],
   timeline: true,
   sceneCuts: [0], // chuyển cảnh sạch, không morph: tế bào động vật ↔ tế bào thực vật là hai đối tượng khác nhau, không morph trộn
+  real: true,
   theme: 'daylight',
+  autoRotate: false,
   stageInterval: 6000,
 };
 export default def;
