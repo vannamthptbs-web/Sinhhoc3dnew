@@ -100,12 +100,12 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
-      <div className="max-w-4xl w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 border border-slate-200 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-4 bg-teal-950/60">
+      <div className="max-w-4xl w-full bg-white rounded-xl p-6 sm:p-8 space-y-5 border border-slate-200 max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-indigo-600" />
               <span>Chỉnh sửa toàn diện kiến thức SGK: {topicTitleVi}</span>
             </h3>
@@ -113,7 +113,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
               Mã chuyên đề: <code className="font-mono text-indigo-700 font-bold">{knowledge.topicId}</code>. Thay đổi sẽ cập nhật trực tuyến tới tất cả học sinh và giáo viên.
             </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Đóng">
+          <button onClick={onClose} className="text-slate-500 hover:text-slate-600 cursor-pointer" aria-label="Đóng">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -143,14 +143,14 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
                   type="text"
                   value={sec.heading}
                   onChange={(e) => handleUpdateHeading(idx, e.target.value)}
-                  className="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none"
+                  className="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none"
                 />
               </div>
 
               {/* Paragraphs */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Nội Dung Đoạn Văn (Phân cách các đoạn bằng 2 lần xuống dòng)
+                  Nội dung đoạn văn (Phân cách các đoạn bằng 2 lần xuống dòng)
                 </label>
                 <textarea
                   rows={3}
@@ -164,7 +164,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
               {/* Bullet Points */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Các Gạch Đầu Dòng Trọng Tâm (Mỗi dòng 1 gạch đầu dòng)
+                  Các gạch đầu dòng trọng tâm (Mỗi dòng 1 gạch đầu dòng)
                 </label>
                 <textarea
                   rows={3}
@@ -178,7 +178,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
               {/* Highlight Box */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Hộp Ghi Chú / Nhận Định Quan Trọng (Highlight Box)
+                  Hộp ghi chú / nhận định quan trọng (Highlight Box)
                 </label>
                 <input
                   type="text"
@@ -214,7 +214,7 @@ export const EditKnowledgeModal: React.FC<EditKnowledgeModalProps> = ({
           <button
             type="button"
             onClick={handleSaveAll}
-            className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md flex items-center gap-1.5 cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Check className="h-4 w-4" />
             <span>Lưu &amp; cập nhật kiến thức trực tuyến</span>

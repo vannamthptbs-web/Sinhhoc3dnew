@@ -1,11 +1,7 @@
 /**
- * Bộ phát âm Sinh học tiếng Anh.
- * - Chuẩn thống nhất: IPA Anh-Anh (BrE) và ưu tiên giọng en-GB của trình duyệt
- *   (Sonia/Libby/Google UK English Female; Ryan/Google UK English Male/Daniel...).
- * - Máy không có giọng en-GB thì dùng giọng tiếng Anh tốt nhất hiện có và
- *   giao diện hiển thị đúng tên + mã ngôn ngữ của giọng thật đang đọc.
- * - Tự động điều chỉnh tốc độ theo độ dài (thuật ngữ đơn đọc chậm 0.82x rõ từng âm tiết; câu dài đọc 0.88x giữ ngữ điệu truyền cảm).
- * - Chuẩn hoá ký hiệu Sinh – Hoá (CO₂, H₂O, O₂, ATP, →) để đọc tự nhiên như giáo viên giảng bài.
+ * Đọc tiếng Anh trong web.
+ * - Nội dung có sẵn của web phát bằng giọng Anh – Anh thu sẵn (public/audio), thuật ngữ đọc đúng phiên âm IPA ghi trong bài.
+ * - Nội dung chưa thu thì mượn giọng của máy, ưu tiên en-GB.
  */
 import { useState, useEffect } from 'react';
 
@@ -37,7 +33,7 @@ const FEMALE_PRIORITY_PATTERNS: RegExp[] = [
   /tessa/i,
   /victoria/i,
   /zira/i,
-  /female/i,
+  /\bfemale\b/i,
 ];
 
 /** Danh sách giọng Nam xếp theo thứ tự ưu tiên chất lượng (từ cao nhất xuống thấp) */
@@ -59,7 +55,7 @@ const MALE_PRIORITY_PATTERNS: RegExp[] = [
   /alex/i,
   /mark/i,
   /david/i,
-  /male/i,
+  /\bmale\b/i,
 ];
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
@@ -230,49 +226,94 @@ export function canSpeak(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
-/**
- * Đọc văn bản tiếng Anh bằng giọng nữ/nam thật của máy, ưu tiên en-GB.
- * - Nếu không truyền `gender`, tự động lấy giọng học sinh đang chọn.
- * - Nếu không truyền `rate`, tự động đọc chậm (0.82) cho từ vựng ngắn và vừa phải (0.88) cho câu dài.
- */
-export function speakEnglish(text: string, gender?: VoiceGender, rate?: number): void {
-  if (!canSpeak() || !text) return;
+/* ------------------------------------------------------------------
+ * Giọng thu sẵn: mọi thuật ngữ, tên bộ phận và câu tiếng Anh có sẵn trong
+ * web đã được thu thành tệp, nên máy nào cũng nghe cùng một giọng rõ ràng.
+ * Câu chưa có tệp (giáo viên tự thêm) thì đọc bằng giọng của máy.
+ * ------------------------------------------------------------------ */
+const THU_MUC: Record<VoiceGender, string> = { female: '/audio/nu', male: '/audio/nam' };
+const daThu: Partial<Record<VoiceGender, Set<string> | null>> = {};
+const dangTai: Partial<Record<VoiceGender, Promise<void>>> = {};
+
+/** Khoá tệp của một câu: FNV-1a 53 bit trên chữ thường, gọn khoảng trắng */
+export function khoaThu(text: string): string {
+  const t = text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+  let h1 = 0x811c9dc5, h2 = 0x1000193;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(36).padStart(7, '0') + (h2 >>> 12).toString(36).padStart(4, '0');
+}
+
+function taiDanhSach(g: VoiceGender): Promise<void> {
+  if (daThu[g] !== undefined) return Promise.resolve();
+  return (dangTai[g] ||= fetch(`${THU_MUC[g]}/ds.txt`)
+    .then(r => (r.ok ? r.text() : ''))
+    .then(t => { const m = t.match(/^[0-9a-z]{11}$/gm); daThu[g] = m ? new Set(m) : null; })
+    .catch(() => { delete dangTai[g]; }));
+}
+// Tải sẵn danh sách khi trang rảnh để lần bấm loa đầu tiên phát ngay
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('load', () => setTimeout(() => void taiDanhSach(getPreferredVoiceGender()), 2500));
+}
+
+let dangPhat: HTMLAudioElement | null = null;
+let luot = 0;
+
+/** Dừng mọi tiếng đang đọc */
+export function stopSpeaking(): void {
+  luot++;
+  if (dangPhat) { dangPhat.pause(); dangPhat = null; }
+  if (canSpeak()) window.speechSynthesis.cancel();
+}
+
+function docBangGiongMay(text: string, g: VoiceGender, rate?: number, xong?: () => void): void {
+  if (!canSpeak()) { xong?.(); return; }
   try {
-    window.speechSynthesis.cancel();
     const cleaned = normalizeBioTextForSpeech(text);
     const u = new SpeechSynthesisUtterance(cleaned);
-
-    const activeGender = gender || getPreferredVoiceGender();
-    const voice = selectBestEnglishVoice(activeGender);
-
-    if (voice) {
-      u.voice = voice;
-      u.lang = voice.lang || 'en-GB';
-    } else {
-      u.lang = 'en-GB';
-    }
-
-    // Kiểm tra xem giọng được chọn có phải là giọng Neural / Online Natural / Google hay không
-    const isNaturalNeural =
-      voice && /natural|online|google|enhanced|premium|sonia|aria|jenny|guy|ryan/i.test(voice.name);
-
-    // Tự động điều chỉnh tốc độ: từ đơn đọc chậm rãi (0.82), câu giải thích đọc nhịp nhàng (0.88)
-    const wordCount = cleaned.split(/\s+/).length;
-    const autoRate = wordCount <= 3 ? 0.82 : 0.88;
-    u.rate = rate ?? autoRate;
-
-    // Giữ nguyên pitch = 1.0 cho giọng Natural/Neural để không làm méo âm sắc cảm xúc tự nhiên
-    if (isNaturalNeural) {
-      u.pitch = 1.0;
-    } else {
-      u.pitch = activeGender === 'female' ? 1.04 : 0.94;
-    }
-
-    u.volume = 1.0;
+    const voice = selectBestEnglishVoice(g);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || 'en-GB';
+    u.rate = rate ?? (cleaned.split(/\s+/).length <= 3 ? 0.85 : 0.92);
+    // Giọng Natural đã trong sẵn; giọng thường nâng cao độ một chút cho đỡ trầm
+    u.pitch = voice && /natural|online|enhanced|premium/i.test(voice.name) ? 1 : g === 'female' ? 1.15 : 1;
+    if (xong) { u.onend = xong; u.onerror = xong; }
     window.speechSynthesis.speak(u);
-  } catch {
-    /* ignore */
-  }
+  } catch { xong?.(); }
+}
+
+function docMot(text: string, g: VoiceGender, rate: number | undefined, cua: number, xong?: () => void): void {
+  const khoa = khoaThu(text), ds = daThu[g];
+  if (ds === undefined) void taiDanhSach(g);
+  if (ds === null || (ds && !ds.has(khoa))) { docBangGiongMay(text, g, rate, xong); return; }
+  const a = new Audio(`${THU_MUC[g]}/${khoa}.mp3`);
+  dangPhat = a;
+  // rate dưới 0,85 là chỗ cố ý đọc chậm (bài nghe); tệp thu đã ở tốc độ rõ từng âm nên chỉ hãm nhẹ
+  a.playbackRate = rate && rate < 0.85 ? 0.88 : 1;
+  let hong = false;
+  const duPhong = () => { if (hong || cua !== luot) return; hong = true; docBangGiongMay(text, g, rate, xong); };
+  a.onerror = duPhong;
+  a.onended = () => { if (dangPhat === a) dangPhat = null; if (cua === luot) xong?.(); };
+  a.play().catch(e => { if ((e as DOMException)?.name !== 'AbortError') duPhong(); });
+}
+
+/** Đọc một câu hoặc một thuật ngữ tiếng Anh. Không truyền `gender` thì dùng giọng học sinh đang chọn */
+export function speakEnglish(text: string, gender?: VoiceGender, rate?: number): void {
+  if (typeof window === 'undefined' || !text) return;
+  stopSpeaking();
+  docMot(text, gender || getPreferredVoiceGender(), rate, luot);
+}
+
+/** Đọc lần lượt nhiều câu, nghỉ một nhịp ngắn giữa các câu */
+export function speakSequence(cau: string[], gender?: VoiceGender): void {
+  if (typeof window === 'undefined' || !cau.length) return;
+  stopSpeaking();
+  const cua = luot, g = gender || getPreferredVoiceGender();
+  const tiep = (i: number) => { if (cua === luot && i < cau.length) docMot(cau[i], g, undefined, cua, () => setTimeout(() => tiep(i + 1), 350)); };
+  tiep(0);
 }
 
 export function shuffle<T>(arr: T[]): T[] {

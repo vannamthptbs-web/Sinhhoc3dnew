@@ -2,79 +2,47 @@ import React from 'react';
 import { Navbar } from '../components/Navbar';
 import { BottomNavigation } from '../components/BottomNavigation';
 import { JoinClassModal } from '../components/JoinClassModal';
-import { hrefFor } from '../hooks/useNavigation';
-import { LESSONS, TOTAL_TERMS } from '../data/bio10';
-import { LESSONS_11, TOC_11, TOTAL_TERMS_11 } from '../data/bio11';
-import { LESSONS_12, TOC_12, TOTAL_TERMS_12 } from '../data/bio12';
-import { Dna } from 'lucide-react';
+import { hrefFor, type AppView } from '../hooks/useNavigation';
+import { TenWeb } from '../components/DauHieu';
 
-export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const year = new Date().getFullYear();
-  const openAll = LESSONS.length + LESSONS_11.length + LESSONS_12.length;
-  const linkCls = 'hover:text-teal-800 hover:underline underline-offset-4';
-  return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#f7f7f4] text-slate-800 flex flex-col selection:bg-teal-100 selection:text-teal-950">
-      <Navbar />
-      <main className="flex-1 min-w-0">
-        {children}
-      </main>
-      <BottomNavigation />
-      <JoinClassModal />
+const COT: { ten: string; muc: [string, AppView][] }[] = [
+  { ten: 'Học', muc: [['Bài học', 'knowledge_map'], ['Thuật ngữ tiếng Anh', 'english_bio'], ['Đấu trường', 'challenges'], ['Hỏi Bio-Bot', 'bio_bot']] },
+  { ten: 'Lớp học', muc: [['Đăng nhập', 'login'], ['Việc học của em', 'student_dashboard'], ['Phiếu học tập và bài tập', 'student_assignments'], ['Đăng kí tài khoản giáo viên', 'register'], ['Bảng điều khiển giáo viên', 'teacher_dashboard']] },
+];
 
-      <footer className="border-t border-slate-300 bg-white px-4 pt-10 pb-28 md:pb-8 sm:px-6 lg:px-8 text-sm text-slate-700">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p className="flex items-center gap-2 font-bold text-slate-900">
-              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-teal-700">
-                <Dna className="h-4.5 w-4.5 text-white" />
-              </span>
-              BIOGEN 10–12
+export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip bg-white text-slate-800">
+    <Navbar />
+    <main id="noi-dung" tabIndex={-1} className="min-w-0 flex-1 outline-none">{children}</main>
+    <JoinClassModal />
+    <footer className="bg-teal-900 pb-28 pt-12 text-[15px] text-teal-100 md:pb-10">
+      <div className="khung">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="max-w-md">
+            <TenWeb sang />
+            <p className="mt-4 leading-relaxed">
+              Kho học liệu Sinh học THPT của Dự án BIO.BSO.
+              Nội dung theo SGK Sinh học 10, 11, 12, bộ Kết nối tri thức với cuộc sống, NXB Giáo dục Việt Nam.
             </p>
             <p className="mt-3 leading-relaxed">
-              Kho học liệu Sinh học 3D song ngữ Việt – Anh của thầy Nguyễn Văn Nam – THPT Bình Sơn.
-              Đã mở {openAll} bài (khối 10: {LESSONS.length} bài; khối 11: {LESSONS_11.length}/{TOC_11.length} bài; khối 12: {LESSONS_12.length}/{TOC_12.length} bài),
-              {' '}{TOTAL_TERMS + TOTAL_TERMS_11 + TOTAL_TERMS_12} thuật ngữ English Biology kèm IPA. Xem bài không cần đăng nhập.
+              Mô hình 3D dùng để minh hoạ, không theo tỉ lệ thật.{' '}
+              <a href={hrefFor('model_sources')} className="font-semibold text-white underline decoration-teal-300 underline-offset-4 hover:decoration-white">Xem nguồn mô hình</a>
             </p>
           </div>
-          <nav aria-label="Điều hướng chân trang">
-            <p className="font-bold text-slate-900">Điều hướng</p>
-            <ul className="mt-2 space-y-1.5">
-              <li><a className={linkCls} href={hrefFor('landing')}>Trang chủ</a></li>
-              <li><a className={linkCls} href={hrefFor('knowledge_map')}>Kho học liệu ({openAll} bài đã mở)</a></li>
-              <li><a className={linkCls} href={hrefFor('student_dashboard')}>Bảng học tập học sinh</a></li>
-              <li><a className={linkCls} href={hrefFor('teacher_dashboard')}>Bảng điều khiển giáo viên</a></li>
-              <li><a className={linkCls} href={hrefFor('login')}>Đăng nhập</a></li>
-              <li><a className={linkCls} href={hrefFor('register')}>Đăng ký tài khoản giáo viên</a></li>
-            </ul>
-          </nav>
-          <nav aria-label="Tính năng">
-            <p className="font-bold text-slate-900">Tính năng</p>
-            <ul className="mt-2 space-y-1.5">
-              <li><a className={linkCls} href={hrefFor('knowledge_map')}>Mô hình 3D song ngữ theo bài</a></li>
-              <li><a className={linkCls} href={hrefFor('english_bio')}>English Biology + IPA</a></li>
-              <li><a className={linkCls} href={hrefFor('challenges')}>Đấu trường 15 câu</a></li>
-              <li><a className={linkCls} href={hrefFor('bio_bot')}>Bio-Bot tra SGK</a></li>
-              <li><a className={linkCls} href={hrefFor('student_assignments')}>Phiếu học tập &amp; bài tập</a></li>
-              <li><a className={linkCls} href={hrefFor('model_sources')}>Nguồn mô hình 3D</a></li>
-            </ul>
-          </nav>
-          <div>
-            <p className="font-bold text-slate-900">Nguồn nội dung &amp; liên hệ</p>
-            <p className="mt-2 leading-relaxed">
-              SGK Sinh học 10, 11, 12 – Kết nối tri thức với cuộc sống, NXB Giáo dục Việt Nam.
-              Mỗi bài ghi nguồn SGK tương ứng; mô hình 3D là minh họa, không theo tỉ lệ thật.
-            </p>
-            <p className="mt-2 leading-relaxed">
-              Thầy Nguyễn Văn Nam – THPT Bình Sơn. Học sinh liên hệ qua giáo viên bộ môn
-              để được cấp tài khoản và mã lớp.
-            </p>
-          </div>
+          {COT.map(c => (
+            <nav key={c.ten} aria-label={c.ten}>
+              <p className="font-semibold text-white">{c.ten}</p>
+              <ul className="mt-2">
+                {c.muc.map(([ten, view]) => <li key={view}><a href={hrefFor(view)} className="inline-block py-1.5 hover:text-white hover:underline underline-offset-4">{ten}</a></li>)}
+              </ul>
+            </nav>
+          ))}
         </div>
-        <div className="mx-auto mt-8 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600">
-          <p>© {year} BIOGEN 10–12 – Thầy Nguyễn Văn Nam, THPT Bình Sơn.</p>
-          <p>Nội dung phục vụ dạy và học Sinh học THPT · SGK Kết nối tri thức với cuộc sống</p>
-        </div>
-      </footer>
-    </div>
-  );
-};
+        <p className="mt-10 border-t border-teal-700 pt-5 text-sm">
+          © {new Date().getFullYear()} Dự án BIO.BSO
+        </p>
+      </div>
+    </footer>
+    <BottomNavigation />
+  </div>
+);

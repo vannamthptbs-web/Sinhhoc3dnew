@@ -15,7 +15,7 @@ const parts: ModelDef['parts'] = [
   { id: 'ecdysone', nameVi: 'Ecdysone', nameEn: 'Ecdysone', ipa: '/ˈekdɪsəʊn/', color: '#ea580c', stages: [3], descVi: 'Hormone côn trùng gây lột xác và biến thái.', descEn: 'Insect hormone triggering moulting and metamorphosis.' },
   { id: 'juvenile_hormone', nameVi: 'Juvenile hormone', nameEn: 'Juvenile hormone', ipa: '/ˈdʒuːvənaɪl ˈhɔːməʊn/', color: '#f59e0b', stages: [3], descVi: 'Giữ đặc điểm ấu trùng; giảm xuống cho phép hoá nhộng, thành trưởng thành.', descEn: 'Maintains larval traits; its fall allows pupation.' },
   { id: 'growth_hormone', nameVi: 'Hormone sinh trưởng GH', nameEn: 'Growth hormone', ipa: '/ɡrəʊθ ˈhɔːməʊn/', color: '#0d9488', stages: [3], descVi: 'Từ tuyến yên, kích thích phân chia tế bào, kéo dài xương, tổng hợp protein.', descEn: 'Pituitary hormone stimulating cell division and bone growth.' },
-  { id: 'thyroxine_sex', nameVi: 'Thyroxine, hormone sinh dục', nameEn: 'Thyroxine and sex hormones', ipa: '/θaɪˈrɒksiːn/', color: '#c026d3', stages: [3], descVi: 'Thyroxine thúc biến thái ếch, phát triển não; hormone sinh dục thúc dậy thì.', descEn: 'Thyroxine drives frog metamorphosis; sex hormones drive puberty.' },
+  { id: 'thyroxine_sex', nameVi: 'Thyroxine, hormone sinh dục', nameEn: 'Thyroxine and sex hormones', ipa: '/θaɪˈrɒksiːn ənd ˈseks ˈhɔːməʊnz/', color: '#c026d3', stages: [3], descVi: 'Thyroxine thúc biến thái ếch, phát triển não; hormone sinh dục thúc dậy thì.', descEn: 'Thyroxine drives frog metamorphosis; sex hormones drive puberty.' },
 ];
 
 // Tuyến yên + vùng dưới đồi thật (BodyParts3D, CC BY 4.0) — R4 không tự nặn cơ quan người

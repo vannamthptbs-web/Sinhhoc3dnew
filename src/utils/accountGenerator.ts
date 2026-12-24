@@ -41,7 +41,7 @@ export function generateStudentUsername(
     return `${joined}${cleanClass}`;
   }
 
-  // Default: 'name_class' -> [ten].[holot].[lop] e.g. "anh.nm.9a1"
+  // Default: 'name_class' -> [ten].[holot].[lop] e.g. "anh.nm.10a1"
   if (nameParts.length === 0) {
     return `hs${index}_${cleanClass}`;
   }
@@ -95,7 +95,7 @@ export interface ParsedStudent {
  * Handles formats:
  * 1. "1. Nguyễn Minh Anh"
  * 2. "Nguyễn Minh Anh"
- * 3. "Nguyễn Minh Anh, 9A1, hocsinh1@gmail.com"
+ * 3. "Nguyễn Minh Anh, 10A1, hocsinh1@gmail.com"
  * 4. Tab-separated from Excel copy
  */
 export function parseRawStudentList(rawText: string): ParsedStudent[] {

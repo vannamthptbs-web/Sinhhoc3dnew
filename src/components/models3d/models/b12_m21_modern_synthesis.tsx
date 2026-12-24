@@ -7,8 +7,8 @@ import { SeaBlock } from '../kits/sinh-thai2';
 
 /** Bài 21 Sinh 12 – Học thuyết tiến hoá tổng hợp hiện đại. */
 const parts: ModelDef['parts'] = [
-  { id: 'nguon_bien_di', nameVi: 'Đột biến và biến dị tổ hợp', nameEn: 'Mutation and recombination', ipa: '/mjuːˈteɪʃn/', color: '#7c3aed', stages: [0], descVi: 'Đột biến tạo allele mới; biến dị tổ hợp tạo tổ hợp gene mới.', descEn: 'Mutation creates alleles; recombination creates genotypes.' },
-  { id: 'nhan_to_th', nameVi: 'Các nhân tố tiến hoá', nameEn: 'Evolutionary factors', ipa: '/ˈnætʃrəl sɪˈlekʃn/', color: '#dc2626', stages: [1], descVi: 'Đột biến, di nhập gene, CLTN, phiêu bạt, giao phối không ngẫu nhiên; CLTN định hướng.', descEn: 'Selection is the directional factor.' },
+  { id: 'nguon_bien_di', nameVi: 'Đột biến và biến dị tổ hợp', nameEn: 'Mutation and recombination', ipa: '/mjuːˈteɪʃn ənd riːˌkɒmbɪˈneɪʃn/', color: '#7c3aed', stages: [0], descVi: 'Đột biến tạo allele mới; biến dị tổ hợp tạo tổ hợp gene mới.', descEn: 'Mutation creates alleles; recombination creates genotypes.' },
+  { id: 'nhan_to_th', nameVi: 'Các nhân tố tiến hoá', nameEn: 'Evolutionary factors', ipa: '/ˌiːvəˈluːʃənri ˈfæktəz/', color: '#dc2626', stages: [1], descVi: 'Đột biến, di nhập gene, CLTN, phiêu bạt, giao phối không ngẫu nhiên; CLTN định hướng.', descEn: 'Selection is the directional factor.' },
   { id: 'tien_hoa_nho', nameVi: 'Tiến hoá nhỏ trong quần thể', nameEn: 'Microevolution', ipa: '/ˌmaɪkrəʊˌiːvəˈluːʃn/', color: '#0284c7', stages: [2], descVi: 'Tần số allele thay đổi qua thế hệ; quần thể là đơn vị tiến hoá.', descEn: 'Allele frequencies change over generations.' },
   { id: 'cach_li', nameVi: 'Cách li sinh sản – loài mới', nameEn: 'Reproductive isolation', ipa: '/ˌriːprəˈdʌktɪv ˌaɪsəˈleɪʃn/', color: '#16a34a', stages: [3], descVi: 'Cách li trước/sau hợp tử ngăn giao phối, hoàn thành hình thành loài.', descEn: 'Isolation completes speciation.' },
 ];

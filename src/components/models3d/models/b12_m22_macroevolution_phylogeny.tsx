@@ -11,7 +11,7 @@ const parts: ModelDef['parts'] = [
   { id: 'cay_phat_sinh', nameVi: 'Cây phát sinh chủng loại', nameEn: 'Phylogenetic tree', ipa: '/ˌfaɪləʊdʒəˈnetɪk triː/', color: '#92400e', stages: [0], descVi: 'Gốc tổ tiên chung, nút phân nhánh, ngọn loài; họ hàng gần khi chung nút gần.', descEn: 'Nodes show common ancestors.' },
   { id: 'phan_li_lon', nameVi: 'Phân li – bùng nổ đa dạng', nameEn: 'Adaptive radiation', ipa: '/əˈdæptɪv ˌreɪdiˈeɪʃn/', color: '#16a34a', stages: [1], descVi: 'Từ tổ tiên chung, nhiều nhánh thích nghi các ổ sinh thái khác nhau.', descEn: 'Lineages diversify into niches.' },
   { id: 'tuyet_chung', nameVi: 'Tuyệt chủng hàng loạt', nameEn: 'Mass extinction', ipa: '/mæs ɪkˈstɪŋkʃn/', color: '#dc2626', stages: [2], descVi: 'Môi trường biến đổi mạnh làm nhiều loài tuyệt chủng, mở ổ sinh thái mới.', descEn: 'Mass extinction opens niches.' },
-  { id: 'chieu_huong', nameVi: 'Chiều hướng tiến hoá', nameEn: 'Trends of evolution', ipa: '/ˌbaɪəʊdaɪˈvɜːsəti/', color: '#0284c7', stages: [3], descVi: 'Thích nghi hoàn thiện, tổ chức cao dần, đa dạng phong phú.', descEn: 'Adaptation, organisation and diversity increase.' },
+  { id: 'chieu_huong', nameVi: 'Chiều hướng tiến hoá', nameEn: 'Trends of evolution', ipa: '/ˈtrendz ɒv ˌiːvəˈluːʃn/', color: '#0284c7', stages: [3], descVi: 'Thích nghi hoàn thiện, tổ chức cao dần, đa dạng phong phú.', descEn: 'Adaptation, organisation and diversity increase.' },
 ];
 
 /** Khung cây phát sinh: cá | ếch | ((chuột, thỏ), (rắn, quạ)) */

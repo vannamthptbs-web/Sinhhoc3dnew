@@ -45,7 +45,7 @@ const parts: ModelDef['parts'] = [
     stages: [2],
     nameVi: 'Mặt trời – nguồn năng lượng',
     nameEn: 'The Sun – energy source',
-    ipa: '/sʌn/',
+    ipa: '/ðə ˈsʌn ˈenədʒi ˈsɔːs/',
     color: '#fbbf24',
     descVi: 'Năng lượng cung cấp cho thế giới sống chủ yếu đến từ mặt trời và được truyền qua các cấp độ cùng với sự chuyển hoá vật chất.',
     descEn: 'Energy for the living world comes mainly from the Sun and flows through the levels with matter.',

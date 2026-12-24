@@ -1,313 +1,137 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
-import { useNavigation, hrefFor } from '../hooks/useNavigation';
-import { LESSONS } from '../data/bio10';
-import { LESSONS_11, TOC_11 } from '../data/bio11';
-import { LESSONS_12, TOC_12 } from '../data/bio12';
-import {
-  Dna,
-  BookOpen,
-  Sparkles,
-  Bot,
-  User,
-  LogOut,
-  LogIn,
-  KeyRound,
-  Menu,
-  X,
-  Swords,
-  GraduationCap,
-  School,
-  Flame,
-  RotateCcw,
-  ShieldCheck,
-  FileText,
-} from 'lucide-react';
+import { useNavigation, hrefFor, type AppView } from '../hooks/useNavigation';
+import { TenWeb } from './DauHieu';
+import { ChevronDown, Menu, Search, X } from 'lucide-react';
+
+// Dữ liệu tìm kiếm (83 bài, thuật ngữ) chỉ tải khi học sinh mở ô tìm
+const TimKiem = React.lazy(() => import('./TimKiem').then(m => ({ default: m.TimKiem })));
+
+interface Muc { ten: string; view: AppView; cung?: AppView[] }
+
+/** Đặt lại tiến độ: phải bấm hai lần, tránh lỡ tay mất hết */
+const DatLaiTienDo: React.FC<{ xong: () => void; className: string }> = ({ xong, className }) => {
+  const { resetProgressToZero } = useAuth();
+  const [hoi, setHoi] = useState(false);
+  return hoi ? (
+    <div className="rounded-lg bg-rose-50 p-3 text-sm text-rose-900">
+      <p>Xoá toàn bộ tiến độ và điểm luyện tập trên máy này? Không lấy lại được.</p>
+      <div className="mt-2 flex gap-2">
+        <button onClick={() => { resetProgressToZero(); setHoi(false); xong(); }} className="rounded-lg bg-rose-600 px-3 py-2 font-semibold text-white hover:bg-rose-700">Xoá tiến độ</button>
+        <button onClick={() => setHoi(false)} className="rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-white">Giữ lại</button>
+      </div>
+    </div>
+  ) : <button onClick={() => setHoi(true)} className={className}>Đặt lại tiến độ</button>;
+};
 
 export const Navbar: React.FC = () => {
-  const { user, role, logout, resetProgressToZero } = useAuth();
-  const { currentView, navigate, openJoinClassModal, selectedTab } = useNavigation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const { user, role, logout } = useAuth();
+  const { currentView, navigate, openJoinClassModal } = useNavigation();
+  const [menu, setMenu] = useState(false);
+  const [taiKhoan, setTaiKhoan] = useState(false);
+  const [tim, setTim] = useState(false);
+  const hop = useRef<HTMLDivElement>(null);
+
+  const bang: AppView = role === 'admin' ? 'admin_dashboard' : role === 'teacher' ? 'teacher_dashboard' : 'student_dashboard';
+  const tenBang = role === 'admin' ? 'Quản trị' : role === 'teacher' ? 'Lớp của tôi' : 'Việc học của em';
+
+  const muc: Muc[] = [
+    { ten: 'Bài học', view: 'knowledge_map', cung: ['topic_detail'] },
+    { ten: 'Thuật ngữ', view: 'english_bio' },
+    { ten: 'Đấu trường', view: 'challenges', cung: ['live_battle'] },
+    { ten: 'Bio-Bot', view: 'bio_bot' },
+    ...(user ? [{ ten: role === 'student' ? 'Của em' : tenBang, view: bang }] : []),
+    ...(user && role === 'student' ? [{ ten: 'Bài tập', view: 'student_assignments' as AppView }] : []),
+  ];
+  const dang = (m: Muc) => currentView === m.view || !!m.cung?.includes(currentView);
+
+  useEffect(() => { setMenu(false); setTaiKhoan(false); }, [currentView]);
+  useEffect(() => {
+    const phim = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      const dangGo = /INPUT|TEXTAREA|SELECT/.test(el?.tagName || '') || el?.isContentEditable;
+      if ((e.key === '/' && !dangGo && !e.ctrlKey && !e.metaKey) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); setTim(true); }
+      if (e.key === 'Escape') { setMenu(false); setTaiKhoan(false); }
+    };
+    window.addEventListener('keydown', phim);
+    return () => window.removeEventListener('keydown', phim);
+  }, []);
+  useEffect(() => {
+    if (!taiKhoan) return;
+    const ngoai = (e: PointerEvent) => { if (!hop.current?.contains(e.target as Node)) setTaiKhoan(false); };
+    document.addEventListener('pointerdown', ngoai);
+    return () => document.removeEventListener('pointerdown', ngoai);
+  }, [taiKhoan]);
+
+  const dong = 'flex min-h-12 w-full items-center rounded-lg px-3 text-left text-base font-medium text-slate-800 hover:bg-slate-100';
+  const dongNho = 'flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-medium text-slate-800 hover:bg-slate-100';
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-300 bg-white">
-      <div className="mx-auto flex min-h-14 py-1.5 max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2">
-        {/* Brand */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          <a
-            href={hrefFor('landing')}
-            className="flex items-center gap-2.5 text-left group focus:outline-none"
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-700">
-              <Dna className="h-5 w-5 text-white" />
-            </div>
-            <div className="flex flex-col text-left">
-              <div className="flex items-baseline gap-1 leading-tight">
-                <span className="font-extrabold tracking-tight text-base sm:text-lg text-slate-900">BIOGEN</span>
-                <span className="font-black text-teal-700 text-base">10–12</span>
-              </div>
-              <span className="hidden 2xl:block text-[11px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5 whitespace-nowrap">
-                Sinh học 10 ({LESSONS.length} bài) · 11 ({LESSONS_11.length}/{TOC_11.length} bài) · 12 ({LESSONS_12.length}/{TOC_12.length} bài) — Thầy Nguyễn Văn Nam, THPT Bình Sơn
-              </span>
-            </div>
-          </a>
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white">
+      <a href="#noi-dung" onClick={e => { e.preventDefault(); document.getElementById('noi-dung')?.focus(); }}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold">Tới nội dung chính</a>
+      <div className="khung flex h-16 items-center gap-1 sm:gap-2">
+        <a href={hrefFor('landing')} className="shrink-0 rounded-lg" aria-label="BIOGEN, về trang chủ"><TenWeb /></a>
 
-          {/* Compact Nav Links (Item 9) */}
-          <nav className="hidden lg:flex items-center gap-1 shrink-0">
-            <a
-              href={hrefFor('knowledge_map')}
-              className={`px-3 py-2 text-[13px] font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                currentView === 'knowledge_map'
-                  ? 'bg-sky-50 text-sky-700 font-bold border border-sky-200/80 shadow-xs'
-                  : 'text-slate-600 hover:text-sky-600 hover:bg-sky-50/60'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5 text-sky-500" />
-              <span>Kiến thức</span>
+        <nav aria-label="Các mục chính" className="ml-6 hidden h-full items-stretch gap-1 lg:flex">
+          {muc.map(m => (
+            <a key={m.view} href={hrefFor(m.view)} aria-current={dang(m) ? 'page' : undefined}
+              className={`relative flex items-center whitespace-nowrap px-3 text-[15px] font-medium ${dang(m) ? 'font-semibold text-teal-700 after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-teal-600' : 'text-slate-700 hover:text-slate-950'}`}>
+              {m.ten}
             </a>
+          ))}
+        </nav>
 
-            <a
-              href={hrefFor('english_bio')}
-              className={`px-3 py-2 text-[13px] font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                currentView === 'english_bio'
-                  ? 'bg-amber-50 text-amber-800 font-bold border border-amber-200 shadow-xs'
-                  : 'text-slate-600 hover:text-amber-600 hover:bg-amber-50/60'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-              <span>English Bio</span>
-            </a>
-
-            <a
-              href={hrefFor('challenges')}
-              className={`px-3 py-2 text-[13px] font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                currentView === 'challenges' || currentView === 'live_battle'
-                  ? 'bg-rose-50 text-rose-700 font-bold border border-rose-200 shadow-xs'
-                  : 'text-slate-600 hover:text-rose-600 hover:bg-rose-50/60'
-              }`}
-            >
-              <Swords className="h-3.5 w-3.5 text-rose-500" />
-              <span>Đấu trường</span>
-            </a>
-
-
-            <a
-              href={hrefFor('bio_bot')}
-              className={`px-3 py-2 text-[13px] font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                currentView === 'bio_bot'
-                  ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 shadow-xs'
-                  : 'text-slate-600 hover:text-emerald-600 hover:bg-emerald-50/60'
-              }`}
-            >
-              <Bot className="h-3.5 w-3.5 text-emerald-500" />
-              <span>Bio-Bot</span>
-            </a>
-          </nav>
-        </div>
-
-        {/* Right Section */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Role Indicator / Switcher */}
-          {role === 'admin' && (
-            <button onClick={() => navigate('admin_dashboard')} className="px-3 py-2 rounded-md bg-teal-700 text-white font-bold text-xs flex items-center gap-1.5 whitespace-nowrap" title="Mở bảng quản trị hệ thống">
-              <ShieldCheck className="h-4 w-4" /><span className="hidden sm:inline">Quản trị</span>
-            </button>
-          )}
-          <button onClick={openJoinClassModal} className="hidden md:inline-flex px-3 py-2 rounded-md border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-teal-700 hover:text-teal-800 whitespace-nowrap">Tham gia lớp</button>
-
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <button onClick={() => setTim(true)} aria-label="Tìm bài học và thuật ngữ"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-[15px] text-slate-600 hover:bg-slate-100 xl:w-52 xl:justify-start xl:border xl:border-slate-300 xl:px-3">
+            <Search className="h-5 w-5 xl:h-4.5 xl:w-4.5" aria-hidden="true" /><span className="hidden xl:inline">Tìm bài học</span>
+          </button>
+          {!user && <button onClick={openJoinClassModal} className="nut nut-phu hidden whitespace-nowrap md:inline-flex">Vào lớp bằng mã</button>}
           {user ? (
-            <div className="relative">
-              <button
-                onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-2.5 py-1 hover:border-sky-300 transition-colors focus:outline-none shadow-2xs"
-              >
-                <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-tr from-sky-500 to-teal-500 text-white font-bold text-[11px]">
-                  {user.fullName.charAt(0)}
-                </div>
-                <div className="hidden sm:block text-left text-xs">
-                  <p className="font-semibold text-slate-800 leading-tight max-w-[100px] truncate">{user.fullName}</p>
-                </div>
+            <div ref={hop} className="relative">
+              <button onClick={() => setTaiKhoan(v => !v)} aria-expanded={taiKhoan} aria-haspopup="true" aria-label={`Tài khoản ${user.fullName}`}
+                className="flex h-11 items-center gap-2 rounded-lg px-1.5 hover:bg-slate-100">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-800">{user.fullName.trim().split(/\s+/).pop()?.charAt(0)}</span>
+                <span className="hidden max-w-[9rem] truncate text-[15px] font-medium text-slate-800 sm:block">{user.fullName}</span>
+                <ChevronDown className="hidden h-4 w-4 text-slate-500 sm:block" aria-hidden="true" />
               </button>
-
-              {userMenuOpen && (
-                <div
-                  onMouseLeave={() => setUserMenuOpen(false)}
-                  className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl z-50 text-xs text-slate-700"
-                >
-                  <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                    <p className="font-bold text-slate-900 truncate">{user.fullName}</p>
-                    <p className="text-[11px] text-slate-500 font-mono">@{user.username}</p>
-                    <p className="text-[11px] text-amber-600 font-mono font-semibold mt-0.5">
-                      {user.xp} XP · Cấp độ {user.level}
-                    </p>
+              {taiKhoan && (
+                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                  <div className="border-b border-slate-200 px-3 pb-3 pt-1.5">
+                    <p className="truncate font-semibold text-slate-900">{user.fullName}</p>
+                    <p className="text-sm text-slate-600">{role === 'student' ? `Cấp ${user.level}, ${user.xp} XP` : user.username}</p>
                   </div>
-
-                  <button
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      if (role === 'admin') {
-                        navigate('admin_dashboard');
-                      } else if (role === 'teacher') {
-                        navigate('teacher_dashboard');
-                      } else {
-                        navigate('student_dashboard');
-                      }
-                    }}
-                    className="w-full text-left px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl flex items-center gap-2 transition-colors"
-                  >
-                    {role === 'admin' ? (
-                      <ShieldCheck className="h-4 w-4 text-purple-600" />
-                    ) : (
-                      <User className="h-4 w-4 text-sky-500" />
-                    )}
-                    <span>
-                      {role === 'admin'
-                        ? 'Bảng quản trị hệ thống'
-                        : role === 'teacher'
-                        ? 'Bảng điều khiển giáo viên'
-                        : 'Khu vực học tập'}
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      resetProgressToZero();
-                      alert('Đã đặt lại toàn bộ tiến độ về 0%!');
-                    }}
-                    className="w-full text-left px-3 py-2 text-amber-600 hover:bg-amber-50 rounded-xl flex items-center gap-2 transition-colors"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    <span>Đặt lại tiến độ về 0%</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      openJoinClassModal();
-                    }}
-                    className="w-full text-left px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl flex items-center gap-2 transition-colors"
-                  >
-                    <KeyRound className="h-4 w-4 text-sky-500" />
-                    <span>Tham gia lớp bằng mã</span>
-                  </button>
-
-                  <div className="border-t border-slate-100 my-1" />
-
-                  <button
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      logout();
-                      navigate('landing');
-                    }}
-                    className="w-full text-left px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl flex items-center gap-2 transition-colors"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    <span>Đăng xuất</span>
-                  </button>
+                  <div className="pt-1.5">
+                    <a href={hrefFor(bang)} onClick={() => setTaiKhoan(false)} className={dongNho}>{tenBang}</a>
+                    {role === 'student' && <button onClick={() => { setTaiKhoan(false); openJoinClassModal(); }} className={dongNho}>Vào lớp bằng mã</button>}
+                    {role === 'student' && <DatLaiTienDo xong={() => setTaiKhoan(false)} className={dongNho} />}
+                    <button onClick={() => { setTaiKhoan(false); logout(); navigate('landing'); }} className={dongNho}>Đăng xuất</button>
+                  </div>
                 </div>
               )}
             </div>
-          ) : (
-            <div className="flex items-center gap-1.5">
-              <a
-                href={hrefFor('login')}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-sky-600 hover:bg-sky-50 rounded-xl transition-colors flex items-center gap-1"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Đăng nhập</span>
-              </a>
-            </div>
-          )}
-
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-1.5 text-slate-600 hover:text-slate-900 rounded-lg focus:outline-none"
-            aria-label="Mở hoặc đóng menu"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          ) : <a href={hrefFor('login')} className="nut nut-chinh whitespace-nowrap max-sm:!px-3 max-sm:!text-sm">Đăng nhập</a>}
+          <button onClick={() => setMenu(v => !v)} aria-expanded={menu} aria-label={menu ? 'Đóng danh mục' : 'Mở danh mục'}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-800 hover:bg-slate-100 lg:hidden">
+            {menu ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-2 text-xs text-slate-700 shadow-md">
-          <button
-            onClick={() => { setMobileMenuOpen(false); openJoinClassModal(); }}
-            className="w-full flex items-center gap-2 px-3 py-2.5 font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition-colors"
-          >
-            <KeyRound className="h-4 w-4" />
-            <span>Tham gia lớp bằng mã</span>
-          </button>
-          {!user && (
-            <a href={hrefFor('register')} onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-teal-50 hover:text-teal-800 rounded-xl transition-colors">
-              <GraduationCap className="h-4 w-4 text-teal-700" />
-              <span>Đăng ký tài khoản giáo viên</span>
-            </a>
-          )}
-
-          <a
-            href={hrefFor('knowledge_map')}
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl transition-colors"
-          >
-            <BookOpen className="h-4 w-4 text-sky-500" />
-            <span>Kho học liệu — Bản đồ kiến thức</span>
-          </a>
-
-          <a
-            href={hrefFor('english_bio')}
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-amber-50 hover:text-amber-700 rounded-xl transition-colors"
-          >
-            <Sparkles className="h-4 w-4 text-amber-500" />
-            <span>English Biology</span>
-          </a>
-
-          <a
-            href={hrefFor('challenges')}
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-rose-50 hover:text-rose-700 rounded-xl transition-colors"
-          >
-            <Swords className="h-4 w-4 text-rose-500" />
-            <span>Đấu trường trực tiếp</span>
-          </a>
-
-          <a
-            href={hrefFor(role === 'teacher' ? 'teacher_dashboard' : 'student_assignments')}
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-sky-50 hover:text-sky-700 rounded-xl transition-colors"
-          >
-            <FileText className="h-4 w-4 text-sky-500" />
-            <span>{role === 'teacher' ? 'Giao bài & chấm điểm' : 'Phiếu học tập & bài tập'}</span>
-          </a>
-
-          <a
-            href={hrefFor('bio_bot')}
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl transition-colors"
-          >
-            <Bot className="h-4 w-4 text-emerald-500" />
-            <span>Bio-Bot</span>
-          </a>
-
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              resetProgressToZero();
-              alert('Đã đặt lại toàn bộ tiến độ về 0%!');
-            }}
-            className="w-full flex items-center gap-2 px-3 py-2 text-amber-700 bg-amber-50/70 hover:bg-amber-100 rounded-xl transition-colors"
-          >
-            <RotateCcw className="h-4 w-4 text-amber-600" />
-            <span>Đặt lại tiến độ về 0%</span>
-          </button>
-        </div>
+      {menu && (
+        <nav aria-label="Danh mục" className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-slate-200 bg-white pb-24 pt-2 shadow-xl md:pb-4 lg:hidden">
+          <div className="khung">
+            {muc.map(m => <a key={m.view} href={hrefFor(m.view)} onClick={() => setMenu(false)} aria-current={dang(m) ? 'page' : undefined} className={`${dong} ${dang(m) ? '!font-semibold !text-teal-700' : ''}`}>{m.ten}</a>)}
+            <div className="my-2 border-t border-slate-200" />
+            {(!user || role === 'student') && <button onClick={() => { setMenu(false); openJoinClassModal(); }} className={dong}>Vào lớp bằng mã</button>}
+            {!user && <a href={hrefFor('register')} onClick={() => setMenu(false)} className={dong}>Đăng kí tài khoản giáo viên</a>}
+            <a href={hrefFor('model_sources')} onClick={() => setMenu(false)} className={dong}>Nguồn mô hình 3D</a>
+            {role !== 'teacher' && role !== 'admin' && <DatLaiTienDo xong={() => setMenu(false)} className={dong} />}
+          </div>
+        </nav>
       )}
+      {tim && <React.Suspense fallback={null}><TimKiem mo={tim} dong={() => setTim(false)} /></React.Suspense>}
     </header>
   );
 };

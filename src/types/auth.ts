@@ -62,8 +62,8 @@ export interface UserAccountCredential {
 
 export interface ClassRoom {
   id: string;
-  name: string; // e.g. "9A1"
-  code: string; // e.g. "BIO9A1"
+  name: string; // e.g. "10A1"
+  code: string; // e.g. "BIO10A1"
   subject: string; // e.g. "Sinh học 10"
   schoolYear: string; // e.g. "2026–2027"
   teacherId: string;

@@ -68,7 +68,7 @@ export function buildSoloChallenge(grade: Grade = 10): SoloChallengeQuestion[] {
     id: `solo_${lesson.id}_mc_${i + 1}`,
     type: 'multiple_choice',
     questionNumber: k + 1,
-    topicTitle: `${lesson.grade && lesson.grade !== 10 ? `Sinh ${lesson.grade} · ` : ''}Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
+    topicTitle: `Sinh ${lesson.grade || 10}, bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
     question: q[0],
     options: q[1].map((text, o) => ({ id: LETTERS[o], text })),
     correctAnswer: LETTERS[q[2]],
@@ -78,7 +78,7 @@ export function buildSoloChallenge(grade: Grade = 10): SoloChallengeQuestion[] {
     id: `solo_${lesson.id}_tf_${i + 1}`,
     type: 'true_false',
     questionNumber: 11 + k,
-    topicTitle: `${lesson.grade && lesson.grade !== 10 ? `Sinh ${lesson.grade} · ` : ''}Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
+    topicTitle: `Sinh ${lesson.grade || 10}, bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
     question: q[0],
     correctAnswer: q[1],
     explanation: `${q[2]} (${lesson.pages})`,
@@ -102,7 +102,7 @@ export interface BattlePoolQuestion {
 export function battlePoolOf(grade: Grade = 10): BattlePoolQuestion[] {
   return mcqOf(grade).map(({ lesson, q, i }) => ({
   id: `bp_${lesson.id}_${i + 1}`,
-  topic: `${lesson.grade && lesson.grade !== 10 ? `Sinh ${lesson.grade} · ` : ''}Bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
+  topic: `Sinh ${lesson.grade || 10}, bài ${lesson.lesson}. ${shortTitle(lesson.titleVi)}`,
   question: q[0],
   options: q[1].map((text, o) => ({ id: LETTERS[o], text })),
   correct: LETTERS[q[2]],

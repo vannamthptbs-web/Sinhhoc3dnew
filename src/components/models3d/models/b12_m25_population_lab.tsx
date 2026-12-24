@@ -7,9 +7,9 @@ import { Board, Daisies, QuadratFrame, axes, curve, word } from '../kits/sinh-th
 /** Bài 25 Sinh 12 – Thực hành đặc trưng quần thể. */
 const parts: ModelDef['parts'] = [
   { id: 'o_mau', nameVi: 'Ô mẫu ngẫu nhiên', nameEn: 'Random quadrat', ipa: '/ˈrændəm ˈkwɒdrət/', color: '#db2777', stages: [0], descVi: 'Đặt khung ô mẫu ngẫu nhiên, lặp lại nhiều ô, đếm cá thể loài nghiên cứu.', descEn: 'Place quadrats randomly and count individuals.' },
-  { id: 'mat_do', nameVi: 'Tính mật độ', nameEn: 'Calculating density', ipa: '/ˈdensəti/', color: '#16a34a', stages: [1], descVi: 'Mật độ = tổng số cá thể / tổng diện tích ô mẫu; nhân diện tích toàn khu ước lượng kích thước.', descEn: 'Density equals individuals divided by sampled area.' },
+  { id: 'mat_do', nameVi: 'Tính mật độ', nameEn: 'Calculating density', ipa: '/ˈkælkjʊleɪtɪŋ ˈdensəti/', color: '#16a34a', stages: [1], descVi: 'Mật độ = tổng số cá thể / tổng diện tích ô mẫu; nhân diện tích toàn khu ước lượng kích thước.', descEn: 'Density equals individuals divided by sampled area.' },
   { id: 'bat_danh_dau', nameVi: 'Bắt – đánh dấu – bắt lại', nameEn: 'Mark–recapture', ipa: '/mɑːk ˌriːˈkæptʃə/', color: '#f59e0b', stages: [2], descVi: 'N ≈ M × C / R cho động vật di chuyển, giả định quần thể kín, dấu không mất.', descEn: 'N ≈ M × C / R for mobile animals in a closed population.' },
-  { id: 'bao_cao', nameVi: 'Bảng số liệu – sai số', nameEn: 'Data table and error', ipa: '/ˈdeɪtə ˈteɪbl/', color: '#0284c7', stages: [3], descVi: 'Ghi số liệu gốc thật, tính trung bình, vẽ biểu đồ, nêu sai số và cách giảm.', descEn: 'Record real data, calculate means and discuss error.' },
+  { id: 'bao_cao', nameVi: 'Bảng số liệu – sai số', nameEn: 'Data table and error', ipa: '/ˈdeɪtə ˈteɪbl ənd ˈerə/', color: '#0284c7', stages: [3], descVi: 'Ghi số liệu gốc thật, tính trung bình, vẽ biểu đồ, nêu sai số và cách giảm.', descEn: 'Record real data, calculate means and discuss error.' },
 ];
 
 const COUNTS = [12, 15, 9, 14, 10];

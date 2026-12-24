@@ -9,9 +9,9 @@ import { HemoglobinPdb } from '../kits/pdb';
 
 /** Bài 19 Sinh 12 – Các bằng chứng tiến hoá. */
 const parts: ModelDef['parts'] = [
-  { id: 'hoa_thach', nameVi: 'Hoá thạch và hoá thạch chuyển tiếp', nameEn: 'Fossils and transitional forms', ipa: '/ˈfɒsəl/', color: '#b45309', stages: [0], descVi: 'Lớp đất đá lưu di tích sinh vật xưa; Archaeopteryx nối bò sát với chim.', descEn: 'Fossil layers record past life and transitions.' },
-  { id: 'giai_phau', nameVi: 'Cơ quan tương đồng – tương tự', nameEn: 'Homologous and analogous organs', ipa: '/həˈmɒləɡəs/', color: '#0284c7', stages: [1], descVi: 'Tương đồng cùng nguồn gốc; tương tự cùng chức năng khác nguồn gốc; thoái hoá là di tích tổ tiên.', descEn: 'Homology shows ancestry; analogy shows convergence.' },
-  { id: 'phoi_dia_li', nameVi: 'Phôi sinh học và địa lí sinh vật', nameEn: 'Embryology and biogeography', ipa: '/ˌembriˈɒlədʒi/', color: '#16a34a', stages: [2], descVi: 'Phôi có xương sống giống nhau giai đoạn sớm; loài đảo họ hàng loài đất liền gần nhất.', descEn: 'Embryos and island distribution reveal ancestry.' },
+  { id: 'hoa_thach', nameVi: 'Hoá thạch và hoá thạch chuyển tiếp', nameEn: 'Fossils and transitional forms', ipa: '/ˈfɒsəlz ənd trænˈzɪʃənəl ˈfɔːmz/', color: '#b45309', stages: [0], descVi: 'Lớp đất đá lưu di tích sinh vật xưa; Archaeopteryx nối bò sát với chim.', descEn: 'Fossil layers record past life and transitions.' },
+  { id: 'giai_phau', nameVi: 'Cơ quan tương đồng – tương tự', nameEn: 'Homologous and analogous organs', ipa: '/həˈmɒləɡəs ənd əˈnæləɡəs ˈɔːɡənz/', color: '#0284c7', stages: [1], descVi: 'Tương đồng cùng nguồn gốc; tương tự cùng chức năng khác nguồn gốc; thoái hoá là di tích tổ tiên.', descEn: 'Homology shows ancestry; analogy shows convergence.' },
+  { id: 'phoi_dia_li', nameVi: 'Phôi sinh học và địa lí sinh vật', nameEn: 'Embryology and biogeography', ipa: '/ˌembriˈɒlədʒi ənd ˌbaɪəʊdʒiˈɒɡrəfi/', color: '#16a34a', stages: [2], descVi: 'Phôi có xương sống giống nhau giai đoạn sớm; loài đảo họ hàng loài đất liền gần nhất.', descEn: 'Embryos and island distribution reveal ancestry.' },
   { id: 'phan_tu', nameVi: 'Bằng chứng sinh học phân tử', nameEn: 'Molecular evidence', ipa: '/məˈlekjələ ˈevɪdəns/', color: '#db2777', stages: [3], descVi: 'Mã di truyền chung; DNA càng giống, họ hàng càng gần.', descEn: 'Shared genetic code and DNA similarity.' },
 ];
 

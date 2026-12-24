@@ -9,6 +9,7 @@ const LOCAL_STORAGE_KEY = 'biogen10_central_questions_v2';
  * Converts initial predefined topic question banks into standard QuestionItem array
  */
 export function buildInitialQuestions(): QuestionItem[] {
+  const khoi = (id: string) => (id.startsWith('b12_') ? 12 : id.startsWith('b11_') ? 11 : 10);
   const allQuestions: QuestionItem[] = [];
 
   Object.entries(TOPIC_QUESTION_BANKS).forEach(([topicId, bank]) => {
@@ -25,11 +26,11 @@ export function buildInitialQuestions(): QuestionItem[] {
           isCorrect: optIdx === q.correctAnswer
         })),
         correctAnswer: `opt_${q.correctAnswer}`,
-        explanation: q.explanation || 'Lời giải chi tiết theo SGK Sinh học 10 (KNTT).',
+        explanation: q.explanation || `Lời giải theo SGK Sinh học ${khoi(topicId)} (KNTT).`,
         difficulty: (index % 3 === 0 ? 'easy' : index % 3 === 1 ? 'medium' : 'hard') as QuestionDifficulty,
         language: 'vi',
         createdBy: 'to_chuyen_mon',
-        createdByName: 'Soạn theo SGK Sinh học 10',
+        createdByName: `Soạn theo SGK Sinh học ${khoi(topicId)}`,
         status: 'draft',
         createdAt: new Date(Date.now() - (index * 3600000)).toISOString(),
         updatedAt: new Date().toISOString()
@@ -52,7 +53,7 @@ export function buildInitialQuestions(): QuestionItem[] {
         difficulty: (index % 2 === 0 ? 'easy' : 'medium') as QuestionDifficulty,
         language: 'vi',
         createdBy: 'to_chuyen_mon',
-        createdByName: 'Soạn theo SGK Sinh học 10',
+        createdByName: `Soạn theo SGK Sinh học ${khoi(topicId)}`,
         status: 'draft',
         createdAt: new Date(Date.now() - (index * 3600000)).toISOString(),
         updatedAt: new Date().toISOString()

@@ -8,9 +8,9 @@ import { Pond, CloudSoft, Rock, Daisies, RiceField, RottenLog, CurveArrow } from
 /** Bài 28 Sinh 12 – Hệ sinh thái. */
 const parts: ModelDef['parts'] = [
   { id: 'he_sinh_thai', nameVi: 'Hệ sinh thái = quần xã + môi trường', nameEn: 'Ecosystem', ipa: '/ˈiːkəʊsɪstəm/', color: '#0891b2', stages: [0], descVi: 'Quần xã tương tác với đất, nước, ánh sáng, trao đổi vật chất và năng lượng.', descEn: 'A community interacting with its physical environment.' },
-  { id: 'thanh_phan', nameVi: 'Sản xuất – tiêu thụ – phân giải', nameEn: 'Producers, consumers, decomposers', ipa: '/prəˈdjuːsəz/', color: '#16a34a', stages: [1], descVi: 'Cây quang hợp, động vật ăn nhau, nấm vi khuẩn phân giải trả chất vô cơ.', descEn: 'Producers, consumers and decomposers linked by feeding.' },
-  { id: 'kieu_hst', nameVi: 'Tự nhiên – nhân tạo', nameEn: 'Natural and artificial ecosystems', ipa: '/ˌɑːtɪˈfɪʃl ˈiːkəʊsɪstəmz/', color: '#f59e0b', stages: [2], descVi: 'Tự nhiên đa dạng, tự điều chỉnh tốt; ruộng, ao nuôi ít loài, phụ thuộc con người.', descEn: 'Natural systems are diverse; artificial ones depend on humans.' },
-  { id: 'can_bang', nameVi: 'Cân bằng – tự điều chỉnh', nameEn: 'Balance and self-regulation', ipa: '/ˌself ˌreɡjuˈleɪʃn/', color: '#db2777', stages: [3], descVi: 'Quan hệ giữa loài kéo hệ về cân bằng, nhưng khả năng tự điều chỉnh có giới hạn.', descEn: 'Interactions restore balance within limits.' },
+  { id: 'thanh_phan', nameVi: 'Sản xuất – tiêu thụ – phân giải', nameEn: 'Producers, consumers, decomposers', ipa: '/prəˈdjuːsəz kənˈsjuːməz ˌdiːkəmˈpəʊzəz/', color: '#16a34a', stages: [1], descVi: 'Cây quang hợp, động vật ăn nhau, nấm vi khuẩn phân giải trả chất vô cơ.', descEn: 'Producers, consumers and decomposers linked by feeding.' },
+  { id: 'kieu_hst', nameVi: 'Tự nhiên – nhân tạo', nameEn: 'Natural and artificial ecosystems', ipa: '/ˈnætʃrəl ənd ˌɑːtɪˈfɪʃl ˈiːkəʊsɪstəmz/', color: '#f59e0b', stages: [2], descVi: 'Tự nhiên đa dạng, tự điều chỉnh tốt; ruộng, ao nuôi ít loài, phụ thuộc con người.', descEn: 'Natural systems are diverse; artificial ones depend on humans.' },
+  { id: 'can_bang', nameVi: 'Cân bằng – tự điều chỉnh', nameEn: 'Balance and self-regulation', ipa: '/ˈbæləns ənd ˌselfreɡjʊˈleɪʃən/', color: '#db2777', stages: [3], descVi: 'Quan hệ giữa loài kéo hệ về cân bằng, nhưng khả năng tự điều chỉnh có giới hạn.', descEn: 'Interactions restore balance within limits.' },
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {

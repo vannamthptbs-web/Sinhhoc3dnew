@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ModelDef, ModelShell } from './engine';
 import { MODEL_REGISTRY } from './registry';
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 interface Props {
   modelId: string;
@@ -46,16 +46,19 @@ export const ModelLoader: React.FC<Props> = ({ modelId, onQuizFinish }) => {
 
   if (error)
     return (
-      <div className="p-6 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2">
-        <AlertTriangle className="h-4 w-4" /> {error}
+      <div className="rounded-xl bg-rose-50 p-6 text-rose-900" role="alert">
+        <p className="font-semibold">Chưa mở được mô hình 3D</p>
+        <p className="mt-1 text-[15px]">Kiểm tra mạng rồi tải lại trang. Mục Kiến thức và Luyện tập vẫn dùng được bình thường.</p>
+        <button onClick={() => window.location.reload()} className="nut nut-phu mt-4">Tải lại trang</button>
+        <p className="mt-3 text-sm text-rose-800">Mã lỗi: {error}</p>
       </div>
     );
   if (!def)
     return (
-      <div className="h-[520px] rounded-2xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center text-slate-300 text-sm gap-3" role="status" aria-live="polite">
-        <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
-        <span className="font-semibold">Đang tải mô hình 3D…</span>
-        <span className="text-xs text-slate-400">Chờ một chút, mô hình sẽ hiện ngay khi tải xong.</span>
+      <div className="khay flex h-[clamp(400px,62vh,480px)] flex-col items-center justify-center gap-3 px-6 text-center text-slate-700 sm:h-[560px]" role="status" aria-live="polite">
+        <Loader2 className="h-8 w-8 animate-spin text-teal-700" aria-hidden="true" />
+        <span className="font-semibold">Đang tải mô hình 3D</span>
+        <span className="text-sm text-slate-600">Lần đầu có thể mất vài giây, tuỳ mạng.</span>
       </div>
     );
   return <ModelShell def={def} onQuizFinish={onQuizFinish} />;

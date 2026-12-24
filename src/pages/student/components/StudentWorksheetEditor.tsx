@@ -235,9 +235,9 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
 
         <div className="flex items-center gap-3">
           {/* Auto-save badge */}
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             {saveStatus === 'saving' ? (
-              <span className="flex items-center gap-1 text-sky-600 animate-pulse">
+              <span className="flex items-center gap-1 text-sky-600">
                 <Save className="h-3.5 w-3.5" />
                 <span>Đang tự động lưu...</span>
               </span>
@@ -265,11 +265,11 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
       </div>
 
       {/* Main Worksheet Document Card */}
-      <div className="rounded-3xl bg-white border border-slate-200 shadow-xl overflow-hidden divide-y divide-slate-100">
+      <div className="rounded-xl bg-white border border-slate-200 overflow-hidden divide-y divide-slate-100">
         {/* Document Header Banner */}
         <div className="p-6 sm:p-8 bg-gradient-to-r from-sky-50 via-indigo-50/40 to-white space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-sky-600 text-white shadow-xs">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white">
               {assignment.subject}
             </span>
             {assignment.topicTitle && (
@@ -283,7 +283,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
           </div>
 
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               {assignment.title}
             </h1>
             <p className="text-xs text-slate-600 mt-1">
@@ -317,7 +317,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
 
           {/* Teacher Instructions */}
           {assignment.instructions && (
-            <div className="p-4 rounded-2xl bg-white/90 border border-sky-100 text-xs text-slate-700 space-y-1 shadow-xs">
+            <div className="p-4 rounded-2xl bg-white/90 border border-sky-100 text-xs text-slate-700 space-y-1">
               <span className="font-bold text-sky-800 block">Hướng dẫn từ giáo viên:</span>
               <p className="leading-relaxed whitespace-pre-wrap">{assignment.instructions}</p>
             </div>
@@ -349,11 +349,11 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Award className="h-5 w-5 text-emerald-600" />
-                  <span className="font-black text-emerald-900 text-sm">
+                  <span className="font-bold text-emerald-900 text-sm">
                     KẾT QUẢ CHẤM ĐIỂM TỪ GIÁO VIÊN
                   </span>
                 </div>
-                <span className="font-mono font-black text-2xl text-emerald-700 bg-white px-3 py-1 rounded-xl border border-emerald-300">
+                <span className="font-mono font-bold text-2xl text-emerald-700 bg-white px-3 py-1 rounded-xl border border-emerald-300">
                   {score} / {assignment.maxScore} điểm
                 </span>
               </div>
@@ -380,7 +380,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
                   onClick={handleUnlockResubmit}
                   className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs shrink-0 cursor-pointer"
                 >
-                  Mở Khóa Làm Lại
+                  Mở khóa làm lại
                 </button>
               )}
             </div>
@@ -401,10 +401,10 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
         {/* SECTION 1: QUESTION ANSWERS */}
         <div className="p-6 sm:p-8 space-y-6">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-sky-600 text-white font-black text-xs">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-sky-600 text-white font-bold text-xs">
               1
             </span>
-            <h2 className="font-black text-slate-900 text-base">
+            <h2 className="font-bold text-slate-900 text-base">
               Phần 1: Trả lời câu hỏi &amp; bài tập tự luận
             </h2>
           </div>
@@ -415,10 +415,10 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
               return (
                 <div
                   key={q.id}
-                  className="p-5 rounded-3xl bg-slate-50/70 border border-slate-200/80 space-y-3"
+                  className="p-5 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <p className="font-extrabold text-slate-900 text-sm leading-relaxed">
+                    <p className="font-bold text-slate-900 text-sm leading-relaxed">
                       Câu {q.questionNumber}: {q.prompt}
                     </p>
                     {q.points && (
@@ -431,7 +431,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
                   {/* Biology Symbol Helper Keyboard */}
                   {!isLocked && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-[10px] text-slate-400 font-bold uppercase mr-1">
+                      <span className="text-xs text-slate-500 font-bold mr-1">
                         Chèn nhanh:
                       </span>
                       {['A', 'T', 'G', 'C', 'U', '2n', 'n', 'P', 'F₁', 'F₂', '♂', '♀', 'Å', '→'].map(
@@ -440,7 +440,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
                             key={sym}
                             type="button"
                             onClick={() => handleInsertSymbol(q.id, sym)}
-                            className="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-sky-400 text-slate-700 font-mono text-xs font-bold shadow-2xs hover:scale-105 active:scale-95 transition-all"
+                            className="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-sky-400 text-slate-700 font-mono text-xs font-bold transition-all"
                           >
                             {sym}
                           </button>
@@ -478,11 +478,11 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
         {assignment.tables && assignment.tables.length > 0 && (
           <div className="p-6 sm:p-8 space-y-6">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-purple-600 text-white font-black text-xs">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-600 text-white font-bold text-xs">
                 2
               </span>
-              <h2 className="font-black text-slate-900 text-base">
-                Phần 2: Bảng Dữ Liệu Tương Tác (Học Sinh Điền Trực Tiếp)
+              <h2 className="font-bold text-slate-900 text-base">
+                Phần 2: Bảng dữ liệu tương tác (Học sinh điền trực tiếp)
               </h2>
             </div>
 
@@ -490,16 +490,16 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
               {assignment.tables.map((tbl) => (
                 <div
                   key={tbl.id}
-                  className="p-5 rounded-3xl bg-purple-50/40 border border-purple-200/80 space-y-3"
+                  className="p-5 rounded-xl bg-purple-50/40 border border-purple-200/80 space-y-3"
                 >
                   <div>
-                    <h3 className="font-black text-purple-950 text-sm">{tbl.title}</h3>
+                    <h3 className="font-bold text-purple-950 text-sm">{tbl.title}</h3>
                     {tbl.description && (
                       <p className="text-xs text-purple-700/80 mt-0.5">{tbl.description}</p>
                     )}
                   </div>
 
-                  <div className="overflow-x-auto rounded-2xl border border-purple-200 bg-white shadow-xs">
+                  <div className="overflow-x-auto rounded-2xl border border-purple-200 bg-white">
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="bg-purple-100 text-purple-950 font-bold border-b border-purple-200">
@@ -563,11 +563,11 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
         {/* SECTION 3: GENERAL NOTES / ESSAY */}
         <div className="p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-600 text-white font-black text-xs">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-600 text-white font-bold text-xs">
               3
             </span>
-            <h2 className="font-black text-slate-900 text-base">
-              Phần 3: Lời Giải Bổ Sung / Ghi Chú Làm Bài
+            <h2 className="font-bold text-slate-900 text-base">
+              Phần 3: Lời giải bổ sung / ghi chú làm bài
             </h2>
           </div>
 
@@ -598,16 +598,16 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
           <div className="p-6 sm:p-8 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-amber-500 text-white font-black text-xs">
+                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-amber-500 text-white font-bold text-xs">
                   4
                 </span>
-                <h2 className="font-black text-slate-900 text-base">
-                  Phần 4: Ảnh Chụp Bài Làm Tay / Sơ Đồ Tư Duy Đính Kèm
+                <h2 className="font-bold text-slate-900 text-base">
+                  Phần 4: Ảnh chụp bài làm tay / sơ đồ tư duy đính kèm
                 </h2>
               </div>
 
               {!isLocked && (
-                <label className="px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs flex items-center gap-1.5 border border-sky-200 cursor-pointer transition-colors shadow-2xs">
+                <label className="px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs flex items-center gap-1.5 border border-sky-200 cursor-pointer transition-colors">
                   <Upload className="h-3.5 w-3.5" />
                   <span>Tải ảnh bài làm (chụp ảnh/File)</span>
                   <input
@@ -622,7 +622,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
             </div>
 
             {attachments.length === 0 ? (
-              <p className="text-xs text-slate-400 italic">
+              <p className="text-xs text-slate-500 italic">
                 {isLocked
                   ? 'Không có ảnh hoặc tệp đính kèm nào trong bài nộp này.'
                   : 'Nếu em làm bài giải chi tiết ra giấy kiểm tra, em có thể chụp ảnh và tải lên đây để giáo viên chấm điểm trực tiếp.'}
@@ -654,7 +654,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between text-[11px] px-1">
+                    <div className="flex items-center justify-between text-xs px-1">
                       <span className="truncate text-slate-700 font-medium" title={att.name}>
                         {att.name}
                       </span>
@@ -714,10 +714,10 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
                 <button
                   onClick={() => setIsConfirmSubmitOpen(true)}
                   type="button"
-                  className="px-6 py-2.5 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-600/30 transition-all flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95"
+                  className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
-                  <span>NỘP BÀI CHÍNH THỨC</span>
+                  <span>Nộp bài</span>
                 </button>
               </>
             )}
@@ -727,14 +727,14 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
 
       {/* Confirmation Modal before Submit */}
       {isConfirmSubmitOpen && (
-        <div className="fixed inset-0 z-60 bg-slate-50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white shadow-2xl p-6 space-y-4 border border-slate-200 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-60 bg-teal-950/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 space-y-4 border border-slate-200 animate-in fade-in zoom-in-95">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 mx-auto">
               <Send className="h-6 w-6" />
             </div>
 
             <div className="text-center space-y-1">
-              <h3 className="text-base font-black text-slate-900">
+              <h3 className="text-base font-bold text-slate-900">
                 Xác nhận nộp bài phiếu học tập?
               </h3>
               <p className="text-xs text-slate-600">
@@ -757,9 +757,9 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
               </button>
               <button
                 onClick={handleConfirmSubmit}
-                className="flex-1 py-2.5 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all cursor-pointer"
               >
-                Xác Nhận Nộp Bài
+                Xác nhận nộp bài
               </button>
             </div>
           </div>
@@ -776,7 +776,7 @@ export const StudentWorksheetEditor: React.FC<StudentWorksheetEditorProps> = ({
             <img
               src={selectedImagePreview}
               alt="Xem to"
-              className="max-h-[85vh] max-w-full rounded-2xl shadow-2xl object-contain"
+              className="max-h-[85vh] max-w-full rounded-2xl object-contain"
             />
             <button
               onClick={() => setSelectedImagePreview(null)}

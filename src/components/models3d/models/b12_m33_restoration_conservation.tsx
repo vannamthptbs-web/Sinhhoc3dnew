@@ -10,9 +10,9 @@ import { Stump, SeedJar, PlasticBottle, Sapling } from '../kits/sinh-thai3';
 import { woodTex } from '../kits/canh-that';
 const parts: ModelDef['parts'] = [
   { id: 'da_dang', nameVi: 'Đa dạng sinh học', nameEn: 'Biodiversity', ipa: '/ˌbaɪəʊdaɪˈvɜːsəti/', color: '#16a34a', stages: [0], descVi: 'Đa dạng gene, loài, hệ sinh thái giữ ổn định và dịch vụ cho con người.', descEn: 'Genes, species and ecosystems.' },
-  { id: 'suy_giam', nameVi: 'Suy giảm đa dạng', nameEn: 'Biodiversity loss', ipa: '/ˈhæbɪtæt lɒs/', color: '#dc2626', stages: [1], descVi: 'Mất sinh cảnh, khai thác quá mức, ô nhiễm, loài xâm hại, biến đổi khí hậu.', descEn: 'Habitat loss is the leading cause.' },
-  { id: 'phuc_hoi', nameVi: 'Phục hồi hệ sinh thái', nameEn: 'Ecosystem restoration', ipa: '/ˌrestəˈreɪʃn/', color: '#0891b2', stages: [2], descVi: 'Bỏ tác nhân hại, tái tạo sinh cảnh, trồng loài bản địa, theo dõi lâu dài.', descEn: 'Remove harm, replant natives, monitor.' },
-  { id: 'bao_ton', nameVi: 'Bảo tồn tại chỗ – chuyển chỗ', nameEn: 'In situ and ex situ conservation', ipa: '/ˌkɒnsəˈveɪʃn/', color: '#db2777', stages: [3], descVi: 'Khu bảo tồn, hành lang sinh thái; vườn thú, ngân hàng hạt giống hỗ trợ.', descEn: 'Protected areas, corridors, seed banks.' },
+  { id: 'suy_giam', nameVi: 'Suy giảm đa dạng', nameEn: 'Biodiversity loss', ipa: '/ˌbaɪəʊdaɪˈvɜːsəti ˈlɒs/', color: '#dc2626', stages: [1], descVi: 'Mất sinh cảnh, khai thác quá mức, ô nhiễm, loài xâm hại, biến đổi khí hậu.', descEn: 'Habitat loss is the leading cause.' },
+  { id: 'phuc_hoi', nameVi: 'Phục hồi hệ sinh thái', nameEn: 'Ecosystem restoration', ipa: '/ˈiːkəʊsɪstəm ˌrestəˈreɪʃn/', color: '#0891b2', stages: [2], descVi: 'Bỏ tác nhân hại, tái tạo sinh cảnh, trồng loài bản địa, theo dõi lâu dài.', descEn: 'Remove harm, replant natives, monitor.' },
+  { id: 'bao_ton', nameVi: 'Bảo tồn tại chỗ – chuyển chỗ', nameEn: 'In situ and ex situ conservation', ipa: '/ˌɪn ˈsɪtuː ənd ˈeks ˈsɪtuː ˌkɒnsəˈveɪʃn/', color: '#db2777', stages: [3], descVi: 'Khu bảo tồn, hành lang sinh thái; vườn thú, ngân hàng hạt giống hỗ trợ.', descEn: 'Protected areas, corridors, seed banks.' },
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {

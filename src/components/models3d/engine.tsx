@@ -10,11 +10,8 @@ import React, { createContext, useContext, useMemo, useRef, useState, useEffect,
 import { Canvas, useFrame, useThree, ThreeEvent, ThreeElements } from '@react-three/fiber';
 import { OrbitControls, Html, Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
-import {
-  Volume2, RotateCcw, Play, Pause, ChevronLeft, ChevronRight, Tags, Target, Trophy, Info,
-  Box, MousePointerClick, X, Sparkles, Maximize2, Minimize2, Eye, Sun, Compass, Layers,
-} from 'lucide-react';
-import { speakEnglish, useVoiceGender, useVoiceInfo } from '../../utils/speech';
+import { Volume2, Play, Pause, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Settings2 } from 'lucide-react';
+import { speakEnglish, useVoiceGender } from '../../utils/speech';
 
 /* ------------------------------------------------------------------ */
 /* Kiểu dữ liệu                                                        */
@@ -693,10 +690,10 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
               onClick={() => onPick(id)}
               onMouseEnter={() => setHovered(id)}
               onMouseLeave={() => setHovered(null)}
-              style={perf ? { minWidth: 140, maxWidth: 200 } : undefined}
+              style={perf ? labelMode === 'both' ? { minWidth: 140, maxWidth: 200 } : { width: 'max-content', maxWidth: 150 } : undefined}
               className={`group relative max-w-[min(44vw,190px)] whitespace-normal break-words rounded px-1.5 py-0.5 sm:px-2 text-left transition-all duration-150 ${
                 isSel
-                  ? 'bg-teal-950 text-white ring-2 ring-amber-400 shadow-lg scale-110'
+                  ? 'bg-teal-950 text-white ring-2 ring-amber-300 scale-110'
                   : isHov
                   ? 'bg-white text-slate-900 ring-1 ring-teal-700 shadow-md scale-105'
                   : 'bg-white/88 text-slate-800 border border-slate-900/15 hover:border-teal-700/60 shadow-sm backdrop-blur-[2px]'
@@ -712,7 +709,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                 />
                 <div>
                   {labelMode !== 'en' && (
-                    <span className={`block text-[9px] sm:text-[10px] font-bold leading-tight tracking-tight ${perf ? 'line-clamp-2' : ''} ${isSel ? 'text-white' : 'text-slate-900'}`}>
+                    <span className={`block text-[11px] sm:text-xs font-semibold leading-tight tracking-tight ${perf ? 'line-clamp-2' : ''} ${isSel ? 'text-white' : 'text-slate-900'}`}>
                       {info.nameVi}
                     </span>
                   )}
@@ -720,8 +717,8 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                     <span
                       className={`block leading-tight ${perf ? 'line-clamp-2' : ''} ${
                         labelMode === 'en'
-                          ? `text-[10px] font-bold ${isSel ? 'text-teal-200' : 'text-teal-800'}`
-                          : `text-[8.5px] font-semibold ${isSel ? 'text-teal-200/90' : 'text-teal-800/85'}`
+                          ? `text-[11px] sm:text-xs font-semibold ${isSel ? 'text-teal-200' : 'text-teal-800'}`
+                          : `text-[10px] sm:text-[11px] font-medium ${isSel ? 'text-teal-200/90' : 'text-teal-800/85'}`
                       }`}
                     >
                       {info.nameEn}
@@ -1290,7 +1287,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const setTBoth = (v: number) => { tRef.current = v; setT(v); };
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [labelMode, setLabelMode] = useState<LabelMode>('both');
+  const [labelMode, setLabelMode] = useState<LabelMode>(() => (typeof window !== 'undefined' && window.innerWidth < 640 ? 'vi' : 'both'));
   const [visualTheme, setVisualTheme] = useState<VisualTheme>(def.theme || 'studio');
   const [showGrid, setShowGrid] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -1329,7 +1326,6 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const [playing, setPlaying] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [voiceGender, setVoiceGender] = useVoiceGender();
-  const voiceInfo = useVoiceInfo(voiceGender);
   const controlsRef = useRef<any>(null);
   const sceneGroupRef = useRef<THREE.Group>(null);
 
@@ -1625,7 +1621,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
 
   const canvasBgClass =
     visualTheme === 'daylight'
-      ? 'bg-[radial-gradient(ellipse_90%_80%_at_50%_42%,_#ffffff_0%,_#e8eef2_55%,_#c3cfd8_100%)]'
+      ? 'bg-[radial-gradient(ellipse_90%_80%_at_50%_42%,_#ffffff_0%,_#f1f5f3_58%,_#dce6e1_100%)]'
       : visualTheme === 'microscope'
       ? 'bg-[radial-gradient(ellipse_85%_75%_at_50%_45%,_#123a44_0%,_#06141c_58%,_#000000_100%)]'
       : 'bg-[radial-gradient(ellipse_85%_75%_at_50%_42%,_#24344d_0%,_#0b1220_62%,_#04070d_100%)]';
@@ -1634,161 +1630,60 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     <div
       className={`space-y-3 ${
         isExpanded
-          ? 'fixed inset-0 z-50 bg-slate-950/98 p-3 sm:p-5 overflow-y-auto flex flex-col'
+          ? 'fixed inset-0 z-50 bg-white p-3 sm:p-4 overflow-y-auto flex flex-col'
           : ''
       }`}
     >
-      {/* Top Studio Header Bar */}
-      <div className="flex flex-col gap-2.5 p-3 rounded-md bg-teal-900 border border-teal-950">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-sky-500 to-emerald-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-cyan-500/20">
-            <Box className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm sm:text-base font-bold text-white leading-tight">{def.titleVi}</div>
-            <div className="text-xs font-semibold text-teal-100">
-              {def.titleEn} <span className="text-slate-500">·</span>{' '}
-              <span className="text-slate-400">{def.source}</span>
+      {/* Thanh công cụ: nhãn, giọng đọc, tuỳ chọn, toàn màn hình */}
+      <div className="flex flex-wrap items-center gap-2 text-slate-800">
+        <div className="nhom" role="group" aria-label="Nhãn trên mô hình">
+          {(
+            [
+              { id: 'both', label: 'Song ngữ' },
+              { id: 'vi', label: 'Việt' },
+              { id: 'en', label: 'Anh' },
+              { id: 'focus', label: 'Gọn' },
+              { id: 'none', label: 'Ẩn' },
+            ] as { id: LabelMode; label: string }[]
+          ).map(m => (
+            <button key={m.id} onClick={() => setLabelMode(m.id)} aria-pressed={labelMode === m.id} className={`max-sm:!px-2 max-sm:!text-[13px] ${m.id === 'focus' ? 'max-sm:!hidden' : ''}`}>{m.label}</button>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <button onClick={() => setShowAdvanced(v => !v)} aria-expanded={showAdvanced} className="nut nut-phu !min-h-11 !px-3"><Settings2 className="h-5 w-5" aria-hidden="true" /><span className="sr-only sm:not-sr-only">Tuỳ chọn</span></button>
+          <button onClick={() => setIsExpanded(e => !e)} className="nut nut-phu !min-h-11 !px-3">
+            {isExpanded ? <Minimize2 className="h-5 w-5" aria-hidden="true" /> : <Maximize2 className="h-5 w-5" aria-hidden="true" />}
+            <span className="sr-only sm:not-sr-only">{isExpanded ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
+          </button>
+        </div>
+        {showAdvanced && (
+          <div className="khay flex w-full flex-wrap items-center gap-2 p-3">
+            <div className="nhom" role="group" aria-label="Giọng đọc tiếng Anh">
+              {(['female', 'male'] as const).map(g => (
+                <button key={g} aria-pressed={voiceGender === g}
+                  onClick={() => { setVoiceGender(g); speakEnglish(selInfo?.nameEn || def.titleEn, g); }}>{g === 'female' ? 'Giọng nữ' : 'Giọng nam'}</button>
+              ))}
             </div>
+            <div className="nhom" role="group" aria-label="Nền">
+              {(
+                [
+                  { id: 'daylight', label: 'Nền sáng' },
+                  { id: 'studio', label: 'Nền tối' },
+                  { id: 'microscope', label: 'Kính hiển vi' },
+                ] as { id: VisualTheme; label: string }[]
+              ).map(t => (
+                <button key={t.id} onClick={() => setVisualTheme(t.id)} aria-pressed={visualTheme === t.id}>{t.label}</button>
+              ))}
+            </div>
+            <button onClick={() => setAutoRotate(a => !a)} aria-pressed={autoRotate} className="nut nut-phu !min-h-11">{autoRotate ? 'Dừng xoay' : 'Tự xoay'}</button>
+            <button onClick={() => setShowGrid(g => !g)} aria-pressed={showGrid} className="nut nut-phu !min-h-11">{showGrid ? 'Bỏ đế' : 'Hiện đế'}</button>
+            <button onClick={() => { controlsRef.current?.reset?.(); setResetKey(k => k + 1); }} className="nut nut-phu !min-h-11">Đặt lại góc nhìn</button>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-teal-200">Nhãn</span>
-          {/* Chế độ nhãn */}
-          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <Tags className="h-3.5 w-3.5 text-cyan-400 mx-1.5" />
-            {(
-              [
-                { id: 'both', label: 'Song ngữ' },
-                { id: 'vi', label: 'Việt' },
-                { id: 'en', label: 'English' },
-                { id: 'focus', label: 'Gọn' },
-                { id: 'none', label: 'Ẩn' },
-              ] as { id: LabelMode; label: string }[]
-            ).map(m => (
-              <button
-                key={m.id}
-                onClick={() => setLabelMode(m.id)}
-                className={`min-h-9 px-2.5 py-1.5 rounded-md font-bold text-xs transition whitespace-nowrap ${
-                  labelMode === m.id
-                    ? 'bg-cyan-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-
-          <span className="text-[11px] font-bold uppercase tracking-wide text-teal-200">Giọng đọc</span>
-          {/* Chọn giọng đọc nữ / nam (tên giọng thật hiện ở title) */}
-          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            <Volume2 className="h-3.5 w-3.5 text-rose-400 mx-1.5" />
-            <button
-              onClick={() => {
-                setVoiceGender('female');
-                speakEnglish(selInfo?.nameEn || def.titleEn, 'female');
-              }}
-              title={`Giọng nữ – đang đọc bằng: ${voiceInfo.label}`}
-              className={`min-h-9 px-2.5 py-1.5 rounded-md font-bold text-xs transition whitespace-nowrap ${
-                voiceGender === 'female' ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Giọng nữ
-            </button>
-            <button
-              onClick={() => {
-                setVoiceGender('male');
-                speakEnglish(selInfo?.nameEn || def.titleEn, 'male');
-              }}
-              title={`Giọng nam – đang đọc bằng: ${voiceInfo.label}`}
-              className={`min-h-9 px-2.5 py-1.5 rounded-md font-bold text-xs transition whitespace-nowrap ${
-                voiceGender === 'male' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Giọng nam
-            </button>
-            <span className="max-w-[220px] px-1.5 text-[11px] leading-tight text-teal-100" title={voiceInfo.warning || undefined}>Đang đọc: {voiceInfo.label}</span>
-          </div>
-
-          <span className="text-[11px] font-bold uppercase tracking-wide text-teal-200">Góc máy / Hiển thị</span>
-          <button onClick={() => setShowAdvanced(v => !v)} aria-expanded={showAdvanced} className="min-h-9 px-3 py-1.5 rounded-md font-bold bg-white text-teal-900 whitespace-nowrap">{showAdvanced ? 'Ẩn nâng cao' : 'Nâng cao'}</button>
-          {showAdvanced && (<>
-          {/* Môi trường ánh sáng 3D */}
-          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-950/90 border border-slate-800">
-            {(
-              [
-                { id: 'studio', label: 'Studio', icon: Sparkles },
-                { id: 'microscope', label: 'Hiển vi', icon: Eye },
-                { id: 'daylight', label: 'Sáng', icon: Sun },
-              ] as { id: VisualTheme; label: string; icon: React.FC<{ className?: string }> }[]
-            ).map(t => {
-              const IconComp = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setVisualTheme(t.id)}
-                  className={`min-h-9 px-2.5 py-1.5 rounded-md font-bold text-xs flex items-center gap-1 transition whitespace-nowrap ${
-                    visualTheme === t.id
-                      ? 'bg-sky-600 text-white'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <IconComp className="h-3 w-3" />
-                  <span className="hidden sm:inline">{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            onClick={() => setShowGrid(g => !g)}
-            title="Bật/tắt đế hologram"
-            className={`min-h-9 px-3 py-1.5 rounded-md font-bold text-xs flex items-center gap-1 border transition whitespace-nowrap ${
-              showGrid
-                ? 'bg-slate-800 text-cyan-300 border-cyan-500/30'
-                : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" /> Đế 3D
-          </button>
-
-          <button
-            onClick={() => setAutoRotate(a => !a)}
-            className={`min-h-9 px-3 py-1.5 rounded-md font-bold text-xs transition whitespace-nowrap ${
-              autoRotate
-                ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-500/20'
-                : 'bg-slate-800 text-slate-300 hover:text-white'
-            }`}
-          >
-            {autoRotate ? 'Đang xoay' : 'Tự xoay'}
-          </button>
-
-          <button
-            onClick={() => {
-              controlsRef.current?.reset?.();
-              setResetKey(k => k + 1);
-            }}
-            className="min-h-9 px-3 py-1.5 rounded-md font-bold text-xs bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1 transition whitespace-nowrap"
-          >
-            <RotateCcw className="h-3 w-3" /> Đặt lại
-          </button>
-
-          <button
-            onClick={() => setIsExpanded(e => !e)}
-            className="min-h-9 px-3 py-1.5 rounded-md font-bold text-xs bg-slate-800 text-slate-200 hover:bg-sky-600 hover:text-white flex items-center gap-1 transition whitespace-nowrap"
-            title={isExpanded ? 'Thu nhỏ' : 'Toàn màn hình'}
-          >
-            {isExpanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">{isExpanded ? 'Thu nhỏ' : 'Mở rộng'}</span>
-          </button>
-          </>)}
-        </div>
+        )}
       </div>
 
       <div
-        className={`grid grid-cols-1 xl:grid-cols-[1fr_350px] gap-3 ${
+        className={`grid grid-cols-1 gap-x-6 gap-y-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr] ${
           isExpanded ? 'flex-1 min-h-0' : ''
         }`}
       >
@@ -1799,8 +1694,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
           onPointerEnter={() => setHoverPause(true)}
           onPointerLeave={() => { setHoverPause(false); setZoomActive(false); }}
           onPointerDown={() => setZoomActive(true)}
-          className={`relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl transition-colors duration-300 ${canvasBgClass} ${
-            isExpanded ? 'h-[calc(100vh-120px)]' : 'h-[480px] sm:h-[560px]'
+          className={`relative rounded-xl overflow-hidden border border-slate-200 transition-colors duration-300 ${canvasBgClass} ${
+            isExpanded ? 'h-[calc(100dvh-90px)] min-h-[360px]' : 'h-[clamp(400px,62vh,480px)] sm:h-[560px]'
           }`}
         >
           <SceneCtx.Provider value={ctx}>
@@ -1876,7 +1771,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
           </SceneCtx.Provider>
 
           {/* Vignette hậu kỳ bằng CSS (nhẹ, không thêm dependency postprocessing) */}
-          <div className="pointer-events-none absolute inset-0 z-[4]" style={{ background: 'radial-gradient(ellipse 78% 68% at 50% 46%, transparent 62%, rgba(2,6,12,0.34) 100%)' }} />
+          {visualTheme !== 'daylight' && <div className="pointer-events-none absolute inset-0 z-[4]" style={{ background: 'radial-gradient(ellipse 78% 68% at 50% 46%, transparent 62%, rgba(2,6,12,0.34) 100%)' }} />}
           {/* Lớp phủ crossfade khi chuyển cảnh khác nhau hoàn toàn: mờ dần cảnh
               cũ, đổi cảnh ở giữa, hiện dần cảnh mới — không morph trộn cấu trúc */}
           {fadeOpacity > 0.001 && (
@@ -1885,389 +1780,152 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
               className="pointer-events-none absolute inset-0 z-[6]"
               style={{
                 opacity: fadeOpacity,
-                background: visualTheme === 'daylight' ? '#e9eff3' : visualTheme === 'microscope' ? '#04121a' : '#0b1220',
+                background: visualTheme === 'daylight' ? '#f1f5f3' : visualTheme === 'microscope' ? '#04121a' : '#0b1220',
               }}
             />
           )}
-          {/* Thanh chọn nhanh góc nhìn Camera (Bottom-Right) */}
-          <div data-bio-fixed="bar" className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl bg-teal-900/95 border border-teal-700 p-1 text-xs font-bold text-slate-300 shadow-lg">
-            <Compass className="h-3.5 w-3.5 text-cyan-400 mx-1" />
-            <button
-              onClick={() => setCameraPreset('default')}
-              className="min-h-9 px-2.5 py-1.5 rounded-md text-white hover:bg-teal-700 transition"
-            >
-              Chuẩn
-            </button>
-            <button
-              onClick={() => setCameraPreset('close')}
-              className="min-h-9 px-2.5 py-1.5 rounded-md text-white hover:bg-teal-700 transition"
-            >
-              Cận cảnh
-            </button>
-            <button
-              onClick={() => setCameraPreset('top')}
-              className="min-h-9 px-2.5 py-1.5 rounded-md text-white hover:bg-teal-700 transition"
-            >
-              Từ trên
-            </button>
-            <button
-              onClick={() => setCameraPreset('side')}
-              className="min-h-9 px-2.5 py-1.5 rounded-md text-white hover:bg-teal-700 transition"
-            >
-              Góc nghiêng
-            </button>
+          {/* Chọn nhanh góc nhìn */}
+          <div data-bio-fixed="bar" role="group" aria-label="Góc nhìn" className="absolute bottom-3 right-3 z-10 flex rounded-lg bg-white/95 p-1 text-sm font-medium text-slate-800 ring-1 ring-slate-900/10">
+            {([['default', 'Chuẩn'], ['close', 'Gần'], ['top', 'Từ trên'], ['side', 'Nghiêng']] as const).map(([k, t]) => (
+              <button key={k} onClick={() => setCameraPreset(k)} className="min-h-10 rounded-md px-2.5 hover:bg-teal-50 hover:text-teal-900 sm:px-3">{t}</button>
+            ))}
           </div>
 
-
-          {/* Hộp thông tin nổi nhanh trên góc trái khi đang chọn bộ phận */}
+          {/* Tên bộ phận đang chọn, hiện ngay trên khung khi phần giải thích nằm dưới (điện thoại, máy tính bảng) */}
           {selInfo && !quiz?.active && (
-            <div data-bio-fixed="card" className="absolute top-3 left-3 z-10 max-w-xs rounded-xl bg-slate-950/90 border border-white/15 p-2.5 text-white shadow-xl">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full shrink-0"
-                    style={{ background: selInfo.color, boxShadow: `0 0 8px ${selInfo.color}` }}
-                  />
-                  <span className="text-xs font-extrabold text-white">{selInfo.nameVi}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => speakEnglish(selInfo.nameEn)}
-                    className="p-1 rounded-md bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-white transition"
-                    title="Nghe phát âm tiếng Anh"
-                  >
-                    <Volume2 className="h-3 w-3" />
-                  </button>
-                  <button
-                    onClick={() => setSelected(null)}
-                    className="p-1 rounded-md text-slate-400 hover:text-white"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              </div>
-              <div className="text-[11px] font-semibold text-sky-300 mt-0.5">
-                {selInfo.nameEn}{' '}
-                {selInfo.ipa && <span className="font-mono text-[10px] text-slate-400">{selInfo.ipa}</span>}
-              </div>
+            <div data-bio-fixed="card" className="absolute left-3 top-3 z-10 flex max-w-[min(20rem,calc(100%-1.5rem))] items-center gap-2 rounded-lg bg-teal-950 py-1.5 pl-3 pr-1 text-white xl:hidden">
+              <span className="min-w-0">
+                <span className="block font-semibold leading-snug">{selInfo.nameVi}</span>
+                <span className="block text-sm leading-snug text-teal-100"><span lang="en">{selInfo.nameEn}</span> {selInfo.ipa && <span className="ipa">{selInfo.ipa}</span>}</span>
+              </span>
+              <button onClick={() => speakEnglish(selInfo.nameEn)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-white/10" aria-label={`Nghe ${selInfo.nameEn}`}><Volume2 className="h-5 w-5" /></button>
+              <button onClick={() => setSelected(null)} className="inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-white/10" aria-label="Bỏ chọn"><X className="h-5 w-5" /></button>
             </div>
           )}
 
           {quiz?.active && quizTarget && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md rounded-2xl bg-slate-950/95 border border-amber-500/60 p-3.5 text-center shadow-2xl">
-              <div className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
-                Find the part · Câu {quiz.idx + 1}/{quiz.queue.length} · Đúng {quiz.correct}
+            <div className="absolute left-1/2 top-3 z-20 w-[94%] max-w-md -translate-x-1/2 rounded-xl bg-teal-950 p-4 text-center text-white">
+              <p className="text-sm text-teal-200">Câu {quiz.idx + 1}/{quiz.queue.length}, đúng {quiz.correct}</p>
+              <div className="mt-0.5 flex items-center justify-center gap-1">
+                <span lang="en" className="text-xl font-bold">{quizTarget.nameEn}</span>
+                <button onClick={() => speakEnglish(quizTarget.nameEn)} className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/10" aria-label="Nghe lại"><Volume2 className="h-5 w-5" /></button>
               </div>
-              <div className="flex items-center justify-center gap-2 mt-1">
-                <span className="text-lg font-black text-white">{quizTarget.nameEn}</span>
-                <button
-                  onClick={() => speakEnglish(quizTarget.nameEn)}
-                  className="p-1.5 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition"
-                  title="Nghe lại"
-                >
-                  <Volume2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              {quizTarget.ipa && <div className="text-[11px] font-mono text-slate-400">{quizTarget.ipa}</div>}
-              {!quiz.feedback ? (
-                <div className="text-[11px] text-slate-300 mt-1">
-                  Bấm vào bộ phận tương ứng trên mô hình 3D
-                </div>
-              ) : (
-                <div className="mt-2 space-y-1.5">
-                  <div className={`text-xs font-bold ${quiz.feedback.ok ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {quiz.feedback.ok
-                      ? 'Correct! Chính xác.'
-                      : `Chưa đúng – em chọn “${partsById[quiz.feedback.picked]?.nameVi || '?'}”. Bộ phận đúng đang phát sáng.`}
-                  </div>
-                  <div className="text-[11px] text-slate-300">
-                    {quizTarget.nameEn} = {quizTarget.nameVi}
-                  </div>
-                  <button
-                    onClick={nextQuiz}
-                    className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition"
-                  >
-                    {quiz.idx + 1 >= quiz.queue.length ? 'Xem kết quả' : 'Tiếp →'}
-                  </button>
+              {quizTarget.ipa && <p className="ipa -mt-1 text-teal-100">{quizTarget.ipa}</p>}
+              {!quiz.feedback ? <p className="mt-1 text-sm text-teal-100">Bấm đúng bộ phận này trên mô hình</p> : (
+                <div className="mt-2" aria-live="polite">
+                  <p className="font-semibold">{quiz.feedback.ok ? 'Đúng rồi.' : `Chưa đúng, em vừa bấm ${partsById[quiz.feedback.picked]?.nameVi || 'chỗ khác'}.`}</p>
+                  <p className="text-sm text-teal-100">{quizTarget.nameEn} là {quizTarget.nameVi}{quiz.feedback.ok ? '' : ', đang phát sáng trên mô hình'}.</p>
+                  <button onClick={nextQuiz} className="nut nut-bang mt-3">{quiz.idx + 1 >= quiz.queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>
                 </div>
               )}
-              <button
-                onClick={() => setQuiz(null)}
-                className="absolute top-2.5 right-2.5 text-slate-500 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <button onClick={() => setQuiz(null)} aria-label="Thoát trò chơi" className="absolute right-1.5 top-1.5 inline-flex h-10 w-10 items-center justify-center rounded-lg text-teal-100 hover:bg-white/10"><X className="h-5 w-5" /></button>
             </div>
           )}
         </div>
-        <p className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700">
-          <MousePointerClick className="h-4 w-4 shrink-0 text-teal-700" />
-          Kéo để xoay 360° · bấm vào khung rồi cuộn (hoặc giữ Ctrl + cuộn) để phóng to · bấm bộ phận/nhãn để xem giải thích.
-        </p>
-        <div className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700">
-          <p className="font-bold text-slate-800">Chú thích màu cấu trúc</p>
-          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-            {visibleParts.map(p => (
-              <li key={p.id} className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: p.color }} />
-                {p.nameVi}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 leading-relaxed">
-            Mô hình minh họa, <strong>không theo tỉ lệ thật</strong>: cấu trúc nhỏ được phóng to, cấu trúc lớn được thu nhỏ để nhìn rõ.
-            Thang tỉ lệ chỉ mang tính ước lệ — đối chiếu kích thước thật trong SGK ({def.source}).
-            {def.id.includes('m08') && ' Lưu ý đơn giản hóa: nói “tế bào thực vật không có trung thể” là cách nói theo SGK lớp 10; tế bào thực vật vẫn tổ chức vi ống để tạo thoi phân bào.'}
-          </p>
-        </div>
+        <p className="text-sm text-slate-600">Kéo để xoay. Bấm vào khung rồi cuộn, hoặc chụm hai ngón tay, để phóng to.</p>
         </div>
 
-        {/* Side Inspector Panel */}
-        <div className="space-y-3">
+        {/* Cột bên: các giai đoạn, giải thích, danh sách bộ phận */}
+        <div className="space-y-6 text-slate-800 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           {stages.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2.5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">
-                  Giai đoạn {stage + 1}/{stages.length}
-                </span>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => stepStage(-1)}
-                    aria-label="Giai đoạn trước"
-                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    onClick={togglePlay}
-                    className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1 text-xs font-bold transition ${
-                      playing ? 'bg-amber-500 text-white' : 'bg-sky-600 hover:bg-sky-500 text-white'
-                    }`}
-                  >
-                    {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                    <span>{playing ? 'Tạm dừng' : isTl && t >= maxT - 1e-6 ? 'Chạy lại' : 'Mô phỏng'}</span>
-                  </button>
-                  <button
-                    onClick={() => stepStage(1)}
-                    aria-label="Giai đoạn sau"
-                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
-                  >
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-              {isTl ? (
-                <div className="space-y-1.5">
-                  {/* Thanh trượt tua liên tục: kéo tới đâu hình ở đó */}
-                  <input
-                    type="range"
-                    min={0}
-                    max={maxT}
-                    step={0.001}
-                    value={t}
-                    onChange={e => scrubTo(parseFloat(e.target.value))}
-                    aria-label="Tua mô phỏng"
-                    className="w-full accent-sky-600 cursor-pointer"
-                  />
-                  <ol className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-600" aria-label="Các mốc giai đoạn">
-                    {stages.map((s, i) => (
-                      <li key={i}><button onClick={() => goToStage(i)} className={i === stage ? 'font-bold text-teal-800 underline underline-offset-2' : 'hover:text-teal-800'}>{i + 1}. {s.titleVi}</button></li>
-                    ))}
-                  </ol>
-                  <div className="flex items-center justify-between">
-                    <div className="flex gap-1">
-                      {stages.map((s, i) => (
-                        <button
-                          key={i}
-                          title={s.titleVi}
-                          onClick={() => goToStage(i)}
-                          className={`h-1.5 w-6 rounded-full transition-all ${
-                            i === stage ? 'bg-sky-600' : i < t ? 'bg-sky-300' : 'bg-slate-200'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-0.5 text-[10px] font-bold">
-                      {[0.5, 1, 2].map(v => (
-                        <button
-                          key={v}
-                          onClick={() => { setSpeed(v); speedRef.current = v; }}
-                          className={`px-1.5 py-0.5 rounded-md transition ${
-                            speed === v ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-800'
-                          }`}
-                        >
-                          {v}×
-                        </button>
-                      ))}
-                    </div>
+            <section aria-label="Các giai đoạn">
+              {stages.length > 1 && (
+                <>
+                  <div className="flex items-center gap-2">
+                    <button onClick={togglePlay} className="nut nut-chinh flex-1">
+                      {playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
+                      {playing ? 'Tạm dừng' : isTl && t >= maxT - 1e-6 ? 'Chạy lại' : 'Chạy mô phỏng'}
+                    </button>
+                    <button onClick={() => stepStage(-1)} aria-label="Giai đoạn trước" className="nut nut-phu !px-3"><ChevronLeft className="h-5 w-5" /></button>
+                    <button onClick={() => stepStage(1)} aria-label="Giai đoạn sau" className="nut nut-phu !px-3"><ChevronRight className="h-5 w-5" /></button>
                   </div>
-                  {Math.abs(t - stage) > 0.04 && (
-                    <div className="text-[10.5px] font-semibold text-sky-600">
-                      {inCut && !perf ? 'Chuyển cảnh' : 'Đang chuyển'}: {stages[Math.floor(t)].titleVi} → {stages[Math.min(maxT, Math.ceil(t))].titleVi}
+                  {isTl && (
+                    <div className="mt-3 flex items-center gap-3">
+                      {/* Thanh trượt tua liên tục: kéo tới đâu hình ở đó */}
+                      <input type="range" min={0} max={maxT} step={0.001} value={t} onChange={e => scrubTo(parseFloat(e.target.value))} aria-label="Tua mô phỏng" className="min-w-0 flex-1 accent-teal-700" />
+                      <select value={speed} onChange={e => { const v = Number(e.target.value); setSpeed(v); speedRef.current = v; }} aria-label="Tốc độ" className="h-10 rounded-lg border border-slate-300 bg-white px-2 text-sm">
+                        <option value={0.5}>0,5×</option><option value={1}>1×</option><option value={2}>2×</option>
+                      </select>
                     </div>
                   )}
-                </div>
-              ) : (
-                <div className="space-y-1.5">
-                <ol className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-600" aria-label="Các mốc giai đoạn">
+                </>
+              )}
+              {stages.length > 1 && (
+                <ol className="mt-3 space-y-0.5" aria-label="Các mốc giai đoạn">
                   {stages.map((s, i) => (
-                    <li key={i}><button onClick={() => goToStage(i)} className={i === stage ? 'font-bold text-teal-800 underline underline-offset-2' : 'hover:text-teal-800'}>{i + 1}. {s.titleVi}</button></li>
+                    <li key={i}>
+                      <button onClick={() => goToStage(i)} aria-current={i === stage ? 'step' : undefined}
+                        className={`w-full rounded-lg px-3 py-2 text-left text-[15px] leading-snug ${i === stage ? 'bg-teal-100 font-semibold text-teal-900' : 'text-slate-700 hover:bg-slate-100'}`}>{i + 1}. {s.titleVi}</button>
+                    </li>
                   ))}
                 </ol>
-                <div className="flex gap-1">
-                  {stages.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => goToStage(i)}
-                      className={`h-1.5 flex-1 rounded-full transition-all ${
-                        i === stage ? 'bg-sky-600' : i < stage ? 'bg-sky-300' : 'bg-slate-200'
-                      }`}
-                    />
-                  ))}
-                </div>
-                </div>
               )}
-              <div>
-                <div className="text-sm font-extrabold text-slate-900">{stages[stage].titleVi}</div>
-                <div className="text-[11px] font-bold text-sky-600 flex items-center gap-1 mt-0.5">
-                  {stages[stage].titleEn}
-                  <button
-                    onClick={() => speakEnglish(stages[stage].titleEn)}
-                    className="text-sky-500 hover:text-sky-700 p-0.5"
-                  >
-                    <Volume2 className="h-3 w-3" />
-                  </button>
-                </div>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{stages[stage].descVi}</p>
-                {stages[stage].descEn && (
-                  <p className="text-[11px] text-slate-500 italic mt-1 leading-relaxed">
-                    {stages[stage].descEn}
+              {!(selInfo && !quiz?.active) && (
+              <div className="mt-4">
+                  <h2 className="text-lg leading-snug">{stages[stage].titleVi}</h2>
+                  <p className="mt-0.5 flex items-center gap-1 text-[15px] text-slate-600">
+                    <i lang="en">{stages[stage].titleEn}</i>
+                    <button onClick={() => speakEnglish(stages[stage].titleEn)} aria-label={`Nghe ${stages[stage].titleEn}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-teal-700 hover:bg-teal-50"><Volume2 className="h-4.5 w-4.5" /></button>
                   </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {selInfo && !quiz?.active ? (
-            <div
-              className="rounded-2xl border bg-white p-3.5 space-y-2 shadow-sm"
-              style={{ borderColor: selInfo.color }}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start gap-2">
-                  <span
-                    className="h-3 w-3 rounded-full shrink-0 mt-1"
-                    style={{ background: selInfo.color, boxShadow: `0 0 8px ${selInfo.color}` }}
-                  />
-                  <div>
-                    <div className="text-sm font-black text-slate-900">{selInfo.nameVi}</div>
-                    <div className="text-xs font-bold text-sky-700">
-                      {selInfo.nameEn}{' '}
-                      {selInfo.ipa && (
-                        <span className="font-mono font-normal text-slate-500">{selInfo.ipa}</span>
-                      )}
-                    </div>
-                  </div>
+                  <p className="mt-1.5 leading-relaxed">{stages[stage].descVi}</p>
+                  {stages[stage].descEn && <p lang="en" className="mt-1.5 text-[15px] leading-relaxed text-slate-600">{stages[stage].descEn}</p>}
                 </div>
-                <button
-                  onClick={() => speakEnglish(selInfo.nameEn)}
-                  className="p-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shrink-0 transition shadow-sm"
-                  title="Nghe phát âm"
-                >
-                  <Volume2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed">{selInfo.descVi}</p>
-              <div className="flex items-start gap-1.5 text-[11px] text-slate-600 italic bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
-                <span className="flex-1 leading-relaxed">{selInfo.descEn}</span>
-                <button
-                  onClick={() => speakEnglish(selInfo.descEn)}
-                  className="text-sky-600 hover:text-sky-800 not-italic p-0.5 shrink-0"
-                  title="Nghe câu tiếng Anh"
-                >
-                  <Volume2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            !quiz?.active && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs text-slate-600 flex items-start gap-2.5 shadow-sm">
-                <Info className="h-4 w-4 shrink-0 text-sky-500 mt-0.5" />
-                <span>
-                  Bấm vào bất kỳ cấu trúc 3D nào trên mô hình hoặc chọn trong danh sách bên dưới để xem giải thích song ngữ Việt – Anh và nghe phát âm chuẩn.
-                </span>
-              </div>
-            )
+              )}
+            </section>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
-            <div className="flex items-center justify-between mb-2">
-              <div className="text-[11px] font-black text-slate-500 uppercase tracking-wider">
-                Cấu trúc / Parts ({visibleParts.length})
+          {selInfo && !quiz?.active && (
+            <section aria-label="Bộ phận đang chọn" className="khay p-4">
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <h2 className="flex items-start gap-2 text-lg leading-snug"><span className="mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: selInfo.color }} />{selInfo.nameVi}</h2>
+                  <p className="mt-0.5 text-[15px] text-slate-600"><i lang="en">{selInfo.nameEn}</i> {selInfo.ipa && <span className="ipa">{selInfo.ipa}</span>}</p>
+                </div>
+                <button onClick={() => speakEnglish(selInfo.nameEn)} aria-label={`Nghe ${selInfo.nameEn}`} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 hover:bg-teal-100"><Volume2 className="h-5 w-5" /></button>
               </div>
-              {selected && (
-                <button
-                  onClick={() => setSelected(null)}
-                  className="text-[10.5px] font-semibold text-sky-600 hover:text-sky-700"
-                >
-                  Bỏ chọn
-                </button>
-              )}
+              <p className="mt-2 leading-relaxed">{selInfo.descVi}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-slate-600"><span lang="en">{selInfo.descEn}</span>{' '}
+                <button onClick={() => speakEnglish(selInfo.descEn)} className="lien-ket">Nghe câu</button></p>
+            </section>
+          )}
+
+          {visibleParts.length >= 2 && !quiz?.active && (
+            <section aria-label="Trò chơi tìm bộ phận" className="border-t border-slate-200 pt-5">
+              <h2 className="text-lg">Tìm bộ phận</h2>
+              <p className="mt-1 text-[15px] text-slate-600">{quiz ? `Em tìm đúng ${quiz.correct}/${quiz.queue.length} bộ phận.` : `Nghe tên tiếng Anh rồi bấm đúng chỗ trên mô hình, ${Math.min(5, visibleParts.length)} câu.`}</p>
+              <button onClick={startQuiz} className="nut nut-phu mt-3">{quiz ? 'Chơi lại' : 'Chơi thử'}</button>
+            </section>
+          )}
+        </div>
+
+          <section aria-label="Các bộ phận" className="text-slate-800 xl:col-start-1 xl:row-start-2">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-lg">Các bộ phận</h2>
+              {selected && !quiz?.active && <button onClick={() => setSelected(null)} className="lien-ket text-sm">Bỏ chọn</button>}
             </div>
-            <div className="max-h-[220px] overflow-y-auto space-y-1 pr-1">
+            <ul className="mt-2 grid gap-x-4 gap-y-0.5 sm:grid-cols-2 lg:grid-cols-3">
               {visibleParts.map(p => {
                 const isActive = selected === p.id;
                 return (
-                  <button
-                    key={p.id}
-                    onClick={() => !quiz?.active && onPick(p.id)}
-                    onMouseEnter={() => !quiz?.active && setHovered(p.id)}
-                    onMouseLeave={() => setHovered(null)}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 transition ${
-                      isActive
-                        ? 'bg-sky-50 text-slate-900 ring-1 ring-sky-400 font-bold'
-                        : 'hover:bg-slate-50 text-slate-700'
-                    }`}
-                  >
-                    <span
-                      className="h-2.5 w-2.5 rounded-full shrink-0"
-                      style={{ background: p.color, boxShadow: isActive ? `0 0 6px ${p.color}` : undefined }}
-                    />
-                    <span className="min-w-0" title={quiz?.active ? undefined : `${p.nameVi} — ${p.nameEn}`}>
-                      <span className="block font-bold text-slate-800 leading-snug">{quiz?.active ? '• • •' : p.nameVi}</span>
-                      {!quiz?.active && <span className="block text-slate-600 text-[11px] leading-snug">{p.nameEn}</span>}
-                    </span>
-                  </button>
+                  <li key={p.id}>
+                    <button onClick={() => !quiz?.active && onPick(p.id)} onMouseEnter={() => !quiz?.active && setHovered(p.id)} onMouseLeave={() => setHovered(null)} aria-pressed={isActive}
+                      className={`flex w-full items-start gap-3 rounded-lg px-3 py-2 text-left leading-snug ${isActive ? 'bg-teal-100' : 'hover:bg-slate-100'}`}>
+                      <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: p.color }} />
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold text-slate-900">{quiz?.active ? 'Tên ẩn khi đang chơi' : p.nameVi}</span>
+                        {!quiz?.active && <span lang="en" className="block text-sm text-slate-600">{p.nameEn}</span>}
+                      </span>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-3.5 space-y-2 shadow-sm">
-            <div className="flex items-center gap-1.5 text-xs font-black text-amber-900">
-              <Target className="h-4 w-4 text-amber-600" /> Thử thách 3D song ngữ: Find the Part
-            </div>
-            {quiz && !quiz.active ? (
-              <div className="text-xs text-amber-900 flex items-center gap-2 font-semibold">
-                <Trophy className="h-4 w-4 text-amber-600 shrink-0" /> Kết quả: {quiz.correct}/
-                {quiz.queue.length} bộ phận chính xác!
-              </div>
-            ) : (
-              <p className="text-[11px] text-amber-800 leading-relaxed">
-                Luật chơi: {Math.min(5, visibleParts.length)} câu. Mỗi câu nghe/đọc tên tiếng Anh rồi bấm đúng cấu trúc trên mô hình.
-                Đúng 1 câu được 1 điểm, sai không trừ điểm; hết câu hiện tổng điểm.
-              </p>
-            )}
-            <button
-              onClick={startQuiz}
-              disabled={visibleParts.length < 2}
-              className="w-full px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-sm disabled:opacity-40"
-            >
-              {quiz ? 'Chơi lại thử thách' : 'Bắt đầu: Find the part'}
-            </button>
-          </div>
-        </div>
+            </ul>
+          </section>
       </div>
+      <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+        Mô hình để minh hoạ, không theo tỉ lệ thật: cấu trúc nhỏ được phóng to, cấu trúc lớn được thu nhỏ cho dễ nhìn. Kích thước thật xem trong {def.source}.
+        {def.id.includes('m08') && ' Nói “tế bào thực vật không có trung thể” là cách nói theo SGK lớp 10; tế bào thực vật vẫn tổ chức vi ống để tạo thoi phân bào.'}
+      </p>
     </div>
   );
 };

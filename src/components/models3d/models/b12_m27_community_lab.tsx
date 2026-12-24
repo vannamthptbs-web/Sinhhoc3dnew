@@ -6,10 +6,10 @@ import { Board, Daisies, QuadratFrame, TransectLine, axes, word } from '../kits/
 
 /** Bài 27 Sinh 12 – Thực hành đặc trưng quần xã. */
 const parts: ModelDef['parts'] = [
-  { id: 'khao_sat', nameVi: 'Khảo sát ô mẫu – tuyến', nameEn: 'Quadrat and transect survey', ipa: '/ˈtrænsekt/', color: '#db2777', stages: [0], descVi: 'Đặt ô mẫu ngẫu nhiên hoặc đi tuyến, đếm cá thể từng loài, chụp ảnh minh chứng.', descEn: 'Count species in quadrats or along transects.' },
+  { id: 'khao_sat', nameVi: 'Khảo sát ô mẫu – tuyến', nameEn: 'Quadrat and transect survey', ipa: '/ˈkwɒdrət ənd ˈtrænsekt ˈsɜːveɪ/', color: '#db2777', stages: [0], descVi: 'Đặt ô mẫu ngẫu nhiên hoặc đi tuyến, đếm cá thể từng loài, chụp ảnh minh chứng.', descEn: 'Count species in quadrats or along transects.' },
   { id: 'phong_phu', nameVi: 'Độ phong phú tương đối', nameEn: 'Relative abundance', ipa: '/ˈrelətɪv əˈbʌndəns/', color: '#16a34a', stages: [1], descVi: 'Tỉ lệ phần trăm cá thể mỗi loài; cao nhất thường là loài ưu thế.', descEn: 'Percentage of individuals of each species.' },
-  { id: 'tang_quan_he', nameVi: 'Phân tầng – quan hệ loài', nameEn: 'Layers and interactions', ipa: '/ˌɪntərˈækʃnz/', color: '#0284c7', stages: [2], descVi: 'Ghi tầng cây cao, bụi, thảm cỏ và quan hệ ong–hoa, sâu–lá, chim–sâu.', descEn: 'Record layers and observed interactions.' },
-  { id: 'bao_cao_qx', nameVi: 'Báo cáo – bảo vệ quần xã', nameEn: 'Report and habitat protection', ipa: '/ˈhæbɪtæt prəˈtekʃn/', color: '#f59e0b', stages: [3], descVi: 'Bảng loài, biểu đồ, nhận xét đa dạng; không phá sinh cảnh, trả mẫu về tự nhiên.', descEn: 'Tables, charts and protecting the surveyed habitat.' },
+  { id: 'tang_quan_he', nameVi: 'Phân tầng – quan hệ loài', nameEn: 'Layers and interactions', ipa: '/ˈleɪəz ənd ˌɪntəˈrækʃnz/', color: '#0284c7', stages: [2], descVi: 'Ghi tầng cây cao, bụi, thảm cỏ và quan hệ ong–hoa, sâu–lá, chim–sâu.', descEn: 'Record layers and observed interactions.' },
+  { id: 'bao_cao_qx', nameVi: 'Báo cáo – bảo vệ quần xã', nameEn: 'Report and habitat protection', ipa: '/rɪˈpɔːt ənd ˈhæbɪtæt prəˈtekʃn/', color: '#f59e0b', stages: [3], descVi: 'Bảng loài, biểu đồ, nhận xét đa dạng; không phá sinh cảnh, trả mẫu về tự nhiên.', descEn: 'Tables, charts and protecting the surveyed habitat.' },
 ];
 
 const H = Math.PI / 2;

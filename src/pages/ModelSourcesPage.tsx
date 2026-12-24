@@ -1,4 +1,5 @@
 import React from 'react';
+import { khongDau } from '../lib/kho-bai';
 import { REAL_ANIMAL_SOURCES } from '../components/models3d/kits/animals-sources';
 import { PROT_SOURCES } from '../components/models3d/kits/prot-sources';
 import { PROP_SOURCES } from '../components/models3d/kits/do-that';
@@ -281,39 +282,54 @@ const EXTRA_SOURCES = [
   })),
 ];
 
-const SOURCES = [...BASE_SOURCES, ...EXTRA_SOURCES];
+// Tên trong kho gốc ghi trước dấu gạch, tên tiếng Việt ghi sau: hiện tên tiếng Việt làm tiêu đề
+const SOURCES = [...BASE_SOURCES, ...EXTRA_SOURCES].map(s => {
+  const i = s.name.indexOf(' — ');
+  const ten = i > 0 ? s.name.slice(i + 3) : s.name;
+  return { ...s, ten: ten.charAt(0).toUpperCase() + ten.slice(1), tenGoc: i > 0 ? s.name.slice(0, i) : '' };
+});
 
 
-export const ModelSourcesPage: React.FC = () => (
-  <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-10">
-    <h1 className="text-2xl font-extrabold text-slate-900">Nguồn mô hình 3D</h1>
-    <p className="mt-3 text-sm leading-relaxed text-slate-600">
-      Cơ quan người, con vật, cây trong BIOGEN lấy từ các thư viện mô hình mở, giấy phép
-      đã được kiểm tra trước khi dùng. Mô hình còn lại do BIOGEN tự dựng trong mã nguồn.
-    </p>
-    <div className="mt-6 space-y-4">
-      {SOURCES.map(s => (
-        <article key={s.name} className="rounded-lg border border-slate-300 bg-white p-4 text-sm">
-          <h2 className="font-bold text-slate-900">{s.name}</h2>
-          <dl className="mt-2 space-y-1 text-slate-700">
-            <div><dt className="inline font-semibold">Tác giả: </dt><dd className="inline">{s.author}</dd></div>
-            <div>
-              <dt className="inline font-semibold">Giấy phép: </dt>
-              <dd className="inline">
-                <a className="text-teal-800 underline underline-offset-4" href={s.licenseUrl} target="_blank" rel="noreferrer">{s.license}</a>
-              </dd>
-            </div>
-            <div><dt className="inline font-semibold">Dùng ở: </dt><dd className="inline">{s.usedIn}</dd></div>
-            <div><dt className="inline font-semibold">Ghi chú: </dt><dd className="inline">{s.note}</dd></div>
-            <div>
-              <dt className="inline font-semibold">Link gốc: </dt>
-              <dd className="inline break-all">
-                <a className="text-teal-800 underline underline-offset-4" href={s.url} target="_blank" rel="noreferrer">{s.url}</a>
-              </dd>
-            </div>
-          </dl>
-        </article>
-      ))}
+export const ModelSourcesPage: React.FC = () => {
+  const [q, setQ] = React.useState('');
+  const n = khongDau(q.trim());
+  const ds = SOURCES.filter(s => !n || khongDau(`${s.name} ${s.author} ${s.usedIn} ${s.license}`).includes(n));
+  return (
+    <div className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6 lg:pt-12">
+      <h1 className="text-3xl sm:text-4xl">Nguồn mô hình 3D</h1>
+      <p className="mt-3 max-w-2xl text-lg text-slate-600">
+        Cơ quan người, con vật, cây trong BIOGEN lấy từ các thư viện mô hình mở, đã kiểm tra giấy phép trước khi dùng.
+        Mô hình còn lại do BIOGEN tự dựng.
+      </p>
+      <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Lọc theo tên, tác giả hoặc bài" aria-label="Lọc nguồn mô hình" className="o-nhap mt-6 max-w-md" />
+      <p className="mt-4 text-[15px] text-slate-600">{ds.length} nguồn</p>
+      <ul className="mt-2 border-t border-slate-200">
+        {ds.map(s => (
+          <li key={s.name} className="border-b border-slate-200">
+            <details>
+              <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-4 gap-y-1 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-1 basis-72 font-semibold leading-snug text-slate-900 [overflow-wrap:anywhere]">{s.ten}</span>
+                <span className="text-sm text-slate-600">{s.license}</span>
+                <span className="lien-ket text-sm">Chi tiết</span>
+              </summary>
+              <dl className="grid gap-x-4 gap-y-2 pb-5 text-[15px] text-slate-700 sm:grid-cols-[7rem_minmax(0,1fr)]">
+                {s.tenGoc && <><dt className="font-semibold">Tên trong kho</dt><dd className="[overflow-wrap:anywhere]">{s.tenGoc}</dd></>}
+                <dt className="font-semibold">Tác giả</dt><dd>{s.author}</dd>
+                <dt className="font-semibold">Giấy phép</dt><dd><a className="lien-ket" href={s.licenseUrl} target="_blank" rel="noreferrer">{s.license}</a></dd>
+                <dt className="font-semibold">Dùng ở</dt><dd>{s.usedIn}</dd>
+                <dt className="font-semibold">Ghi chú</dt><dd>{s.note}</dd>
+                <dt className="font-semibold">Liên kết gốc</dt><dd><a className="lien-ket [overflow-wrap:anywhere]" href={s.url} target="_blank" rel="noreferrer">{s.url}</a></dd>
+              </dl>
+            </details>
+          </li>
+        ))}
+      </ul>
+      <h2 className="mt-12 text-2xl">Giọng đọc và phông chữ</h2>
+      <p className="mt-3 max-w-2xl text-slate-600">
+        Giọng đọc tiếng Anh thu sẵn bằng mô hình mở <a className="lien-ket" href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noreferrer">Kokoro-82M</a> (giấy phép Apache 2.0),
+        đọc theo phiên âm Anh – Anh ghi trong từng bài. Đây là giọng máy, không phải người thật.
+        Phông chữ Be Vietnam Pro và Noto Sans dùng theo giấy phép SIL Open Font License 1.1.
+      </p>
     </div>
-  </div>
-);
+  );
+};

@@ -32,7 +32,7 @@ const parts: ModelDef['parts'] = [
   { id: 'cell_death', nameVi: 'Chết tế bào theo chương trình', nameEn: 'Programmed cell death', ipa: '/ˈprəʊɡræmd sel deθ/', color: '#ea580c', stages: [1], descVi: 'Loại bỏ tế bào thừa, tạo hình cơ quan, ví dụ đuôi nòng nọc tiêu biến.', descEn: 'Controlled cell death shapes organs and removes unwanted cells.' },
   { id: 'life_cycle', nameVi: 'Vòng đời', nameEn: 'Life cycle', ipa: '/laɪf ˈsaɪkl/', color: '#0d9488', stages: [2], descVi: 'Các giai đoạn nối tiếp từ hạt, hợp tử đến trưởng thành, sinh sản, già, chết.', descEn: 'Stages from seed or zygote to maturity, reproduction, ageing and death.' },
   { id: 'hormone_gene', nameVi: 'Gene và hormone', nameEn: 'Genes and hormones', ipa: '/dʒiːnz ənd ˈhɔːməʊnz/', color: '#c026d3', stages: [3], descVi: 'Gene quy định giới hạn, hormone điều hoà nhịp sinh trưởng, chuyển giai đoạn.', descEn: 'Genes set limits and hormones regulate timing.' },
-  { id: 'environment', nameVi: 'Dinh dưỡng, môi trường', nameEn: 'Nutrition and environment', ipa: '/njuˈtrɪʃn/', color: '#f59e0b', stages: [3], descVi: 'Dinh dưỡng, ánh sáng, nhiệt độ, nước ảnh hưởng tốc độ, chất lượng sinh trưởng, phát triển.', descEn: 'Nutrition, light, temperature and water modify growth and development.' },
+  { id: 'environment', nameVi: 'Dinh dưỡng, môi trường', nameEn: 'Nutrition and environment', ipa: '/njuˈtrɪʃn ənd ɪnˈvaɪrənmənt/', color: '#f59e0b', stages: [3], descVi: 'Dinh dưỡng, ánh sáng, nhiệt độ, nước ảnh hưởng tốc độ, chất lượng sinh trưởng, phát triển.', descEn: 'Nutrition, light, temperature and water modify growth and development.' },
 ];
 
 /* ---------------- hạ tầng hình học/vật liệu cache ---------------- */

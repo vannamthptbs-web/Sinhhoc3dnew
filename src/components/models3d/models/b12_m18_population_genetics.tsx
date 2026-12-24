@@ -8,8 +8,8 @@ import { Board, Daisies, CurveArrow, word } from '../kits/sinh-thai';
 const parts: ModelDef['parts'] = [
   { id: 'von_gene', nameVi: 'Vốn gene của quần thể', nameEn: 'Gene pool', ipa: '/dʒiːn puːl/', color: '#0284c7', stages: [0], descVi: 'Toàn bộ allele A, a của quần thể; tần số p, q với p + q = 1.', descEn: 'All alleles in the population; p + q = 1.' },
   { id: 'hardy', nameVi: 'Cân bằng Hardy–Weinberg', nameEn: 'Hardy–Weinberg equilibrium', ipa: '/ˈhɑːdi ˈwaɪnbɜːɡ/', color: '#16a34a', stages: [1], descVi: 'p²AA + 2pqAa + q²aa = 1 khi quần thể lớn, giao phối ngẫu nhiên, không nhân tố lệch.', descEn: 'p² + 2pq + q² = 1 at equilibrium.' },
-  { id: 'nhan_to', nameVi: 'Nhân tố làm lệch cân bằng', nameEn: 'Factors changing frequencies', ipa: '/dʒəˈnetɪk drɪft/', color: '#dc2626', stages: [2], descVi: 'Đột biến, di nhập gene, CLTN, phiêu bạt đổi tần số allele; giao phối gần tăng đồng hợp.', descEn: 'Mutation, gene flow, selection and drift change allele frequencies.' },
-  { id: 'y_nghia', nameVi: 'Ý nghĩa: người mang gene bệnh', nameEn: 'Carrier frequency', ipa: '/ˈkæriə/', color: '#f59e0b', stages: [3], descVi: 'Ước tính tần số allele bệnh và người mang gene dị hợp 2pq trong quần thể người.', descEn: 'Estimate disease allele and carrier frequencies.' },
+  { id: 'nhan_to', nameVi: 'Nhân tố làm lệch cân bằng', nameEn: 'Factors changing frequencies', ipa: '/ˈfæktəz ˈtʃeɪndʒɪŋ ˈfriːkwənsiz/', color: '#dc2626', stages: [2], descVi: 'Đột biến, di nhập gene, CLTN, phiêu bạt đổi tần số allele; giao phối gần tăng đồng hợp.', descEn: 'Mutation, gene flow, selection and drift change allele frequencies.' },
+  { id: 'y_nghia', nameVi: 'Ý nghĩa: người mang gene bệnh', nameEn: 'Carrier frequency', ipa: '/ˈkæriə ˈfriːkwənsi/', color: '#f59e0b', stages: [3], descVi: 'Ước tính tần số allele bệnh và người mang gene dị hợp 2pq trong quần thể người.', descEn: 'Estimate disease allele and carrier frequencies.' },
 ];
 
 const RED = '#d6303f', PINK = '#f29ab4', WHITE = '#ffffff';

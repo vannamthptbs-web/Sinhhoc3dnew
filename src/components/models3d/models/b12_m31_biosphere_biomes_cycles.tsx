@@ -11,7 +11,7 @@ const parts: ModelDef['parts'] = [
   { id: 'sinh_quyen', nameVi: 'Sinh quyển', nameEn: 'Biosphere', ipa: '/ˈbaɪəʊsfɪə/', color: '#0284c7', stages: [0], descVi: 'Toàn bộ hệ sinh thái và sự sống trên Trái Đất, nhận năng lượng từ mặt trời.', descEn: 'All ecosystems and life on Earth.' },
   { id: 'khu_sinh_hoc', nameVi: 'Khu sinh học (biome)', nameEn: 'Biomes', ipa: '/ˈbaɪəʊmz/', color: '#16a34a', stages: [1], descVi: 'Rừng mưa, sa mạc, đồng cỏ, taiga, lãnh nguyên phân bố theo nhiệt độ, lượng mưa.', descEn: 'Biomes follow temperature and rainfall.' },
   { id: 'chu_trinh_nuoc_carbon', nameVi: 'Chu trình nước – carbon', nameEn: 'Water and carbon cycles', ipa: '/ˈwɔːtə ənd ˈkɑːbən ˈsaɪklz/', color: '#38bdf8', stages: [2], descVi: 'Bốc hơi–mưa tuần hoàn nước; quang hợp cố định CO₂, hô hấp, đốt nhiên liệu thải CO₂.', descEn: 'Water cycles; photosynthesis fixes CO₂, burning releases it.' },
-  { id: 'chu_trinh_dam_phospho', nameVi: 'Chu trình nitrogen – phosphorus', nameEn: 'Nitrogen and phosphorus cycles', ipa: '/ˈnaɪtrədʒən ˈsaɪkl/', color: '#db2777', stages: [3], descVi: 'Vi khuẩn cố định đạm; phosphorus từ đá, thừa gây phú dưỡng ao hồ.', descEn: 'Nitrogen fixation; phosphorus from rock can cause eutrophication.' },
+  { id: 'chu_trinh_dam_phospho', nameVi: 'Chu trình nitrogen – phosphorus', nameEn: 'Nitrogen and phosphorus cycles', ipa: '/ˈnaɪtrədʒən ənd ˈfɒsfərəs ˈsaɪklz/', color: '#db2777', stages: [3], descVi: 'Vi khuẩn cố định đạm; phosphorus từ đá, thừa gây phú dưỡng ao hồ.', descEn: 'Nitrogen fixation; phosphorus from rock can cause eutrophication.' },
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {

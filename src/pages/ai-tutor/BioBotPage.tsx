@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { searchSgk, relatedTerms, pickGuideQuestion, relevantLines, lessonLabel } from '../../utils/sgkSearch';
 import type { McqTuple } from '../../data/bio10';
 import type { Grade } from '../../data/curriculum';
-import { LESSONS_12, TOC_12 } from '../../data/bio12';
-import { Bot, Send, Sparkles, MessageSquare, Lightbulb, CheckCircle2, User } from 'lucide-react';
+import { Send } from 'lucide-react';
+import { DauHieu } from '../../components/DauHieu';
 
 const nowTime = () =>
   new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -30,7 +30,7 @@ export const BioBotPage: React.FC = () => {
     {
       id: 'msg_welcome',
       sender: 'bot',
-      text: `Xin chào ${user?.fullName || 'bạn'}! Mình là Bio-Bot – trợ lý học tập Sinh học của bạn.\n\nHiện tại mình đang ở chế độ [HƯỚNG DẪN TƯ DUY] (Guided Learning). Mình trả lời dựa trên nội dung SGK Sinh học 10, 11 và Sinh học 12 (${LESSONS_12.length}/${TOC_12.length} bài đã mở) (KNTT), có ghi nguồn và thuật ngữ tiếng Anh. Chọn khối ở trên để lọc câu trả lời. Ở chế độ này, mình sẽ hỏi lại bạn một câu gợi mở trước khi đưa lời giải. Bạn muốn ôn nội dung nào hôm nay?`,
+      text: `Chào ${user?.fullName || 'em'}! Mình trả lời dựa trên nội dung SGK Sinh học 10, 11, 12 đã có trong web, kèm nguồn bài và thuật ngữ tiếng Anh.\n\nMình sẽ gợi ý trước để em tự nghĩ. Muốn xem lời giải ngay, chọn “Trả lời thẳng”.`,
       mode: 'guided',
       timestamp: nowTime(),
     },
@@ -48,13 +48,13 @@ export const BioBotPage: React.FC = () => {
       const picked = lower.trim().match(/^(?:chọn\s*)?([abcd])$/i);
       const verdict = picked
         ? 'ABCD'.indexOf(picked[1].toUpperCase()) === correct
-          ? '✅ Chính xác!'
-          : `❌ Chưa đúng. Đáp án đúng là ${'ABCD'[correct]}.`
+          ? 'Chính xác!'
+          : `Chưa đúng. Đáp án đúng là ${'ABCD'[correct]}.`
         : `Đáp án đúng: ${'ABCD'[correct]}. ${opts[correct]}`;
       setPendingQuiz(null);
-      const full = pendingReveal ? `\n\n— Nội dung đầy đủ —\n${pendingReveal}` : '';
+      const full = pendingReveal ? `\n\nNội dung đầy đủ\n${pendingReveal}` : '';
       setPendingReveal(null);
-      return `${verdict}\n\nCâu hỏi: ${question}\nGiải thích: ${explanation}\n\n📖 Nguồn: ${pendingQuiz.label} (${pendingQuiz.pages}).${full}`;
+      return `${verdict}\n\nCâu hỏi: ${question}\nGiải thích: ${explanation}\n\nNguồn: ${pendingQuiz.label} (${pendingQuiz.pages}).${full}`;
     }
 
     // Học sinh đã thử suy luận, giờ muốn xem nội dung đầy đủ
@@ -64,9 +64,12 @@ export const BioBotPage: React.FC = () => {
       return full;
     }
 
-    const hit = searchSgk(text, grade === 0 ? undefined : grade);
+    // Câu hỏi hợp hẳn với khối khác thì chỉ đúng khối đó, không gò vào khối đang chọn
+    const trongKhoi = grade === 0 ? null : searchSgk(text, grade);
+    const moiKhoi = searchSgk(text);
+    const hit = trongKhoi && moiKhoi && moiKhoi.score < trongKhoi.score * 1.3 ? trongKhoi : moiKhoi;
     if (!hit) {
-      return 'Mình chưa tìm thấy nội dung này trong 19 bài lý thuyết SGK Sinh học 10 (KNTT) của ứng dụng. Bạn thử hỏi bằng từ khoá có trong bài, ví dụ: "thẩm thấu", "ti thể", "pha luỹ thừa", "chu kì sinh tan", hoặc gõ một thuật ngữ tiếng Anh như "osmosis".';
+      return 'Mình chưa tìm thấy nội dung này trong SGK Sinh học 10, 11, 12 (KNTT) trên web. Em thử hỏi bằng từ khoá có trong bài, ví dụ “thẩm thấu”, “ti thể”, “chu kì sinh tan”, hoặc một thuật ngữ tiếng Anh như “osmosis”.';
     }
     const { chunk } = hit;
     const label = lessonLabel(chunk.lesson);
@@ -79,34 +82,41 @@ export const BioBotPage: React.FC = () => {
       // gợi ý trang SGK và câu hỏi dẫn dắt; nội dung đầy đủ chờ học sinh
       // tự thử rồi gõ "đáp án"/"giải thích" (hoặc trả lời câu gợi mở).
       setPendingReveal(
-        `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học ${chunk.lesson.grade || 10} (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`,
+        `${label}\n${chunk.heading}\n\n${lines}\n\nNguồn: ${chunk.lesson.pages}, bộ KNTT.\n\nThuật ngữ tiếng Anh:\n${termLine}`,
       );
       const q = pickGuideQuestion(chunk.lesson, text);
-      const hint = `💡 Gợi ý: nội dung này nằm ở ${label}, mục "${chunk.heading}" (${chunk.lesson.pages}). Hãy mở SGK đọc mục đó và thử tự trả lời trước nhé.`;
+      const hint = `Nội dung này nằm ở ${label}, mục “${chunk.heading}” (${chunk.lesson.pages}). Em mở SGK đọc mục đó và thử tự trả lời trước nhé.`;
       if (!q) {
         setPendingQuiz(null);
         const lead = /vì sao|tại sao/i.test(text)
-          ? 'Hãy nghĩ về nguyên nhân: điều gì thay đổi, và thay đổi đó dẫn tới kết quả gì?'
+          ? 'Em nghĩ về nguyên nhân: điều gì thay đổi, và thay đổi đó dẫn tới kết quả gì?'
           : /mấy|bao nhiêu/i.test(text)
-            ? 'Hãy thử liệt kê từng ý một theo thứ tự trong bài.'
-            : 'Hãy thử nói lại bằng lời của bạn: khái niệm này gồm những ý chính nào?';
-        return `${hint}\n\n❓ ${lead}\n\nGõ suy luận của bạn để mình góp ý, hoặc gõ "đáp án" khi muốn xem nội dung đầy đủ.`;
+            ? 'Em thử liệt kê từng ý một theo thứ tự trong bài.'
+            : 'Em thử nói lại bằng lời của mình: phần này gồm những ý chính nào?';
+        return `${hint}\n\n${lead}\n\nMuốn xem nội dung đầy đủ, em gõ “đáp án”.`;
       }
       setPendingQuiz({ q, label, pages: chunk.lesson.pages });
-      return `${hint}\n\nThử sức với câu hỏi gợi mở:\n\n❓ ${q[0]}\n${q[1].map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\n\nGõ A/B/C/D để kiểm tra, hoặc gõ "đáp án" để xem lời giải kèm nội dung đầy đủ.`;
+      return `${hint}\n\nThử câu này trước:\n\n${q[0]}\n${q[1].map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n')}\n\nGõ A, B, C hoặc D để kiểm tra, hoặc gõ “đáp án” để xem lời giải và nội dung đầy đủ.`;
     }
 
-    return `📘 ${label} – ${chunk.heading}\n\n${lines}\n\n📖 Nguồn: SGK Sinh học ${chunk.lesson.grade || 10} (KNTT), ${chunk.lesson.pages}.\n\n🔤 English Biology:\n${termLine}`;
+    return `${label}\n${chunk.heading}\n\n${lines}\n\nNguồn: ${chunk.lesson.pages}, bộ KNTT.\n\nThuật ngữ tiếng Anh:\n${termLine}`;
   };
 
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputText.trim()) return;
+  const cuoi = useRef<HTMLDivElement>(null);
+  useEffect(() => { const k = cuoi.current; 
+    if (!k || messages.length < 2) return;
+    // Kéo câu hỏi mới nhất lên đầu khung để đọc câu trả lời từ dòng đầu
+    const hoi = [...k.querySelectorAll<HTMLElement>('[data-hoi]')].pop();
+    if (hoi) k.scrollTop = hoi.offsetTop - k.offsetTop - 16;
+   }, [messages, isTyping]);
+
+  const gui = (noiDung: string) => {
+    if (!noiDung.trim()) return;
 
     const userMsg: ChatMessage = {
       id: 'user_' + Date.now(),
       sender: 'user',
-      text: inputText.trim(),
+      text: noiDung.trim(),
       mode,
       timestamp: nowTime(),
     };
@@ -131,137 +141,54 @@ export const BioBotPage: React.FC = () => {
     }, 500);
   };
 
+  // Câu hỏi gõ sẵn ở trang chủ
+  const daGui = useRef(false);
+  useEffect(() => {
+    if (daGui.current) return;
+    try {
+      const c = sessionStorage.getItem('biobot_cau_hoi');
+      if (c) { daGui.current = true; sessionStorage.removeItem('biobot_cau_hoi'); gui(c); }
+    } catch { /* bỏ qua */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const GOI_Y = ['Quang hợp gồm những pha nào?', 'Virus nhân lên trong tế bào thế nào?', 'Vì sao DNA tái bản theo nguyên tắc bán bảo toàn?'];
+
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-1">
-            <Bot className="h-4 w-4" />
-            <span>TRỢ LÝ HỌC TẬP SINH HỌC 10 · 11 · 12</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
-            Bio-Bot – Trợ lý học tập Sinh học
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Hỗ trợ giải đáp thắc mắc, phân tích bản chất cơ chế sinh học theo nội dung SGK Sinh học 10, 11 và 12 ({LESSONS_12.length}/{TOC_12.length} bài đã mở)
-          </p>
-        </div>
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 lg:pt-12">
+      <h1 className="text-3xl sm:text-4xl">Hỏi Bio-Bot</h1>
+      <p className="mt-2 text-lg text-slate-600">Tìm câu trả lời trong SGK Sinh học và biết nó nằm ở bài nào.</p>
 
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center" role="group" aria-label="Chọn khối Bio-Bot">
-          {([0, 10, 11, 12] as const).map(g => (
-            <button key={g} onClick={() => setGrade(g)} aria-pressed={grade === g}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${grade === g ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:text-teal-900'}`}>
-              {g === 0 ? 'Cả ba khối' : `Sinh học ${g}`}
-            </button>
-          ))}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <div className="nhom" role="group" aria-label="Cách trả lời">
+          <button aria-pressed={mode === 'guided'} onClick={() => setMode('guided')}>Gợi ý trước</button>
+          <button aria-pressed={mode === 'ask'} onClick={() => setMode('ask')}>Trả lời thẳng</button>
         </div>
-        {/* Mode Selector (Section 18 & 43) */}
-        <div className="flex items-center p-1 bg-white rounded-xl border border-slate-200 text-xs shrink-0 self-start sm:self-center">
-          <button
-            onClick={() => setMode('guided')}
-            className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
-              mode === 'guided'
-                ? 'bg-emerald-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <Lightbulb className="h-3.5 w-3.5" />
-            <span>Chế độ 2: hướng dẫn tư duy</span>
-          </button>
-          <button
-            onClick={() => setMode('ask')}
-            className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
-              mode === 'ask'
-                ? 'bg-emerald-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <MessageSquare className="h-3.5 w-3.5" />
-            <span>Chế độ 1: hỏi đáp trực tiếp</span>
-          </button>
+        <div className="nhom" role="group" aria-label="Tìm trong khối">
+          {([0, 10, 11, 12] as const).map(g => <button key={g} aria-pressed={grade === g} onClick={() => setGrade(g)}>{g === 0 ? 'Cả ba khối' : `Lớp ${g}`}</button>)}
         </div>
       </div>
 
-      {/* Mode Description Banner */}
-      <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-800/40 text-xs text-emerald-300 flex items-center gap-2">
-        <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
-        <span>
-          {mode === 'guided'
-            ? 'Đang bật [chế độ hướng dẫn tư duy]: Bio-Bot sẽ không đưa đáp án ngay mà gợi ý từng bước để bạn tự suy luận.'
-            : 'Đang bật [chế độ hỏi đáp trực tiếp]: Bio-Bot sẽ giải thích cụ thể định nghĩa và lý thuyết Sinh học 10.'}
-        </span>
-      </div>
-
-      {/* Chat Window */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 flex flex-col h-[520px] shadow-2xl overflow-hidden">
-        {/* Messages Scroll Area */}
-        <div className="flex-1 p-5 overflow-y-auto space-y-4">
-          {messages.map(msg => (
-            <div
-              key={msg.id}
-              className={`flex items-start gap-3 ${
-                msg.sender === 'user' ? 'flex-row-reverse' : ''
-              }`}
-            >
-              <div
-                className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${
-                  msg.sender === 'user'
-                    ? 'bg-cyan-600 text-white'
-                    : 'bg-emerald-950 text-emerald-400 border border-emerald-800/60'
-                }`}
-              >
-                {msg.sender === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-5 w-5" />}
-              </div>
-
-              <div
-                className={`max-w-[80%] rounded-2xl p-4 text-xs sm:text-sm whitespace-pre-line leading-relaxed ${
-                  msg.sender === 'user'
-                    ? 'bg-cyan-600 text-white rounded-tr-none'
-                    : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
-                }`}
-              >
-                {msg.text}
-                <div
-                  className={`mt-1.5 text-[10px] font-mono ${
-                    msg.sender === 'user' ? 'text-cyan-200' : 'text-slate-500'
-                  }`}
-                >
-                  {msg.timestamp}
-                </div>
-              </div>
+      <div className="mt-4 flex h-[min(600px,calc(100dvh-330px))] min-h-[380px] flex-col overflow-hidden rounded-xl border border-slate-200">
+        <div ref={cuoi} className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6" role="log" aria-live="polite">
+          {messages.map(msg => msg.sender === 'user' ? (
+            <p key={msg.id} data-hoi className="ml-auto w-fit max-w-[85%] whitespace-pre-line rounded-xl bg-teal-700 px-4 py-2.5 text-white">{msg.text}</p>
+          ) : (
+            <div key={msg.id} className="flex gap-3">
+              <DauHieu className="h-8 w-8 shrink-0" />
+              <p className="min-w-0 max-w-prose whitespace-pre-line pt-0.5 leading-relaxed text-slate-800">{msg.text}</p>
             </div>
           ))}
-
-          {isTyping && (
-            <div className="flex items-center gap-2 text-xs text-slate-400 italic">
-              <Bot className="h-4 w-4 text-emerald-400 animate-spin" />
-              <span>Bio-Bot đang suy nghĩ gợi ý sư phạm...</span>
+          {messages.length === 1 && !isTyping && (
+            <div className="flex flex-col items-start gap-2 pl-11">
+              {GOI_Y.map(g => <button key={g} onClick={() => gui(g)} className="rounded-lg border border-slate-300 px-3.5 py-2 text-left text-[15px] text-slate-800 hover:border-teal-600">{g}</button>)}
             </div>
           )}
+          {isTyping && <p className="pl-11 text-slate-600">Đang tìm trong SGK…</p>}
         </div>
-
-        {/* Input Bar */}
-        <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
-          <input
-            type="text"
-            value={inputText}
-            onChange={e => setInputText(e.target.value)}
-            placeholder={
-              mode === 'guided'
-                ? 'Nhập câu hỏi hoặc suy luận của bạn (ví dụ: Vì sao lá rau héo khi ngâm nước muối?)...'
-                : 'Đặt câu hỏi Sinh học 10 cần giải đáp...'
-            }
-            className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={!inputText.trim()}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-emerald-900/40"
-          >
-            <span>Gửi</span>
-            <Send className="h-3.5 w-3.5" />
-          </button>
+        <form onSubmit={e => { e.preventDefault(); gui(inputText); }} className="flex gap-2 border-t border-slate-200 p-3">
+          <input type="text" value={inputText} onChange={e => setInputText(e.target.value)} placeholder="Gõ câu hỏi" aria-label="Câu hỏi" className="o-nhap flex-1" />
+          <button type="submit" disabled={!inputText.trim()} className="nut nut-chinh"><Send className="h-5 w-5" aria-hidden="true" /> Gửi</button>
         </form>
       </div>
     </div>

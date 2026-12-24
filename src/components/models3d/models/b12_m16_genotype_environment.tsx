@@ -9,8 +9,8 @@ import { BeanPot, CornPlant, WatermelonHalf } from '../kits/sinh-thai3';
 const parts: ModelDef['parts'] = [
   { id: 'muc_phan_ung', nameVi: 'Mức phản ứng của kiểu gene', nameEn: 'Reaction norm', ipa: '/riˈækʃn nɔːm/', color: '#0284c7', stages: [0], descVi: 'Cùng kiểu gene cho kiểu hình khác nhau theo môi trường, trong giới hạn mức phản ứng.', descEn: 'One genotype yields different phenotypes across environments.' },
   { id: 'thuong_bien', nameVi: 'Thường biến không di truyền', nameEn: 'Phenotypic plasticity', ipa: '/ˌfiːnəˈtɪpɪk plæˈstɪsəti/', color: '#16a34a', stages: [1], descVi: 'Môi trường đổi kiểu hình, không đổi kiểu gene nên không di truyền.', descEn: 'Plasticity changes phenotype, not genes.' },
-  { id: 'chon_giong', nameVi: 'Phương pháp chọn giống', nameEn: 'Breeding methods', ipa: '/sɪˈlektɪv ˈbriːdɪŋ/', color: '#f59e0b', stages: [2], descVi: 'Chọn lọc, lai ưu thế lai, gây đột biến, đa bội, công nghệ gene tạo giống tốt.', descEn: 'Selection, hybridisation, mutation, polyploidy and biotechnology.' },
-  { id: 'giong_ki_thuat', nameVi: 'Giống tốt + kĩ thuật tốt', nameEn: 'Good genotype, good technique', ipa: '/jiːld/', color: '#db2777', stages: [3], descVi: 'Năng suất cao cần kiểu gene tốt đi đôi môi trường, kĩ thuật nuôi trồng phù hợp.', descEn: 'High yield needs good genes and good technique.' },
+  { id: 'chon_giong', nameVi: 'Phương pháp chọn giống', nameEn: 'Breeding methods', ipa: '/ˈbriːdɪŋ ˈmeθədz/', color: '#f59e0b', stages: [2], descVi: 'Chọn lọc, lai ưu thế lai, gây đột biến, đa bội, công nghệ gene tạo giống tốt.', descEn: 'Selection, hybridisation, mutation, polyploidy and biotechnology.' },
+  { id: 'giong_ki_thuat', nameVi: 'Giống tốt + kĩ thuật tốt', nameEn: 'Good genotype, good technique', ipa: '/ˈɡʊd ˈdʒenətaɪp ˈɡʊd tekˈniːk/', color: '#db2777', stages: [3], descVi: 'Năng suất cao cần kiểu gene tốt đi đôi môi trường, kĩ thuật nuôi trồng phù hợp.', descEn: 'High yield needs good genes and good technique.' },
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {

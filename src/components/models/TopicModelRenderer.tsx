@@ -4,7 +4,6 @@ import { ALL_LESSON_BY_ID as LESSON_BY_ID } from '../../data/curriculum';
 import { MODEL_REGISTRY } from '../models3d/registry';
 import { ModelLoader } from '../models3d/ModelLoader';
 import { useAuth } from '../../hooks/useAuth';
-import { Box } from 'lucide-react';
 
 interface TopicModelRendererProps {
   topicId: string;
@@ -25,10 +24,7 @@ export const TopicModelRenderer: React.FC<TopicModelRendererProps> = ({ topicId 
 
   if (!modelId) {
     return (
-      <div className="p-8 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 text-sm flex items-center gap-3">
-        <Box className="h-5 w-5 text-cyan-400" />
-        Chủ đề này chưa được gán mô hình 3D. Quản trị viên có thể chọn mô hình trong mục Quản lý chủ đề.
-      </div>
+      <p className="khay px-6 py-10 text-slate-700">Bài này chưa có mô hình 3D. Quản trị viên chọn mô hình trong mục Quản lí chủ đề.</p>
     );
   }
 

@@ -51,7 +51,7 @@ const CHUNKS: SgkChunk[] = LESSONS.flatMap(l => {
       ...(s.paragraphs || []),
       ...(s.bulletPoints || []).map(b => `• ${b}`),
       ...(s.formulaBox?.formulas || []).map(f => `▸ ${f}`),
-      ...(s.highlightBox ? [`💡 ${s.highlightBox}`] : []),
+      ...(s.highlightBox ? [`${s.highlightBox}`] : []),
     ];
     return { lesson: l, heading: s.heading, lines, tokens: tokenize(`${l.titleVi} ${s.heading} ${lines.join(' ')}`) };
   });
@@ -112,14 +112,16 @@ export function searchSgk(query: string, grade?: Grade): { chunk: SgkChunk; scor
   const bigrams = [...q].filter(t => t.includes(' '));
   for (const c of CHUNKS) {
     if (grade && gradeOfLesson(c.lesson) !== grade) continue;
-    let s = score(q, c.tokens) + (en && c.lesson.id === en.lesson.id ? 15 : 0) + (viTermLessons.has(c.lesson.id) ? 30 : 0);
+    let s = score(q, c.tokens) + (en && c.lesson.id === en.lesson.id ? 40 : 0) + (viTermLessons.has(c.lesson.id) ? 30 : 0);
     // Ưu tiên đoạn có câu định nghĩa bắt đầu bằng cụm từ được hỏi, hoặc tiêu đề mục chứa cụm từ đó
     const starts = c.lines.map(l => normalize(l));
     const head = normalize(c.heading);
     bigrams.forEach(b => {
       if (starts.some(l => l.startsWith(b))) s += 2 * idf(b);
-      if (head.includes(b)) s += idf(b);
+      if (head.includes(b)) s += 3 * idf(b);
     });
+    // Từ hỏi nằm ngay trong tiêu đề mục: đúng mục cần đọc
+    s += 1.2 * score(q, tokenize(c.heading));
     if (!best || s > best.score) best = { chunk: c, score: s };
   }
   return best && best.score >= 6 ? best : null;
@@ -167,5 +169,5 @@ export function pickGuideQuestion(lesson: LessonPack, query: string): McqTuple |
 }
 
 export function lessonLabel(l: LessonPack): string {
-  return `${l.grade && l.grade !== 10 ? `Sinh học ${l.grade} · ` : ''}Bài ${l.lesson}. ${shortTitle(l.titleVi)}`;
+  return `Sinh học ${l.grade || 10}, bài ${l.lesson}. ${shortTitle(l.titleVi)}`;
 }

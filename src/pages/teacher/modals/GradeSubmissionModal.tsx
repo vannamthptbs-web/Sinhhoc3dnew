@@ -65,17 +65,17 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-50 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-4xl rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-6 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-3 sm:p-4 bg-teal-950/60">
+      <div className="relative w-full max-w-4xl rounded-xl bg-white border border-slate-200 overflow-hidden my-6 max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-emerald-50 via-white to-sky-50">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/30">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-600 text-white">
               <FileCheck2 className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900">
-                Chấm Điểm & Nhận Xét Bài Làm
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                Chấm điểm & nhận xét bài làm
               </h2>
               <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
                 <span className="font-bold text-slate-800">{submission.studentName}</span>
@@ -97,7 +97,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-600 hover:bg-slate-100 transition-colors"
              aria-label="Đóng">
               <X className="h-5 w-5" />
             </button>
@@ -113,14 +113,14 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
                 <User className="h-4 w-4" />
               </div>
               <div>
-                <p className="font-extrabold text-slate-900">{submission.studentName}</p>
-                <p className="text-[11px] text-slate-500">Tên đăng nhập: {submission.studentUsername}</p>
+                <p className="font-bold text-slate-900">{submission.studentName}</p>
+                <p className="text-xs text-slate-500">Tên đăng nhập: {submission.studentUsername}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
+                <Clock className="h-3.5 w-3.5 text-slate-500" />
                 <span>
                   Thời gian nộp:{' '}
                   {submission.submittedAt
@@ -129,11 +129,11 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
                 </span>
               </div>
               {isLate ? (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
                   Nộp muộn
                 </span>
               ) : (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                   Đúng hạn
                 </span>
               )}
@@ -142,34 +142,34 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
 
           {/* Student's Question Answers */}
           <div className="space-y-4">
-            <h3 className="font-extrabold text-slate-900 text-sm border-b border-slate-200 pb-2">
-              Nội Dung Bài Làm Từng Câu Hỏi
+            <h3 className="font-bold text-slate-900 text-sm border-b border-slate-200 pb-2">
+              Nội dung bài làm từng câu hỏi
             </h3>
             {assignment.questions.map((q) => {
               const studentAnswer = submission.answers?.[q.id] || '(Học sinh chưa điền câu này)';
               return (
                 <div
                   key={q.id}
-                  className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2"
+                  className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-bold text-slate-900">
                       Câu {q.questionNumber}: {q.prompt}
                     </p>
-                    <span className="text-[11px] font-mono font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 shrink-0">
+                    <span className="text-xs font-mono font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 shrink-0">
                       {q.points} điểm
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 whitespace-pre-wrap font-sans">
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                    <span className="text-xs font-bold text-slate-500 block mb-1">
                       Bài làm của học sinh:
                     </span>
                     {studentAnswer}
                   </div>
 
                   {q.suggestedAnswer && (
-                    <div className="text-[11px] text-slate-500 italic bg-amber-50/60 p-2.5 rounded-lg border border-amber-200/60">
+                    <div className="text-xs text-slate-500 italic bg-amber-50/60 p-2.5 rounded-lg border border-amber-200/60">
                       <span className="font-semibold text-amber-800">Gợi ý đáp án của GV:</span>{' '}
                       {q.suggestedAnswer}
                     </div>
@@ -182,8 +182,8 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
           {/* Student's Biological Tables */}
           {assignment.tables && assignment.tables.length > 0 && (
             <div className="space-y-4">
-              <h3 className="font-extrabold text-slate-900 text-sm border-b border-slate-200 pb-2">
-                Bảng Dữ Liệu Học Sinh Đã Điền
+              <h3 className="font-bold text-slate-900 text-sm border-b border-slate-200 pb-2">
+                Bảng dữ liệu học sinh đã điền
               </h3>
               {assignment.tables.map((tbl) => (
                 <div
@@ -235,7 +235,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
           {/* General Notes */}
           {submission.generalNotes && (
             <div className="space-y-2">
-              <h3 className="font-extrabold text-slate-900 text-sm">Ghi chú / lời giải bổ sung</h3>
+              <h3 className="font-bold text-slate-900 text-sm">Ghi chú / lời giải bổ sung</h3>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 whitespace-pre-wrap">
                 {submission.generalNotes}
               </div>
@@ -245,9 +245,9 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
           {/* Student Attachments / Hand-written Photos */}
           {submission.attachments && submission.attachments.length > 0 && (
             <div className="space-y-3">
-              <h3 className="font-extrabold text-slate-900 text-sm border-b border-slate-200 pb-2 flex items-center gap-2">
+              <h3 className="font-bold text-slate-900 text-sm border-b border-slate-200 pb-2 flex items-center gap-2">
                 <Paperclip className="h-4 w-4 text-sky-600" />
-                <span>Ảnh / File Bài Làm Đính Kèm Của Học Sinh ({submission.attachments.length})</span>
+                <span>Ảnh / file bài làm đính kèm của học sinh ({submission.attachments.length})</span>
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {submission.attachments.map((att) => (
@@ -277,7 +277,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
                     <a
                       href={att.dataUrl}
                       download={att.name}
-                      className="text-[11px] text-sky-600 font-bold hover:underline block truncate"
+                      className="text-xs text-sky-600 font-bold hover:underline block truncate"
                     >
                       Tải về: {att.name}
                     </a>
@@ -288,8 +288,8 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
           )}
 
           {/* Grading & Feedback Form */}
-          <form onSubmit={handleSave} className="p-5 rounded-3xl bg-emerald-50/70 border border-emerald-200 space-y-4">
-            <div className="flex items-center gap-2 text-emerald-900 font-black text-sm">
+          <form onSubmit={handleSave} className="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-4">
+            <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
               <Award className="h-5 w-5 text-emerald-600" />
               <span>Chấm điểm & phê nhận xét của giáo viên</span>
             </div>
@@ -308,7 +308,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
                   value={score}
                   onChange={(e) => setScore(e.target.value)}
                   placeholder={`0 - ${assignment.maxScore}`}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-mono font-black text-lg text-emerald-900 text-center shadow-xs focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-mono font-bold text-lg text-emerald-900 text-center focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -350,7 +350,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-600/30 flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 flex items-center gap-1.5 cursor-pointer transition-all"
                 >
                   <Check className="h-4 w-4" />
                   <span>Lưu điểm & gửi nhận xét</span>
@@ -370,7 +370,7 @@ export const GradeSubmissionModal: React.FC<GradeSubmissionModalProps> = ({
               <img
                 src={selectedImagePreview}
                 alt="Xem to"
-                className="max-h-[85vh] max-w-full rounded-2xl shadow-2xl object-contain"
+                className="max-h-[85vh] max-w-full rounded-2xl object-contain"
               />
               <button
                 onClick={() => setSelectedImagePreview(null)}

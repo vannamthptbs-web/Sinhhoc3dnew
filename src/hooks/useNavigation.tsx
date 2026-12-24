@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 
 export type AppView =
   | 'landing'
@@ -42,6 +42,31 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>('dna');
   const [selectedTab, setSelectedTab] = useState<string | undefined>('interactive');
   const [isJoinClassOpen, setIsJoinClassOpen] = useState(false);
+
+  // Vị trí cuộn: bấm liên kết sang trang khác thì về đầu trang; bấm Quay lại thì về đúng chỗ đang xem
+  const cuon = useRef<{ khoa: string; vi: Record<string, number>; bam: number }>({ khoa: '', vi: {}, bam: 0 });
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    const khoaTrang = () => window.location.hash.replace(/^#\/?/, '').split('/').slice(0, 2).join('/') || 'landing';
+    cuon.current.khoa = khoaTrang();
+    let cho = 0;
+    const ghi = () => { if (!cho) cho = requestAnimationFrame(() => { cho = 0; if (khoaTrang() === cuon.current.khoa) cuon.current.vi[cuon.current.khoa] = window.scrollY; }); };
+    const bam = (e: MouseEvent) => { if ((e.target as Element)?.closest?.('a[href^="#/"]')) cuon.current.bam = Date.now(); };
+    const doi = () => {
+      const moi = khoaTrang(), c = cuon.current, doBam = Date.now() - c.bam < 900;
+      c.bam = 0;
+      if (moi === c.khoa) return;
+      c.khoa = moi;
+      const y = doBam ? 0 : c.vi[moi] || 0;
+      window.scrollTo(0, 0);
+      // Trang tải chậm: chờ đủ chiều cao rồi mới trả về chỗ cũ
+      if (y) { let n = 0; const thu = () => { if (cuon.current.khoa !== moi) return; window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 4 && n++ < 40) setTimeout(thu, 50); }; setTimeout(thu, 30); }
+    };
+    window.addEventListener('scroll', ghi, { passive: true });
+    document.addEventListener('click', bam, true);
+    window.addEventListener('hashchange', doi);
+    return () => { window.removeEventListener('scroll', ghi); document.removeEventListener('click', bam, true); window.removeEventListener('hashchange', doi); };
+  }, []);
 
   // Sync hash routing for browser back/forward and bookmarking
   useEffect(() => {
@@ -100,8 +125,8 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const effectiveTab = (params?.tab || selectedTab || 'interactive') === 'explore' ? 'interactive' : (params?.tab || selectedTab || 'interactive');
       newHash = `topic_detail/${params?.topicId || selectedTopicId}/${effectiveTab}`;
     }
+    cuon.current.bam = Date.now();
     window.location.hash = `#/${newHash}`;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openTopic = (topicId: string, tab: string = 'interactive') => {

@@ -9,9 +9,9 @@ import { BeanPot, CornEar, SolarPanel, WindTurbine, House, Bin, PlasticBottle, B
 /** Bài 34 Sinh 12 – Phát triển bền vững. */
 const parts: ModelDef['parts'] = [
   { id: 'ba_tru_cot', nameVi: 'Ba trụ cột bền vững', nameEn: 'Three pillars', ipa: '/θriː ˈpɪləz/', color: '#0284c7', stages: [0], descVi: 'Kinh tế, xã hội, môi trường cân bằng cho hôm nay và thế hệ tương lai.', descEn: 'Economy, society and environment in balance.' },
-  { id: 'nang_luong_sach', nameVi: 'Tài nguyên – năng lượng sạch', nameEn: 'Clean energy', ipa: '/ˈriːnjuːəbl ˈenədʒi/', color: '#f59e0b', stages: [1], descVi: 'Mặt trời, gió thay nhiên liệu hoá thạch; tiết kiệm năng lượng.', descEn: 'Solar and wind replace fossil fuels.' },
+  { id: 'nang_luong_sach', nameVi: 'Tài nguyên – năng lượng sạch', nameEn: 'Clean energy', ipa: '/ˈkliːn ˈenədʒi/', color: '#f59e0b', stages: [1], descVi: 'Mặt trời, gió thay nhiên liệu hoá thạch; tiết kiệm năng lượng.', descEn: 'Solar and wind replace fossil fuels.' },
   { id: 'tuan_hoan', nameVi: 'Kinh tế tuần hoàn', nameEn: 'Circular economy', ipa: '/ˈsɜːkjələ ɪˈkɒnəmi/', color: '#16a34a', stages: [2], descVi: 'Sửa chữa, tái sử dụng, tái chế, compost giữ vật liệu trong vòng lặp.', descEn: 'Repair, reuse, recycle, compost.' },
-  { id: 'do_thi_xanh', nameVi: 'Nông nghiệp – đô thị xanh', nameEn: 'Green farming and cities', ipa: '/səˈsteɪnəbl/', color: '#db2777', stages: [3], descVi: 'Luân canh, cây xanh, giao thông công cộng, tiêu dùng có trách nhiệm.', descEn: 'Green farms, cities and responsible consumption.' },
+  { id: 'do_thi_xanh', nameVi: 'Nông nghiệp – đô thị xanh', nameEn: 'Green farming and cities', ipa: '/ˈɡriːn ˈfɑːmɪŋ ənd ˈsɪtiz/', color: '#db2777', stages: [3], descVi: 'Luân canh, cây xanh, giao thông công cộng, tiêu dùng có trách nhiệm.', descEn: 'Green farms, cities and responsible consumption.' },
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {

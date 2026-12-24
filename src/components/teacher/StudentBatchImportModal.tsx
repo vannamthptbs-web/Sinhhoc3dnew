@@ -75,7 +75,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
   const [rawText, setRawText] = useState('');
   const [usernamePattern, setUsernamePattern] = useState<UsernamePattern>('name_class');
   const [passwordPattern, setPasswordPattern] = useState<PasswordPattern>('secure_random');
-  const [fixedPassword, setFixedPassword] = useState('Bio9@2026');
+  const [fixedPassword, setFixedPassword] = useState('Bio@2026');
 
   // Result state after batch creation
   const [createdAccounts, setCreatedAccounts] = useState<StudentAccount[] | null>(null);
@@ -147,9 +147,9 @@ export const StudentBatchImportModal: React.FC<Props> = ({
 
   const handleDownloadSampleCsv = () => {
     const sampleAccounts = [
-      { stt: 1, fullName: 'Nguyễn minh Anh', username: 'anh.nm.9a1', password: 'Bio@1234', className: '9A1', classCode: 'BIO9A1' },
-      { stt: 2, fullName: 'Trần bảo Nam', username: 'nam.tb.9a1', password: 'Bio@5678', className: '9A1', classCode: 'BIO9A1' },
-      { stt: 3, fullName: 'Lê Thu trang', username: 'trang.lt.9a1', password: 'Bio@9012', className: '9A1', classCode: 'BIO9A1' },
+      { stt: 1, fullName: 'Nguyễn Minh Anh', username: 'anh.nm.10a1', password: 'Bio@1234', className: '10A1', classCode: 'BIO10A1' },
+      { stt: 2, fullName: 'Trần Bảo Nam', username: 'nam.tb.10a1', password: 'Bio@5678', className: '10A1', classCode: 'BIO10A1' },
+      { stt: 3, fullName: 'Lê Thu Trang', username: 'trang.lt.10a1', password: 'Bio@9012', className: '10A1', classCode: 'BIO10A1' },
     ];
     exportAccountsToCsv(sampleAccounts, 'Mau_nhap_danh_sach_hoc_sinh.csv');
   };
@@ -219,9 +219,9 @@ export const StudentBatchImportModal: React.FC<Props> = ({
 
   const handleCopyZaloList = () => {
     if (!createdAccounts || !targetClass) return;
-    let text = `DANH SÁCH TÀI KHOẢN HỌC TẬP BIOGEN 10 - ${targetClass.name.toUpperCase()}\n`;
+    let text = `Tài khoản BIOGEN lớp ${targetClass.name}\n`;
     text += `Mã vào lớp: ${targetClass.code}\n`;
-    text += `Website đăng nhập: https://ais-pre-3cvsr5f546e7qbjzfjivfz-565225755807.asia-southeast1.run.app\n`;
+    text += `Trang đăng nhập: ${window.location.origin}\n`;
     text += `----------------------------------------\n`;
     createdAccounts.forEach((acc, i) => {
       text += `${i + 1}. ${acc.fullName}\n   - Tên đăng nhập: ${acc.username}\n   - Mật khẩu: đặt qua link giáo viên phát\n`;
@@ -244,7 +244,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
         (acc, i) => `
         <div class="card">
           <div class="card-header">
-            <span class="badge">BIOGEN 10 · THPT</span>
+            <span class="badge">BIOGEN</span>
             <span class="class-tag">${targetClass.name}</span>
           </div>
           <div class="student-name">${i + 1}. ${acc.fullName}</div>
@@ -263,7 +263,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
             </div>
           </div>
           <div class="card-footer">
-            <span>Học tập &amp; làm bài tại: BIOGEN 10</span>
+            <span>${window.location.host}</span>
           </div>
         </div>
       `
@@ -285,8 +285,8 @@ export const StudentBatchImportModal: React.FC<Props> = ({
           .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
           .card { border: 1.5px dashed #94a3b8; border-radius: 10px; padding: 12px 14px; page-break-inside: avoid; background: #f8fafc; }
           .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-          .badge { font-weight: 800; font-size: 11px; color: #0284c7; }
-          .class-tag { background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+          .badge { font-weight: 800; font-size: 11px; color: #0f7a4b; }
+          .class-tag { background: #dff1e6; color: #0b3d2a; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
           .student-name { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
           .credential-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-size: 12px; }
           .cred-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
@@ -302,13 +302,13 @@ export const StudentBatchImportModal: React.FC<Props> = ({
       </head>
       <body>
         <div class="no-print" style="margin-bottom: 15px; text-align: right;">
-          <button onclick="window.print()" style="padding: 8px 16px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
-            🖨️ In trang này (Cắt gửi học sinh)
+          <button onclick="window.print()" style="padding: 8px 16px; background: #0f7a4b; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+            In trang này
           </button>
         </div>
         <div class="title">
-          <h2>THẺ TÀI KHOẢN HỌC TẬP SINH HỌC 10 - LỚP ${targetClass.name.toUpperCase()}</h2>
-          <p>Mã tham gia lớp: <strong>${targetClass.code}</strong> · Năm học 2026–2027</p>
+          <h2>Thẻ tài khoản BIOGEN lớp ${targetClass.name}</h2>
+          <p>Mã tham gia lớp: <strong>${targetClass.code}</strong></p>
         </div>
         <div class="grid">${cardsHtml}</div>
       </body>
@@ -318,24 +318,21 @@ export const StudentBatchImportModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-50 backdrop-blur-xs overflow-y-auto">
-      <div className="w-full max-w-4xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-3 sm:p-4 bg-teal-950/60">
+      <div className="w-full max-w-4xl bg-white border border-slate-200 rounded-xl overflow-hidden my-auto">
         {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-purple-700 via-indigo-700 to-sky-700 text-white flex items-center justify-between">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center text-slate-900">
-              <Users className="h-6 w-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight">Tải lên danh sách &amp; tự động tạo TK/MK học Sinh</h2>
-              <p className="text-xs text-purple-100">
-                Tự động sinh Tên đăng nhập chuẩn hóa, cấp Mật khẩu ngẫu nhiên &amp; xuất file bàn giao
+              <h2 className="text-lg font-bold tracking-tight">Thêm học sinh theo danh sách</h2>
+              <p className="text-[15px] text-slate-600">
+                Dán danh sách họ tên hoặc tải tệp Excel, web tạo tên đăng nhập cho từng em.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-900/80 hover:text-slate-900 hover:bg-white/10 transition-colors"
+            className="rounded-lg p-2.5 text-slate-700 hover:bg-slate-100"
            aria-label="Đóng">
             <X className="h-5 w-5" />
           </button>
@@ -347,12 +344,12 @@ export const StudentBatchImportModal: React.FC<Props> = ({
           {createdAccounts ? (
             <div className="space-y-6 py-2">
               <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-4">
-                <div className="h-11 w-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/30">
+                <div className="h-11 w-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-emerald-950">
-                    Khởi tạo thành công {createdAccounts.length} tài khoản học sinh!
+                  <h3 className="text-base font-bold text-emerald-950">
+                    Đã tạo {createdAccounts.length} tài khoản
                   </h3>
                   <p className="text-xs text-emerald-800 mt-1 leading-relaxed">
                     Học sinh lớp <strong>{targetClass?.name}</strong> (Mã lớp:{' '}
@@ -364,18 +361,18 @@ export const StudentBatchImportModal: React.FC<Props> = ({
 
               {/* Action Cards for Distribution */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/30 text-left flex flex-col justify-between space-y-3 shadow-xs">
+                <div className="p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/30 text-left flex flex-col justify-between space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="p-2 rounded-xl bg-emerald-600 text-white">
                       <FileSpreadsheet className="h-5 w-5" />
                     </div>
-                    <span className="text-[10px] font-bold text-emerald-800 uppercase bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
+                    <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
                       Excel .XLSX
                     </span>
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">1. Tải danh sách HS (Excel)</h4>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <h4 className="font-bold text-slate-900 text-sm">Tải danh sách Excel</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
                       Bảng tính chuẩn .xlsx kèm STT, Họ tên, Username, Mật khẩu
                     </p>
                   </div>
@@ -383,7 +380,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={handleExportExcel}
-                      className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                      className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>Tải file Excel (.xlsx)</span>
@@ -391,7 +388,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={handleExportCsv}
-                      className="py-2 px-2.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-xl text-[11px] font-semibold transition-colors cursor-pointer"
+                      className="py-2 px-2.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                       title="Tải dạng CSV"
                     >
                       .CSV
@@ -401,19 +398,19 @@ export const StudentBatchImportModal: React.FC<Props> = ({
 
                 <button
                   onClick={handlePrintSlips}
-                  className="p-4 rounded-2xl border-2 border-sky-200 bg-white hover:bg-sky-50/50 hover:border-sky-400 text-left transition-all group flex flex-col justify-between space-y-3 shadow-xs"
+                  className="p-4 rounded-2xl border-2 border-sky-200 bg-white hover:bg-sky-50/50 hover:border-sky-400 text-left transition-all group flex flex-col justify-between space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <div className="p-2 rounded-xl bg-sky-100 text-sky-700 group-hover:bg-sky-500 group-hover:text-white transition-colors">
                       <Printer className="h-5 w-5" />
                     </div>
-                    <span className="text-[10px] font-bold text-sky-700 uppercase bg-sky-100 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">
                       In thẻ học sinh
                     </span>
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">2. In phiếu cấp tài khoản</h4>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <h4 className="font-bold text-slate-900 text-sm">In phiếu tài khoản</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
                       Mẫu thẻ cắt sẵn từng học sinh, gửi phụ huynh hoặc phát tại lớp
                     </p>
                   </div>
@@ -421,19 +418,19 @@ export const StudentBatchImportModal: React.FC<Props> = ({
 
                 <button
                   onClick={handleCopyZaloList}
-                  className="p-4 rounded-2xl border-2 border-purple-200 bg-white hover:bg-purple-50/50 hover:border-purple-400 text-left transition-all group flex flex-col justify-between space-y-3 shadow-xs"
+                  className="p-4 rounded-2xl border-2 border-purple-200 bg-white hover:bg-purple-50/50 hover:border-purple-400 text-left transition-all group flex flex-col justify-between space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="p-2 rounded-xl bg-purple-100 text-purple-700 group-hover:bg-purple-500 group-hover:text-white transition-colors">
+                    <div className="p-2 rounded-xl bg-purple-100 text-purple-700 group-hover:bg-emerald-700 group-hover:text-white transition-colors">
                       {copiedText ? <Check className="h-5 w-5 text-emerald-600" /> : <Copy className="h-5 w-5" />}
                     </div>
-                    <span className="text-[10px] font-bold text-purple-700 uppercase bg-purple-100 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
                       {copiedText ? 'Đã chép!' : 'Copy Zalo'}
                     </span>
                   </div>
                   <div>
                     <h4 className="font-bold text-slate-900 text-sm">3. Sao chép gửi Zalo</h4>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       Định dạng sẵn văn bản, dán thẳng vào nhóm lớp Zalo
                     </p>
                   </div>
@@ -452,10 +449,10 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                   {createdAccounts.map((acc, idx) => (
                     <div key={acc.uid} className="px-4 py-2.5 flex items-center justify-between hover:bg-slate-50">
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-slate-400 font-bold text-[11px] w-6">#{idx + 1}</span>
+                        <span className="font-mono text-slate-500 font-bold text-xs w-6">#{idx + 1}</span>
                         <div>
                           <p className="font-bold text-slate-900">{acc.fullName}</p>
-                          <p className="text-[11px] text-slate-500 font-mono">@{acc.username}</p>
+                          <p className="text-xs text-slate-500 font-mono">@{acc.username}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -480,7 +477,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                 </button>
                 <button
                   onClick={onClose}
-                  className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md shadow-purple-600/30"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
                 >
                   Hoàn tất &amp; Đóng
                 </button>
@@ -493,16 +490,16 @@ export const StudentBatchImportModal: React.FC<Props> = ({
               <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <label className="block text-xs font-bold text-purple-950 mb-1">
-                    1. Chọn Lớp Học Nhận Danh Sách:
+                    1. Chọn lớp
                   </label>
-                  <p className="text-[11px] text-purple-700">
+                  <p className="text-xs text-purple-700">
                     Học sinh sẽ được gán vào lớp này và sinh tên đăng nhập theo mã lớp.
                   </p>
                 </div>
                 <select
                   value={selectedClassId}
                   onChange={e => setSelectedClassId(e.target.value)}
-                  className="rounded-xl border border-purple-300 bg-white px-3 py-2 text-xs font-bold text-purple-950 focus:outline-none focus:border-purple-600 shadow-xs"
+                  className="rounded-xl border border-purple-300 bg-white px-3 py-2 text-xs font-bold text-purple-950 focus:outline-none focus:border-purple-600"
                 >
                   {availableClasses.map(c => (
                     <option key={c.id} value={c.id}>
@@ -516,7 +513,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">2. Nhập danh sách học Sinh:</span>
+                    <span className="text-xs font-bold text-slate-900">2. Nhập danh sách học sinh:</span>
                     <span className="text-xs text-slate-500">({parsedStudents.length} học sinh đã nhận dạng)</span>
                   </div>
 
@@ -524,7 +521,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={handleFillSample}
-                      className="px-2.5 py-1 text-[11px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg border border-purple-200 flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg border border-purple-200 flex items-center gap-1 transition-colors"
                     >
                       <Sparkles className="h-3 w-3" />
                       <span>Điền mẫu 10 HS</span>
@@ -532,7 +529,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={handleDownloadSampleExcel}
-                      className="px-2.5 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-300 flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-300 flex items-center gap-1 transition-colors"
                       title="Tải tệp mẫu Excel .xlsx để điền danh sách học sinh"
                     >
                       <FileSpreadsheet className="h-3 w-3 text-emerald-600" />
@@ -541,7 +538,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={handleDownloadSampleCsv}
-                      className="px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 transition-colors"
                     >
                       <Download className="h-3 w-3" />
                       <span>Mẫu CSV</span>
@@ -556,7 +553,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     onClick={() => setInputMethod('paste')}
                     className={`px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 ${
                       inputMethod === 'paste'
-                        ? 'bg-purple-600 text-white'
+                        ? 'bg-emerald-600 text-white'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -568,7 +565,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     onClick={() => setInputMethod('file')}
                     className={`px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 ${
                       inputMethod === 'file'
-                        ? 'bg-purple-600 text-white'
+                        ? 'bg-emerald-600 text-white'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -583,11 +580,11 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                       rows={6}
                       value={rawText}
                       onChange={e => setRawText(e.target.value)}
-                      placeholder="Dán danh sách học sinh tại đây (mỗi học sinh một dòng hoặc copy cả cột từ Excel)...&#10;Ví dụ:&#10;1. Nguyễn minh Anh&#10;2. Trần bảo Nam&#10;3. Lê Thu trang"
+                      placeholder="Dán danh sách học sinh tại đây (mỗi học sinh một dòng hoặc copy cả cột từ Excel)...&#10;Ví dụ:&#10;1. Nguyễn Minh Anh&#10;2. Trần Bảo Nam&#10;3. Lê Thu Trang"
                       className="w-full rounded-2xl border border-slate-300 p-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-purple-500 font-mono leading-relaxed"
                     />
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">
-                      <span>💡 Hỗ trợ tự động lọc bỏ số thứ tự: &quot;1. &quot;, &quot;01 - &quot;, &quot;1/ &quot;.</span>
+                    <div className="flex items-center justify-between text-xs text-slate-500 mt-1">
+                      <span>Hỗ trợ tự động lọc bỏ số thứ tự: &quot;1. &quot;, &quot;01 - &quot;, &quot;1/ &quot;.</span>
                       {rawText && (
                         <button
                           type="button"
@@ -609,10 +606,10 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <p className="text-xs font-bold text-slate-800">
                       Kéo thả tệp Excel (.xlsx, .xls) hoặc CSV / Text từ máy tính
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-1 mb-4">
+                    <p className="text-xs text-slate-500 mt-1 mb-4">
                       Hệ thống tự động đọc cột Họ và tên, Email, Ghi chú để tạo tài khoản
                     </p>
-                    <label className="inline-block px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl cursor-pointer shadow-xs">
+                    <label className="inline-block px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer">
                       <span>Chọn tệp Excel / CSV...</span>
                       <input
                         type="file"
@@ -628,7 +625,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
               {/* Step 3: Account Generation Rules */}
               <div className="space-y-3 pt-2 border-t border-slate-200">
                 <span className="text-xs font-bold text-slate-900">
-                  3. Cấu Hình Quy Tắc Tự Động Sinh Tên Đăng Nhập &amp; Mật Khẩu:
+                  3. Cách đặt tên đăng nhập và mật khẩu
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -651,8 +648,8 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                           <span className="font-semibold text-slate-800">
                             [Tên].[Họ lót].[Lớp] (Khuyên dùng)
                           </span>
-                          <span className="block text-[11px] text-slate-500 font-mono">
-                            Ví dụ: anh.nm.9a1, nam.tb.9a1
+                          <span className="block text-xs text-slate-500 font-mono">
+                            Ví dụ: anh.nm.10a1, nam.tb.10a1
                           </span>
                         </div>
                       </label>
@@ -670,8 +667,8 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                           <span className="font-semibold text-slate-800">
                             [Họ và tên][Lớp] liền nhau
                           </span>
-                          <span className="block text-[11px] text-slate-500 font-mono">
-                            Ví dụ: nguyenminhanh9a1
+                          <span className="block text-xs text-slate-500 font-mono">
+                            Ví dụ: nguyenminhanh10a1
                           </span>
                         </div>
                       </label>
@@ -689,8 +686,8 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                           <span className="font-semibold text-slate-800">
                             [Lớp]_[Số thứ tự STT]
                           </span>
-                          <span className="block text-[11px] text-slate-500 font-mono">
-                            Ví dụ: 9a1_hs01, 9a1_hs02
+                          <span className="block text-xs text-slate-500 font-mono">
+                            Ví dụ: 10a1_hs01, 10a1_hs02
                           </span>
                         </div>
                       </label>
@@ -716,7 +713,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                           <span className="font-semibold text-slate-800">
                             Ngẫu nhiên bảo mật cao (An toàn nhất)
                           </span>
-                          <span className="block text-[11px] text-slate-500 font-mono">
+                          <span className="block text-xs text-slate-500 font-mono">
                             Ví dụ: Bio@8492, Gen#4173
                           </span>
                         </div>
@@ -733,7 +730,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                         />
                         <div>
                           <span className="font-semibold text-slate-800">Mã PIN 6 chữ số (dễ nhớ)</span>
-                          <span className="block text-[11px] text-slate-500 font-mono">Ví dụ: 682914, 730192</span>
+                          <span className="block text-xs text-slate-500 font-mono">Ví dụ: 682914, 730192</span>
                         </div>
                       </label>
 
@@ -757,7 +754,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                             type="text"
                             value={fixedPassword}
                             onChange={e => setFixedPassword(e.target.value)}
-                            placeholder="Nhập mật khẩu chung (ví dụ: Bio9@2026)"
+                            placeholder="Nhập mật khẩu chung (ví dụ: Bio@2026)"
                             className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-purple-500"
                           />
                         </div>
@@ -774,13 +771,13 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <span className="text-xs font-bold text-slate-900">
                       4. Xem trước tài khoản &amp; mật khẩu sẽ được tạo:
                     </span>
-                    <span className="text-[11px] text-purple-700 font-bold">
+                    <span className="text-xs text-purple-700 font-bold">
                       Tổng số: {previewList.length} tài khoản
                     </span>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-                    <div className="bg-slate-100 px-3 py-2 border-b border-slate-200 grid grid-cols-12 text-[11px] font-bold text-slate-600">
+                  <div className="rounded-2xl border border-slate-200 overflow-hidden">
+                    <div className="bg-slate-100 px-3 py-2 border-b border-slate-200 grid grid-cols-12 text-xs font-bold text-slate-600">
                       <span className="col-span-1 text-center">STT</span>
                       <span className="col-span-4">Họ và tên</span>
                       <span className="col-span-4">Tên đăng nhập dự kiến</span>
@@ -790,7 +787,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     <div className="max-h-52 overflow-y-auto divide-y divide-slate-100 text-xs">
                       {previewList.slice(0, 30).map(item => (
                         <div key={item.stt} className="px-3 py-2 grid grid-cols-12 items-center hover:bg-purple-50/30">
-                          <span className="col-span-1 text-center font-mono text-slate-400 font-bold text-[11px]">
+                          <span className="col-span-1 text-center font-mono text-slate-500 font-bold text-xs">
                             {item.stt}
                           </span>
                           <span className="col-span-4 font-bold text-slate-900 truncate">
@@ -799,7 +796,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                           <span className="col-span-4 font-mono text-purple-700 font-bold truncate">
                             {item.username}
                           </span>
-                          <span className="col-span-3 text-right font-mono text-slate-700 font-semibold text-[11px]">
+                          <span className="col-span-3 text-right font-mono text-slate-700 font-semibold text-xs">
                             Đặt qua link
                           </span>
                         </div>
@@ -807,7 +804,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                     </div>
 
                     {previewList.length > 30 && (
-                      <div className="bg-slate-50 px-3 py-1.5 text-center text-[11px] text-slate-500 border-t border-slate-200">
+                      <div className="bg-slate-50 px-3 py-1.5 text-center text-xs text-slate-500 border-t border-slate-200">
                         ... và {previewList.length - 30} học sinh khác nữa
                       </div>
                     )}
@@ -836,7 +833,7 @@ export const StudentBatchImportModal: React.FC<Props> = ({
                   type="button"
                   onClick={handleExecuteImport}
                   disabled={isProcessing || parsedStudents.length === 0}
-                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-sky-600 hover:from-purple-700 hover:to-sky-700 text-white font-black text-xs sm:text-sm shadow-lg shadow-purple-600/30 flex items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-sky-600 hover:from-purple-700 hover:to-sky-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isProcessing ? (
                     <span>Đang sinh tài khoản &amp; mật khẩu...</span>

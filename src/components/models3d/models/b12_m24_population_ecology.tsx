@@ -6,10 +6,10 @@ import { Board, AgePyramid, axes, curve, word } from '../kits/sinh-thai';
 
 /** Bài 24 Sinh 12 – Sinh thái học quần thể. */
 const parts: ModelDef['parts'] = [
-  { id: 'quan_the', nameVi: 'Quần thể – mật độ', nameEn: 'Population and density', ipa: '/ˌpɒpjuˈleɪʃn/', color: '#16a34a', stages: [0], descVi: 'Tập hợp cá thể cùng loài, cùng nơi, cùng thời điểm; mật độ là đặc trưng quan trọng nhất.', descEn: 'Same species in one area; density is the key feature.' },
+  { id: 'quan_the', nameVi: 'Quần thể – mật độ', nameEn: 'Population and density', ipa: '/ˌpɒpjuˈleɪʃn ənd ˈdensəti/', color: '#16a34a', stages: [0], descVi: 'Tập hợp cá thể cùng loài, cùng nơi, cùng thời điểm; mật độ là đặc trưng quan trọng nhất.', descEn: 'Same species in one area; density is the key feature.' },
   { id: 'phan_bo', nameVi: 'Kiểu phân bố cá thể', nameEn: 'Distribution patterns', ipa: '/ˌdɪstrɪˈbjuːʃn ˈpætnz/', color: '#0284c7', stages: [1], descVi: 'Đều, ngẫu nhiên và theo nhóm; phân bố theo nhóm phổ biến nhất trong tự nhiên.', descEn: 'Uniform, random and clumped; clumped is most common.' },
-  { id: 'cau_truc_tuoi', nameVi: 'Cấu trúc tuổi – giới tính', nameEn: 'Age structure and sex ratio', ipa: '/eɪdʒ ˈstrʌktʃə/', color: '#db2777', stages: [2], descVi: 'Tháp tuổi đáy rộng: quần thể phát triển; đáy hẹp: suy thoái.', descEn: 'A wide-based age pyramid means a growing population.' },
-  { id: 'tang_truong', nameVi: 'Tăng trưởng J – S, sức chứa K', nameEn: 'J and S growth, carrying capacity', ipa: '/ˈkæriɪŋ kəˈpæsəti/', color: '#f59e0b', stages: [3], descVi: 'Chữ J khi không giới hạn; chữ S chậm dần, dao động quanh sức chứa K.', descEn: 'J-shaped when unlimited, S-shaped around carrying capacity K.' },
+  { id: 'cau_truc_tuoi', nameVi: 'Cấu trúc tuổi – giới tính', nameEn: 'Age structure and sex ratio', ipa: '/ˈeɪdʒ ˈstrʌktʃə ənd ˈseks ˈreɪʃiəʊ/', color: '#db2777', stages: [2], descVi: 'Tháp tuổi đáy rộng: quần thể phát triển; đáy hẹp: suy thoái.', descEn: 'A wide-based age pyramid means a growing population.' },
+  { id: 'tang_truong', nameVi: 'Tăng trưởng J – S, sức chứa K', nameEn: 'J and S growth, carrying capacity', ipa: '/ˈdʒeɪ ənd ˈes ɡrəʊθ ˈkæriɪŋ kəˈpæsəti/', color: '#f59e0b', stages: [3], descVi: 'Chữ J khi không giới hạn; chữ S chậm dần, dao động quanh sức chứa K.', descEn: 'J-shaped when unlimited, S-shaped around carrying capacity K.' },
 ];
 
 const RABBITS: [number, number, number, number][] = [[-2.3, 0.6, 1.25, Math.PI], [-1.0, -0.6, 1.1, Math.PI + 0.35], [0.15, 0.95, 1.3, Math.PI - 0.3], [1.35, -0.2, 1.15, Math.PI + 0.3], [2.65, 0.65, 1.3, Math.PI + 0.2], [3.7, -0.5, 1.05, Math.PI - 0.4], [0.95, 1.55, 0.62, Math.PI], [1.6, 1.45, 0.58, Math.PI + 0.4]];

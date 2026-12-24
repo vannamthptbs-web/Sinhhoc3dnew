@@ -11,7 +11,7 @@ const parts: ModelDef['parts'] = [
   { id: 'khao_sat', nameVi: 'Khảo sát hiện trạng', nameEn: 'Field survey', ipa: '/fiːld ˈsɜːveɪ/', color: '#0284c7', stages: [0], descVi: 'Quan sát, đếm đo, ảnh có ngày, phỏng vấn cộng đồng địa phương.', descEn: 'Observe, count, photograph, interview.' },
   { id: 'nguyen_nhan', nameVi: 'Phân tích nguyên nhân', nameEn: 'Root causes', ipa: '/ruːt kɔːz/', color: '#dc2626', stages: [1], descVi: 'Nguyên nhân trực tiếp, sâu xa và các bên liên quan.', descEn: 'Direct and root causes, stakeholders.' },
   { id: 'giai_phap', nameVi: 'Giải pháp khả thi', nameEn: 'Feasible solutions', ipa: '/ˈfiːzəbl səˈluːʃn/', color: '#16a34a', stages: [2], descVi: 'Trồng cây bản địa, dọn rác, tuyên truyền, hài hoà sinh kế.', descEn: 'Native trees, clean-up, livelihoods.' },
-  { id: 'bao_cao', nameVi: 'Báo cáo – theo dõi', nameEn: 'Report and follow-up', ipa: '/ˈfɒləʊ ʌp/', color: '#db2777', stages: [3], descVi: 'Trình bày có bằng chứng, truyền thông, theo dõi kết quả lâu dài.', descEn: 'Evidence-based report and follow-up.' },
+  { id: 'bao_cao', nameVi: 'Báo cáo – theo dõi', nameEn: 'Report and follow-up', ipa: '/rɪˈpɔːt ənd ˈfɒləʊʌp/', color: '#db2777', stages: [3], descVi: 'Trình bày có bằng chứng, truyền thông, theo dõi kết quả lâu dài.', descEn: 'Evidence-based report and follow-up.' },
 ];
 
 /** Cùng một khúc suối ở ba thời điểm: 0 hiện trạng, 1 bị tàn phá, 2 đang phục hồi */

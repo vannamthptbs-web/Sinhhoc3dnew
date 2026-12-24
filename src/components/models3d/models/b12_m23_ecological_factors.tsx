@@ -7,10 +7,10 @@ import { Pond, CloudSoft, RainFall, CactusReal, Sand, Rock, Board, axes, curve, 
 
 /** Bài 23 Sinh 12 – Môi trường, nhân tố sinh thái, giới hạn, ổ sinh thái. */
 const parts: ModelDef['parts'] = [
-  { id: 'moi_truong', nameVi: 'Môi trường sống', nameEn: 'Environment / habitat', ipa: '/ɪnˈvaɪrənmənt/', color: '#0891b2', stages: [0], descVi: 'Đất, nước, trên cạn và sinh vật: tất cả những gì bao quanh, tác động lên sinh vật.', descEn: 'Soil, water, land and other organisms surrounding a species.' },
+  { id: 'moi_truong', nameVi: 'Môi trường sống', nameEn: 'Environment / habitat', ipa: '/ɪnˈvaɪrənmənt ɔː ˈhæbɪtæt/', color: '#0891b2', stages: [0], descVi: 'Đất, nước, trên cạn và sinh vật: tất cả những gì bao quanh, tác động lên sinh vật.', descEn: 'Soil, water, land and other organisms surrounding a species.' },
   { id: 'nhan_to', nameVi: 'Nhân tố vô sinh – hữu sinh', nameEn: 'Abiotic and biotic factors', ipa: '/ˌeɪbaɪˈɒtɪk ənd baɪˈɒtɪk ˈfæktəz/', color: '#f59e0b', stages: [1], descVi: 'Ánh sáng, nhiệt độ, mưa (vô sinh) và thức ăn, kẻ thù, bạn cùng loài (hữu sinh) tác động tổng hợp.', descEn: 'Light, temperature and rain plus food, enemies and companions act together.' },
   { id: 'gioi_han', nameVi: 'Giới hạn sinh thái', nameEn: 'Tolerance range', ipa: '/ˈtɒlərəns reɪndʒ/', color: '#db2777', stages: [2], descVi: 'Khoảng thuận lợi ở giữa, hai khoảng chống chịu hai bên; ngoài giới hạn sinh vật chết.', descEn: 'Optimum in the middle, stress zones at both sides; outside, organisms die.' },
-  { id: 'o_sinh_thai', nameVi: 'Ổ sinh thái – thích nghi', nameEn: 'Ecological niche and adaptation', ipa: '/ˌiːkəˈlɒdʒɪkl niːʃ/', color: '#16a34a', stages: [3], descVi: 'Ổ sinh thái là vai trò của loài; phân li ổ và thích nghi giúp nhiều loài cùng tồn tại.', descEn: 'A niche is a species’ role; separation and adaptation allow coexistence.' },
+  { id: 'o_sinh_thai', nameVi: 'Ổ sinh thái – thích nghi', nameEn: 'Ecological niche and adaptation', ipa: '/ˌiːkəˈlɒdʒɪkl niːʃ ənd ˌædæpˈteɪʃn/', color: '#16a34a', stages: [3], descVi: 'Ổ sinh thái là vai trò của loài; phân li ổ và thích nghi giúp nhiều loài cùng tồn tại.', descEn: 'A niche is a species’ role; separation and adaptation allow coexistence.' },
 ];
 
 const H = Math.PI / 2;

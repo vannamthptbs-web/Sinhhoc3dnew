@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { partOf, getChapter } from '../../data/bio10';
+import { getChapter } from '../../data/bio10';
+import { BAI_THEO_ID } from '../../lib/kho-bai';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigation } from '../../hooks/useNavigation';
 import { GENETICS_TOPICS, useGeneticsTopics, GeneticsTopic } from '../../data/topicsData';
@@ -79,6 +80,10 @@ import { EditKnowledgeModal } from './modals/EditKnowledgeModal';
 import { EditQuestionModal } from './modals/EditQuestionModal';
 import { EditTopicModal } from './modals/EditTopicModal';
 import { AddTopicModal } from './modals/AddTopicModal';
+
+const khoiCua = (id: string) => BAI_THEO_ID[id]?.grade ?? (id.startsWith('b12_') ? 12 : id.startsWith('b11_') ? 11 : 10);
+/** Ví dụ: Sinh 11, bài 10 */
+const tenNgan = (id: string) => (BAI_THEO_ID[id] ? `Sinh ${BAI_THEO_ID[id].grade}, bài ${BAI_THEO_ID[id].lesson}` : id);
 
 export const AdminDashboard: React.FC = () => {
   const {
@@ -198,7 +203,7 @@ export const AdminDashboard: React.FC = () => {
 
   // Topic Management State
   const [topicSearch, setTopicSearch] = useState('');
-  const [topicModuleFilter, setTopicModuleFilter] = useState<'all' | 'A' | 'B'>('all');
+  const [topicModuleFilter, setTopicModuleFilter] = useState<'all' | 10 | 11 | 12>('all');
   const [editingTopicData, setEditingTopicData] = useState<GeneticsTopic | null>(null);
   const [isAddTopicModalOpen, setIsAddTopicModalOpen] = useState(false);
 
@@ -247,7 +252,7 @@ export const AdminDashboard: React.FC = () => {
         summary: 'Quản trị viên cập nhật trực tuyến qua giao diện Admin',
         updatedAt: new Date().toISOString(),
       });
-      triggerToast(`Đã lưu và đồng bộ kiến thức chuyên đề ${updated.topicId.toUpperCase()}!`);
+      triggerToast(`Đã lưu nội dung ${tenNgan(updated.topicId)}.`);
     } catch (e) {
       console.error(e);
       triggerToast('Lỗi khi lưu kiến thức chuyên đề.');
@@ -300,7 +305,7 @@ export const AdminDashboard: React.FC = () => {
   const studentsList = getAllStudents();
 
   const filteredTopics = topics.filter((t) => {
-    if (topicModuleFilter !== 'all' && partOf(t.module) !== topicModuleFilter) return false;
+    if (topicModuleFilter !== 'all' && khoiCua(t.id) !== topicModuleFilter) return false;
     if (!topicSearch.trim()) return true;
     const q = topicSearch.toLowerCase();
     return (
@@ -348,6 +353,9 @@ export const AdminDashboard: React.FC = () => {
       (s.teacherCode || '').toLowerCase().includes(q)
     );
   });
+
+  const [soCauHien, setSoCauHien] = useState(30);
+  useEffect(() => { setSoCauHien(30); }, [questionTopicFilter, questionStatusFilter, questionSearch]);
 
   // Search filtered questions
   const filteredQuestions = questions.filter((q) => {
@@ -452,10 +460,10 @@ export const AdminDashboard: React.FC = () => {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'ping', timestamp: new Date().toISOString(), sender: 'admin' }),
       });
-      setPingResult('Kết nối thành công! Google Apps Script Webhook phản hồi tốt (HTTP 200 OK).');
-      triggerToast('Kiểm tra Webhook thành công!');
+      // Trình duyệt không cho đọc phản hồi của Apps Script nên chỉ biết là đã gửi được
+      setPingResult('Đã gửi một dòng thử. Mở bảng tính để xem dòng đó đã tới chưa.');
     } catch (e) {
-      setPingResult('Không thể kết nối đến Webhook Google Apps Script.');
+      setPingResult('Không gửi được. Kiểm tra mạng và liên kết Apps Script trong mục Google Sheets.');
     } finally {
       setIsPingTesting(false);
     }
@@ -482,7 +490,7 @@ export const AdminDashboard: React.FC = () => {
       username: cleanUser,
       password: newTeacherPassword || undefined,
       fullName: newTeacherName.trim(),
-      email: newTeacherEmail.trim() || `${cleanUser}@thcs.edu.vn`,
+      email: newTeacherEmail.trim() || `${cleanUser}@thpt.edu.vn`,
       schoolName: newTeacherSchool.trim() || 'Trường THPT',
       role: 'teacher',
       classIds: [],
@@ -540,11 +548,11 @@ export const AdminDashboard: React.FC = () => {
 
   // Reset Topic Knowledge to default SGK
   const handleResetKnowledge = async (topicId: string) => {
-    if (window.confirm(`Xác nhận khôi phục chuyên đề ${topicId.toUpperCase()} về nguyên bản Sách Giáo Khoa chuẩn?`)) {
+    if (window.confirm(`Đưa nội dung ${tenNgan(topicId)} về bản gốc SGK? Phần giáo viên đã sửa sẽ mất.`)) {
       try {
         await resetTopicKnowledgeToDefault(topicId);
         setCurrentKnowledge(getLocalKnowledge(topicId));
-        triggerToast(`Đã khôi phục chuyên đề ${topicId.toUpperCase()} về nội dung SGK ban đầu!`);
+        triggerToast(`Đã đưa ${tenNgan(topicId)} về bản gốc SGK.`);
       } catch (err) {
         console.warn(err);
       }
@@ -605,278 +613,73 @@ export const AdminDashboard: React.FC = () => {
   // "gv và hs không thể xem thông tin này"
   if (!user || user.role !== 'admin') {
     return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center space-y-6">
-        <div className="mx-auto w-16 h-16 rounded-3xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shadow-lg">
-          <Lock className="h-8 w-8" />
-        </div>
-        <div className="space-y-2">
-          <h2 className="text-2xl font-black text-slate-900">Khu vực quản trị hệ thống được bảo mật</h2>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-            Bạn không có quyền truy cập khu vực này. Cổng quản trị chỉ dành riêng cho tài khoản Quản trị viên Hệ thống (admin). Giáo viên và Học sinh không thể xem thông tin này.
-          </p>
-        </div>
-        <div>
-          <button
-            onClick={() => navigate('login')}
-            className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
-          >
-            Đăng nhập Tài khoản Quản trị viên
-          </button>
-        </div>
+      <div className="mx-auto max-w-xl px-4 py-16">
+        <h1 className="text-3xl">Trang quản trị</h1>
+        <p className="mt-3 text-slate-600">Chỉ tài khoản quản trị mở được trang này.</p>
+        <button onClick={() => navigate('login')} className="nut nut-chinh mt-6">Đăng nhập</button>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="khung space-y-8 pb-16 pt-8 lg:pt-12">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-4 z-50 flex items-center gap-2 rounded-2xl bg-emerald-600 text-white px-4 py-3 shadow-2xl text-xs font-bold animate-bounce">
+        <div className="fixed top-20 right-4 z-50 flex items-center gap-2 rounded-2xl bg-emerald-600 text-white px-4 py-3 text-xs font-bold">
           <CheckCircle2 className="h-4 w-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* TOP HEADER - ADMIN IDENTITY */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-white via-purple-950 to-indigo-950 p-6 sm:p-8 text-white shadow-2xl border border-purple-800/40">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30 text-xs font-black uppercase tracking-wider">
-                <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
-                <span>ROOT ADMINISTRATOR</span>
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Turso Database &amp; API máy chủ Online</span>
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-              Cổng Quản Trị Toàn Quyền Hệ Thống BIOGEN 10
-            </h1>
-            <p className="text-xs sm:text-sm text-purple-200/80 max-w-2xl leading-relaxed">
-              Tài khoản Quản trị viên tối cao (<code className="bg-purple-900/60 px-2 py-0.5 rounded-md font-mono text-amber-300">admin</code>). Toàn quyền quản trị danh mục Giáo viên, Lớp học, Học sinh, Kiến thức chuẩn trực tuyến và Ngân hàng câu hỏi.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="px-4 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-bold text-xs shadow-lg flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Google Sheets: Tự động đồng bộ</span>
-            </div>
-
-            <button
-              onClick={() => setIsGasCodeModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-purple-200 border border-purple-600/40 font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <FileText className="h-4 w-4 text-purple-400" />
-              <span>Xem Code Apps Script</span>
-            </button>
-          </div>
+      <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-3xl sm:text-4xl">Quản trị</h1>
+          <p className="mt-2 text-lg text-slate-600">Giáo viên, lớp, học sinh, nội dung bài và câu hỏi của toàn web.</p>
         </div>
-
-        {/* Decorative background glow */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-purple-600/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none" />
-      </div>
-
-      {/* METRIC OVERVIEW STATS CARDS */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        {/* Total Teachers */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-            <School className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Giáo viên</p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900">{teachersList.length}</p>
-          </div>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setIsAddTeacherOpen(true)} className="nut nut-chinh">Thêm giáo viên</button>
+          <button onClick={() => setIsAddClassOpen(true)} className="nut nut-phu">Tạo lớp</button>
         </div>
+      </header>
 
-        {/* Total Classes */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-            <Layers className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Lớp học</p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900">{classes.length}</p>
-          </div>
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+        {([['Giáo viên', teachersList.length, 'teachers'], ['Lớp', classes.length, 'classes'], ['Học sinh', studentsList.length, 'students'], ['Câu hỏi', questions.length, 'questions']] as [string, number, string][]).map(([ten, so, den]) => (
+          <button key={ten} onClick={() => setActiveTab(den as any)} className="flex flex-col-reverse bg-white p-4 text-left hover:bg-teal-50 sm:p-5">
+            <dt className="text-[15px] text-slate-600">{ten}</dt><dd className="text-3xl font-bold tabular-nums text-slate-900">{so}</dd>
+          </button>
+        ))}
+      </dl>
+
+      <nav aria-label="Các mục quản trị" className="-mx-4 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0" style={{ scrollbarWidth: 'none' }}>
+        <div className="flex gap-1">
+          {[['overview', 'Tổng quan'], ['topics', 'Chủ đề'], ['teachers', 'Giáo viên'], ['classes', 'Lớp học'], ['students', 'Học sinh'], ['knowledge', 'Kiến thức SGK'], ['questions', 'Ngân hàng câu hỏi'], ['google_sheets', 'Google Sheets']].map(([k, t]) => (
+            <button key={k} onClick={() => setActiveTab(k as any)} aria-current={activeTab === k ? 'page' : undefined}
+              className={`-mb-px min-h-12 shrink-0 border-b-[3px] px-3 text-[15px] ${activeTab === k ? 'border-teal-600 font-semibold text-teal-800' : 'border-transparent font-medium text-slate-600 hover:text-slate-950'}`}>{t}</button>
+          ))}
         </div>
+      </nav>
 
-        {/* Total Students */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <GraduationCap className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Học Sinh</p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900">{studentsList.length}</p>
-          </div>
-        </div>
-
-        {/* Question Bank */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-            <HelpCircle className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ngân hàng câu hỏi</p>
-            <p className="text-xl sm:text-2xl font-black text-slate-900">{questions.length}</p>
-          </div>
-        </div>
-
-        {/* Google Sheet Sync Events */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs flex items-center gap-4 col-span-2 sm:col-span-1">
-          <div className="w-12 h-12 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
-            <Cloud className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Đồng bộ Sheet</p>
-            <p className="text-xl sm:text-2xl font-black text-emerald-600">6 Trang tính</p>
-          </div>
-        </div>
-      </div>
-
-      {/* ADMIN NAVIGATION TABS */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200">
-        {[
-          { id: 'overview', label: 'Tổng quan hệ thống', icon: TrendingUp },
-          { id: 'topics', label: `Quản Lý Chủ Đề (${topics.length})`, icon: Sparkles },
-          { id: 'teachers', label: `Quản Lý Giáo Viên (${teachersList.length})`, icon: School },
-          { id: 'classes', label: `Quản Lý Lớp Học (${classes.length})`, icon: Layers },
-          { id: 'students', label: `Học Sinh Toàn Trường (${studentsList.length})`, icon: GraduationCap },
-          { id: 'knowledge', label: 'Kiến thức chuẩn SGK', icon: BookOpen },
-          { id: 'questions', label: `Ngân Hàng Câu Hỏi (${questions.length})`, icon: HelpCircle },
-          { id: 'google_sheets', label: 'Cấu hình Google Sheets', icon: Cloud },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-purple-900 text-slate-900 shadow-md shadow-purple-950/20'
-                  : 'bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200'
-              }`}
-            >
-              <Icon className={`h-4 w-4 ${isActive ? 'text-amber-300' : 'text-slate-500'}`} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ========================================================================= */}
-      {/* TAB 1: OVERVIEW & DASHBOARD SUMMARY */}
-      {/* ========================================================================= */}
+      {/* Tổng quan */}
       {activeTab === 'overview' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* System Status Panel */}
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-4 lg:col-span-2">
-              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <Database className="h-5 w-5 text-purple-600" />
-                <span>Trạng thái hạ tầng cơ sở dữ liệu &amp; đám mây</span>
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">Cơ sở dữ liệu Turso</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">ONLINE</span>
-                  </div>
-                  <p className="text-xs text-slate-600">
-                    Database: <span className="font-mono text-purple-700 font-semibold">biogen10 (Singapore)</span>
-                  </p>
-                  <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Lưu trữ tài khoản giáo viên, học sinh, lớp học, ngân hàng câu hỏi và tiến độ học tập.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">Google Sheets Webhook</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">KẾT NỐI</span>
-                  </div>
-                  <p className="text-xs text-slate-600 truncate">
-                    URL: <span className="font-mono text-teal-700 font-semibold">/exec (Deployment Active)</span>
-                  </p>
-                  <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Ghi nhận tự động vào 6 Sheet: GiaoVien, LopHoc, HocSinh, KetQuaHocTap, KienThucChuan_GV, NganHangCauHoi.
-                  </p>
-                </div>
-              </div>
-
-              {/* Fast Admin Shortcuts */}
-              <div className="pt-4 border-t border-slate-100 space-y-3">
-                <p className="text-xs font-bold text-slate-800">Thao tác quản trị nhanh:</p>
-                <div className="flex flex-wrap gap-2.5">
-                  <button
-                    onClick={() => setIsAddTeacherOpen(true)}
-                    className="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Thêm giáo viên mới</span>
-                  </button>
-
-                  <button
-                    onClick={() => setIsAddClassOpen(true)}
-                    className="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Tạo lớp học mới</span>
-                  </button>
-
-                  <button
-                    onClick={handleTestPingWebhook}
-                    disabled={isPingTesting}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <RefreshCw className={`h-3.5 w-3.5 ${isPingTesting ? 'animate-spin' : ''}`} />
-                    <span>Kiểm tra kết nối Sheet Webhook</span>
-                  </button>
-                </div>
-
-                {pingResult && (
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>{pingResult}</span>
-                  </div>
-                )}
-              </div>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <section>
+            <h2 className="text-2xl">Google Sheets</h2>
+            <p className="mt-2 text-slate-600">Danh sách giáo viên, lớp, học sinh và điểm luyện tập được gửi sang bảng tính của trường.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={handleMasterSyncToGoogleSheets} disabled={isSyncingMaster} className="nut nut-phu">{isSyncingMaster ? 'Đang gửi…' : 'Gửi lại toàn bộ'}</button>
+              <button onClick={handleTestPingWebhook} disabled={isPingTesting} className="nut nut-phu">{isPingTesting ? 'Đang thử…' : 'Thử kết nối'}</button>
+              <button onClick={() => setIsGasCodeModalOpen(true)} className="nut nut-phu">Xem mã Apps Script</button>
             </div>
-
-            {/* Admin Security Notes */}
-            <div className="rounded-3xl border border-purple-200 bg-gradient-to-br from-purple-50 to-indigo-50/50 p-6 shadow-sm space-y-4">
-              <h3 className="text-base font-extrabold text-purple-950 flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-purple-600" />
-                <span>Chính sách bảo mật Admin</span>
-              </h3>
-              <ul className="space-y-2.5 text-xs text-purple-900 leading-relaxed">
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 text-purple-600 mt-0.5 shrink-0" />
-                  <span>
-                    <strong>Không hiển thị cho GV &amp; HS:</strong> Toàn bộ thông tin tài khoản và trang quản trị này được ẩn hoàn toàn trước mọi tài khoản giáo viên và học sinh.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 text-purple-600 mt-0.5 shrink-0" />
-                  <span>
-                    <strong>Toàn quyền truy xuất (root access):</strong> Quản trị viên có thể xem lớp của mọi giáo viên, cấp lại mật khẩu cho bất kỳ học sinh hay giáo viên nào khi có yêu cầu.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="h-4 w-4 text-purple-600 mt-0.5 shrink-0" />
-                  <span>
-                    <strong>Khôi phục chuẩn SGK:</strong> Admin có quyền hoàn tác mọi chỉnh sửa kiến thức chuẩn của các giáo viên về nguyên bản chương trình Bộ GD&amp;ĐT.
-                  </span>
-                </li>
-              </ul>
-            </div>
-          </div>
+            {pingResult && <p role="status" className="khay mt-4 p-4 text-[15px] text-slate-800">{pingResult}</p>}
+          </section>
+          <section>
+            <h2 className="text-2xl">Quyền của quản trị</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-700 marker:text-teal-600">
+              <li>Xem lớp của mọi giáo viên, cấp lại mật khẩu cho giáo viên và học sinh khi được yêu cầu.</li>
+              <li>Đưa nội dung bài mà giáo viên đã sửa về bản gốc SGK.</li>
+              <li>Giáo viên và học sinh không mở được trang này.</li>
+            </ul>
+          </section>
         </div>
       )}
 
@@ -884,22 +687,22 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB 2: QUẢN LÝ TẤT CẢ GIÁO VIÊN */}
       {/* ========================================================================= */}
       {activeTab === 'teachers' && (
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
+        <div className="rounded-xl border border-slate-200/90 bg-white p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <School className="h-5 w-5 text-purple-600" />
-                <span>Danh mục giáo viên đăng ký hệ thống ({teachersList.length})</span>
+                <span>Tài khoản giáo viên ({teachersList.length})</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Mỗi giáo viên có 1 Mã GV riêng biệt duy nhất (<code className="font-mono text-purple-700">GV-XXXXXX</code>) đã đăng ký và đồng bộ lên Google Sheet.
+                Mỗi giáo viên có một mã GV riêng (<code className="font-mono text-purple-700">GV-XXXXXX</code>) đã đăng ký và đồng bộ lên Google Sheet.
               </p>
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsAddTeacherOpen(true)}
-                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-900/20 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>Thêm giáo viên</span>
@@ -909,7 +712,7 @@ export const AdminDashboard: React.FC = () => {
 
           {/* Search bar */}
           <div className="relative max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
               type="text"
               value={teacherSearch}
@@ -922,7 +725,7 @@ export const AdminDashboard: React.FC = () => {
           {/* Table */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold tracking-wider text-xs">
                 <tr>
                   <th className="py-3 px-4">Mã GV</th>
                   <th className="py-3 px-4">Họ và tên</th>
@@ -937,7 +740,7 @@ export const AdminDashboard: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {filteredTeachers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-400 italic">
+                    <td colSpan={8} className="py-8 text-center text-slate-500 italic">
                       Chưa có giáo viên nào hoặc không tìm thấy kết quả phù hợp.
                     </td>
                   </tr>
@@ -961,7 +764,7 @@ export const AdminDashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => togglePasswordVisibility(t.uid)}
-                              className="text-slate-400 hover:text-slate-600 p-0.5"
+                              className="text-slate-500 hover:text-slate-600 p-0.5"
                             >
                               {isPassVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                             </button>
@@ -969,14 +772,14 @@ export const AdminDashboard: React.FC = () => {
                         </td>
                         <td className="py-3 px-4 text-slate-600">
                           <div>{t.email || '—'}</div>
-                          <div className="text-[11px] text-slate-400">{t.schoolName || 'Trường THPT'}</div>
+                          <div className="text-xs text-slate-500">{t.schoolName || 'Trường THPT'}</div>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 font-bold text-[11px] border border-purple-200">
+                          <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 font-bold text-xs border border-purple-200">
                             {teacherClassesCount} lớp
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-slate-400 text-[11px]">
+                        <td className="py-3 px-4 text-slate-500 text-xs">
                           {t.createdAt ? new Date(t.createdAt).toLocaleDateString('vi-VN') : '—'}
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -1026,12 +829,12 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB 3: QUẢN LÝ TOÀN BỘ LỚP HỌC */}
       {/* ========================================================================= */}
       {activeTab === 'classes' && (
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
+        <div className="rounded-xl border border-slate-200/90 bg-white p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <Layers className="h-5 w-5 text-sky-600" />
-                <span>Toàn Bộ Lớp Học Trong Hệ Thống ({classes.length})</span>
+                <span>Tất cả lớp học ({classes.length})</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Quản trị viên có thể xem lớp của mọi giáo viên, kiểm tra sĩ số và đồng bộ dữ liệu.
@@ -1041,7 +844,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsAddClassOpen(true)}
-                className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-sky-900/20 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>Tạo lớp mới</span>
@@ -1051,7 +854,7 @@ export const AdminDashboard: React.FC = () => {
 
           {/* Search bar */}
           <div className="relative max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
               type="text"
               value={classSearch}
@@ -1064,7 +867,7 @@ export const AdminDashboard: React.FC = () => {
           {/* Classes Table */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold tracking-wider text-xs">
                 <tr>
                   <th className="py-3 px-4">Mã tham gia</th>
                   <th className="py-3 px-4">Tên lớp học</th>
@@ -1079,7 +882,7 @@ export const AdminDashboard: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {filteredClasses.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-400 italic">
+                    <td colSpan={8} className="py-8 text-center text-slate-500 italic">
                       Chưa có lớp học nào trên hệ thống.
                     </td>
                   </tr>
@@ -1092,7 +895,7 @@ export const AdminDashboard: React.FC = () => {
                       <td className="py-3 px-4 font-medium text-slate-800">{c.teacherName || '—'}</td>
                       <td className="py-3 px-4 font-mono text-purple-700 font-bold">{c.teacherCode || '—'}</td>
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[11px] border border-emerald-200">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-xs border border-emerald-200">
                           {c.studentCount} HS
                         </span>
                       </td>
@@ -1133,15 +936,15 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB 4: HỌC SINH TOÀN TRƯỜNG & CẤP LẠI MẬT KHẨU */}
       {/* ========================================================================= */}
       {activeTab === 'students' && (
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
+        <div className="rounded-xl border border-slate-200/90 bg-white p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <GraduationCap className="h-5 w-5 text-emerald-600" />
-                <span>Danh Sách Học Sinh Toàn Trường ({studentsList.length})</span>
+                <span>Tất cả học sinh ({studentsList.length})</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Mỗi học sinh có 1 Mã HS riêng biệt (<code className="font-mono text-emerald-700">HS-XXXXXX</code>) không trùng lặp và ghi nhận vào Google Sheet.
+                Mỗi học sinh có một mã HS riêng (<code className="font-mono text-emerald-700">HS-XXXXXX</code>) không trùng lặp và ghi nhận vào Google Sheet.
               </p>
             </div>
 
@@ -1149,7 +952,7 @@ export const AdminDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportStudentsExcel}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer"
                 title="Tải toàn bộ danh sách học sinh ra file Excel .xlsx"
               >
                 <FileSpreadsheet className="h-4 w-4" />
@@ -1161,7 +964,7 @@ export const AdminDashboard: React.FC = () => {
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[240px]">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <input
                 type="text"
                 value={studentSearch}
@@ -1174,7 +977,7 @@ export const AdminDashboard: React.FC = () => {
             <select
               value={studentClassFilter}
               onChange={(e) => setStudentClassFilter(e.target.value)}
-              className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none"
+              className="o-nhap max-w-full sm:max-w-xs"
             >
               <option value="all">Tất cả lớp học ({classes.length} lớp)</option>
               {classes.map((c) => (
@@ -1188,7 +991,7 @@ export const AdminDashboard: React.FC = () => {
           {/* Students Table */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold tracking-wider text-xs">
                 <tr>
                   <th className="py-3 px-4">Mã HS</th>
                   <th className="py-3 px-4">Họ và tên</th>
@@ -1203,7 +1006,7 @@ export const AdminDashboard: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {filteredStudents.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-400 italic">
+                    <td colSpan={8} className="py-8 text-center text-slate-500 italic">
                       Chưa có học sinh nào phù hợp với bộ lọc.
                     </td>
                   </tr>
@@ -1223,7 +1026,7 @@ export const AdminDashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => togglePasswordVisibility(s.uid)}
-                              className="text-slate-400 hover:text-slate-600 p-0.5"
+                              className="text-slate-500 hover:text-slate-600 p-0.5"
                             >
                               {isPassVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                             </button>
@@ -1231,7 +1034,7 @@ export const AdminDashboard: React.FC = () => {
                         </td>
                         <td className="py-3 px-4">
                           <span className="font-semibold text-slate-800">{s.className}</span>
-                          <span className="text-slate-400 ml-1 font-mono text-[11px]">({s.classCode})</span>
+                          <span className="text-slate-500 ml-1 font-mono text-xs">({s.classCode})</span>
                         </td>
                         <td className="py-3 px-4 font-mono text-purple-700 font-bold">{s.teacherCode || '—'}</td>
                         <td className="py-3 px-4 text-amber-600 font-bold">
@@ -1284,45 +1087,36 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB 5: QUẢN TRỊ KIẾN THỨC CHUẨN SGK TRỰC TUYẾN */}
       {/* ========================================================================= */}
       {activeTab === 'knowledge' && (
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
+        <div className="rounded-xl border border-slate-200/90 bg-white p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-indigo-600" />
-                <span>Giám sát &amp; phê duyệt kiến thức chuẩn SGK trực tuyến</span>
+                <span>Nội dung bài học</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Kiểm tra nội dung các chuyên đề do giáo viên tùy chỉnh trực tuyến và khôi phục nội dung gốc SGK khi cần.
+                Đọc lại nội dung từng bài, sửa hoặc đưa về bản gốc SGK.
               </p>
             </div>
           </div>
 
-          {/* Topic selector */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-            {topics.map((top) => (
-              <button
-                key={top.id}
-                onClick={() => setSelectedTopicKnowledgeId(top.id)}
-                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                  selectedTopicKnowledgeId === top.id
-                    ? 'border-indigo-600 bg-indigo-50/70 text-indigo-950 font-bold shadow-xs'
-                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                }`}
-              >
-                <p className="text-[10px] uppercase tracking-wider text-slate-400 font-mono">{top.id}</p>
-                <p className="text-xs font-bold leading-tight mt-0.5 line-clamp-1">{top.titleVi}</p>
-              </button>
-            ))}
-          </div>
+          <label className="block max-w-xl">
+            <span className="text-[15px] font-semibold text-slate-800">Chọn bài</span>
+            <select value={selectedTopicKnowledgeId} onChange={(e) => setSelectedTopicKnowledgeId(e.target.value)} className="o-nhap mt-1.5 w-full">
+              {[10, 11, 12].map((k) => (
+                <optgroup key={k} label={`Sinh học ${k}`}>
+                  {topics.filter((t) => khoiCua(t.id) === k).map((t) => <option key={t.id} value={t.id}>{t.titleVi}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
 
           {/* Current Knowledge Detail Card */}
           <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div>
-                <span className="text-[10px] font-mono uppercase bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md font-bold">
-                  {currentKnowledge?.topicId}
-                </span>
-                <h3 className="text-base font-extrabold text-slate-900 mt-1">
+                <p className="text-sm text-slate-600">{tenNgan(currentKnowledge?.topicId || selectedTopicKnowledgeId)}</p>
+                <h3 className="text-base font-bold text-slate-900 mt-1">
                   {topics.find(t => t.id === currentKnowledge?.topicId)?.titleVi || currentKnowledge?.topicId}
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -1336,7 +1130,7 @@ export const AdminDashboard: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setIsEditKnowledgeModalOpen(true)}
-                  className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   <span>Chỉnh sửa kiến thức</span>
@@ -1350,19 +1144,15 @@ export const AdminDashboard: React.FC = () => {
                   <span>Khôi phục về SGK</span>
                 </button>
 
-                <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs flex items-center gap-1.5 shadow-xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Tự động đồng bộ Google Sheets</span>
-                </div>
               </div>
             </div>
 
             {/* Sections preview */}
-            <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
+            <div className="space-y-4">
               {currentKnowledge?.sections?.map((sec, idx) => (
                 <div key={idx} className="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
                   <h4 className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-1.5 h-3.5 bg-indigo-500 rounded-full" />
+                    <span className="w-1.5 h-3.5 bg-emerald-700 rounded-full" />
                     <span>{sec.heading}</span>
                   </h4>
                   {sec.paragraphs?.map((p, pIdx) => (
@@ -1388,15 +1178,15 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB 6: QUẢN TRỊ TOÀN DIỆN NGÂN HÀNG CÂU HỎI */}
       {/* ========================================================================= */}
       {activeTab === 'questions' && (
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
+        <div className="rounded-xl border border-slate-200/90 bg-white p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <HelpCircle className="h-5 w-5 text-amber-600" />
-                <span>Ngân Hàng Câu Hỏi Trung Tâm Toàn Trường ({questions.length})</span>
+                <span>Ngân hàng câu hỏi toàn trường ({questions.length})</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Xem xét, phê duyệt câu hỏi do giáo viên đóng góp hoặc xóa câu hỏi không đạt chuẩn.
+                Câu ở trạng thái bản nháp chờ thầy cô đọc và duyệt.
               </p>
             </div>
           </div>
@@ -1404,7 +1194,7 @@ export const AdminDashboard: React.FC = () => {
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[240px]">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <input
                 type="text"
                 value={questionSearch}
@@ -1417,12 +1207,12 @@ export const AdminDashboard: React.FC = () => {
             <select
               value={questionTopicFilter}
               onChange={(e) => setQuestionTopicFilter(e.target.value)}
-              className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none"
+              className="o-nhap max-w-full sm:max-w-xs"
             >
               <option value="all">Tất cả chuyên đề</option>
               {topics.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.titleVi}
+                  Sinh {khoiCua(t.id)}, {t.titleVi}
                 </option>
               ))}
             </select>
@@ -1430,18 +1220,18 @@ export const AdminDashboard: React.FC = () => {
             <select
               value={questionStatusFilter}
               onChange={(e) => setQuestionStatusFilter(e.target.value)}
-              className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none"
+              className="o-nhap max-w-full sm:max-w-xs"
             >
               <option value="all">Tất cả trạng thái</option>
-              <option value="published">Đã xuất bản (published)</option>
-              <option value="draft">Bản nháp (draft)</option>
+              <option value="published">Đã xuất bản</option>
+              <option value="draft">Bản nháp</option>
             </select>
           </div>
 
           {/* Questions Table */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold tracking-wider text-xs">
                 <tr>
                   <th className="py-3 px-4">Chuyên đề</th>
                   <th className="py-3 px-4">Nội dung câu hỏi</th>
@@ -1455,23 +1245,23 @@ export const AdminDashboard: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {filteredQuestions.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400 italic">
+                    <td colSpan={7} className="py-8 text-center text-slate-500 italic">
                       Không tìm thấy câu hỏi phù hợp.
                     </td>
                   </tr>
                 ) : (
-                  filteredQuestions.slice(0, 50).map((q) => (
+                  filteredQuestions.slice(0, soCauHien).map((q) => (
                     <tr key={q.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-mono font-bold text-amber-700 uppercase">{q.topicId}</td>
+                      <td className="py-3 px-4 whitespace-nowrap">{tenNgan(q.topicId)}</td>
                       <td className="py-3 px-4 max-w-sm">
                         <p className="font-semibold text-slate-900 line-clamp-2">{formatBioFormula(q.question)}</p>
                       </td>
-                      <td className="py-3 px-4 font-mono text-[11px]">
+                      <td className="py-3 px-4 font-mono text-xs">
                         {q.type === 'mcq' ? 'Trắc nghiệm' : q.type === 'true_false' ? 'Đúng/Sai' : q.type}
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                             q.difficulty === 'easy'
                               ? 'bg-emerald-100 text-emerald-800'
                               : q.difficulty === 'hard'
@@ -1479,17 +1269,17 @@ export const AdminDashboard: React.FC = () => {
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
-                          {q.difficulty}
+                          {q.difficulty === 'easy' ? 'Dễ' : q.difficulty === 'hard' ? 'Khó' : 'Vừa'}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-slate-600">{q.createdByName || 'Tổ chuyên môn'}</td>
                       <td className="py-3 px-4">
                         {q.status === 'published' ? (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
                             Đã duyệt
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
                             Bản nháp
                           </span>
                         )}
@@ -1506,7 +1296,7 @@ export const AdminDashboard: React.FC = () => {
                           {q.status === 'draft' && (
                             <button
                               onClick={() => handleApproveQuestion(q)}
-                              className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] transition-colors cursor-pointer"
+                              className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors cursor-pointer"
                               title="Phê duyệt xuất bản"
                             >
                               Duyệt
@@ -1527,6 +1317,7 @@ export const AdminDashboard: React.FC = () => {
               </tbody>
             </table>
           </div>
+          {filteredQuestions.length > soCauHien && <button onClick={() => setSoCauHien(n => n + 50)} className="nut nut-phu w-full">Xem thêm 50 câu (còn {filteredQuestions.length - soCauHien})</button>}
         </div>
       )}
 
@@ -1541,36 +1332,36 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB 8: QUẢN TRỊ DANH MỤC CHỦ ĐỀ SINH HỌC 10 */}
       {/* ========================================================================= */}
       {activeTab === 'topics' && (
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
+        <div className="rounded-xl border border-slate-200/90 bg-white p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-indigo-600" />
-                <span>Quản trị &amp; tùy biến danh mục chủ đề (topic management)</span>
+                <span>Danh mục bài học</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Đổi tên chủ đề, tùy biến mô tả, thay đổi mô hình 3D tương tác, xóa chủ đề không cần thiết hoặc thêm chủ đề mới.
+                Thay đổi ở mục này chỉ lưu trên trình duyệt đang dùng, học sinh vẫn thấy tên bài gốc.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => {
-                  if (window.confirm('Khôi phục toàn bộ danh mục về 19 chủ đề chuẩn trong chương trình (theo hình ảnh)?')) {
+                  if (window.confirm('Đưa danh mục về bản gốc? Các tên bài đã sửa trên máy này sẽ mất.')) {
                     resetToDefault();
-                    triggerToast('Đã khôi phục 19 chủ đề chuẩn theo chương trình!');
+                    triggerToast('Đã đưa danh mục về bản gốc.');
                   }
                 }}
                 className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Khôi phục 19 chủ đề chuẩn"
+                
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Khôi phục 19 chủ đề chuẩn</span>
+                <span>Khôi phục bản gốc</span>
               </button>
 
               <button
                 onClick={() => setIsAddTopicModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>Thêm chủ đề mới</span>
@@ -1578,153 +1369,43 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Module summary counters */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase text-indigo-600 tracking-wider">Tổng số chủ đề</p>
-                <p className="text-xl font-black text-indigo-950 mt-0.5">{topics.length} Chủ Đề</p>
-              </div>
-              <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
-                {topics.length}
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase text-sky-600 tracking-wider">Mở đầu & phần một: Sinh học tế bào</p>
-                <p className="text-xl font-black text-sky-950 mt-0.5">
-                  {topics.filter(t => partOf(t.module) === 'A').length} Chủ Đề
-                </p>
-              </div>
-              <span className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-sm">
-                {topics.filter(t => partOf(t.module) === 'A').length}
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase text-purple-600 tracking-wider">Phần hai: Vi sinh vật & virus</p>
-                <p className="text-xl font-black text-purple-950 mt-0.5">
-                  {topics.filter(t => partOf(t.module) === 'B').length} Chủ Đề
-                </p>
-              </div>
-              <span className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-sm">
-                {topics.filter(t => partOf(t.module) === 'B').length}
-              </span>
-            </div>
-          </div>
-
-          {/* Search & filter toolbar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <input
-                type="text"
-                value={topicSearch}
-                onChange={(e) => setTopicSearch(e.target.value)}
-                placeholder="Tìm chủ đề theo tên tiếng Việt, tiếng Anh, mã ID..."
-                className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-10 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-
-            <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-bold">
-              <button
-                onClick={() => setTopicModuleFilter('all')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  topicModuleFilter === 'all'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Tất cả ({topics.length})
-              </button>
-              <button
-                onClick={() => setTopicModuleFilter('A')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  topicModuleFilter === 'A'
-                    ? 'bg-sky-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Tế bào ({topics.filter(t => partOf(t.module) === 'A').length})
-              </button>
-              <button
-                onClick={() => setTopicModuleFilter('B')}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  topicModuleFilter === 'B'
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                VSV & Virus ({topics.filter(t => partOf(t.module) === 'B').length})
-              </button>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <input type="search" value={topicSearch} onChange={(e) => setTopicSearch(e.target.value)} aria-label="Tìm chủ đề" placeholder="Tìm theo tên bài" className="o-nhap w-full sm:max-w-sm" />
+            <div className="nhom" role="group" aria-label="Chọn khối">
+              {(['all', 10, 11, 12] as const).map((k) => (
+                <button key={k} aria-pressed={topicModuleFilter === k} onClick={() => setTopicModuleFilter(k)}>{k === 'all' ? `Tất cả ${topics.length}` : `Sinh ${k}`}</button>
+              ))}
             </div>
           </div>
 
           {/* Topics Table */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold tracking-wider text-xs">
                 <tr>
-                  <th className="py-3 px-4 w-12 text-center">#</th>
-                  <th className="py-3 px-4 w-28">Mã ID</th>
-                  <th className="py-3 px-4">Tên chủ đề tiếng Việt</th>
+                  <th className="py-3 px-4">Bài</th>
+                  <th className="py-3 px-4">Tên bài</th>
                   <th className="py-3 px-4">Tên tiếng Anh</th>
-                  <th className="py-3 px-4">Phân loại module</th>
-                  <th className="py-3 px-4">Mô hình 3D</th>
-                  <th className="py-3 px-4">Thưởng XP</th>
+                  <th className="py-3 px-4">Chương</th>
+                  <th className="py-3 px-4">XP</th>
                   <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredTopics.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-400 italic">
+                    <td colSpan={6} className="py-8 text-center text-slate-500">
                       Không tìm thấy chủ đề nào phù hợp.
                     </td>
                   </tr>
                 ) : (
-                  filteredTopics.map((top, idx) => (
+                  filteredTopics.map((top) => (
                     <tr key={top.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 text-center font-bold text-slate-400 font-mono">
-                        {top.order || idx + 1}
-                      </td>
-                      <td className="py-3 px-4 font-mono font-bold text-indigo-700">
-                        <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-[11px]">
-                          {top.id}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 font-bold text-slate-900">
-                        {top.titleVi}
-                        {top.descriptionVi && (
-                          <p className="text-[11px] font-normal text-slate-500 line-clamp-1 mt-0.5">
-                            {top.descriptionVi}
-                          </p>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-slate-600 text-[11px]">
-                        {top.titleEn}
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                            partOf(top.module) === 'A'
-                              ? 'bg-sky-100 text-sky-800 border border-sky-200'
-                              : 'bg-purple-100 text-purple-800 border border-purple-200'
-                          }`}
-                        >
-                          {getChapter(top.module).titleVi}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
-                        <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold">
-                          {top.interactiveType}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-amber-700 font-bold font-mono">
-                        +{top.xpReward} XP
-                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap text-slate-600">{tenNgan(top.id)}</td>
+                      <td className="py-3 px-4 min-w-64 text-[15px] font-semibold text-slate-900">{top.titleVi.replace(/^Bài\s+\d+\.\s*/, '')}</td>
+                      <td className="py-3 px-4 min-w-48 text-slate-600">{top.titleEn}</td>
+                      <td className="py-3 px-4 min-w-48 text-slate-600">{getChapter(top.module).titleVi}</td>
+                      <td className="py-3 px-4 tabular-nums text-slate-600">{top.xpReward}</td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
@@ -1761,16 +1442,16 @@ export const AdminDashboard: React.FC = () => {
       {/* MODALS */}
       {/* ========================================================================= */}
 
-      {/* 1. Modal Thêm Giáo Viên */}
+      {/* 1. Modal Thêm giáo viên */}
       {isAddTeacherOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
-          <div className="max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
+        <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-4 bg-teal-950/60">
+          <div className="max-w-md w-full bg-white rounded-xl p-6 space-y-4 border border-slate-200">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <School className="h-5 w-5 text-purple-600" />
                 <span>Cấp tài khoản giáo viên mới</span>
               </h3>
-              <button onClick={() => setIsAddTeacherOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsAddTeacherOpen(false)} className="text-slate-500 hover:text-slate-600">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -1782,7 +1463,7 @@ export const AdminDashboard: React.FC = () => {
                   type="text"
                   value={newTeacherName}
                   onChange={(e) => setNewTeacherName(e.target.value)}
-                  placeholder="Ví dụ: Thầy trần quang huy"
+                  placeholder="Ví dụ: Trần Quang Huy"
                   required
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none"
                 />
@@ -1794,7 +1475,7 @@ export const AdminDashboard: React.FC = () => {
                   type="text"
                   value={newTeacherUsername}
                   onChange={(e) => setNewTeacherUsername(e.target.value)}
-                  placeholder="Ví dụ: thayhuy.bio9"
+                  placeholder="Ví dụ: thayhuy.sinh"
                   required
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 font-mono text-slate-800 focus:bg-white focus:outline-none"
                 />
@@ -1833,9 +1514,9 @@ export const AdminDashboard: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold shadow-md cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
                 >
-                  Tạo Giáo Viên &amp; Cấp Mã GV
+                  Tạo giáo viên và cấp mã GV
                 </button>
               </div>
             </form>
@@ -1843,10 +1524,10 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Modal Đổi Mật Khẩu Giáo Viên */}
+      {/* 2. Modal Đổi Mật Khẩu giáo viên */}
       {editingTeacher && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
-          <div className="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
+        <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-4 bg-teal-950/60">
+          <div className="max-w-sm w-full bg-white rounded-xl p-6 space-y-4 border border-slate-200">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Key className="h-5 w-5 text-purple-600" />
               <span>Đổi mật khẩu giáo viên</span>
@@ -1884,25 +1565,25 @@ export const AdminDashboard: React.FC = () => {
                     alert('Mật khẩu cần ít nhất 6 ký tự!');
                   }
                 }}
-                className="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md cursor-pointer"
+                className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer"
               >
-                Lưu Mật Khẩu Mới
+                Lưu mật khẩu mới
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* 3. Modal Tạo Lớp Học Mới */}
+      {/* 3. Modal Tạo lớp học Mới */}
       {isAddClassOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
-          <div className="max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
+        <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-4 bg-teal-950/60">
+          <div className="max-w-md w-full bg-white rounded-xl p-6 space-y-4 border border-slate-200">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Layers className="h-5 w-5 text-sky-600" />
-                <span>Khởi tạo lớp học mới</span>
+                <span>Tạo lớp mới</span>
               </h3>
-              <button onClick={() => setIsAddClassOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsAddClassOpen(false)} className="text-slate-500 hover:text-slate-600">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -1926,8 +1607,8 @@ export const AdminDashboard: React.FC = () => {
                   type="text"
                   value={newClassCode}
                   onChange={(e) => setNewClassCode(e.target.value)}
-                  placeholder="Ví dụ: BIO9A3"
-                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 font-mono uppercase text-slate-800 focus:bg-white focus:outline-none"
+                  placeholder="Ví dụ: BIO10A3"
+                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 font-mono text-slate-800 focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -1957,9 +1638,9 @@ export const AdminDashboard: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-md cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer"
                 >
-                  Tạo Lớp &amp; Đồng Bộ
+                  Tạo lớp &amp; đồng bộ
                 </button>
               </div>
             </form>
@@ -1967,13 +1648,13 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* 4. Modal Đổi Mật Khẩu Học Sinh */}
+      {/* 4. Modal Đổi Mật Khẩu học sinh */}
       {editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
-          <div className="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200">
+        <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-4 bg-teal-950/60">
+          <div className="max-w-sm w-full bg-white rounded-xl p-6 space-y-4 border border-slate-200">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Key className="h-5 w-5 text-emerald-600" />
-              <span>Đổi mật khẩu học Sinh</span>
+              <span>Đổi mật khẩu học sinh</span>
             </h3>
             <p className="text-xs text-slate-600">
               Học sinh: <strong>{editingStudent.fullName}</strong> (Mã HS: {editingStudent.studentCode})
@@ -2008,9 +1689,9 @@ export const AdminDashboard: React.FC = () => {
                     alert('Mật khẩu cần ít nhất 6 ký tự!');
                   }
                 }}
-                className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md cursor-pointer"
+                className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer"
               >
-                Lưu Mật Khẩu
+                Lưu mật khẩu
               </button>
             </div>
           </div>
@@ -2019,14 +1700,14 @@ export const AdminDashboard: React.FC = () => {
 
       {/* 5. Modal Xem & Sao Chép Mã Google Apps Script */}
       {isGasCodeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-xs">
-          <div className="max-w-3xl w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4 border border-slate-200 max-h-[85vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-4 bg-teal-950/60">
+          <div className="max-w-3xl w-full bg-white rounded-xl p-6 sm:p-8 space-y-4 border border-slate-200 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <FileText className="h-5 w-5 text-teal-600" />
                 <span>Mã nguồn Google Apps Script (tự động 6 Sheet)</span>
               </h3>
-              <button onClick={() => setIsGasCodeModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsGasCodeModalOpen(false)} className="text-slate-500 hover:text-slate-600">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -2036,7 +1717,7 @@ export const AdminDashboard: React.FC = () => {
             </p>
 
             <div className="relative flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4">
-              <pre className="h-full overflow-y-auto font-mono text-[11px] text-teal-300 leading-relaxed">
+              <pre className="h-full overflow-y-auto font-mono text-xs text-teal-700 leading-relaxed">
                 {RECOMMENDED_GAS_CODE}
               </pre>
             </div>
@@ -2048,7 +1729,7 @@ export const AdminDashboard: React.FC = () => {
                   navigator.clipboard.writeText(RECOMMENDED_GAS_CODE);
                   triggerToast('Đã sao chép toàn bộ mã Google Apps Script vào bộ nhớ tạm!');
                 }}
-                className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Copy className="h-4 w-4" />
                 <span>Sao chép toàn bộ mã</span>
@@ -2065,7 +1746,7 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* 6. Modal Chỉnh Sửa Thông Tin Giáo Viên */}
+      {/* 6. Modal Chỉnh Sửa Thông Tin giáo viên */}
       <EditTeacherModal
         isOpen={!!editingTeacherData}
         teacher={editingTeacherData}
@@ -2073,7 +1754,7 @@ export const AdminDashboard: React.FC = () => {
         onSave={handleSaveTeacherEdit}
       />
 
-      {/* 7. Modal Chỉnh Sửa Lớp Học */}
+      {/* 7. Modal Chỉnh Sửa lớp học */}
       <EditClassModal
         isOpen={!!editingClassData}
         classItem={editingClassData}
@@ -2082,7 +1763,7 @@ export const AdminDashboard: React.FC = () => {
         onSave={handleSaveClassEdit}
       />
 
-      {/* 8. Modal Chỉnh Sửa Học Sinh */}
+      {/* 8. Modal Chỉnh Sửa học sinh */}
       <EditStudentModal
         isOpen={!!editingStudentData}
         student={editingStudentData}

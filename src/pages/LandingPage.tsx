@@ -1,286 +1,209 @@
 import React from 'react';
 import { useNavigation, hrefFor } from '../hooks/useNavigation';
 import { useAuth } from '../hooks/useAuth';
-// Chunk 3D (~1 MB) chỉ tải khi khung mô hình mẫu sắp vào màn hình: trang chủ hiện chữ trước
-const ModelLoader = React.lazy(() => import('../components/models3d/ModelLoader').then(m => ({ default: m.ModelLoader })));
-class ModelBoundary extends React.Component<{ fallback: React.ReactNode; children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
-const LazyModel: React.FC<{ modelId: string }> = ({ modelId }) => {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const [show, setShow] = React.useState(false);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || show) return;
-    // Chỉ tải 3D khi người dùng cuộn gần tới khung mô hình (không ép tải sau 1 giây:
-    // trang chủ nhẹ, và lỗi tải chunk 3D không làm sập phần chữ/kho học liệu).
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setShow(true); io.disconnect(); } }, { rootMargin: '600px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [show]);
-  const placeholder = (
-    <div className="h-[420px] sm:h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-500" role="status">Cuộn tới đây để tải mô hình 3D…</div>
-  );
+import { useGrade } from '../lib/khoi-lop';
+import { ALL_LESSON_BY_ID, type Grade } from '../data/curriculum';
+import { KHO_BAI, BAI_THEO_ID, baiMoGanNhat, keTheoChuong, boSoBai } from '../lib/kho-bai';
+import { AnhMoHinh, TieuBan, phanTram } from '../components/TieuBan';
+import { ChonKhoi } from '../components/ChonKhoi';
+import { MoHinhXoay } from '../components/MoHinhXoay';
+import { formatBioFormula } from '../utils/formulaFormatter';
+import { speakEnglish } from '../utils/speech';
+import { Check, Volume2, X } from 'lucide-react';
+
+// Bài dùng để giới thiệu "một bài học có gì": lấy câu hỏi và thuật ngữ thật của bài đó
+const BAI_MAU: Record<Grade, string> = { 10: 'bai08_te_bao_nhan_thuc', 11: 'b11_bai10_tuan_hoan', 12: 'b12_bai01_dna_tai_ban' };
+
+const CauThu: React.FC<{ id: string }> = ({ id }) => {
+  const bai = ALL_LESSON_BY_ID[id];
+  const [chon, setChon] = React.useState<number | null>(null);
+  const [k, setK] = React.useState(0);
+  React.useEffect(() => { setChon(null); setK(0); }, [id]);
+  if (!bai?.mcq.length) return null;
+  const [hoi, luaChon, dung, giaiThich] = bai.mcq[k % bai.mcq.length];
   return (
-    <div ref={ref}>
-      {show ? (
-        <ModelBoundary fallback={(
-          <div className="h-[420px] sm:h-[520px] rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center px-6 text-center text-sm font-semibold text-slate-500" role="status">
-            Chưa tải được mô hình 3D (mạng yếu hoặc trình duyệt chưa hỗ trợ). Bấm “Mở bài học” để xem nội dung bài.
-          </div>
-        )}>
-          <React.Suspense fallback={placeholder}>
-            <ModelLoader modelId={modelId} />
-          </React.Suspense>
-        </ModelBoundary>
-      ) : placeholder}
+    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <p className="text-sm text-slate-600">Câu luyện tập, {boSoBai(bai.titleVi)}</p>
+      <p className="mt-2 text-lg font-semibold leading-snug text-slate-900">{formatBioFormula(hoi)}</p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        {luaChon.map((o, j) => {
+          const xong = chon !== null, la = j === dung, sai = xong && chon === j && !la;
+          return (
+            <button key={j} disabled={xong} onClick={() => setChon(j)} style={{ opacity: 1 }}
+              className={`flex min-h-12 items-center gap-3 rounded-lg border px-4 py-2.5 text-left text-[15px] ${xong && la ? 'border-teal-600 bg-teal-50 font-semibold text-teal-900' : sai ? 'border-rose-500 bg-rose-50 text-rose-900' : 'border-slate-300 bg-white text-slate-800'} ${xong ? '' : 'hover:border-teal-600'}`}>
+              <span className="flex-1">{formatBioFormula(o)}</span>
+              {xong && la && <Check className="h-5 w-5 shrink-0 text-teal-700" aria-label="Đáp án đúng" />}
+              {sai && <X className="h-5 w-5 shrink-0 text-rose-600" aria-label="Chưa đúng" />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-4 min-h-[3.5rem]" aria-live="polite">
+        {chon !== null && (
+          <>
+            <p className="text-[15px] text-slate-700"><b className={chon === dung ? 'text-teal-800' : 'text-rose-700'}>{chon === dung ? 'Đúng.' : 'Chưa đúng.'}</b> {formatBioFormula(giaiThich)}</p>
+            <button onClick={() => { setChon(null); setK(k + 1); }} className="lien-ket mt-2 text-[15px]">Câu khác</button>
+          </>
+        )}
+      </div>
     </div>
   );
 };
-import { LESSONS, CHAPTERS, TOTAL_TERMS, TOTAL_QUESTIONS } from '../data/bio10';
-import { TOC_11, LESSONS_11, TOTAL_TERMS_11 } from '../data/bio11';
-import { TOC_12, LESSONS_12, TOTAL_TERMS_12 } from '../data/bio12';
-import { LessonLibrary } from '../components/LessonLibrary';
-import type { Grade } from '../data/curriculum';
-import {
-  ArrowRight, KeyRound, Boxes, Languages, ListChecks, Swords, Bot, GraduationCap,
-} from 'lucide-react';
 
-export function useGrade(): [Grade, (g: Grade) => void] {
-  const [grade, setGradeState] = React.useState<Grade>(() => {
-    try {
-      const v = Number(localStorage.getItem('biogen_grade'));
-      return v === 11 || v === 12 ? (v as Grade) : 10;
-    } catch { return 10; }
-  });
-  const setGrade = (g: Grade) => {
-    setGradeState(g);
-    try { localStorage.setItem('biogen_grade', String(g)); } catch { /* bỏ qua */ }
-  };
-  return [grade, setGrade];
-}
+const TuThu: React.FC<{ id: string }> = ({ id }) => {
+  const bai = ALL_LESSON_BY_ID[id];
+  if (!bai) return null;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <p className="text-sm text-slate-600">Thuật ngữ của bài, bấm loa để nghe</p>
+      <ul className="mt-2 divide-y divide-slate-200">
+        {bai.terms.slice(0, 4).map(t => (
+          <li key={t[0]} className="flex items-center gap-3 py-3">
+            <button onClick={() => speakEnglish(t[0])} aria-label={`Nghe ${t[0]}`} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100"><Volume2 className="h-5 w-5" /></button>
+            <span className="min-w-0">
+              <span className="font-semibold text-slate-900">{t[0]}</span> <span className="ipa text-[15px] text-slate-600">{t[2]}</span>
+              <span className="block text-[15px] text-slate-600">{t[1]}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
-// Số liệu suy từ dữ liệu thật, không ghi cứng: thêm bài mới là trang tự cập nhật.
-const OPEN_10 = LESSONS.length;
-const OPEN_11 = LESSONS_11.length;
-const TOTAL_11 = TOC_11.length;
-const OPEN_12 = LESSONS_12.length;
-const TOTAL_12 = TOC_12.length;
-const OPEN_ALL = OPEN_10 + OPEN_11 + OPEN_12;
-const TERMS_ALL = TOTAL_TERMS + TOTAL_TERMS_11 + TOTAL_TERMS_12;
-const QUESTIONS_ALL = TOTAL_QUESTIONS
-  + LESSONS_11.reduce((n, l) => n + l.mcq.length + l.tf.length, 0)
-  + LESSONS_12.reduce((n, l) => n + l.mcq.length + l.tf.length, 0);
-
-const FEATURES = [
-  {
-    icon: Boxes, title: 'Mô hình 3D song ngữ',
-    desc: 'Xoay 360°, bấm từng bộ phận, đổi nhãn Việt – Anh; chuyển động theo đúng cơ chế sinh học.',
-    href: '#kho-hoc-lieu', cta: 'Xem kho học liệu',
-  },
-  {
-    icon: Languages, title: 'English Biology + IPA',
-    desc: `${TERMS_ALL} thuật ngữ có phiên âm IPA, nghe phát âm và tóm tắt bài bằng tiếng Anh.`,
-    href: hrefFor('english_bio'), cta: 'Học thuật ngữ',
-  },
-  {
-    icon: ListChecks, title: 'Luyện tập theo bài',
-    desc: `${QUESTIONS_ALL} câu trắc nghiệm và đúng – sai bám SGK, chấm ngay và xem lại câu sai.`,
-    href: '#kho-hoc-lieu', cta: 'Chọn bài luyện',
-  },
-  {
-    icon: Swords, title: 'Đấu trường',
-    desc: 'Đấu 15 câu tính điểm và thời gian, hoặc giáo viên mở phòng đấu trực tiếp cho cả lớp.',
-    href: hrefFor('challenges'), cta: 'Vào đấu trường',
-  },
-  {
-    icon: Bot, title: 'Bio-Bot tra SGK',
-    desc: 'Hỏi đáp dựa trên nội dung SGK đã mở, có ghi nguồn trang và thuật ngữ tiếng Anh.',
-    href: hrefFor('bio_bot'), cta: 'Hỏi Bio-Bot',
-  },
-  {
-    icon: GraduationCap, title: 'Lớp học cho giáo viên',
-    desc: 'Tạo lớp, cấp mã tham gia, giao phiếu bài tập, chấm điểm và xuất bảng điểm Excel.',
-    href: hrefFor('register'), cta: 'Đăng ký giáo viên',
-  },
-];
+const HoiNhanh: React.FC = () => {
+  const { navigate } = useNavigation();
+  const [q, setQ] = React.useState('');
+  return (
+    <form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={e => {
+      e.preventDefault();
+      if (!q.trim()) return;
+      try { sessionStorage.setItem('biobot_cau_hoi', q.trim()); } catch { /* bỏ qua */ }
+      navigate('bio_bot');
+    }}>
+      <input className="o-nhap flex-1" value={q} onChange={e => setQ(e.target.value)} placeholder="Ví dụ: Enzyme hoạt động thế nào?" aria-label="Câu hỏi cho Bio-Bot" />
+      <button className="nut nut-chinh shrink-0">Hỏi Bio-Bot</button>
+    </form>
+  );
+};
 
 export const LandingPage: React.FC = () => {
   const { openJoinClassModal } = useNavigation();
-  const { user } = useAuth();
+  const { user, userProgress } = useAuth();
   const [grade, setGrade] = useGrade();
-
-  const gradeCards: { g: Grade; title: string; line: string; open: number; total?: number; note: string }[] = [
-    { g: 10, title: 'Sinh học 10', line: `${OPEN_10} bài lý thuyết đã mở`, open: OPEN_10, note: `${CHAPTERS.length - 1} chương · Sinh học tế bào, vi sinh vật và virus` },
-    { g: 11, title: 'Sinh học 11', line: `${OPEN_11}/${TOTAL_11} bài đã mở`, open: OPEN_11, total: TOTAL_11, note: '5 chương · Sinh học cơ thể, đang mở dần theo chương' },
-    { g: 12, title: 'Sinh học 12', line: `${OPEN_12}/${TOTAL_12} bài đã mở`, open: OPEN_12, total: TOTAL_12, note: '8 chương · Di truyền, tiến hoá, sinh thái và môi trường' },
-  ];
-
-  const stats = [
-    { value: `${OPEN_ALL} bài đã mở`, label: `Khối 10: ${OPEN_10} bài · Khối 11: ${OPEN_11}/${TOTAL_11} · Khối 12: ${OPEN_12}/${TOTAL_12} bài` },
-    { value: `${TERMS_ALL} thuật ngữ`, label: 'English Biology, IPA và phát âm' },
-    { value: `${QUESTIONS_ALL} câu luyện tập`, label: 'Trắc nghiệm và đúng – sai theo bài' },
-    { value: 'KNTT', label: 'Bám SGK Kết nối tri thức với cuộc sống' },
-  ];
-
-  const pickGrade = (g: Grade) => {
-    setGrade(g);
-    document.getElementById('kho-hoc-lieu')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const ke = React.useMemo(() => keTheoChuong(grade), [grade]);
+  const ganNhat = React.useMemo(() => baiMoGanNhat(), []);
+  const mau = BAI_MAU[grade];
+  const toiKe = () => document.getElementById('ke-bai')?.scrollIntoView({ behavior: 'smooth' });
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      {/* Giới thiệu */}
-      <section className="py-8 md:py-12 border-b border-slate-300">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">
-          Sinh học 10–12 · Kết nối tri thức với cuộc sống · Thầy Nguyễn Văn Nam – THPT Bình Sơn
-        </p>
-        <h1 className="mt-3 text-4xl sm:text-5xl text-slate-900">
-          BIOGEN <span className="text-teal-700">10–12</span>{' '}
-          <span className="text-slate-500 text-2xl sm:text-3xl">— Kho học liệu Sinh học 3D song ngữ</span>
-        </h1>
-        <p className="mt-4 max-w-3xl text-base text-slate-600 leading-relaxed">
-          Kiến thức bám sát SGK, mô hình 3D xoay 360° có nhãn Việt – Anh, thuật ngữ English Biology
-          kèm phát âm IPA, tóm tắt bài bằng tiếng Anh, luyện tập, đấu trường và Bio-Bot tra SGK.
-          Xem bài không cần đăng nhập; học sinh vào lớp bằng mã giáo viên cung cấp.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <a href="#kho-hoc-lieu"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">
-            Vào kho học liệu <ArrowRight className="h-4 w-4" />
-          </a>
-          <button onClick={openJoinClassModal}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white border border-slate-300 hover:border-teal-700 hover:text-teal-800 text-sm font-semibold text-slate-700 transition-colors cursor-pointer">
-            <KeyRound className="h-4 w-4" /> Tham gia lớp bằng mã
-          </button>
-          <a href={hrefFor('english_bio')} className="text-sm font-semibold text-teal-800 hover:underline underline-offset-4">
-            English Biology →
-          </a>
-          <a href={hrefFor('bio_bot')} className="text-sm font-semibold text-teal-800 hover:underline underline-offset-4">
-            Hỏi Bio-Bot →
-          </a>
-        </div>
-
-        {/* Thẻ khối: số bài mở thật + thanh tiến độ mở bài */}
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3" role="list" aria-label="Chọn khối học">
-          {gradeCards.map(c => (
-            <button key={c.g} onClick={() => pickGrade(c.g)} aria-pressed={grade === c.g}
-              className={`rounded-2xl border bg-white p-4 text-left transition-colors cursor-pointer ${grade === c.g ? 'border-teal-700 ring-2 ring-teal-100' : 'border-slate-200 hover:border-teal-600'}`}>
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="text-base font-bold text-slate-900">{c.title}</span>
-                <span className={`text-sm font-bold ${c.open ? 'text-teal-800' : 'text-slate-400'}`}>{c.line}</span>
-              </span>
-              <span className="mt-1 block text-xs leading-relaxed text-slate-500">{c.note}</span>
-              {c.total ? (
-                <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-                  <span className="block h-full rounded-full bg-teal-600" style={{ width: `${Math.round((c.open / c.total) * 100)}%` }} />
-                </span>
-              ) : (
-                <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-                  <span className={`block h-full rounded-full ${c.open ? 'w-full bg-teal-600' : 'w-0'}`} />
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        <dl className="mt-8 grid grid-cols-2 lg:grid-cols-4 border-t border-slate-300">
-          {stats.map(s => (
-            <div key={s.label} className="py-4 pr-4 border-b lg:border-b-0 border-slate-200">
-              <dt className="sr-only">{s.label}</dt>
-              <dd className="text-lg font-bold text-slate-900">{s.value}</dd>
-              <dd className="text-xs text-slate-500 mt-0.5">{s.label}</dd>
+    <>
+      <section className="overflow-hidden bg-teal-900 text-white">
+        <div className="khung grid items-center gap-x-8 gap-y-6 pb-8 pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pb-10 lg:pt-12">
+          <div className="relative z-10">
+            <h1 className="text-[2.125rem] leading-[1.2] sm:text-5xl sm:leading-[1.18] xl:text-[3.5rem]">Mỗi bài Sinh học, một mô hình 3D</h1>
+            <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-teal-100">
+              {KHO_BAI.length} bài lớp 10, 11 và 12 theo SGK Kết nối tri thức với cuộc sống.
+              Xoay mô hình, bấm vào từng bộ phận để đọc tên Việt – Anh, rồi luyện câu hỏi của bài.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <button onClick={toiKe} className="nut nut-bang min-h-12 px-6 text-base">Chọn bài học</button>
+              {!user && <button onClick={openJoinClassModal} className="nut nut-bang-vien min-h-12 px-6 text-base">Vào lớp bằng mã</button>}
             </div>
+            <p className="mt-4 text-[15px] text-teal-200">Xem bài không cần đăng nhập.</p>
+          </div>
+          <div className="relative mx-auto w-full max-w-[46rem]" style={{ containerType: 'inline-size' }}>
+            <MoHinhXoay />
+            <p className="mt-2 text-center text-[15px] text-teal-100">
+              Tế bào động vật, bài 8 Sinh học 10.{' '}
+              <a href={hrefFor('topic_detail', { topicId: 'bai08_te_bao_nhan_thuc' })} className="font-semibold text-white underline decoration-teal-300 underline-offset-4 hover:decoration-white">Mở mô hình đầy đủ</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="ke-bai" className="khung pb-6 pt-10 lg:pt-14">
+        {ganNhat && (
+          <a href={hrefFor('topic_detail', { topicId: ganNhat.id })} className="mb-10 flex items-center gap-4 rounded-xl border border-slate-200 p-3 hover:border-teal-600 sm:max-w-xl">
+            <span className="khay block h-[72px] w-24 shrink-0 overflow-hidden p-1.5"><AnhMoHinh modelId={ganNhat.modelId} ngay /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm text-slate-600">Bài em mở gần nhất</span>
+              <span className="block font-semibold leading-snug text-slate-900">{ganNhat.ten}</span>
+              <span className="block text-sm text-slate-600">Sinh học {ganNhat.grade}, bài {ganNhat.lesson}{phanTram(userProgress[ganNhat.id]) > 0 ? `, đã học ${phanTram(userProgress[ganNhat.id])}%` : ''}</span>
+            </span>
+            <span className="nut nut-phu hidden shrink-0 sm:inline-flex">Học tiếp</span>
+          </a>
+        )}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-3xl sm:text-4xl">Chọn bài học</h2>
+            <p className="mt-2 text-slate-600">{KHO_BAI.filter(b => b.grade === grade).length} bài Sinh học {grade}, xếp theo chương trong SGK.</p>
+          </div>
+          <ChonKhoi grade={grade} setGrade={setGrade} />
+        </div>
+        {/* Máy tính: thẻ chương nằm xen giữa các bài như nhãn ngăn trong tủ tiêu bản. Điện thoại: mỗi chương một hàng vuốt ngang */}
+        <div className="tu-tieu-ban mt-7">
+          {ke.map(k => (
+            <section key={k.key} aria-labelledby={`ke-${k.key}`} className="chuong">
+              <h3 id={`ke-${k.key}`} className="the-chuong">
+                {k.so && <span className="block text-[15px] font-medium">{k.so}</span>}<span className={k.ten.length > 60 ? 'sm:text-[13px]' : ''}>{k.ten}</span>
+              </h3>
+              <div className="ke-truot">{k.baiHoc.map(b => <TieuBan key={b.id} bai={b} />)}</div>
+            </section>
           ))}
-        </dl>
-      </section>
-
-      {/* Tính năng */}
-      <section id="tinh-nang" className="scroll-mt-24 py-10 border-b border-slate-300" aria-label="Tính năng">
-        <h2 className="text-xl font-bold text-slate-900">Học Sinh học theo 6 cách</h2>
-        <p className="mb-5 mt-1 text-sm text-slate-500">Mỗi bài đã mở đều có đủ: kiến thức SGK, mô hình 3D, thuật ngữ IPA, tóm tắt tiếng Anh và luyện tập.</p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(f => (
-            <a key={f.title} href={f.href}
-              className="group rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-teal-600">
-              <f.icon className="h-6 w-6 text-teal-700" aria-hidden="true" />
-              <h3 className="mt-3 text-[15px] font-bold text-slate-900">{f.title}</h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{f.desc}</p>
-              <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-teal-800 group-hover:underline underline-offset-4">
-                {f.cta} <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </a>
-          ))}
         </div>
+        <p className="mt-10"><a href={hrefFor('knowledge_map')} className="lien-ket">Tìm theo tên bài và chương</a></p>
       </section>
 
-      {/* Kho học liệu: lọc + lưới thẻ bài */}
-      <section id="kho-hoc-lieu" className="scroll-mt-24 py-8 border-b border-slate-300">
-        <h2 className="text-xl font-bold text-slate-900">Kho học liệu Sinh học {grade}</h2>
-        <p className="mb-5 mt-1 text-sm text-slate-500">
-          Lọc theo lớp, chương, loại học liệu hoặc tìm theo tên bài. Bài ghi “Đã mở” học được ngay;
-          bài “Sắp có” đang biên soạn theo mục lục SGK.
-        </p>
-        <LessonLibrary grade={grade} setGrade={setGrade} />
-      </section>
-
-      {/* Mô hình mẫu */}
-      {(
-        <section className="py-10 border-b border-slate-300" aria-label="Mô hình 3D mẫu">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-            <h2 className="text-xl text-slate-900">
-              {grade === 12 ? 'Mô hình mẫu — Bài 2. Dịch mã: ribosome trượt trên mRNA' : grade === 11 ? 'Mô hình mẫu — Bài 4. Quang hợp ở thực vật' : 'Mô hình mẫu — Bài 8. Tế bào nhân thực'}
-            </h2>
-            <a href={hrefFor('topic_detail', { topicId: grade === 12 ? 'b12_bai02_truyen_dat_thong_tin' : grade === 11 ? 'b11_bai04_quang_hop' : 'bai08_te_bao_nhan_thuc' })}
-              className="shrink-0 text-xs font-semibold text-teal-700 hover:underline underline-offset-4">
-              Mở bài học →
-            </a>
+      <section className="khay mt-10 !rounded-none py-12 lg:py-16">
+        <div className="khung">
+          <h2 className="max-w-2xl text-3xl sm:text-4xl">Xem mô hình xong, thử sức luôn</h2>
+          <p className="mt-3 max-w-2xl text-lg text-slate-600">
+            Bài nào cũng có kiến thức theo SGK, thuật ngữ tiếng Anh kèm phiên âm và câu hỏi chấm ngay. Đây là phần lấy từ bài {BAI_THEO_ID[mau]?.lesson} Sinh học {grade}.
+          </p>
+          <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <CauThu id={mau} />
+            <TuThu id={mau} />
           </div>
-          <LazyModel key={grade} modelId={grade === 12 ? 'b12_m02_translation' : grade === 11 ? 'b11_m04_photosynthesis' : 'm08_eukaryote'} />
-          <p className="mt-2 text-xs text-slate-500">Kéo để xoay 360°, bấm từng bộ phận để xem tên Việt – Anh. Mô hình minh họa, không theo tỉ lệ thật.</p>
-        </section>
-      )}
-
-      {/* Hai cổng người dùng */}
-      <section className="py-10 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <h2 className="text-xl text-slate-900 pb-3 border-b-2 border-slate-900">Học sinh</h2>
-          <ul className="mt-4 space-y-2 text-sm text-slate-600 list-disc pl-5">
-            <li>Tham gia lớp bằng mã giáo viên cung cấp</li>
-            <li>Xoay mô hình 3D, bấm từng bộ phận, đổi nhãn Việt / Anh</li>
-            <li>Học thuật ngữ có IPA, nghe phát âm, đọc tóm tắt tiếng Anh</li>
-            <li>Hỏi Bio-Bot tra cứu SGK có ghi trang; luyện tập và đấu trường 15 câu</li>
-          </ul>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a href={hrefFor('student_dashboard')} className="px-5 py-2.5 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">
-              Vào bảng học tập
-            </a>
-            <button onClick={openJoinClassModal} className="px-5 py-2.5 rounded-md bg-white border border-slate-300 hover:border-teal-700 hover:text-teal-800 text-sm font-semibold text-slate-700 transition-colors cursor-pointer">
-              Nhập mã lớp
-            </button>
-          </div>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <h2 className="text-xl text-slate-900 pb-3 border-b-2 border-slate-900">Giáo viên</h2>
-          <ul className="mt-4 space-y-2 text-sm text-slate-600 list-disc pl-5">
-            <li>Tải danh sách học sinh, hệ thống tự sinh tài khoản cho cả lớp</li>
-            <li>Tạo lớp, cấp mã tham gia, giao phiếu bài tập và chấm điểm</li>
-            <li>Xuất bảng điểm Excel, in phiếu cấp tài khoản</li>
-            <li>Duyệt ngân hàng câu hỏi theo SGK, mở phòng đấu trực tiếp</li>
-          </ul>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a href={hrefFor('register')} className="px-5 py-2.5 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">
-              Đăng ký tài khoản giáo viên
-            </a>
-            <a href={hrefFor('teacher_dashboard')} className="px-5 py-2.5 rounded-md bg-white border border-slate-300 hover:border-teal-700 hover:text-teal-800 text-sm font-semibold text-slate-700 transition-colors">
-              Bảng điều khiển
-            </a>
+          <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <div className="py-3">
+              <h3 className="text-xl">Còn chỗ chưa hiểu</h3>
+              <p className="mt-1 text-slate-600">Bio-Bot tìm câu trả lời trong nội dung SGK của cả ba khối và ghi rõ lấy từ bài nào.</p>
+              <HoiNhanh />
+            </div>
+            <div className="py-3 lg:pl-6">
+              <h3 className="text-xl">Muốn thi với bạn</h3>
+              <p className="mt-1 text-slate-600">Làm bộ 15 câu một mình, hoặc hai bạn đấu với nhau trên cùng một máy.</p>
+              <a href={hrefFor('challenges')} className="nut nut-phu mt-4">Vào đấu trường</a>
+            </div>
           </div>
         </div>
       </section>
-      {user && <p className="sr-only">Đã đăng nhập</p>}
-    </div>
+
+      <section className="khung py-12 lg:py-16">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+          <div>
+            <h2 className="text-3xl sm:text-4xl">Dành cho giáo viên</h2>
+            <p className="mt-3 text-lg text-slate-600">Dùng bài học để dạy trên lớp, rồi giao bài và theo dõi kết quả ở cùng một chỗ.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {user ? <a href={hrefFor('teacher_dashboard')} className="nut nut-chinh">Mở bảng điều khiển</a> : <>
+                <a href={hrefFor('register')} className="nut nut-chinh">Đăng kí tài khoản giáo viên</a>
+                <a href={hrefFor('login')} className="nut nut-phu">Đăng nhập</a>
+              </>}
+            </div>
+          </div>
+          <dl className="grid gap-x-10 sm:grid-cols-2">
+            {[
+              ['Tạo lớp', 'Tải danh sách học sinh lên, hệ thống tạo tài khoản cho cả lớp và cấp mã vào lớp.'],
+              ['Giao bài', 'Giao phiếu bài tập có hạn nộp, xem bài làm, chấm điểm và ghi lời phê.'],
+              ['Theo dõi', 'Xem tiến độ từng học sinh, xuất bảng điểm ra Excel.'],
+              ['Thi đấu', 'Chiếu trận đấu hai người lên màn hình, cả lớp cùng theo dõi.'],
+            ].map(([a, b]) => (
+              <div key={a} className="border-t border-slate-200 py-5"><dt className="font-semibold text-slate-900">{a}</dt><dd className="mt-1 text-slate-600">{b}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    </>
   );
 };

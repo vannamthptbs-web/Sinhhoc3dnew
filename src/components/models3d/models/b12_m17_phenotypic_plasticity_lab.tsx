@@ -8,10 +8,10 @@ import { BeanPot, SeedJar } from '../kits/sinh-thai3';
 import { woodTex } from '../kits/canh-that';
 import { Ruler } from '../kits/phat-trien';
 const parts: ModelDef['parts'] = [
-  { id: 'bo_tri', nameVi: 'Bố trí đối chứng – thí nghiệm', nameEn: 'Control and treatment setup', ipa: '/kənˈtrəʊl ɡruːp/', color: '#0284c7', stages: [0], descVi: 'Cùng giống, cùng đất, chỉ thay đổi một nhân tố; có đối chứng và lặp lại.', descEn: 'Same cultivar, one variable changed, with control and replicates.' },
-  { id: 'dieu_kien', nameVi: 'Điều kiện môi trường khác nhau', nameEn: 'Different environments', ipa: '/ˈsiːdlɪŋ/', color: '#f59e0b', stages: [1], descVi: 'Đủ sáng, thiếu sáng, thiếu nước hoặc thiếu phân tạo kiểu hình khác nhau.', descEn: 'Light, water and nutrients alter phenotype.' },
-  { id: 'do_dac', nameVi: 'Đo chiều cao, đếm lá', nameEn: 'Measuring growth', ipa: '/ʃuːt haɪt/', color: '#16a34a', stages: [2], descVi: 'Đo định kì cùng cách, ghi bảng số liệu, tính trung bình, vẽ biểu đồ.', descEn: 'Measure regularly, average data, draw charts.' },
-  { id: 'ket_luan', nameVi: 'Kết luận thường biến', nameEn: 'Conclusion: plasticity', ipa: '/kənˈkluːʒn/', color: '#db2777', stages: [3], descVi: 'Cùng kiểu gene, kiểu hình khác do môi trường; thường biến không di truyền.', descEn: 'Same genotype, different phenotype; not inherited.' },
+  { id: 'bo_tri', nameVi: 'Bố trí đối chứng – thí nghiệm', nameEn: 'Control and treatment setup', ipa: '/kənˈtrəʊl ənd ˈtriːtmənt ˈsetʌp/', color: '#0284c7', stages: [0], descVi: 'Cùng giống, cùng đất, chỉ thay đổi một nhân tố; có đối chứng và lặp lại.', descEn: 'Same cultivar, one variable changed, with control and replicates.' },
+  { id: 'dieu_kien', nameVi: 'Điều kiện môi trường khác nhau', nameEn: 'Different environments', ipa: '/ˈdɪfərənt ɪnˈvaɪrənmənts/', color: '#f59e0b', stages: [1], descVi: 'Đủ sáng, thiếu sáng, thiếu nước hoặc thiếu phân tạo kiểu hình khác nhau.', descEn: 'Light, water and nutrients alter phenotype.' },
+  { id: 'do_dac', nameVi: 'Đo chiều cao, đếm lá', nameEn: 'Measuring growth', ipa: '/ˈmeʒərɪŋ ɡrəʊθ/', color: '#16a34a', stages: [2], descVi: 'Đo định kì cùng cách, ghi bảng số liệu, tính trung bình, vẽ biểu đồ.', descEn: 'Measure regularly, average data, draw charts.' },
+  { id: 'ket_luan', nameVi: 'Kết luận thường biến', nameEn: 'Conclusion: plasticity', ipa: '/kənˈkluːʒn plæˈstɪsəti/', color: '#db2777', stages: [3], descVi: 'Cùng kiểu gene, kiểu hình khác do môi trường; thường biến không di truyền.', descEn: 'Same genotype, different phenotype; not inherited.' },
 ];
 
 /** Bàn gỗ đặt chậu */

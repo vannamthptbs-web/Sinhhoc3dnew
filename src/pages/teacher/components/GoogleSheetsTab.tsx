@@ -55,9 +55,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'GiaoVien',
     name: 'GiaoVien',
     vietnameseTitle: 'Hồ sơ giáo viên',
-    colorBg: 'bg-indigo-950/40',
-    colorBorder: 'border-indigo-800/80',
-    colorText: 'text-indigo-300',
+    colorBg: 'bg-slate-100',
+    colorBorder: 'border-slate-200',
+    colorText: 'text-indigo-700',
     badgeColor: 'bg-indigo-900 text-indigo-200 border-indigo-700',
     description: 'Mã GV, họ tên, tên đăng nhập, mật khẩu, email, SĐT, trường học, lớp quản lý, số HS',
     columns: ['Mã GV', 'Họ và tên', 'Tên đăng nhập', 'Mật khẩu', 'Email', 'Số điện thoại', 'Trường học', 'Lớp quản lý', 'Số học sinh', 'Ngày đăng ký'],
@@ -66,9 +66,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'LopHoc',
     name: 'LopHoc',
     vietnameseTitle: 'Danh sách lớp học',
-    colorBg: 'bg-cyan-950/40',
-    colorBorder: 'border-cyan-800/80',
-    colorText: 'text-cyan-300',
+    colorBg: 'bg-cyan-50',
+    colorBorder: 'border-cyan-200',
+    colorText: 'text-cyan-700',
     badgeColor: 'bg-cyan-900 text-cyan-200 border-cyan-700',
     description: 'Mã lớp, tên lớp, mã tham gia (code), môn học, niên khóa, mã GV, tên GV, sĩ số, mô tả',
     columns: ['Mã lớp', 'Tên lớp', 'Mã tham gia (Code)', 'Môn học', 'Niên khóa', 'Mã GV quản lý', 'Tên GV', 'Sĩ số', 'Mô tả', 'Ngày tạo'],
@@ -77,9 +77,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'HocSinh',
     name: 'HocSinh',
     vietnameseTitle: 'Tài khoản học sinh',
-    colorBg: 'bg-emerald-950/40',
-    colorBorder: 'border-emerald-800/80',
-    colorText: 'text-emerald-300',
+    colorBg: 'bg-emerald-50',
+    colorBorder: 'border-emerald-200',
+    colorText: 'text-emerald-700',
     badgeColor: 'bg-emerald-900 text-emerald-200 border-emerald-700',
     description: 'Mã HS riêng biệt (HS-xxxxxx), họ tên, username, mật khẩu hiện tại, mã lớp, tên lớp, mã GV, email, XP, level',
     columns: ['Mã HS', 'Họ và tên', 'Tên đăng nhập', 'Mật khẩu hiện tại', 'Mã lớp', 'Tên lớp', 'Mã GV quản lý', 'Email', 'Ghi chú / trường', 'Điểm XP', 'Level', 'Ngày tạo'],
@@ -88,9 +88,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'GiaoBai_PhieuHocTap',
     name: 'GiaoBai_PhieuHocTap',
     vietnameseTitle: 'Tổng hợp phiếu học tập đã giao',
-    colorBg: 'bg-sky-950/40',
-    colorBorder: 'border-sky-800/80',
-    colorText: 'text-sky-300',
+    colorBg: 'bg-sky-50',
+    colorBorder: 'border-sky-200',
+    colorText: 'text-sky-700',
     badgeColor: 'bg-sky-900 text-sky-200 border-sky-700',
     description: 'Mã phiếu, tiêu đề, môn học, chuyên đề, lớp áp dụng, GV giao, mã GV, hạn nộp, thang điểm, hướng dẫn, tệp đính kèm',
     columns: ['Mã phiếu', 'Tên phiếu học tập', 'Môn học', 'Chuyên đề', 'Lớp áp dụng', 'Giáo viên giao', 'Mã GV', 'Hạn nộp', 'Thang điểm', 'Hướng dẫn làm bài', 'Số câu hỏi', 'Số bảng tương tác', 'Cho phép đính kèm', 'Tệp đính kèm của GV', 'Trạng thái', 'Ngày giao'],
@@ -99,9 +99,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'ChiTietPhieu_CauHoi_Bang',
     name: 'ChiTietPhieu_CauHoi_Bang',
     vietnameseTitle: 'Chi tiết câu hỏi & bảng trong phiếu',
-    colorBg: 'bg-teal-950/40',
-    colorBorder: 'border-teal-800/80',
-    colorText: 'text-teal-300',
+    colorBg: 'bg-teal-50',
+    colorBorder: 'border-teal-200',
+    colorText: 'text-teal-700',
     badgeColor: 'bg-teal-900 text-teal-200 border-teal-700',
     description: 'Mã phiếu, tên phiếu, phân loại (câu hỏi/bảng), STT, nội dung đề bài, điểm câu, đáp án mẫu, cấu trúc bảng',
     columns: ['Mã phiếu', 'Tên phiếu học tập', 'Môn học', 'Giáo viên', 'Mã GV', 'Phân loại', 'STT/Số câu', 'Nội dung yêu cầu / tiêu đề bảng', 'Điểm câu', 'Đáp án mẫu / cấu trúc bảng', 'Hạn nộp', 'Ngày tạo'],
@@ -110,9 +110,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'NopBai_ChamDiem',
     name: 'NopBai_ChamDiem',
     vietnameseTitle: 'Tổng hợp bài nộp & chấm điểm',
-    colorBg: 'bg-rose-950/40',
-    colorBorder: 'border-rose-800/80',
-    colorText: 'text-rose-300',
+    colorBg: 'bg-rose-50',
+    colorBorder: 'border-rose-200',
+    colorText: 'text-rose-700',
     badgeColor: 'bg-rose-900 text-rose-200 border-rose-700',
     description: 'Mã bài nộp, mã phiếu, tên phiếu, mã HS, học sinh, lớp, trạng thái, thời gian nộp, điểm số, lời phê GV, tóm tắt',
     columns: ['Mã bài nộp', 'Mã phiếu', 'Tên phiếu bài tập', 'Mã HS', 'Học sinh', 'Username', 'Lớp', 'Trạng thái', 'Thời gian nộp', 'Điểm số', 'Thang điểm tối đa', 'Lời phê của GV', 'Thời gian chấm', 'Giáo viên chấm', 'Tóm tắt câu trả lời', 'Tóm tắt bảng điền', 'Ghi chú thêm', 'Số tệp đính kèm', 'Danh sách tệp/ảnh đính kèm'],
@@ -121,8 +121,8 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'ChiTietBaiLam_HocSinh',
     name: 'ChiTietBaiLam_HocSinh',
     vietnameseTitle: 'Chi tiết câu trả lời & bảng của HS',
-    colorBg: 'bg-fuchsia-950/40',
-    colorBorder: 'border-fuchsia-800/80',
+    colorBg: 'bg-slate-100',
+    colorBorder: 'border-slate-200',
     colorText: 'text-fuchsia-300',
     badgeColor: 'bg-fuchsia-900 text-fuchsia-200 border-fuchsia-700',
     description: 'Từng câu trả lời của HS, từng ô bảng HS điền, link/ảnh bài làm đính kèm, điểm câu, lời phê chi tiết',
@@ -132,9 +132,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'KetQuaHocTap',
     name: 'KetQuaHocTap',
     vietnameseTitle: 'Điểm số & tiến độ 7 chuyên đề',
-    colorBg: 'bg-amber-950/40',
-    colorBorder: 'border-amber-800/80',
-    colorText: 'text-amber-300',
+    colorBg: 'bg-amber-50',
+    colorBorder: 'border-amber-200',
+    colorText: 'text-amber-700',
     badgeColor: 'bg-amber-900 text-amber-200 border-amber-700',
     description: 'Thời gian, mã HS, tên HS, lớp, chuyên đề, hoạt động (trắc nghiệm 10 câu, đấu trường, tiếng Anh), điểm, XP',
     columns: ['Thời gian', 'Mã HS', 'Tên học sinh', 'Username', 'Lớp', 'Mã GV quản lý', 'Chuyên đề', 'Hoạt động', 'Điểm/Tỷ lệ', 'Điểm số', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'XP đạt được'],
@@ -143,9 +143,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'NganHangCauHoi',
     name: 'NganHangCauHoi',
     vietnameseTitle: 'Ngân hàng câu hỏi Sinh học 10',
-    colorBg: 'bg-purple-950/40',
-    colorBorder: 'border-purple-800/80',
-    colorText: 'text-purple-300',
+    colorBg: 'bg-slate-100',
+    colorBorder: 'border-slate-200',
+    colorText: 'text-purple-700',
     badgeColor: 'bg-purple-900 text-purple-200 border-purple-700',
     description: 'Mã GV, tên GV, mã câu hỏi, chuyên đề, loại câu, câu hỏi, các phương án lựa chọn, đáp án đúng, giải thích, độ khó',
     columns: ['Thời gian cập nhật', 'Mã GV', 'Tên giáo viên', 'Mã câu hỏi', 'Mã chuyên đề', 'Tên chuyên đề', 'Loại câu', 'Nội dung câu hỏi', 'Các phương án lựa chọn', 'Đáp án đúng', 'Giải thích chi tiết', 'Độ khó', 'Trạng thái'],
@@ -154,9 +154,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'KienThucChuan_GV',
     name: 'KienThucChuan_GV',
     vietnameseTitle: 'Kiến thức chuẩn GV tùy biến',
-    colorBg: 'bg-emerald-950/40',
-    colorBorder: 'border-emerald-800/80',
-    colorText: 'text-emerald-300',
+    colorBg: 'bg-emerald-50',
+    colorBorder: 'border-emerald-200',
+    colorText: 'text-emerald-700',
     badgeColor: 'bg-emerald-900 text-emerald-200 border-emerald-700',
     description: 'Mã GV, chuyên đề, số mục kiến thức, tóm tắt lý thuyết, nội dung chuyên sâu GV đã biên soạn',
     columns: ['Thời gian cập nhật', 'Mã GV', 'Tên giáo viên', 'Mã chuyên đề', 'Tên chuyên đề', 'Số mục kiến thức', 'Tóm tắt các mục', 'Toàn bộ nội dung kiến thức chi tiết'],
@@ -165,9 +165,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'VideoBaiGiang',
     name: 'VideoBaiGiang',
     vietnameseTitle: 'Kho Video bài giảng đính kèm',
-    colorBg: 'bg-pink-950/40',
-    colorBorder: 'border-pink-800/80',
-    colorText: 'text-pink-300',
+    colorBg: 'bg-pink-50',
+    colorBorder: 'border-pink-200',
+    colorText: 'text-pink-700',
     badgeColor: 'bg-pink-900 text-pink-200 border-pink-700',
     description: 'Mã video, chuyên đề, tiêu đề, mô tả, nguồn youTube/Drive, link embed, thời lượng, GV đăng',
     columns: ['Mã Video', 'Chuyên đề', 'Tên chuyên đề', 'Tiêu đề bài giảng', 'Mô tả', 'Nguồn (youTube / Drive)', 'Link chia sẻ / embed', 'Thời lượng (phút)', 'Giáo viên đăng', 'Mã GV', 'Lớp áp dụng', 'Ngày đăng'],
@@ -176,9 +176,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'DiemDanh_HoatDong',
     name: 'DiemDanh_HoatDong',
     vietnameseTitle: 'Nhật ký truy cập & điểm danh',
-    colorBg: 'bg-blue-950/40',
-    colorBorder: 'border-blue-800/80',
-    colorText: 'text-blue-300',
+    colorBg: 'bg-blue-50',
+    colorBorder: 'border-blue-200',
+    colorText: 'text-blue-700',
     badgeColor: 'bg-blue-900 text-blue-200 border-blue-700',
     description: 'Thời gian, mã người dùng, họ tên, vai trò, lớp học, hành động (đăng nhập, nộp bài, luyện tập), thiết bị',
     columns: ['Thời gian', 'Mã người dùng', 'Họ và tên', 'Tên đăng nhập', 'Vai trò', 'Lớp học', 'Hành động', 'Chi tiết hành động', 'Thiết bị / trình duyệt'],
@@ -187,9 +187,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'LichSu_LuuBai',
     name: 'LichSu_LuuBai',
     vietnameseTitle: 'Lịch sử tự động lưu nháp & nộp',
-    colorBg: 'bg-orange-950/40',
-    colorBorder: 'border-orange-800/80',
-    colorText: 'text-orange-300',
+    colorBg: 'bg-orange-50',
+    colorBorder: 'border-orange-200',
+    colorText: 'text-orange-700',
     badgeColor: 'bg-orange-900 text-orange-200 border-orange-700',
     description: 'Thời gian lưu nháp, học sinh, bài tập, số câu đã trả lời, số ô bảng đã điền, dung lượng - không bao giờ mất bài',
     columns: ['Thời gian ghi nhận', 'Mã bài nộp', 'Mã phiếu', 'Tên phiếu bài tập', 'Mã HS', 'Tên học sinh', 'Lớp', 'Kiểu lưu', 'Số câu đã trả lời', 'Tổng số câu', 'Số ô bảng đã điền', 'Số tệp đính kèm', 'Ghi chú thêm', 'Ký tự bài làm'],
@@ -198,9 +198,9 @@ const SHEET_METAS: SheetMeta[] = [
     id: 'BaoCao_TongHop',
     name: 'BaoCao_TongHop',
     vietnameseTitle: 'Báo cáo điều hành & thống kê',
-    colorBg: 'bg-yellow-950/40',
-    colorBorder: 'border-yellow-800/80',
-    colorText: 'text-yellow-300',
+    colorBg: 'bg-yellow-50',
+    colorBorder: 'border-yellow-200',
+    colorText: 'text-yellow-700',
     badgeColor: 'bg-yellow-900 text-yellow-200 border-yellow-700',
     description: 'Tổng số GV, tổng số lớp, tổng số HS, phiếu đã giao, bài đã nộp, tỷ lệ nộp bài %, điểm trung bình',
     columns: ['Thời gian cập nhật', 'Tổng số GV', 'Tổng số lớp', 'Tổng số học sinh', 'Phiếu bài tập đã giao', 'Bài đã nộp', 'Bài đã chấm', 'Tỷ lệ nộp bài (%)', 'Điểm TB bài tập', 'Điểm TB trắc nghiệm', 'Tổng câu hỏi trong kho', 'Ghi chú hệ thống'],
@@ -288,7 +288,7 @@ export const GoogleSheetsTab: React.FC = () => {
       });
       if (res.success) {
         setLastSync(new Date().toLocaleString('vi-VN'));
-        triggerToast('✓ ' + res.message);
+        triggerToast('' + res.message);
       } else {
         alert(res.message);
       }
@@ -303,7 +303,7 @@ export const GoogleSheetsTab: React.FC = () => {
     triggerToast('Đang gửi lệnh tạo cấu trúc 14 Sheet sang Google Sheet...');
     const ok = await initializeAllSheetsOnGoogleSheet();
     if (ok) {
-      triggerToast('✓ Đã khởi tạo thành công 14 Sheet với tiêu đề màu sắc trên Google Sheet!');
+      triggerToast('Đã khởi tạo thành công 14 Sheet với tiêu đề màu sắc trên Google Sheet!');
     } else {
       alert('Chưa thể gửi lệnh khởi tạo. Vui lòng kiểm tra lại URL Webhook Google Apps Script.');
     }
@@ -502,74 +502,30 @@ export const GoogleSheetsTab: React.FC = () => {
     <div className="space-y-6 animate-fadeIn">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-2xl flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4" />
           <span>{toastMsg}</span>
         </div>
       )}
 
-      {/* Hero Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-900/60 bg-gradient-to-r from-white via-white to-emerald-950/40 p-6 sm:p-7 shadow-2xl">
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-3 w-3 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                <FileSpreadsheet className="h-4 w-4" />
-                Trung Tâm Lưu Trữ Google Sheets Toàn Diện (14 Sheet Không Mất Dữ Liệu)
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-700 text-[10px] text-emerald-300 font-mono font-bold">
-                Online &amp; Auto Sync
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Quản Trị Dữ Liệu &amp; Kết Nối Trực Tiếp Google Sheets
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Tất cả dữ liệu từ nhỏ đến lớn: Hồ sơ giáo viên, Lớp học, Tài khoản học sinh, Phiếu học tập, Bài làm chi tiết của từng học sinh, Điểm số, Lời phê và Lịch sử lưu nháp được lưu trữ bền vững trên Google Sheets.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-400 font-mono">
-              <span>Đồng bộ gần nhất: <strong className="text-cyan-300">{lastSync || 'Vừa cập nhật'}</strong></span>
-              <span>•</span>
-              <span>Trạng thái: <strong className="text-emerald-400">14/14 Sheet sẵn sàng</strong></span>
-            </div>
+      <div>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl">Google Sheets</h2>
+            <p className="mt-2 text-slate-600">Giáo viên, lớp, học sinh, phiếu học tập, bài làm và điểm được gửi sang một bảng tính gồm 14 trang.</p>
+            {lastSync && <p className="mt-1 text-[15px] text-slate-600">Lần gửi gần nhất: {lastSync}</p>}
           </div>
-
-          {/* Action Quick Launchers */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              onClick={handleOpenSpreadsheet}
-              className="px-4 py-2.5 rounded-xl font-bold text-xs text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center gap-2 shadow-lg transition-all cursor-pointer hover:scale-105 active:scale-95"
-              title="Mở Google Sheet trên tab trình duyệt mới"
-            >
-              <ExternalLink className="h-4 w-4 text-cyan-400" />
-              <span>Mở Google Sheet của tôi</span>
-            </button>
-
-            <button
-              onClick={handleRunSyncAll}
-              disabled={isSyncingAll}
-              className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 shadow-xl shadow-emerald-950 flex items-center gap-2 transition-all cursor-pointer hover:scale-105 active:scale-95 disabled:opacity-50"
-            >
-              <RefreshCw className={`h-4 w-4 text-emerald-200 ${isSyncingAll ? 'animate-spin' : ''}`} />
-              <span>{isSyncingAll ? `Đang đồng bộ (${syncProgress}%)...` : '⚡ Đồng bộ 14 Sheet ngay'}</span>
-            </button>
-
-            <button
-              onClick={handleInitSheets}
-              className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-emerald-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Tự động tạo 14 sheet và định dạng tiêu đề màu sắc"
-            >
-              <Layers className="h-3.5 w-3.5 text-emerald-400" />
-              <span>Khởi tạo 14 Sheet</span>
-            </button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={handleRunSyncAll} disabled={isSyncingAll} className="nut nut-chinh">{isSyncingAll ? `Đang gửi ${syncProgress}%` : 'Gửi toàn bộ sang bảng tính'}</button>
+            <button onClick={handleOpenSpreadsheet} className="nut nut-phu">Mở bảng tính</button>
+            <button onClick={handleInitSheets} className="nut nut-phu">Tạo 14 trang tính</button>
           </div>
         </div>
 
         {/* Progress Bar when syncing */}
         {isSyncingAll && (
           <div className="mt-4 p-3 rounded-2xl bg-slate-50 border border-emerald-500/50 space-y-2">
-            <div className="flex items-center justify-between text-xs text-emerald-300 font-mono font-bold">
+            <div className="flex items-center justify-between text-xs text-emerald-700 font-mono font-bold">
               <span>{syncMessage}</span>
               <span>{syncProgress}%</span>
             </div>
@@ -584,10 +540,10 @@ export const GoogleSheetsTab: React.FC = () => {
       </div>
 
       {/* URL Configuration Card */}
-      <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 sm:p-6 shadow-xl space-y-4">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6 space-y-4">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <Terminal className="h-4 w-4 text-emerald-400" />
-          <span>Cấu hình đường dẫn Google Sheet &amp; Webhook tự động</span>
+          <Terminal className="h-4 w-4 text-emerald-700" />
+          <span>Đường dẫn kết nối</span>
         </h3>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
@@ -595,16 +551,16 @@ export const GoogleSheetsTab: React.FC = () => {
           <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
               <label className="font-bold text-slate-600 flex items-center gap-1.5">
-                <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
-                <span>1. Liên kết Google spreadsheet của bạn:</span>
+                <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
+                <span>Liên kết bảng tính</span>
               </label>
               <a
                 href="https://sheets.new"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[11px] text-cyan-400 hover:underline flex items-center gap-0.5"
+                className="text-xs text-cyan-700 hover:underline flex items-center gap-0.5"
               >
-                <span>Tạo mới (sheets.new)</span>
+                <span>Tạo bảng tính mới</span>
                 <ArrowUpRight className="h-3 w-3" />
               </a>
             </div>
@@ -614,7 +570,7 @@ export const GoogleSheetsTab: React.FC = () => {
                 value={spreadsheetUrl}
                 onChange={(e) => setSpreadsheetUrlState(e.target.value)}
                 placeholder="https://docs.google.com/spreadsheets/d/1BxiMVs.../edit"
-                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-mono text-xs text-cyan-300 focus:border-emerald-500"
+                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-mono text-xs text-cyan-700 focus:border-emerald-500"
               />
               <button
                 onClick={handleSaveSpreadsheet}
@@ -623,8 +579,8 @@ export const GoogleSheetsTab: React.FC = () => {
                 Lưu
               </button>
             </div>
-            <p className="text-[10px] text-slate-500">
-              Dán URL của Google Sheet để bấm &quot;Mở Google Sheet Của Tôi&quot; xem toàn bộ dữ liệu trực tiếp.
+            <p className="text-xs text-slate-500">
+              Dùng cho nút Mở bảng tính.
             </p>
           </div>
 
@@ -632,8 +588,8 @@ export const GoogleSheetsTab: React.FC = () => {
           <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
               <label className="font-bold text-slate-600 flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />
-                <span>2. Webhook URL Google Apps Script:</span>
+                <ShieldCheck className="h-3.5 w-3.5 text-cyan-700" />
+                <span>Liên kết Apps Script</span>
               </label>
               <button
                 onClick={() => {
@@ -641,9 +597,9 @@ export const GoogleSheetsTab: React.FC = () => {
                   setGoogleSheetWebhookUrl(DEFAULT_GOOGLE_SHEET_WEBAPP_URL);
                   triggerToast('Đã khôi phục Webhook mặc định của hệ thống.');
                 }}
-                className="text-[10px] text-slate-400 hover:text-slate-900 underline cursor-pointer"
+                className="text-xs text-slate-500 hover:text-slate-900 underline cursor-pointer"
               >
-                Mặc định hệ thống
+                Dùng liên kết mặc định
               </button>
             </div>
             <div className="flex items-center gap-2">
@@ -652,7 +608,7 @@ export const GoogleSheetsTab: React.FC = () => {
                 value={webhookUrl}
                 onChange={(e) => setWebhookUrl(e.target.value)}
                 placeholder="https://script.google.com/macros/s/.../exec"
-                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-mono text-xs text-emerald-300 focus:border-emerald-500"
+                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 font-mono text-xs text-emerald-700 focus:border-emerald-500"
               />
               <button
                 onClick={handleSaveWebhook}
@@ -661,101 +617,36 @@ export const GoogleSheetsTab: React.FC = () => {
                 Lưu
               </button>
             </div>
-            <p className="text-[10px] text-slate-500">
-              URL Web App nhận và ghi dữ liệu tự động vào 14 sheet trên Google Sheet của bạn.
+            <p className="text-xs text-slate-500">
+              Nơi nhận dữ liệu và ghi vào bảng tính.
             </p>
           </div>
         </div>
       </div>
 
       {/* Sub-view switcher: Inspector vs Setup Guide vs Logs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-        <button
-          onClick={() => setActiveSubView('inspector')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeSubView === 'inspector'
-              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
-              : 'text-slate-400 hover:text-white bg-white border border-slate-200'
-          }`}
-        >
-          <Database className="h-3.5 w-3.5" />
-          <span>Kiểm tra dữ liệu 14 Sheet trực tiếp</span>
-        </button>
-
-        <button
-          onClick={() => setActiveSubView('guide')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeSubView === 'guide'
-              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
-              : 'text-slate-400 hover:text-white bg-white border border-slate-200'
-          }`}
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Hướng dẫn 4 bước cài đặt Apps Script</span>
-        </button>
-
-        <button
-          onClick={() => setActiveSubView('logs')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeSubView === 'logs'
-              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
-              : 'text-slate-400 hover:text-white bg-white border border-slate-200'
-          }`}
-        >
-          <Clock className="h-3.5 w-3.5" />
-          <span>Nhật Ký Đồng Bộ ({syncLogs.length})</span>
-        </button>
+      <div className="nhom" role="group" aria-label="Chọn phần xem">
+        {([['inspector', 'Dữ liệu 14 trang'], ['guide', 'Cách cài đặt'], ['logs', `Nhật kí (${syncLogs.length})`]] as const).map(([k, t]) => (
+          <button key={k} aria-pressed={activeSubView === k} onClick={() => setActiveSubView(k)}>{t}</button>
+        ))}
       </div>
 
       {/* VIEW 1: DATA INSPECTOR FOR 14 SHEETS */}
       {activeSubView === 'inspector' && (
         <div className="space-y-4">
-          {/* Sheet Selector Pills */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-            {SHEET_METAS.map((meta, idx) => {
-              const isSelected = selectedSheetId === meta.id;
-              return (
-                <button
-                  key={meta.id}
-                  onClick={() => {
-                    setSelectedSheetId(meta.id);
-                    setSearchTableQuery('');
-                  }}
-                  className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                    isSelected
-                      ? `${meta.colorBg} ${meta.colorBorder} ring-2 ring-emerald-500 shadow-lg scale-[1.02]`
-                      : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-600'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-0.5">
-                    <span>#{idx + 1}</span>
-                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold ${meta.badgeColor}`}>
-                      Sheet
-                    </span>
-                  </div>
-                  <h4 className={`font-bold text-xs truncate ${isSelected ? meta.colorText : 'text-slate-900'}`}>
-                    {meta.name}
-                  </h4>
-                  <p className="text-[10px] text-slate-400 truncate mt-0.5">{meta.vietnameseTitle}</p>
-                </button>
-              );
-            })}
-          </div>
+          <label className="block max-w-md">
+            <span className="text-[15px] font-semibold text-slate-800">Trang tính</span>
+            <select value={selectedSheetId} onChange={(e) => { setSelectedSheetId(e.target.value as any); setSearchTableQuery(''); }} className="o-nhap mt-1.5 w-full">
+              {SHEET_METAS.map((m) => <option key={m.id} value={m.id}>{m.vietnameseTitle} ({m.name})</option>)}
+            </select>
+          </label>
 
           {/* Active Sheet Detail Card */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 shadow-xl">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className={`text-sm font-black font-mono ${selectedSheetMeta.colorText}`}>
-                    [{selectedSheetMeta.name}]
-                  </span>
-                  <span className="text-sm font-bold text-slate-900">— {selectedSheetMeta.vietnameseTitle}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] text-slate-600 font-mono">
-                    {filteredPreviewRows.length} bản ghi
-                  </span>
-                </div>
-                <p className="text-xs text-slate-400">{selectedSheetMeta.description}</p>
+                <h3 className="text-lg">{selectedSheetMeta.vietnameseTitle} <span className="text-[15px] font-normal text-slate-600">{filteredPreviewRows.length} dòng</span></h3>
+                <p className="text-xs text-slate-500">{selectedSheetMeta.description}</p>
               </div>
 
               {/* Table search filter */}
@@ -771,27 +662,10 @@ export const GoogleSheetsTab: React.FC = () => {
               </div>
             </div>
 
-            {/* Column Structure Tags */}
-            <div className="space-y-1.5">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                Cấu trúc cột được tự động thiết lập trên Google Sheet:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {selectedSheetMeta.columns.map((col, cIdx) => (
-                  <span
-                    key={cIdx}
-                    className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[10px] font-mono text-slate-600"
-                  >
-                    <strong className="text-emerald-400 mr-1">{cIdx + 1}.</strong> {col}
-                  </span>
-                ))}
-              </div>
-            </div>
-
             {/* Live Data Preview Table */}
             <div className="overflow-x-auto rounded-2xl border border-slate-200 max-h-96">
               <table className="w-full text-left text-xs text-slate-600 border-collapse">
-                <thead className="bg-white text-slate-400 font-mono text-[10px] uppercase sticky top-0 z-10 border-b border-slate-200">
+                <thead className="bg-white text-slate-500 font-mono text-xs sticky top-0 z-10 border-b border-slate-200">
                   <tr>
                     <th className="p-3 w-12 text-center">STT</th>
                     {selectedSheetMeta.columns.map((c, i) => (
@@ -811,9 +685,9 @@ export const GoogleSheetsTab: React.FC = () => {
                   ) : (
                     filteredPreviewRows.map((row, rIdx) => (
                       <tr key={rIdx} className="hover:bg-slate-100 transition-colors">
-                        <td className="p-3 text-center text-slate-500 font-mono text-[10px]">{rIdx + 1}</td>
+                        <td className="p-3 text-center text-slate-500 font-mono text-xs">{rIdx + 1}</td>
                         {row.map((cell, cIdx) => (
-                          <td key={cIdx} className="p-3 whitespace-nowrap max-w-xs truncate font-mono text-[11px]">
+                          <td key={cIdx} className="p-3 whitespace-nowrap max-w-xs truncate font-mono text-xs">
                             {String(cell || '')}
                           </td>
                         ))}
@@ -829,64 +703,64 @@ export const GoogleSheetsTab: React.FC = () => {
 
       {/* VIEW 2: 4-STEP SETUP GUIDE & APPS SCRIPT CODE */}
       {activeSubView === 'guide' && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-6 shadow-xl text-xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-6 text-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-400" />
-                <span>Hướng dẫn 4 bước cài đặt Google Apps Script cho bảng tính của bạn</span>
+                <Sparkles className="h-4 w-4 text-emerald-700" />
+                <span>Cài đặt Apps Script cho bảng tính</span>
               </h3>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Chỉ cần làm 1 lần duy nhất trong 2 phút để liên kết ứng dụng với Google Sheet của riêng bạn.
+              <p className="text-slate-500 text-xs mt-0.5">
+                Làm một lần để nối web với bảng tính của trường.
               </p>
             </div>
             <button
               onClick={() => handleCopy(RECOMMENDED_GAS_CODE, 'Mã nguồn Apps Script 14 Sheet')}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-md shadow-emerald-950"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-emerald-950"
             >
               <Copy className="h-3.5 w-3.5" />
-              <span>{copiedState ? '✓ Đã copy' : 'Sao chép toàn bộ mã nguồn'}</span>
+              <span>{copiedState ? 'Đã sao chép' : 'Sao chép toàn bộ mã nguồn'}</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
             <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
-              <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
+              <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-800 font-bold flex items-center justify-center font-mono">
                 1
               </div>
               <h4 className="font-bold text-slate-900">Tạo Google Sheet mới</h4>
-              <p className="text-slate-400 text-[11px]">
-                Truy cập <a href="https://sheets.new" target="_blank" rel="noreferrer" className="text-cyan-400 underline">sheets.new</a> hoặc mở Google Drive tạo một bảng tính mới. Đặt tên ví dụ &quot;BioGen 10 - Quản lý bài tập&quot;.
+              <p className="text-slate-500 text-xs">
+                Truy cập <a href="https://sheets.new" target="_blank" rel="noreferrer" className="text-cyan-700 underline">sheets.new</a> hoặc mở Google Drive tạo một bảng tính mới. Đặt tên ví dụ &quot;BIOGEN - Quản lý bài tập&quot;.
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
-              <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
+              <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-800 font-bold flex items-center justify-center font-mono">
                 2
               </div>
               <h4 className="font-bold text-slate-900">Mở Apps Script</h4>
-              <p className="text-slate-400 text-[11px]">
+              <p className="text-slate-500 text-xs">
                 Trên thanh menu Google Sheet, chọn: <strong>Tiện ích mở rộng (extensions)</strong> &gt; <strong>Apps Script</strong>.
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
-              <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
+              <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-800 font-bold flex items-center justify-center font-mono">
                 3
               </div>
               <h4 className="font-bold text-slate-900">Dán mã nguồn</h4>
-              <p className="text-slate-400 text-[11px]">
+              <p className="text-slate-500 text-xs">
                 Xóa toàn bộ mã mặc định trong tệp <code>Code.gs</code>, dán toàn bộ mã nguồn bên dưới vào rồi bấm <strong>Lưu (Ctrl + S)</strong>.
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
-              <div className="w-6 h-6 rounded-full bg-emerald-950 text-emerald-400 font-bold flex items-center justify-center font-mono">
+              <div className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-800 font-bold flex items-center justify-center font-mono">
                 4
               </div>
-              <h4 className="font-bold text-slate-900">Triển khai web App</h4>
-              <p className="text-slate-400 text-[11px]">
-                Bấm <strong>Triển khai (deploy)</strong> &gt; <strong>Tùy chọn triển khai mới</strong> &gt; chọn <strong>Ứng dụng web</strong>. Ai có quyền truy cập: chọn <strong>Bất kỳ ai (anyone)</strong>. Copy Web App URL dán vào ô số 2 ở trên!
+              <h4 className="font-bold text-slate-900">Triển khai</h4>
+              <p className="text-slate-500 text-xs">
+                Bấm <strong>Triển khai (deploy)</strong> &gt; <strong>Tùy chọn triển khai mới</strong> &gt; chọn <strong>Ứng dụng web</strong>. Ai có quyền truy cập: chọn <strong>Bất kỳ ai (anyone)</strong>. Copy Web App URL dán vào ô Liên kết Apps Script ở trên.
               </p>
             </div>
           </div>
@@ -897,13 +771,13 @@ export const GoogleSheetsTab: React.FC = () => {
               <span className="font-bold text-slate-600 font-mono text-xs">Mã nguồn Code.gs (hỗ trợ 14 Sheet):</span>
               <button
                 onClick={() => handleCopy(RECOMMENDED_GAS_CODE, 'Mã nguồn Apps Script 14 Sheet')}
-                className="text-xs text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs text-cyan-700 hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>Sao chép mã</span>
               </button>
             </div>
-            <pre className="max-h-80 overflow-y-auto bg-white border border-slate-200 rounded-2xl p-4 font-mono text-[11px] text-emerald-300 whitespace-pre">
+            <pre className="max-h-80 overflow-y-auto bg-white border border-slate-200 rounded-2xl p-4 font-mono text-xs text-emerald-700 whitespace-pre">
               {RECOMMENDED_GAS_CODE}
             </pre>
           </div>
@@ -912,15 +786,15 @@ export const GoogleSheetsTab: React.FC = () => {
 
       {/* VIEW 3: LIVE SYNC LOGS */}
       {activeSubView === 'logs' && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4 shadow-xl text-xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4 text-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Clock className="h-4 w-4 text-slate-400" />
-                <span>Nhật ký truyền dữ liệu lên Google Sheets</span>
+                <Clock className="h-4 w-4 text-slate-500" />
+                <span>Nhật kí gửi dữ liệu</span>
               </h3>
-              <p className="text-slate-400 text-[11px] mt-0.5">
-                Ghi nhận từng lần gọi webhook kèm tên Sheet và trạng thái thành công.
+              <p className="text-slate-500 text-xs mt-0.5">
+                Từng lần gửi, tên trang tính và kết quả.
               </p>
             </div>
             <button
@@ -928,33 +802,33 @@ export const GoogleSheetsTab: React.FC = () => {
               className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs cursor-pointer flex items-center gap-1.5"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Đẩy hàng đợi chờ gửi</span>
+              <span>Gửi lại các lần bị lỗi</span>
             </button>
           </div>
 
           <div className="max-h-96 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200/80">
             {syncLogs.length === 0 ? (
               <div className="p-8 text-center text-slate-500 italic">
-                Chưa có lượt gửi dữ liệu nào được ghi nhận trong phiên này. Bấm &quot;⚡ Đồng Bộ 14 Sheet Ngay&quot; để kích hoạt.
+                Chưa gửi lần nào trong phiên này. Bấm Gửi toàn bộ sang bảng tính để bắt đầu.
               </div>
             ) : (
               syncLogs.map((log) => (
                 <div key={log.id} className="p-3 flex items-center justify-between text-xs hover:bg-slate-50">
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-slate-500 text-[10px]">[{log.timestamp}]</span>
-                    <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-slate-100 text-cyan-300 text-[10px]">
+                    <span className="font-mono text-slate-500 text-xs">[{log.timestamp}]</span>
+                    <span className="px-2 py-0.5 rounded-md font-mono font-bold bg-slate-100 text-cyan-700 text-xs">
                       [{log.sheet}]
                     </span>
                     <span className="text-slate-600 font-medium">{log.description}</span>
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-bold font-mono ${
                       log.success
-                        ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/80'
-                        : 'bg-rose-950 text-rose-400 border border-rose-800/80'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        : 'bg-rose-50 text-rose-800 border border-rose-200'
                     }`}
                   >
-                    {log.success ? '✓ Thành công' : '✕ Lưu hàng đợi'}
+                    {log.success ? 'Thành công' : '✕ Lưu hàng đợi'}
                   </span>
                 </div>
               ))

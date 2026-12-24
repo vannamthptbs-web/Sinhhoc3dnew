@@ -11,7 +11,7 @@ const parts: ModelDef['parts'] = [
   { id: 'bien_di', nameVi: 'Biến dị cá thể', nameEn: 'Individual variation', ipa: '/ˌveəriˈeɪʃn/', color: '#0284c7', stages: [0], descVi: 'Cá thể cùng loài khác nhau về mỏ, màu, kích thước: nguyên liệu chọn lọc.', descEn: 'Individuals differ in traits.' },
   { id: 'dau_tranh', nameVi: 'Đấu tranh sinh tồn', nameEn: 'Struggle for existence', ipa: '/ˈstrʌɡl/', color: '#dc2626', stages: [1], descVi: 'Sinh sản thừa, nguồn sống giới hạn gây cạnh tranh, tránh kẻ thù.', descEn: 'Overproduction causes competition.' },
   { id: 'cltn', nameVi: 'Chọn lọc tự nhiên tích luỹ', nameEn: 'Natural selection', ipa: '/ˈnætʃrəl sɪˈlekʃn/', color: '#16a34a', stages: [2], descVi: 'Biến dị có lợi được giữ, có hại bị đào thải qua nhiều thế hệ.', descEn: 'Advantageous variations accumulate.' },
-  { id: 'phan_li', nameVi: 'Phân li – hình thành loài', nameEn: 'Divergence and speciation', ipa: '/daɪˈvɜːdʒəns/', color: '#db2777', stages: [3], descVi: 'Từ tổ tiên chung, chọn lọc hướng khác nhau tạo loài mới, tiến hoá phân nhánh.', descEn: 'Divergence from common ancestors forms species.' },
+  { id: 'phan_li', nameVi: 'Phân li – hình thành loài', nameEn: 'Divergence and speciation', ipa: '/daɪˈvɜːdʒəns ənd ˌspiːʃiˈeɪʃn/', color: '#db2777', stages: [3], descVi: 'Từ tổ tiên chung, chọn lọc hướng khác nhau tạo loài mới, tiến hoá phân nhánh.', descEn: 'Divergence from common ancestors forms species.' },
 ];
 
 const H = Math.PI / 2;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { AuthProvider, useAuth } from './hooks/useAuth';
-import { NavigationProvider, useNavigation } from './hooks/useNavigation';
+import { NavigationProvider, useNavigation, type AppView } from './hooks/useNavigation';
 import { MainLayout } from './layouts/MainLayout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 // Tách chunk theo trang: học sinh chỉ tải trang đang mở, không tải cả cổng giáo viên/quản trị
@@ -20,15 +20,25 @@ const StudentAssignmentsSection = React.lazy(() =>
   import('./pages/student/components/StudentAssignmentsSection').then(m => ({ default: m.StudentAssignmentsSection }))
 );
 
+const TEN_TRANG: Partial<Record<AppView, string>> = {
+  login: 'Đăng nhập', register: 'Đăng kí', student_dashboard: 'Việc học của em', teacher_dashboard: 'Bảng điều khiển giáo viên',
+  admin_dashboard: 'Quản trị', knowledge_map: 'Bài học', english_bio: 'Thuật ngữ Sinh học tiếng Anh', bio_bot: 'Hỏi Bio-Bot',
+  challenges: 'Đấu trường', live_battle: 'Đấu trường', student_assignments: 'Bài tập được giao', model_sources: 'Nguồn mô hình 3D',
+};
+
+const Cho: React.FC<{ chu: string }> = ({ chu }) => <p role="status" className="khung min-h-[60vh] py-16 text-slate-600">{chu}</p>;
+
 const AppRouter: React.FC = () => {
   const { currentView } = useNavigation();
   const { user, role, authLoading } = useAuth();
+  // Trang bài học tự đặt tên theo bài
+  React.useEffect(() => {
+    if (currentView === 'topic_detail') return;
+    const t = TEN_TRANG[currentView];
+    document.title = t ? `${t} | BIOGEN` : 'BIOGEN – Sinh học 10, 11, 12 bằng mô hình 3D';
+  }, [currentView]);
 
-  const loadingGate = (
-    <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm font-semibold text-slate-500">
-      Đang kiểm tra phiên đăng nhập…
-    </div>
-  );
+  const loadingGate = <Cho chu="Đang kiểm tra đăng nhập…" />;
   const renderView = () => {
     switch (currentView) {
       case 'landing':
@@ -59,7 +69,7 @@ const AppRouter: React.FC = () => {
       case 'student_assignments':
         if (!user) return authLoading ? loadingGate : <LoginPage />;
         return (
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+          <div className="khung pb-16 pt-8 lg:pt-12">
             <StudentAssignmentsSection />
           </div>
         );
@@ -73,11 +83,7 @@ const AppRouter: React.FC = () => {
     <MainLayout>
       <ErrorBoundary label="Trang này">
       <React.Suspense
-        fallback={
-          <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm font-semibold text-slate-500">
-            Đang tải trang…
-          </div>
-        }
+        fallback={<Cho chu="Đang mở trang…" />}
       >
         {view}
       </React.Suspense>

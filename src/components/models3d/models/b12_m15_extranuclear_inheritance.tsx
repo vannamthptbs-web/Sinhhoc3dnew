@@ -10,9 +10,9 @@ import { PollenGrains25 } from '../kits/c4-bai25';
 
 /** Bài 15 Sinh 12 – Di truyền gene ngoài nhân: ti thể/lục lạp, dòng mẹ, hoa phấn, CMS. */
 const parts: ModelDef['parts'] = [
-  { id: 'bao_quan', nameVi: 'DNA ti thể và lục lạp', nameEn: 'Mitochondrial and chloroplast DNA', ipa: '/ˌmaɪtəˈkɒndriəl/', color: '#db2777', stages: [0], descVi: 'Gene ngoài nhân nằm trong ti thể, lục lạp, DNA thường dạng vòng.', descEn: 'Extranuclear genes lie in mitochondria and chloroplasts.' },
-  { id: 'hoa_phan', nameVi: 'Lai hoa phấn theo dòng mẹ', nameEn: 'Maternal inheritance in Mirabilis', ipa: '/məˈtɜːnl ɪnˈherɪtəns/', color: '#16a34a', stages: [1], descVi: 'Mẹ lá xanh, trắng hay đốm quyết định màu lá đời con; lai thuận nghịch khác nhau.', descEn: 'The mother determines offspring leaf colour.' },
-  { id: 'benh_ti_the', nameVi: 'Bệnh ti thể truyền từ mẹ', nameEn: 'Mitochondrial disease from mother', ipa: '/ˈhetərəʊplæzmi/', color: '#dc2626', stages: [2], descVi: 'Mẹ truyền mtDNA cho mọi con; bố thường không truyền. Mức bệnh phụ thuộc dị tế bào chất.', descEn: 'Mothers pass mtDNA to all children.' },
+  { id: 'bao_quan', nameVi: 'DNA ti thể và lục lạp', nameEn: 'Mitochondrial and chloroplast DNA', ipa: '/ˌmaɪtəˈkɒndriəl ənd ˈklɒrəplɑːst ˌdiː en ˈeɪ/', color: '#db2777', stages: [0], descVi: 'Gene ngoài nhân nằm trong ti thể, lục lạp, DNA thường dạng vòng.', descEn: 'Extranuclear genes lie in mitochondria and chloroplasts.' },
+  { id: 'hoa_phan', nameVi: 'Lai hoa phấn theo dòng mẹ', nameEn: 'Maternal inheritance in Mirabilis', ipa: '/məˈtɜːnl ɪnˈherɪtəns ɪn mɪˈræbɪlɪs/', color: '#16a34a', stages: [1], descVi: 'Mẹ lá xanh, trắng hay đốm quyết định màu lá đời con; lai thuận nghịch khác nhau.', descEn: 'The mother determines offspring leaf colour.' },
+  { id: 'benh_ti_the', nameVi: 'Bệnh ti thể truyền từ mẹ', nameEn: 'Mitochondrial disease from mother', ipa: '/ˌmaɪtəˈkɒndriəl dɪˈziːz frɒm ˈmʌðə/', color: '#dc2626', stages: [2], descVi: 'Mẹ truyền mtDNA cho mọi con; bố thường không truyền. Mức bệnh phụ thuộc dị tế bào chất.', descEn: 'Mothers pass mtDNA to all children.' },
   { id: 'cms', nameVi: 'Bất dục đực tế bào chất (CMS)', nameEn: 'Cytoplasmic male sterility', ipa: '/ˌsaɪtəˈplæzmɪk meɪl stəˈrɪləti/', color: '#f59e0b', stages: [3], descVi: 'Dòng mẹ bất dục đực dùng sản xuất hạt lai F1 không cần khử đực thủ công.', descEn: 'CMS lines help produce hybrid seed.' },
 ];
 

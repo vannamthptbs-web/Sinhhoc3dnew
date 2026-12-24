@@ -133,7 +133,7 @@ export function parseVideoShareUrl(url: string): ParsedVideoInfo {
     embedUrl: trimmed,
     originalUrl: trimmed,
     isValid: false,
-    errorMessage: 'Định dạng chưa chính xác. Vui lòng dán link chia sẻ từ Google Drive hoặc youTube.'
+    errorMessage: 'Định dạng chưa chính xác. Vui lòng dán link chia sẻ từ Google Drive hoặc YouTube.'
   };
 }
 
@@ -151,7 +151,7 @@ interface TopicVideoLibraryProps {
 export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
   topicId,
   topicTitle,
-  userRole = 'teacher',
+  userRole,
   userName = 'Giáo viên',
   onNavigateTo3D
 }) => {
@@ -227,10 +227,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
   const [parsedPreview, setParsedPreview] = useState<ParsedVideoInfo | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Role preview switcher for testing
-  const [previewRole, setPreviewRole] = useState<'teacher' | 'student'>(
-    userRole === 'student' ? 'student' : 'teacher'
-  );
+  const duocSua = userRole === 'teacher' || userRole === 'admin';
 
   // Re-parse URL whenever input changes
   useEffect(() => {
@@ -256,7 +253,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
   const handleSaveVideo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!parsedPreview || !parsedPreview.isValid) {
-      alert('Vui lòng nhập đường liên kết video Google Drive hoặc youTube hợp lệ!');
+      alert('Vui lòng nhập đường liên kết video Google Drive hoặc YouTube hợp lệ!');
       return;
     }
     if (!inputTitle.trim()) {
@@ -347,236 +344,60 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Top Banner: Video Library Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-gradient-to-r from-sky-900/90 via-white to-indigo-950 border border-sky-700/50 text-white shadow-xl">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-2xl bg-sky-500 text-white shadow-md">
-              <Video className="h-5 w-5" />
-            </div>
-            <h3 className="text-base sm:text-lg font-black tracking-wide flex flex-wrap items-center gap-2">
-              <span>Video bài giảng điện tử (Google Drive)</span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
-                {videos.length} VIDEO SẴN SÀNG
-              </span>
-              <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1.5 shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Đồng bộ Cloud Firestore
-              </span>
-            </h3>
-          </div>
-          <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-            Giáo viên lưu video trên Google Drive cá nhân và dán link chia sẻ vào kho. Học sinh nhấp để <strong>xem trực tiếp mượt mà ngay trên App</strong> mà không bị chuyển trang.
+    <div className="space-y-6">
+      {duocSua && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-slate-200 p-4">
+          <p className="min-w-0 flex-1 basis-72 text-[15px] text-slate-700">
+            Tải video lên Google Drive, đặt quyền “Bất kỳ ai có đường liên kết đều có thể xem”, rồi dán liên kết vào đây. Học sinh xem ngay trong bài.
           </p>
-        </div>
-
-        {/* Action Buttons: Add Video & Role Toggle */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1 p-1 bg-slate-50 rounded-2xl border border-slate-200 text-[11px] font-bold">
-            <span className="text-slate-400 px-2 hidden sm:inline">Xem với vai:</span>
-            <button
-              onClick={() => setPreviewRole('teacher')}
-              className={`px-2.5 py-1 rounded-xl transition-all ${
-                previewRole === 'teacher' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              👩‍🏫 Giáo viên
-            </button>
-            <button
-              onClick={() => setPreviewRole('student')}
-              className={`px-2.5 py-1 rounded-xl transition-all ${
-                previewRole === 'student' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              👨‍🎓 Học sinh
-            </button>
-          </div>
-
-          {previewRole === 'teacher' && (
-            <button
-              onClick={handleOpenAddModal}
-              className="px-4 py-2 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-sky-500/20 transition-all hover:scale-102 active:scale-98"
-            >
-              <Plus className="h-4 w-4" />
-              <span>+ Thêm Video (Google Drive)</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Guide Card for Teachers: How to share link from Google Drive */}
-      {previewRole === 'teacher' && (
-        <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80 text-xs text-sky-950 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-start gap-2.5">
-            <div className="p-1.5 rounded-xl bg-sky-100 text-sky-700 mt-0.5">
-              <Info className="h-4 w-4" />
-            </div>
-            <div>
-              <strong className="font-bold text-sky-900 block text-xs">
-                3 Bước đưa video bài giảng từ Google Drive của thầy/cô vào kho:
-              </strong>
-              <span className="text-slate-600 text-[11px] leading-relaxed">
-                <strong>Bước 1:</strong> Tải video lên Drive của thầy/cô ➔ <strong>Bước 2:</strong> Chuột phải vào video, chọn <em>Chia sẻ</em> ➔ Chọn quyền <em>&quot;Bất kỳ ai có đường liên kết đều có thể xem&quot;</em> ➔ <strong>Bước 3:</strong> Bấm <em>Sao chép liên kết</em> và dán vào nút <strong>&quot;+ thêm Video&quot;</strong>.
-              </span>
-            </div>
-          </div>
-          <button
-            onClick={handleOpenAddModal}
-            className="px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-sky-700 font-bold hover:bg-sky-50 text-[11px] whitespace-nowrap shadow-xs"
-          >
-            Thử dán link ngay
-          </button>
+          <button onClick={handleOpenAddModal} className="nut nut-chinh">Thêm video</button>
         </div>
       )}
 
-      {/* Video Cards Grid */}
       {videos.length === 0 ? (
-        <div className="p-10 rounded-3xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-3">
-          <Video className="h-10 w-10 text-slate-400 mx-auto" />
-          <h4 className="font-bold text-slate-700 text-sm">Chưa có video bài giảng nào cho chủ đề này</h4>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Thầy cô có thể tải video lên Google Drive và dán đường link chia sẻ để học sinh theo dõi bài học trực tiếp.
-          </p>
-          <button
-            onClick={handleOpenAddModal}
-            className="px-4 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs"
-          >
-            + Thêm video đầu tiên
-          </button>
+        <div className="khay px-6 py-12">
+          <h2 className="text-xl">Bài này chưa có video</h2>
+          <p className="mt-2 max-w-prose text-slate-600">{duocSua ? 'Thêm video đầu tiên bằng nút ở trên.' : 'Khi giáo viên thêm video, em sẽ xem được ở đây. Trong lúc đó, mục Mô hình 3D và Kiến thức đã có đủ nội dung bài.'}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {videos.map((vid) => (
-            <div
-              key={vid.id}
-              className="group rounded-3xl border border-slate-200 bg-white hover:border-sky-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden text-slate-800"
-            >
-              {/* Card Top: Thumbnail Mockup with Play Overlay */}
-              <div
-                onClick={() => setActiveVideo(vid)}
-                className="relative aspect-video w-full bg-gradient-to-tr from-white via-sky-950 to-white flex items-center justify-center cursor-pointer overflow-hidden group-hover:opacity-95 transition-opacity"
-              >
-                {/* Background decorative grid/glow */}
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.15)_0,transparent_70%)]" />
-
-                {/* Big Center Play Icon */}
-                <div className="relative z-10 w-14 h-14 rounded-full bg-sky-500/90 group-hover:bg-sky-400 group-hover:scale-110 text-white flex items-center justify-center shadow-xl transition-all">
-                  <Play className="h-7 w-7 fill-current ml-1" />
-                </div>
-
-                {/* Top Badges */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-[11px] font-bold z-10">
-                  <span className="px-2.5 py-1 rounded-xl bg-slate-50 text-sky-300 backdrop-blur-md border border-sky-400/30 flex items-center gap-1.5">
-                    {vid.provider === 'gdrive' ? (
-                      <>
-                        <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                        <span>Google Drive Video</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="w-2 h-2 rounded-full bg-red-400" />
-                        <span>YouTube Video</span>
-                      </>
-                    )}
-                  </span>
-
-                  <span className="px-2.5 py-1 rounded-xl bg-slate-50 text-slate-900 font-mono backdrop-blur-md flex items-center gap-1">
-                    <Clock className="h-3 w-3 text-sky-400" />
-                    <span>{vid.durationMinutes}:00</span>
-                  </span>
-                </div>
-
-                {/* Bottom subtle bar */}
-                <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] text-slate-600 z-10">
-                  <span className="font-mono bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm">
-                    {vid.gradeLevel}
-                  </span>
-                  <span className="flex items-center gap-1 bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm">
-                    <Eye className="h-3 w-3" /> {vid.viewsCount} lượt xem
-                  </span>
-                </div>
+        <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {videos.map(vid => (
+            <li key={vid.id}>
+              <button onClick={() => setActiveVideo(vid)} className="group flex aspect-video w-full items-center justify-center rounded-xl bg-teal-900 text-white hover:bg-teal-800" aria-label={`Xem video ${vid.title}`}>
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-teal-800"><Play className="ml-1 h-7 w-7 fill-current" /></span>
+              </button>
+              <h3 className="mt-3 leading-snug">{vid.title}</h3>
+              {vid.description && <p className="mt-1 line-clamp-2 text-[15px] text-slate-600">{vid.description}</p>}
+              <p className="mt-1 text-sm text-slate-600">{vid.authorName}{vid.durationMinutes ? `, ${vid.durationMinutes} phút` : ''}</p>
+              <div className="mt-2 flex items-center gap-4 text-[15px]">
+                <a href={vid.shareUrl} target="_blank" rel="noopener noreferrer" className="lien-ket">Mở trên {vid.provider === 'gdrive' ? 'Google Drive' : vid.provider === 'youtube' ? 'YouTube' : 'tab mới'}</a>
+                {duocSua && <button onClick={() => handleDeleteVideo(vid.id, vid.title)} className="font-semibold text-rose-700 hover:underline underline-offset-4">Xoá</button>}
               </div>
-
-              {/* Card Body */}
-              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
-                <div className="space-y-1.5">
-                  <h4
-                    onClick={() => setActiveVideo(vid)}
-                    className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-sky-600 transition-colors line-clamp-2 cursor-pointer"
-                  >
-                    {vid.title}
-                  </h4>
-                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                    {vid.description}
-                  </p>
-                </div>
-
-                {/* Author & Timestamps preview */}
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                  <div className="flex items-center gap-1.5 truncate">
-                    <User className="h-3.5 w-3.5 text-sky-500 shrink-0" />
-                    <span className="font-medium text-slate-700 truncate">{vid.authorName}</span>
-                  </div>
-                  <span className="font-mono shrink-0">{vid.createdAt}</span>
-                </div>
-
-                {/* Card Action Buttons */}
-                <div className="pt-2 flex items-center justify-between gap-2">
-                  <button
-                    onClick={() => setActiveVideo(vid)}
-                    className="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>Xem trực tiếp trên App</span>
-                  </button>
-
-                  <a
-                    href={vid.shareUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 rounded-xl border border-slate-200 hover:border-sky-300 text-slate-600 hover:text-sky-600 transition-colors"
-                    title="Mở tab mới trên Google Drive"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-
-                  {previewRole === 'teacher' && (
-                    <button
-                      onClick={() => handleDeleteVideo(vid.id, vid.title)}
-                      className="p-2 rounded-xl border border-slate-200 hover:border-rose-300 text-slate-400 hover:text-rose-600 transition-colors"
-                      title="Xóa video khỏi kho"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {/* ============================================================== */}
       {/* 1. IN-APP VIDEO PLAYER MODAL (XEM TRỰC TIẾP VIDEO TRÊN APP) */}
       {/* ============================================================== */}
       {activeVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-50 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-5xl max-h-[94vh] bg-white border border-slate-300/80 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-900">
+        <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-3 sm:p-5 bg-teal-50 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-5xl max-h-[94vh] bg-white border border-slate-300/80 rounded-xl flex flex-col overflow-hidden text-slate-900">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50">
               <div className="flex items-center gap-2.5 min-w-0 pr-3">
-                <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 shrink-0">
+                <div className="p-2 rounded-xl bg-sky-500/20 text-sky-700 shrink-0">
                   <Video className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 truncate">
                     {activeVideo.title}
                   </h4>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400 font-medium">
+                  <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
                     <span>Đăng bởi: {activeVideo.authorName}</span>
                     <span>•</span>
-                    <span className="text-sky-400 font-mono">
+                    <span className="text-sky-700 font-mono">
                       {activeVideo.provider === 'gdrive' ? 'Google Drive Player' : 'YouTube Player'}
                     </span>
                   </div>
@@ -590,7 +411,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1 transition-colors"
                   title="Sao chép link chia sẻ"
                 >
-                  {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
                   <span className="hidden sm:inline">{copiedLink ? 'Đã chép' : 'Sao chép link'}</span>
                 </button>
 
@@ -606,7 +427,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
 
                 <button
                   onClick={() => setActiveVideo(null)}
-                  className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-900 transition-colors"
+                  className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors"
                   title="Đóng video"
                 >
                   <X className="h-5 w-5" />
@@ -631,11 +452,11 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
               <div className="lg:col-span-4 p-4 sm:p-5 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 space-y-4 text-xs">
                 {/* Topic context */}
                 <div className="p-3 rounded-2xl bg-white border border-slate-200 space-y-1">
-                  <span className="text-[10px] text-sky-400 font-mono uppercase tracking-wider block font-bold">
+                  <span className="text-xs text-sky-700 font-mono tracking-wider block font-bold">
                     Chủ đề bài học
                   </span>
-                  <p className="font-extrabold text-slate-900 text-xs">{topicTitle}</p>
-                  <p className="text-slate-400 text-[11px] leading-relaxed">
+                  <p className="font-bold text-slate-900 text-xs">{topicTitle}</p>
+                  <p className="text-slate-500 text-xs leading-relaxed">
                     {activeVideo.description}
                   </p>
                 </div>
@@ -643,17 +464,17 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                 {/* Key Timestamps (Mốc thời gian quan trọng) */}
                 {activeVideo.keyTimestamps && activeVideo.keyTimestamps.length > 0 && (
                   <div className="space-y-2">
-                    <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5 uppercase font-mono">
-                      <Clock className="h-3.5 w-3.5 text-sky-400" />
+                    <span className="text-xs font-bold text-slate-600 flex items-center gap-1.5 font-mono">
+                      <Clock className="h-3.5 w-3.5 text-sky-700" />
                       <span>Mốc thời gian trọng tâm:</span>
                     </span>
                     <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                       {activeVideo.keyTimestamps.map((ts, idx) => (
                         <div
                           key={idx}
-                          className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2 text-[11px] text-slate-600 hover:border-sky-500/40 transition-colors"
+                          className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2 text-xs text-slate-600 hover:border-sky-500/40 transition-colors"
                         >
-                          <span className="font-mono font-bold text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded-md border border-sky-400/20 shrink-0">
+                          <span className="font-mono font-bold text-sky-700 bg-sky-500/10 px-1.5 py-0.5 rounded-md border border-sky-400/20 shrink-0">
                             {ts.time}
                           </span>
                           <span className="leading-snug">{ts.label}</span>
@@ -670,7 +491,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                       setActiveVideo(null);
                       onNavigateTo3D();
                     }}
-                    className="w-full p-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold flex items-center justify-between shadow-md transition-all"
+                    className="w-full p-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold flex items-center justify-between transition-all"
                   >
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-4 w-4" />
@@ -681,8 +502,8 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                 )}
 
                 {/* Drive Sharing Hint */}
-                <div className="p-3 rounded-xl bg-white border border-slate-200/80 text-[11px] text-slate-400 space-y-1">
-                  <div className="flex items-center gap-1.5 text-amber-400 font-bold">
+                <div className="p-3 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-500 space-y-1">
+                  <div className="flex items-center gap-1.5 text-amber-700 font-bold">
                     <HelpCircle className="h-3.5 w-3.5" />
                     <span>Lưu ý về quyền xem:</span>
                   </div>
@@ -700,8 +521,8 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
       {/* 2. MODAL THÊM VIDEO MỚI TỪ GOOGLE DRIVE CHO GIÁO VIÊN */}
       {/* ============================================================== */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-xl max-h-[92vh] bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col overflow-hidden text-slate-800 space-y-4">
+        <div className="fixed inset-0 z-50 flex overflow-y-auto *:m-auto p-3 sm:p-4 bg-teal-50 animate-in fade-in duration-200">
+          <div className="w-full max-w-xl max-h-[92vh] bg-white border border-sky-100 rounded-xl p-5 sm:p-6 flex flex-col overflow-hidden text-slate-800 space-y-4">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -709,17 +530,17 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   <Plus className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="text-base font-extrabold text-slate-900">
-                    Thêm Video Bài Giảng Từ Google Drive
+                  <h4 className="text-base font-bold text-slate-900">
+                    Thêm video bài giảng
                   </h4>
-                  <p className="text-xs text-slate-500">
-                    Chủ đề: <strong className="text-sky-600">{topicTitle}</strong>
+                  <p className="text-xs text-slate-600">
+                    {topicTitle}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg"
+                className="text-slate-500 hover:text-slate-700 p-1 rounded-lg"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -730,23 +551,17 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
               {/* Step Guide Banner */}
               <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 space-y-2 text-sky-900">
                 <div className="flex items-center justify-between">
-                  <span className="font-extrabold flex items-center gap-1.5 text-[11px] text-sky-800">
+                  <span className="font-bold flex items-center gap-1.5 text-xs text-sky-800">
                     <CheckCircle2 className="h-4 w-4 text-sky-600" />
                     Hướng dẫn lấy link chia sẻ trên Google Drive:
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                    Đồng bộ Cloud Online
-                  </span>
                 </div>
-                <ol className="list-decimal pl-4 space-y-0.5 text-[11px] text-slate-600">
+                <ol className="list-decimal pl-4 space-y-0.5 text-xs text-slate-600">
                   <li>Tải video bài giảng lên Google Drive của thầy/cô (không tốn dung lượng máy chủ).</li>
                   <li>Chuột phải vào video ➔ chọn <strong>Chia sẻ (share)</strong>.</li>
                   <li>Chuyển quyền truy cập chung thành: <strong>&quot;Bất kỳ ai có đường liên kết đều có thể xem&quot;</strong>.</li>
                   <li>Bấm <strong>Sao chép đường liên kết</strong> và dán vào ô dưới đây.</li>
                 </ol>
-                <div className="text-[10px] text-sky-700 bg-white/80 p-2 rounded-xl border border-sky-200/60 leading-relaxed">
-                  💡 <strong>Lưu trữ đám mây tự động:</strong> Khi thầy/cô bấm lưu, link được đẩy lên máy chủ. Toàn bộ học sinh mở trên link Vercel hay bất kỳ thiết bị nào đều thấy ngay lập tức mà không cần thầy/cô gửi link thủ công!
-                </div>
               </div>
 
               {/* URL Input */}
@@ -763,11 +578,11 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   required
                 />
                 {parsedPreview && (
-                  <div className={`flex items-center gap-1.5 text-[11px] font-bold ${parsedPreview.isValid ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  <div className={`flex items-center gap-1.5 text-xs font-bold ${parsedPreview.isValid ? 'text-emerald-600' : 'text-rose-600'}`}>
                     {parsedPreview.isValid ? (
                       <>
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>Đã nhận diện: {parsedPreview.provider === 'gdrive' ? 'Video Google Drive hợp lệ' : 'Video youTube hợp lệ'}</span>
+                        <span>Đã nhận diện: {parsedPreview.provider === 'gdrive' ? 'Video Google Drive hợp lệ' : 'Video YouTube hợp lệ'}</span>
                       </>
                     ) : (
                       <>
@@ -841,7 +656,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                   rows={2}
                   value={inputTimestamps}
                   onChange={e => setInputTimestamps(e.target.value)}
-                  placeholder="01:15 - Kỳ đầu&#10;04:30 - kỳ giữa&#10;08:00 - kỳ sau"
+                  placeholder="01:15 - Kì đầu&#10;04:30 - Kì giữa&#10;08:00 - Kì sau"
                   className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none font-mono text-xs resize-none"
                 />
               </div>
@@ -849,7 +664,7 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
               {/* Live Preview If URL is valid */}
               {parsedPreview && parsedPreview.isValid && (
                 <div className="p-3 rounded-2xl bg-white text-slate-900 space-y-2 border border-slate-200">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-sky-400">
+                  <div className="flex items-center justify-between text-xs font-bold text-sky-700">
                     <span>Xem thử trình phát nhúng:</span>
                     <span>{parsedPreview.provider === 'gdrive' ? 'Google Drive Embed' : 'YouTube Embed'}</span>
                   </div>
@@ -877,15 +692,15 @@ export const TopicVideoLibrary: React.FC<TopicVideoLibraryProps> = ({
                 <button
                   type="submit"
                   disabled={!parsedPreview || !parsedPreview.isValid || isSavingCloud}
-                  className="px-5 py-2 font-extrabold text-white bg-sky-600 hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-md shadow-sky-600/20 text-xs transition-all flex items-center gap-1.5"
+                  className="px-5 py-2 font-bold text-white bg-sky-600 hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl text-xs transition-all flex items-center gap-1.5"
                 >
                   {isSavingCloud ? (
                     <>
                       <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Đang lưu lên Cloud...</span>
+                      <span>Đang lưu…</span>
                     </>
                   ) : (
-                    <span>Lưu video lên Cloud (đồng bộ mọi thiết bị)</span>
+                    <span>Lưu video</span>
                   )}
                 </button>
               </div>

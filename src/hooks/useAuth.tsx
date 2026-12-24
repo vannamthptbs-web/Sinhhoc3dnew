@@ -353,7 +353,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (data.role === 'teacher') {
       const teacherCode = generateUniqueTeacherCode(accounts);
       const className = data.initialClassName?.trim() || 'Lớp 10A1';
-      const cleanNameSlug = className.replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || '9A1';
+      const cleanNameSlug = className.replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'LOP';
       const generatedClassCode = `BIO${cleanNameSlug}`;
 
       const newClass: ClassRoom = {
@@ -381,7 +381,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         fullName: data.fullName.trim(),
         username: cleanUsername,
         password: data.password,
-        email: cleanEmail || `${cleanUsername}@thcs.edu.vn`,
+        email: cleanEmail || `${cleanUsername}@thpt.edu.vn`,
         schoolName: data.schoolName?.trim() || 'Trường THPT',
         role: 'teacher',
         classIds: assignedClasses,
@@ -401,7 +401,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         teacherCode: teacherCode,
         fullName: data.fullName.trim(),
         username: cleanUsername,
-        email: cleanEmail || `${cleanUsername}@thcs.edu.vn`,
+        email: cleanEmail || `${cleanUsername}@thpt.edu.vn`,
         schoolName: data.schoolName?.trim() || 'Trường THPT',
         registeredAt: new Date().toISOString(),
       }).catch(err => console.warn('Could not sync teacher to Google Sheet:', err));

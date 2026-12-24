@@ -45,6 +45,8 @@ export interface StudentTopicProgress {
   knowledgeRead: boolean;
   englishBioScore: number;
   practiceScore: number;
+  /** Số lần đã nộp bài luyện tập; bỏ trống = chưa nộp lần nào */
+  practiceAttempts?: number;
   challengeBestTimeSec?: number;
   challengeBestScore?: number;
   assessmentScore?: number;

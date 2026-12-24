@@ -80,7 +80,7 @@ export const AssignmentManagementTab: React.FC = () => {
     try {
       const res = await syncAllDataToGoogleSheet();
       if (res.success) {
-        triggerToast('✓ Đã đồng bộ toàn bộ phiếu học tập & bài nộp sang Google Sheets!');
+        triggerToast('Đã đồng bộ toàn bộ phiếu học tập & bài nộp sang Google Sheets!');
       } else {
         alert(res.message);
       }
@@ -221,7 +221,7 @@ export const AssignmentManagementTab: React.FC = () => {
     <div className="space-y-6">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-18 right-6 z-50 flex items-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-xs font-bold text-white shadow-xl animate-bounce">
+        <div className="fixed top-18 right-6 z-50 flex items-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-xs font-bold text-white">
           <CheckCircle2 className="h-4 w-4" />
           <span>{toastMessage}</span>
         </div>
@@ -229,48 +229,48 @@ export const AssignmentManagementTab: React.FC = () => {
 
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-sky-50 to-white border border-sky-200/80 shadow-xs">
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-sky-50 to-white border border-sky-200/80">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-sky-800">Phiếu đã giao</span>
             <FileText className="h-4 w-4 text-sky-600" />
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2 font-mono">{totalAssignments}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Tất cả lớp học phụ trách</p>
+          <p className="text-2xl font-bold text-slate-900 mt-2 font-mono">{totalAssignments}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Tất cả lớp học phụ trách</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-white border border-indigo-200/80 shadow-xs">
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-white border border-indigo-200/80">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-indigo-800">Lượt nộp bài</span>
             <Users className="h-4 w-4 text-indigo-600" />
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2 font-mono">{totalSubmissions}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Bài làm của học sinh</p>
+          <p className="text-2xl font-bold text-slate-900 mt-2 font-mono">{totalSubmissions}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Bài làm của học sinh</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-white border border-amber-200/80 shadow-xs">
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-white border border-amber-200/80">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-amber-800">Chờ chấm điểm</span>
             <Clock className="h-4 w-4 text-amber-600" />
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2 font-mono">{pendingCount}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Cần giáo viên chấm</p>
+          <p className="text-2xl font-bold text-slate-900 mt-2 font-mono">{pendingCount}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Cần giáo viên chấm</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200/80 shadow-xs">
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200/80">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-emerald-800">Đã hoàn tất chấm</span>
             <Award className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2 font-mono">{gradedCount}</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Đã gửi điểm & lời phê</p>
+          <p className="text-2xl font-bold text-slate-900 mt-2 font-mono">{gradedCount}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Đã gửi điểm & lời phê</p>
         </div>
       </div>
 
       {/* Action Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
-            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -281,7 +281,7 @@ export const AssignmentManagementTab: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 text-xs">
-            <Filter className="h-3.5 w-3.5 text-slate-400" />
+            <Filter className="h-3.5 w-3.5 text-slate-500" />
             <select
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
@@ -314,10 +314,10 @@ export const AssignmentManagementTab: React.FC = () => {
           <button
             onClick={handleSyncGoogleSheets}
             disabled={isSyncing}
-            className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-emerald-600/30 transition-all cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             title="Đồng bộ ngay toàn bộ phiếu bài tập & bài làm học sinh sang Google Sheets (14 Sheet)"
            aria-label="Đồng bộ ngay toàn bộ phiếu bài tập & bài làm học sinh sang Google Sheets (14 Sheet)">
-            <FileSpreadsheet className="h-4 w-4 text-emerald-200" />
+            <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
             <span>{isSyncing ? 'Đang đồng bộ...' : 'Đồng bộ 14 Sheet'}</span>
           </button>
 
@@ -333,7 +333,7 @@ export const AssignmentManagementTab: React.FC = () => {
             className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 border border-slate-300 transition-all cursor-pointer"
             title="Mở Google Sheet trên tab mới để xem bài nộp và điểm số trực tiếp"
           >
-            <ExternalLink className="h-4 w-4 text-cyan-400" />
+            <ExternalLink className="h-4 w-4 text-cyan-700" />
             <span>Mở Google Sheet</span>
           </button>
 
@@ -342,7 +342,7 @@ export const AssignmentManagementTab: React.FC = () => {
               setEditingAssignment(null);
               setIsCreateModalOpen(true);
             }}
-            className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-sky-600/30 transition-all cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-2 transition-all cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Tạo phiếu học tập & giao bài mới</span>
@@ -353,7 +353,7 @@ export const AssignmentManagementTab: React.FC = () => {
       {/* Assignment List */}
       <div className="space-y-4">
         {filteredAssignments.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
+          <div className="text-center py-12 bg-white rounded-xl border border-slate-200 p-8 space-y-3">
             <FileText className="h-10 w-10 text-slate-600 mx-auto" />
             <h3 className="font-bold text-slate-700 text-sm">Chưa có phiếu học tập nào phù hợp</h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
@@ -375,8 +375,8 @@ export const AssignmentManagementTab: React.FC = () => {
             return (
               <div
                 key={asg.id}
-                className={`rounded-3xl bg-white border transition-all overflow-hidden ${
-                  isInspecting ? 'border-sky-500 shadow-md ring-2 ring-sky-500/10' : 'border-slate-200/90 shadow-xs'
+                className={`rounded-xl bg-white border transition-all overflow-hidden ${
+                  isInspecting ? 'border-sky-500 ring-2 ring-sky-500/10' : 'border-slate-200/90'
                 }`}
               >
                 {/* Main Card Header */}
@@ -384,30 +384,30 @@ export const AssignmentManagementTab: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="space-y-1.5 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-100 text-sky-800 border border-sky-200">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200">
                           {asg.subject}
                         </span>
                         {asg.topicTitle && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">
                             {asg.topicTitle}
                           </span>
                         )}
                         {asg.status === 'draft' ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
                             Bản nháp
                           </span>
                         ) : isDuePassed ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                             Đã hết hạn nộp
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                             Đang mở nhận bài
                           </span>
                         )}
                       </div>
 
-                      <h3 className="text-base sm:text-lg font-black text-slate-900">{asg.title}</h3>
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900">{asg.title}</h3>
 
                       <p className="text-xs text-slate-600 line-clamp-2">{asg.instructions}</p>
                     </div>
@@ -420,7 +420,7 @@ export const AssignmentManagementTab: React.FC = () => {
                         }}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                           isInspecting
-                            ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
+                            ? 'bg-sky-600 text-white'
                             : 'bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200'
                         }`}
                       >
@@ -441,7 +441,7 @@ export const AssignmentManagementTab: React.FC = () => {
 
                       <button
                         onClick={() => handleDeleteAssignment(asg.id, asg.title)}
-                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                         title="Xóa phiếu"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -452,7 +452,7 @@ export const AssignmentManagementTab: React.FC = () => {
                   {/* Metadata and Progress */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-100 text-xs">
                     <div className="flex items-center gap-2 text-slate-600">
-                      <School className="h-4 w-4 text-slate-400 shrink-0" />
+                      <School className="h-4 w-4 text-slate-500 shrink-0" />
                       <span>
                         Lớp:{' '}
                         <strong className="text-slate-800">
@@ -462,7 +462,7 @@ export const AssignmentManagementTab: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2 text-slate-600">
-                      <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
+                      <Calendar className="h-4 w-4 text-slate-500 shrink-0" />
                       <span>
                         Hạn nộp:{' '}
                         <strong className={isDuePassed ? 'text-amber-700 font-bold' : 'text-slate-800'}>
@@ -485,11 +485,11 @@ export const AssignmentManagementTab: React.FC = () => {
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-slate-700">Tiến độ nộp bài của học sinh:</span>
-                        <span className="font-mono font-black text-sky-700">
+                        <span className="font-mono font-bold text-sky-700">
                           {submittedCount} / {roster.length} học sinh
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                      <div className="flex items-center gap-3 text-xs text-slate-500">
                         <span>Đã chấm: <strong className="text-emerald-700">{asgGradedCount}</strong></span>
                         <span>Chờ chấm: <strong className="text-amber-700">{submittedCount - asgGradedCount}</strong></span>
                       </div>
@@ -508,8 +508,8 @@ export const AssignmentManagementTab: React.FC = () => {
                   <div className="border-t border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <h4 className="font-extrabold text-slate-900 text-sm">
-                          Danh Sách Học Sinh &amp; Trạng Thái Bài Nộp
+                        <h4 className="font-bold text-slate-900 text-sm">
+                          Danh sách học sinh &amp; trạng thái bài nộp
                         </h4>
                         <p className="text-xs text-slate-500">
                           Nhấp vào bài làm của từng học sinh để xem chi tiết, cho điểm và lời phê
@@ -518,7 +518,7 @@ export const AssignmentManagementTab: React.FC = () => {
 
                       <button
                         onClick={() => handleExportSubmissionsCsv(asg)}
-                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-emerald-500 text-emerald-700 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer self-start sm:self-auto"
+                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-emerald-500 text-emerald-700 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer self-start sm:self-auto"
                       >
                         <Download className="h-3.5 w-3.5" />
                         <span>Xuất bảng điểm (Excel/CSV)</span>
@@ -543,7 +543,7 @@ export const AssignmentManagementTab: React.FC = () => {
                         <tbody className="divide-y divide-slate-100">
                           {roster.length === 0 ? (
                             <tr>
-                              <td colSpan={8} className="py-6 text-center text-slate-400 italic">
+                              <td colSpan={8} className="py-6 text-center text-slate-500 italic">
                                 Không tìm thấy học sinh nào trong lớp được giao.
                               </td>
                             </tr>
@@ -556,41 +556,41 @@ export const AssignmentManagementTab: React.FC = () => {
 
                               return (
                                 <tr key={st.uid} className="hover:bg-slate-50 transition-colors">
-                                  <td className="py-2.5 px-3 text-slate-400 font-mono">{idx + 1}</td>
+                                  <td className="py-2.5 px-3 text-slate-500 font-mono">{idx + 1}</td>
                                   <td className="py-2.5 px-3 font-mono font-bold text-slate-700">{st.studentCode}</td>
                                   <td className="py-2.5 px-3 font-bold text-slate-900">{st.fullName}</td>
                                   <td className="py-2.5 px-3 text-slate-600">{st.className}</td>
                                   <td className="py-2.5 px-3">
                                     {isGraded ? (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                                         Đã chấm
                                       </span>
                                     ) : isSubmitted ? (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">
+                                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
                                         Đã nộp
                                       </span>
                                     ) : isResubmitReq ? (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                                         Yêu cầu làm lại
                                       </span>
                                     ) : sub ? (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
                                         Đang làm dở
                                       </span>
                                     ) : (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600">
+                                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-600">
                                         Chưa nộp
                                       </span>
                                     )}
                                   </td>
-                                  <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px]">
+                                  <td className="py-2.5 px-3 text-slate-500 font-mono text-xs">
                                     {sub?.submittedAt
                                       ? new Date(sub.submittedAt).toLocaleString('vi-VN')
                                       : '—'}
                                   </td>
                                   <td className="py-2.5 px-3">
                                     {sub?.score !== undefined ? (
-                                      <span className="font-mono font-black text-emerald-700 text-xs bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                      <span className="font-mono font-bold text-emerald-700 text-xs bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                                         {sub.score}/{asg.maxScore}
                                       </span>
                                     ) : (
@@ -606,7 +606,7 @@ export const AssignmentManagementTab: React.FC = () => {
                                         {isGraded ? 'Xem & chấm lại' : 'Chấm bài ngay'}
                                       </button>
                                     ) : (
-                                      <span className="text-[11px] text-slate-400 italic">Chưa có bài</span>
+                                      <span className="text-xs text-slate-500 italic">Chưa có bài</span>
                                     )}
                                   </td>
                                 </tr>

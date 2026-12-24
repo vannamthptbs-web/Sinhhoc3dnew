@@ -8,10 +8,10 @@ import { WaterTank } from '../kits/phat-trien';
 
 /** Bài 32 Sinh 12 – Thực hành thiết kế hệ sinh thái nhân tạo. */
 const parts: ModelDef['parts'] = [
-  { id: 'thiet_ke', nameVi: 'Thiết kế hệ nhân tạo', nameEn: 'Designing the system', ipa: '/dɪˈzaɪnɪŋ/', color: '#0284c7', stages: [0], descVi: 'Chọn mục tiêu, quy mô, loài bản địa phù hợp và đủ ba nhóm dinh dưỡng.', descEn: 'Choose goals, scale and suitable native species.' },
-  { id: 'be_thuy_sinh', nameVi: 'Bể thuỷ sinh', nameEn: 'Aquarium ecosystem', ipa: '/əˈkweəriəm/', color: '#0891b2', stages: [1], descVi: 'Cây tạo O₂, cá – tép tiêu thụ, vi khuẩn phân giải chất thải.', descEn: 'Plants, fish and bacteria balance the tank.' },
-  { id: 'terrarium_vuon', nameVi: 'Terrarium và vườn nhỏ', nameEn: 'Terrarium and garden', ipa: '/təˈreəriəm/', color: '#16a34a', stages: [2], descVi: 'Chu trình nước thu nhỏ, cây – côn trùng thụ phấn – giun, vi sinh vật trong đất.', descEn: 'A mini water cycle with plants and pollinators.' },
-  { id: 'theo_doi', nameVi: 'Theo dõi – điều chỉnh', nameEn: 'Monitoring and adjustment', ipa: '/ˈmɒnɪtərɪŋ/', color: '#db2777', stages: [3], descVi: 'Nhật kí, ảnh, số đo thật; điều chỉnh từng yếu tố khi mất cân bằng.', descEn: 'Record real data and adjust one factor at a time.' },
+  { id: 'thiet_ke', nameVi: 'Thiết kế hệ nhân tạo', nameEn: 'Designing the system', ipa: '/dɪˈzaɪnɪŋ ðə ˈsɪstəm/', color: '#0284c7', stages: [0], descVi: 'Chọn mục tiêu, quy mô, loài bản địa phù hợp và đủ ba nhóm dinh dưỡng.', descEn: 'Choose goals, scale and suitable native species.' },
+  { id: 'be_thuy_sinh', nameVi: 'Bể thuỷ sinh', nameEn: 'Aquarium ecosystem', ipa: '/əˈkweəriəm ˈiːkəʊsɪstəm/', color: '#0891b2', stages: [1], descVi: 'Cây tạo O₂, cá – tép tiêu thụ, vi khuẩn phân giải chất thải.', descEn: 'Plants, fish and bacteria balance the tank.' },
+  { id: 'terrarium_vuon', nameVi: 'Terrarium và vườn nhỏ', nameEn: 'Terrarium and garden', ipa: '/təˈreəriəm ənd ˈɡɑːdən/', color: '#16a34a', stages: [2], descVi: 'Chu trình nước thu nhỏ, cây – côn trùng thụ phấn – giun, vi sinh vật trong đất.', descEn: 'A mini water cycle with plants and pollinators.' },
+  { id: 'theo_doi', nameVi: 'Theo dõi – điều chỉnh', nameEn: 'Monitoring and adjustment', ipa: '/ˈmɒnɪtərɪŋ ənd əˈdʒʌstmənt/', color: '#db2777', stages: [3], descVi: 'Nhật kí, ảnh, số đo thật; điều chỉnh từng yếu tố khi mất cân bằng.', descEn: 'Record real data and adjust one factor at a time.' },
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {

@@ -8,10 +8,10 @@ import { Rock, Daisies, Orchid, Mussels } from '../kits/sinh-thai';
 
 /** Bài 26 Sinh 12 – Quần xã sinh vật. */
 const parts: ModelDef['parts'] = [
-  { id: 'quan_xa', nameVi: 'Quần xã – thành phần loài', nameEn: 'Community and species composition', ipa: '/kəˈmjuːnəti/', color: '#16a34a', stages: [0], descVi: 'Nhiều quần thể khác loài cùng nơi, cùng thời điểm, gắn bó thành thể thống nhất.', descEn: 'Many species living and interacting together.' },
-  { id: 'loai_uu_the', nameVi: 'Loài ưu thế – đặc trưng – chủ chốt', nameEn: 'Dominant, characteristic, keystone species', ipa: '/ˈkiːstəʊn ˈspiːʃiːz/', color: '#f59e0b', stages: [1], descVi: 'Ưu thế quyết định cấu trúc; đặc trưng tiêu biểu; chủ chốt ít nhưng ảnh hưởng lớn.', descEn: 'Dominant, characteristic and keystone roles.' },
-  { id: 'phan_tang', nameVi: 'Phân tầng – độ đa dạng', nameEn: 'Stratification and diversity', ipa: '/ˌstrætɪfɪˈkeɪʃn/', color: '#0284c7', stages: [2], descVi: 'Tầng vượt tán, tán chính, dưới tán, cây bụi, thảm tươi tận dụng nguồn sống.', descEn: 'Layers use light and space efficiently.' },
-  { id: 'quan_he', nameVi: 'Quan hệ giữa loài – khống chế sinh học', nameEn: 'Species interactions and biological control', ipa: '/ˌbaɪəˈlɒdʒɪkl kənˈtrəʊl/', color: '#db2777', stages: [3], descVi: 'Cộng sinh, hội sinh, cạnh tranh, kí sinh, ăn thịt; thiên địch kìm hãm sâu hại.', descEn: 'Mutualism to predation; natural enemies control pests.' },
+  { id: 'quan_xa', nameVi: 'Quần xã – thành phần loài', nameEn: 'Community and species composition', ipa: '/kəˈmjuːnəti ənd ˈspiːʃiːz ˌkɒmpəˈzɪʃn/', color: '#16a34a', stages: [0], descVi: 'Nhiều quần thể khác loài cùng nơi, cùng thời điểm, gắn bó thành thể thống nhất.', descEn: 'Many species living and interacting together.' },
+  { id: 'loai_uu_the', nameVi: 'Loài ưu thế – đặc trưng – chủ chốt', nameEn: 'Dominant, characteristic, keystone species', ipa: '/ˈdɒmɪnənt ˌkærəktəˈrɪstɪk ˈkiːstəʊn ˈspiːʃiːz/', color: '#f59e0b', stages: [1], descVi: 'Ưu thế quyết định cấu trúc; đặc trưng tiêu biểu; chủ chốt ít nhưng ảnh hưởng lớn.', descEn: 'Dominant, characteristic and keystone roles.' },
+  { id: 'phan_tang', nameVi: 'Phân tầng – độ đa dạng', nameEn: 'Stratification and diversity', ipa: '/ˌstrætɪfɪˈkeɪʃn ənd daɪˈvɜːsəti/', color: '#0284c7', stages: [2], descVi: 'Tầng vượt tán, tán chính, dưới tán, cây bụi, thảm tươi tận dụng nguồn sống.', descEn: 'Layers use light and space efficiently.' },
+  { id: 'quan_he', nameVi: 'Quan hệ giữa loài – khống chế sinh học', nameEn: 'Species interactions and biological control', ipa: '/ˈspiːʃiːz ˌɪntəˈrækʃnz ənd ˌbaɪəˈlɒdʒɪkl kənˈtrəʊl/', color: '#db2777', stages: [3], descVi: 'Cộng sinh, hội sinh, cạnh tranh, kí sinh, ăn thịt; thiên địch kìm hãm sâu hại.', descEn: 'Mutualism to predation; natural enemies control pests.' },
 ];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
