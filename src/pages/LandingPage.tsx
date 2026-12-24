@@ -135,7 +135,7 @@ export const LandingPage: React.FC = () => {
       {/* Giới thiệu */}
       <section className="py-8 md:py-12 border-b border-slate-300">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">
-          Sinh học 10–12 · Kết nối tri thức với cuộc sống · Thầy Nguyễn Văn Nam – THPT Bình Sơn
+          Sinh học 10–12 · Kết nối tri thức với cuộc sống · Dự án BIO.BSO
         </p>
         <h1 className="mt-3 text-4xl sm:text-5xl text-slate-900">
           BIOGEN <span className="text-teal-700">10–12</span>{' '}

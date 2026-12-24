@@ -48,7 +48,7 @@ export const Navbar: React.FC = () => {
                 <span className="font-black text-teal-700 text-base">10–12</span>
               </div>
               <span className="hidden 2xl:block text-[11px] font-semibold text-slate-600 tracking-tight leading-tight mt-0.5 whitespace-nowrap">
-                Sinh học 10 ({LESSONS.length} bài) · 11 ({LESSONS_11.length}/{TOC_11.length} bài) · 12 ({LESSONS_12.length}/{TOC_12.length} bài) — Thầy Nguyễn Văn Nam, THPT Bình Sơn
+                Sinh học 10 ({LESSONS.length} bài) · 11 ({LESSONS_11.length}/{TOC_11.length} bài) · 12 ({LESSONS_12.length}/{TOC_12.length} bài) — Dự án BIO.BSO
               </span>
             </div>
           </a>

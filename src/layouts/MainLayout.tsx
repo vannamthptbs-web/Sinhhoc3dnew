@@ -31,7 +31,7 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
               BIOGEN 10–12
             </p>
             <p className="mt-3 leading-relaxed">
-              Kho học liệu Sinh học 3D song ngữ Việt – Anh của thầy Nguyễn Văn Nam – THPT Bình Sơn.
+              Kho học liệu Sinh học 3D song ngữ Việt – Anh của Dự án BIO.BSO.
               Đã mở {openAll} bài (khối 10: {LESSONS.length} bài; khối 11: {LESSONS_11.length}/{TOC_11.length} bài; khối 12: {LESSONS_12.length}/{TOC_12.length} bài),
               {' '}{TOTAL_TERMS + TOTAL_TERMS_11 + TOTAL_TERMS_12} thuật ngữ English Biology kèm IPA. Xem bài không cần đăng nhập.
             </p>
@@ -65,13 +65,13 @@ export const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }
               Mỗi bài ghi nguồn SGK tương ứng; mô hình 3D là minh họa, không theo tỉ lệ thật.
             </p>
             <p className="mt-2 leading-relaxed">
-              Thầy Nguyễn Văn Nam – THPT Bình Sơn. Học sinh liên hệ qua giáo viên bộ môn
+              Dự án BIO.BSO. Học sinh liên hệ qua giáo viên bộ môn
               để được cấp tài khoản và mã lớp.
             </p>
           </div>
         </div>
         <div className="mx-auto mt-8 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600">
-          <p>© {year} BIOGEN 10–12 – Thầy Nguyễn Văn Nam, THPT Bình Sơn.</p>
+          <p>© {year} BIOGEN 10–12 – Dự án BIO.BSO.</p>
           <p>Nội dung phục vụ dạy và học Sinh học THPT · SGK Kết nối tri thức với cuộc sống</p>
         </div>
       </footer>

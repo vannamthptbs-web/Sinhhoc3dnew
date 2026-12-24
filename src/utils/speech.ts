@@ -37,7 +37,7 @@ const FEMALE_PRIORITY_PATTERNS: RegExp[] = [
   /tessa/i,
   /victoria/i,
   /zira/i,
-  /female/i,
+  /\bfemale\b/i,
 ];
 
 /** Danh sách giọng Nam xếp theo thứ tự ưu tiên chất lượng (từ cao nhất xuống thấp) */
@@ -254,7 +254,7 @@ export function speakEnglish(text: string, gender?: VoiceGender, rate?: number):
 
     // Kiểm tra xem giọng được chọn có phải là giọng Neural / Online Natural / Google hay không
     const isNaturalNeural =
-      voice && /natural|online|google|enhanced|premium|sonia|aria|jenny|guy|ryan/i.test(voice.name);
+      voice && /natural|online|enhanced|premium|sonia|aria|jenny|guy|ryan/i.test(voice.name);
 
     // Tự động điều chỉnh tốc độ: từ đơn đọc chậm rãi (0.82), câu giải thích đọc nhịp nhàng (0.88)
     const wordCount = cleaned.split(/\s+/).length;
@@ -265,7 +265,7 @@ export function speakEnglish(text: string, gender?: VoiceGender, rate?: number):
     if (isNaturalNeural) {
       u.pitch = 1.0;
     } else {
-      u.pitch = activeGender === 'female' ? 1.04 : 0.94;
+      u.pitch = activeGender === 'female' ? 1.15 : 1.0;
     }
 
     u.volume = 1.0;
