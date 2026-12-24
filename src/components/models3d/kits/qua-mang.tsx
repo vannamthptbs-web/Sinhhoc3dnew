@@ -22,6 +22,13 @@ export const Cloud: React.FC<{ kind?: MolKind; c?: string; n: number; box: [numb
   useFrame(({ clock }) => set(clock.elapsedTime));
   return <instancedMesh key={it.length} ref={ref} args={[g, undefined, it.length]} frustumCulled={false} raycast={noPick} userData={NO}><meshPhysicalMaterial vertexColors={!!kind} color={kind ? '#ffffff' : c} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.2} /></instancedMesh>;
 };
+/** Dòng ion (hoặc electron) chạy dọc một đường */
+export const IonStream: React.FC<{ path: V3[]; c: string; n?: number; r?: number; speed?: number; spread?: number; seed?: number; glow?: number }> = ({ path, c, n = 6, r = 0.05, speed = 0.15, spread = 0.02, seed = 1, glow = 0.15 }) => {
+  const ref = useRef<THREE.InstancedMesh>(null), k = JSON.stringify(path), cv = useMemo(() => new THREE.CatmullRomCurve3(path.map(q => new THREE.Vector3(...q))), [k]), it = useMemo(() => { const q = rng(seed * 7 + 2); return Array.from({ length: n }, (_, i) => ({ u: (i + q() * 0.4) / n, o: [(q() - 0.5) * 2 * spread, (q() - 0.5) * 2 * spread, (q() - 0.5) * 2 * spread] })); }, [n, spread, seed]), M = useMemo(() => new THREE.Matrix4(), []), v = useMemo(() => new THREE.Vector3(), []);
+  const set = (t: number) => { const m = ref.current; if (!m) return; it.forEach((a, i) => { const u = (a.u + t * speed) % 1, f = Math.min(1, Math.min(u, 1 - u) * 10); cv.getPointAt(u, v); const z = Math.max(0.001, r * f); M.makeScale(z, z, z); M.setPosition(v.x + a.o[0], v.y + a.o[1], v.z + a.o[2]); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; };
+  useLayoutEffect(() => set(0), [it, cv]); useFrame(({ clock }) => set(clock.elapsedTime));
+  return <instancedMesh key={n} ref={ref} args={[ionGeo(), undefined, n]} frustumCulled={false} raycast={noPick} userData={NO}><meshPhysicalMaterial color={c} roughness={0.3} clearcoat={0.6} emissive={c} emissiveIntensity={glow} /></instancedMesh>;
+};
 /** Ion đơn lẻ */
 export const Ion: React.FC<{ c: string; r?: number; p?: V3 }> = ({ c, r = 0.1, p }) => <mesh geometry={ionGeo()} position={p} scale={r} userData={NO}><meshPhysicalMaterial color={c} roughness={0.25} clearcoat={0.8} clearcoatRoughness={0.15} emissive={c} emissiveIntensity={0.12} /></mesh>;
 /** Đặt vật theo hàm thời gian: trả về vị trí và cỡ (0 = ẩn) */

@@ -109,7 +109,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <Tag show={stage === 2} p={[3.4, 0.38, 0.6]} tone="rose">Bốn chuỗi polypeptide (hemoglobin)</Tag>
         <Label id="amino_acid" p={[-3.75, 2.95, 0.5]} anchor={[-3.75, 1.75, 0.2]} />
         <Label id="peptide" p={[-0.65, 2.95, 0.5]} anchor={[-0.65, 1.7, 0.2]} />
-        <Label id="primary" p={[3.15, 2.95, 0.5]} anchor={[3.15, 1.8, 0.4]} />
+        <Label id="primary" p={[3.15, 2.95, 0.5]} anchor={[2.7, 1.5, 0.45]} />
         <Label id="secondary" p={[-3.3, -2.95, 0.5]} anchor={[-2.8, -1.9, 0.2]} />
         <Label id="tertiary" p={[0.2, -2.95, 0.5]} anchor={[0.2, -1.9, 0.5]} />
         <Label id="quaternary" p={[3.4, -2.95, 0.5]} anchor={[3.4, -2.0, 0.8]} />

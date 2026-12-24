@@ -1091,7 +1091,7 @@ const AutoFitCamera: React.FC<{
       let has = false;
       g.traverse(o => {
         const mesh = o as THREE.Mesh;
-        if (mesh.isMesh && mesh.geometry && mesh.visible) {
+        if (mesh.isMesh && mesh.geometry && mesh.visible && !mesh.userData.noFit) {
           // bỏ qua vật đã thu nhỏ về 0 (giai đoạn khác)
           const sc = new THREE.Vector3();
           mesh.getWorldScale(sc);

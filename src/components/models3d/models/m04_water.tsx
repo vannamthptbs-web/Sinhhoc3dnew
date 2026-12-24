@@ -82,7 +82,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <group position={[2.6, 0.05, 0]} scale={0.25}><Part id="liquid"><LiquidWater /></Part></group>
         <Tag show={stage === 2} p={[-2.6, 2.62, 0.4]} tone="sky">Mạng lục giác, phân tử xa nhau hơn</Tag>
         <Tag show={stage === 2} p={[2.6, 2.62, 0.4]} tone="slate">Gần nhau hơn, liên kết liên tục đứt, nối</Tag>
-        <Label id="ice" p={[-3.9, -2.75, 0.5]} anchor={[-3.4, -1.55, 0.4]} />
+        <Label id="ice" p={[-3.9, -2.75, 0.5]} anchor={[-3.95, -1.75, 0.35]} />
         <Label id="hbond" p={[-1.2, -2.75, 0.5]} anchor={[-1.6, -1.35, 0.4]} />
         <Label id="liquid" p={[2.6, -2.75, 0.5]} anchor={[2.6, -1.5, 0.6]} />
       </Damp>

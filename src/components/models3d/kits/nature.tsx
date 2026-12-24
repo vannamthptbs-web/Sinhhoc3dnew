@@ -289,8 +289,8 @@ const sunBeamMat = () => mat('sun-beam-mat-rgba', () => new THREE.MeshBasicMater
   toneMapped: false, blending: THREE.NormalBlending, side: THREE.DoubleSide, fog: false,
 }));
 
-export const SunGlow: React.FC<NatureProps & { target?: V3; photons?: boolean }> = ({
-  p = [0, 0, 0], s, scale, rot, target, photons = true,
+export const SunGlow: React.FC<NatureProps & { target?: V3; photons?: boolean; fit?: boolean }> = ({
+  p = [0, 0, 0], s, scale, rot, target, photons = true, fit = true,
 }) => {
   const sc = scOf(s, scale);
   const beam = useMemo(() => {
@@ -306,7 +306,7 @@ export const SunGlow: React.FC<NatureProps & { target?: V3; photons?: boolean }>
     <group>
       {beam && (
         <mesh geometry={beamGeo()} position={beam.from} quaternion={beam.quat}
-          scale={[sc * 1.05, beam.len, sc * 1.05]} raycast={() => null} renderOrder={18}
+          scale={[sc * 1.05, beam.len, sc * 1.05]} raycast={() => null} renderOrder={18} userData={{ noFit: !fit }}
           material={sunBeamMat()} />
       )}
       <group position={p} rotation={rot} scale={sc}>
