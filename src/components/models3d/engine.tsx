@@ -611,6 +611,13 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
   );
 };
 
+/** Báo khi mô hình đã vẽ xong khung hình đầu tiên */
+const BaoDaVe: React.FC<{ xong: () => void }> = ({ xong }) => {
+  const dem = useRef(0);
+  useFrame(() => { if (dem.current < 3 && ++dem.current === 3) xong(); });
+  return null;
+};
+
 /** Nhãn 3D song ngữ hiện đại có ghim định vị (3D Anchor Pin) & chống đè nhãn */
 export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3; onlySelected?: boolean;
   /** vị trí / điểm trỏ riêng cho từng giai đoạn (đếm từ 0) khi bộ phận nằm chỗ khác nhau */
@@ -670,7 +677,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
         </>
       )}
       {/* Điểm neo 3D phát sáng tại vị trí nhãn */}
-      {!hidden && info && (
+      {!hidden && info && !leader && (
         <mesh scale={isSel ? 1.45 : isHov ? 1.2 : 1} userData={{ noCast: true }}>
           <sphereGeometry args={[0.042, 16, 12]} />
           <meshBasicMaterial color={isSel ? '#fbbf24' : info.color} />
@@ -696,7 +703,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
                   ? 'bg-teal-950 text-white ring-2 ring-amber-300 scale-110'
                   : isHov
                   ? 'bg-white text-slate-900 ring-1 ring-teal-700 shadow-md scale-105'
-                  : 'bg-white/88 text-slate-800 border border-slate-900/15 hover:border-teal-700/60 shadow-sm backdrop-blur-[2px]'
+                  : 'bg-white text-slate-800 border border-slate-900/15 hover:border-teal-700/60 shadow-sm'
               }`}
             >
               <div className="flex items-center gap-1.5">
@@ -731,6 +738,8 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
             <div
               className="w-[1.5px] h-2 transition-colors"
               style={{
+                // Nhãn đã có đường kẻ tới bộ phận thì không cần chân kim (giữ chỗ để nhãn không xê dịch)
+                visibility: leader ? 'hidden' : undefined,
                 background: `linear-gradient(to bottom, ${isSel ? '#fbbf24' : info.color}, transparent)`,
               }}
             />
@@ -1325,6 +1334,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   }, [zoomActive]);
   const [playing, setPlaying] = useState(false);
   const [resetKey, setResetKey] = useState(0);
+  const [daVe, setDaVe] = useState('');
+  const khoaVe = `${def.id}-${resetKey}`;
   const [voiceGender, setVoiceGender] = useVoiceGender();
   const controlsRef = useRef<any>(null);
   const sceneGroupRef = useRef<THREE.Group>(null);
@@ -1735,6 +1746,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                           <def.Scene stage={stage} t={tScene} />
                         )}
                       </group>
+                      <BaoDaVe xong={() => setDaVe(khoaVe)} />
                     </Suspense>
                     {perf && <PreloadWarm defId={def.id} />}
                     <Shadowify groupRef={sceneGroupRef} stage={isTl ? 0 : stage} />
@@ -1767,6 +1779,9 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                   </SceneCtx.Provider>
                 </PortalCtx.Provider>
               </Canvas>
+            )}
+            {daVe !== khoaVe && (
+              <p role="status" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-[15px] font-medium text-slate-600">Đang dựng mô hình…</p>
             )}
           </SceneCtx.Provider>
 

@@ -101,7 +101,7 @@ export const LandingPage: React.FC = () => {
       <section className="overflow-hidden bg-teal-900 text-white">
         <div className="khung grid items-center gap-x-8 gap-y-6 pb-8 pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pb-10 lg:pt-12">
           <div className="relative z-10">
-            <h1 className="text-[2.125rem] leading-[1.2] sm:text-5xl sm:leading-[1.18] xl:text-[3.5rem]">Mỗi bài Sinh học, một mô hình 3D</h1>
+            <h1 className="text-[2.125rem] leading-[1.2] sm:text-5xl sm:leading-[1.18] lg:text-[2.625rem] xl:text-[3.5rem]"><span className="sm:block">Mỗi bài Sinh học, </span><span className="sm:block">một mô hình 3D</span></h1>
             <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-teal-100">
               {KHO_BAI.length} bài lớp 10, 11 và 12 theo SGK Kết nối tri thức với cuộc sống.
               Xoay mô hình, bấm vào từng bộ phận để đọc tên Việt – Anh, rồi luyện câu hỏi của bài.
