@@ -1,11 +1,16 @@
 import React from 'react';
 import { RealFlower } from '../kits/nang-cap';
-import { ModelDef, Part, Label, Flow, Tag, Arrow, Damp, Rod, Ball, kf } from '../engine';
+import { ModelDef, Part, Label, Flow, Tag, Damp, kf } from '../engine';
 import { Mol, V3 } from './b11_shared';
-import { MitochondrionReal, KrebsCycleReal, EtcMembrane, AtpSynthaseReal, ProteinBlob, PlantCellPatch, PyruvateMol, ETC_X } from '../kits/micro';
+import { MitoBig } from '../kits/bao-quan-lon';
+import { EtcMito } from '../kits/chuoi-electron';
+import { MolReal } from '../kits/phan-tu-nho';
+import { MolFlow } from '../kits/dong-phan-tu';
+import { CurveArrow } from '../kits/sinh-thai';
+import { Cycle, wrapIds } from '../kits/chu-trinh';
 import { PlantReal, SoilBlock } from '../kits/plant';
 import { DroopPlant, Fridge, GrainTray } from '../kits/la-cay';
-import { SunGlow, MoonCrater, RealSeed, GrainSeed, PotatoTuber, ColdStore, FloodWater, WiltedPlant, WovenMat } from '../kits/nature';
+import { SunGlow, MoonCrater, RealSeed, FloodWater } from '../kits/nature';
 
 const parts: ModelDef['parts'] = [
   { id: 'plant_resp', nameVi: 'Hô hấp ở mọi tế bào sống', nameEn: 'Respiration in all living cells', ipa: '/ˌrespəˈreɪʃn/', color: '#16a34a', stages: [0], descVi: 'Hô hấp diễn ra ở lá, thân, rễ, hoa, quả, hạt, suốt ngày đêm; mạnh ở hạt nảy mầm, hoa nở, đỉnh sinh trưởng.', descEn: 'Respiration occurs in all living cells day and night, strongest in germinating seeds and growing tips.' },
@@ -22,6 +27,7 @@ const parts: ModelDef['parts'] = [
   { id: 'storage', nameVi: 'Bảo quản nông sản', nameEn: 'Storing harvested produce', ipa: '/ˈstɔːrɪdʒ/', color: '#2563eb', stages: [3], descVi: 'Giảm hô hấp để hạn chế hao hụt: phơi sấy khô hạt, bảo quản lạnh, tăng CO₂, giảm O₂ trong kho.', descEn: 'Reduce respiration by drying, cooling, raising CO₂ and lowering O₂.' },
 ];
 
+const R1 = wrapIds({ mito_outer: 'mitochondrion', matrix: 'mitochondrion', cristae: 'mitochondrion' }), R2 = wrapIds({ mang: 'mitochondrion', chuoi: 'etc', atp: 'atp_synthase' });
 const Plant: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0], s = 1 }) => (
   <PlantReal p={[p[0], p[1] - 1.55 * s, p[2]]} s={s} soil={false} leaves={7} stemH={2.95} seed={11} rootFloor={1.08} />
 );
@@ -57,63 +63,32 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         </Part>
       </Damp>
 
-      {/* Cảnh 1: đường phân + Krebs */}
+      {/* Cảnh 1: đường phân ở tế bào chất, chu trình Krebs trong ti thể cắt mở */}
       <Damp exact s={w(1)}>
-        <PlantCellPatch p={[-2.35, 0, -0.15]} />
         <Part id="glycolysis">
-          <Mol kind="glucose" p={[-2.35, 1.65, 0.5]} s={1.8} />
-          <Arrow a={[-2.35, 1.15, 0.5]} b={[-2.35, 0.45, 0.5]} c="#ea580c" r={0.05} />
-          <PyruvateMol p={[-2.92, -0.12, 0.72]} s={0.92} rot={[0.15, -0.3, 0.25]} />
-          <PyruvateMol p={[-1.78, -0.12, 0.72]} s={0.92} rot={[-0.1, 0.35, -0.2]} />
-          <Tag show={stage === 1} p={[-2.35, -0.75, 0]} tone="amber">2 pyruvate (3C)</Tag>
-          <Mol kind="atp" p={[-3.25, -1.55, 0.55]} s={1.35} />
-          <Tag show={stage === 1} p={[-2.1, -1.6, 0]} tone="amber">2 ATP + 2 NADH</Tag>
-          <Tag show={stage === 1} p={[-2.35, 2.55, 0]} tone="slate">Tế bào chất · không cần O₂</Tag>
+          <MolReal kind="glucose" p={[-3.95, 1.55, 0.2]} s={1.55} rot={[0.3, 0.3, 0]} />
+          <CurveArrow pts={[[-3.95, 0.98, 0.2], [-3.95, 0.72, 0.2], [-3.95, 0.4, 0.2]]} c="#d98a1f" r={0.035} />
+          <MolReal kind="pyruvate" p={[-4.45, -0.1, 0.2]} s={1.15} rot={[0.2, 0.3, 0.3]} /><MolReal kind="pyruvate" p={[-3.4, -0.1, 0.2]} s={1.15} rot={[0.2, -0.3, -0.3]} />
         </Part>
-        <Part id="glucose_o2">
-          <Arrow a={[-1.25, -0.15, 0.5]} b={[-0.35, -0.1, 0.5]} c="#db2777" r={0.05} />
-          <Tag show={stage === 1} p={[-0.8, 0.35, 0]} tone="rose">Pyruvate vào ti thể</Tag>
-        </Part>
-        <Part id="mitochondrion">
-          <MitochondrionReal p={[1.55, 0.25, 0]} s={1.12} />
-        </Part>
-        <Part id="krebs">
-          <KrebsCycleReal p={[1.55, 0.08, 1.18]} s={1.12} />
-          <Mol kind="co2" p={[3.35, 1.75, 0.6]} s={1.35} />
-          <Mol kind="co2" p={[3.6, 0.75, 0.6]} s={1.2} />
-          <Flow path={[[2.35, 0.95, 0.8], [2.9, 1.35, 0.7], [3.25, 1.62, 0.65]]} n={3} c="#64748b" r={0.06} speed={0.45} />
-          <Tag show={stage === 1} p={[1.55, -1.75, 0]} tone="rose">Krebs: 4 CO₂ + 2 ATP + NADH, FADH₂</Tag>
-          <Tag show={stage === 1} p={[1.55, 2.15, 0]} tone="slate">Chất nền ti thể</Tag>
-        </Part>
+        <Part id="glucose_o2"><CurveArrow pts={[[-2.95, -0.12, 0.4], [-2.5, -0.1, 0.5], [-2.0, 0.0, 0.5]]} c="#d98a1f" r={0.035} /></Part>
+        <MitoBig p={[1.05, -0.05, 0]} s={1.28} on={R1} />
+        <Part id="krebs"><Cycle p={[0.6, 0.22, 0.12]} r={0.72} c="#e2572f" mols={[['citrate', 0.78], ['akg', 0.78], ['succinate', 0.78], ['malate', 0.78], ['oaa', 0.78]]} /><MolFlow kind="co2" path={[[1.05, 0.75, 0.35], [1.35, 1.15, 0.6], [1.5, 1.7, 0.6], [1.6, 2.25, 0.4]]} n={4} s={0.62} speed={0.12} /></Part>
+        <Tag show={stage === 1} p={[-3.95, 2.35, 0.5]} tone="slate">Tế bào chất · không cần O₂</Tag>
+        <Tag show={stage === 1} p={[-3.95, -0.8, 0.5]} tone="amber">2 pyruvate (3C) + 2 ATP + 2 NADH</Tag>
+        <Tag show={stage === 1} p={[-2.35, 0.5, 0.6]} tone="rose">Pyruvate vào ti thể</Tag>
+        <Tag show={stage === 1} p={[1.2, -2.25, 0.5]} tone="rose">Krebs: 4 CO₂ + 2 ATP + NADH, FADH₂</Tag>
+        <Tag show={stage === 1} p={[2.35, 2.25, 0.5]} tone="slate">CO₂</Tag>
       </Damp>
 
-      {/* Cảnh 2: chuỗi truyền electron trên màng trong phóng to (kit micro) */}
+      {/* Cảnh 2: chuỗi truyền electron trên màng trong, protein thật */}
       <Damp exact s={w(2)}>
-        <Tag show={stage === 2} p={[-2.6, 2.55, 0]} tone="amber">Khoang gian màng: H⁺ nhiều</Tag>
-        <Tag show={stage === 2} p={[-2.6, -2.65, 0]} tone="slate">Chất nền ti thể</Tag>
-        <Part id="mitochondrion">
-          <Tag show={stage === 2} p={[2.85, 2.55, 0]} tone="amber">Màng trong ti thể</Tag>
-        </Part>
-        <Part id="etc">
-          <EtcMembrane hideSynthase hideO2 />
-          <Tag show={stage === 2} p={[-1.6, -1.95, 0]} tone="slate">NADH, FADH₂ → electron →</Tag>
-          <Tag show={stage === 2} p={[-2.45, 1.72, 0]} tone="slate">I</Tag>
-          <Tag show={stage === 2} p={[-1.25, 1.42, 0]} tone="slate">II</Tag>
-          <Tag show={stage === 2} p={[-0.1, 1.78, 0]} tone="slate">III</Tag>
-          <Tag show={stage === 2} p={[1.1, 1.62, 0]} tone="slate">IV</Tag>
-        </Part>
-        <Part id="atp_synthase">
-          <AtpSynthaseReal p={[ETC_X.synthase, 0.02, 0.12]} />
-          <Mol kind="atp" p={[3.15, -1.45, 0.65]} s={1.6} />
-          <Tag show={stage === 2} p={[2.45, -2.35, 0]} tone="amber">ADP + Pi → ATP (phần lớn ATP)</Tag>
-        </Part>
-        <Part id="oxygen_acceptor">
-          <group position={[ETC_X.complexIV + 0.5, 1.28, 0.55]}>
-            <Mol kind="o2" s={1.35} />
-          </group>
-          <Arrow a={[ETC_X.complexIV + 0.42, 1.05, 0.55]} b={[ETC_X.complexIV + 0.18, 0.5, 0.55]} c="#0284c7" r={0.04} />
-          <Mol kind="h2o" p={[ETC_X.complexIV + 0.62, -1.05, 0.6]} s={1.25} />
-        </Part>
+        <EtcMito p={[0, 0.75, 0]} s={0.0114} on={R2} />
+        <Part id="oxygen_acceptor"><MolReal kind="o2" p={[2.35, -0.25, 0.7]} s={0.85} /><MolReal kind="h2o" p={[1.75, -0.95, 0.7]} s={0.85} rot={[0, 0, 0.4]} /><MolReal kind="h2o" p={[2.3, -1.15, 0.7]} s={0.85} rot={[0.3, 0, 2]} /></Part>
+        <Tag show={stage === 2} p={[-3.35, 2.6, 0.5]} tone="rose">Khoang gian màng: nhiều H⁺ (đỏ)</Tag>
+        <Tag show={stage === 2} p={[-3.7, -1.55, 0.5]} tone="slate">Chất nền ti thể</Tag>
+        <Tag show={stage === 2} p={[-1.55, -1.1, 0.9]} tone="amber">NADH, FADH₂ nhường electron (vàng)</Tag>
+        <Tag show={stage === 2} p={[1.0, -1.7, 0.7]} tone="sky">O₂ nhận electron tạo H₂O</Tag>
+        <Tag show={stage === 2} p={[3.35, -2.05, 0.9]} tone="emerald">ADP + Pi → ATP (phần lớn ATP)</Tag>
       </Damp>
 
       {/* Cảnh 3: lên men + bảo quản */}
@@ -147,14 +122,14 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       </Damp>
 
       <Label id="plant_resp" p={[0, 3.0, 0]} anchor={[0.35, 1.85, 0.4]} />
-      <Label id="glucose_o2" p={[kf(t, [-3.15, -4.0, 5.5, 5.5]), kf(t, [1.45, 2.05, 0, 0]), 0.5]} anchor={[kf(t, [-3.1, -2.35, 5.5, 5.5]), kf(t, [0.55, 1.35, 0, 0]), 0.55]} onlySelected={stage === 1} />
+      <Label id="glucose_o2" p={[-3.15, 1.45, 0.5]} anchor={[-3.1, 0.55, 0.55]} onlySelected={stage === 1} at={{ 1: { p: [-2.4, 1.1, 0.6], anchor: [-2.5, -0.05, 0.5] } }} />
       <Label id="atp_heat" p={[3.05, 1.35, 0]} anchor={[2.95, -0.1, 0.6]} onlySelected />
-      <Label id="glycolysis" p={[-3.35, 0.75, 0]} anchor={[-2.7, 0.45, 0.55]} />
-      <Label id="krebs" p={[1.55, -2.55, 0]} anchor={[1.55, -0.55, 0.95]} />
-      <Label id="mitochondrion" p={[kf(t, [5.5, 1.55, -3.35, 5.5]), kf(t, [0, 2.85, 1.35, 0]), 0.5]} anchor={[kf(t, [5.5, 0.6, -3.1, 5.5]), kf(t, [0, 1.0, 0.6, 0]), 0.6]} onlySelected={stage === 2} />
-      <Label id="etc" p={[-0.75, 2.85, 0]} anchor={[-0.75, 0.75, 0.65]} />
-      <Label id="atp_synthase" p={[2.35, 2.15, 0]} anchor={[2.35, -0.85, 0.45]} />
-      <Label id="oxygen_acceptor" p={[1.62, 2.3, 0]} anchor={[1.62, 1.45, 0.6]} onlySelected />
+      <Label id="glycolysis" p={[-3.95, -1.6, 0.5]} anchor={[-3.95, -0.15, 0.4]} />
+      <Label id="krebs" p={[0.3, 2.45, 0.5]} anchor={[0.6, 0.95, 0.2]} />
+      <Label id="mitochondrion" p={[4.4, 1.85, 0.5]} anchor={[3.35, 1.1, 0.05]} at={{ 2: { p: [-4.3, -0.45, 0.5], anchor: [-4.35, 0.6, 0.3] } }} />
+      <Label id="etc" p={[0.3, 2.6, 0.5]} anchor={[0.3, 1.05, 0.5]} />
+      <Label id="atp_synthase" p={[3.7, 2.6, 0.5]} anchor={[3.62, 0.95, 0.35]} />
+      <Label id="oxygen_acceptor" p={[4.6, -0.75, 0.7]} anchor={[2.45, -0.3, 0.75]} onlySelected />
       <Label id="fermentation" p={[-3.75, 2.5, 0]} anchor={[-2.0, 1.15, 0.3]} />
       <Label id="ethanol" p={[-3.45, 2.45, 0]} anchor={[-3.4, 1.8, 0.6]} onlySelected />
       <Label id="storage" p={[3.05, 2.75, 0]} anchor={[1.75, 1.4, 0.4]} />

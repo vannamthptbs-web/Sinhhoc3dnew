@@ -56,7 +56,7 @@ const LytCell: React.FC<{ t: number }> = ({ t }) => {
         <Part id="viral_dna">{make * (1 - ss(4.0, 4.3, t)) > 0.02 && [[-0.85, 0.14, 2], [-0.25, -0.16, 3], [0.4, 0.15, 4], [0.95, -0.08, 5]].map(([x, y, k]) => <ViralCoil key={k} p={[x, y, 0.0]} s={1.15 * (k === 3 ? Math.max(coil, make * (1 - ss(4.0, 4.3, t))) : coil)} seed={k} />)}</Part>
         <Part id="parts">{m.head.length > 0 && <><PhageLite kind="head" at={m.head} /><PhageLite kind="tail" at={m.tail} /></>}</Part>
         <Part id="virions">{m.phage.length > 0 && <PhageLite at={m.phage} />}{asm > 0.9 && <mesh visible={false} position={[0, 0, 0.12]}><boxGeometry args={[2.6, 0.7, 0.1]} /><meshBasicMaterial /></mesh>}{away > 0.6 && out.map((o, i) => o && <mesh key={i} visible={false} position={[o[0], o[1], 0.15]}><sphereGeometry args={[0.16, 8, 6]} /><meshBasicMaterial /></mesh>)}</Part>
-        <Part id="phage"><group scale={1 - ss(4.1, 4.4, t)}><PhageLite kind="phage" at={GHOST} /><mesh visible={false} position={[0.02, 0.8, 0]}><boxGeometry args={[0.3, 0.42, 0.2]} /><meshBasicMaterial /></mesh></group></Part>
+        <Part id="phage"><group scale={1 - ss(4.1, 4.4, t)} position={[0, 0.63 * ss(4.1, 4.4, t), 0]}><PhageLite kind="phage" at={GHOST} /><mesh visible={false} position={[0.02, 0.8, 0]}><boxGeometry args={[0.3, 0.42, 0.2]} /><meshBasicMaterial /></mesh></group></Part>
       </group>
     </group>
   );

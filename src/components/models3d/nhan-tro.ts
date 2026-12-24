@@ -2,7 +2,6 @@
  *  null: giai đoạn đó không có bộ phận này nên ẩn nhãn. */
 export const NHAN_TRO: Record<string, Record<string, Record<number, [number, number, number] | null>>> = {
   b11_m02: { root_hair: { 0: [-0.68, -1.41, 0.42] } },
-  b11_m04: { sunlight: { 0: [-3.8, 1.78, 0.32], 1: [-2.84, 2.05, 0.25] }, atp_nadph: { 1: [2.18, 0.27, 0.93] } },
   b11_m05: { leaf_sample: { 0: [-3.61, -0.17, 0.3] }, pigment_bands: { 1: [1.67, -0.57, 0.31] } },
   b11_m10: { aorta: { 0: [-0.15, 2.63, -0.05] }, pulmonary_circuit: { 1: [0.07, 1.64, 0.23] }, lungs: { 1: [-0.4, 1.32, 0.39] } },
   b11_m11: { bp_values: { 1: [3.52, 0.1, 0.81] }, automaticity: { 2: [-0.5, -0.85, 0.69] }, nerve_control: { 3: [0.31, -0.4, 0.81] } },

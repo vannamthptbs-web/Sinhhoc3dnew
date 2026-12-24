@@ -3,12 +3,12 @@ import { ModelDef, Part, Label, Tag, Damp, kf } from '../engine';
 import { ChloroBig, MitoBig } from '../kits/bao-quan-lon';
 import { EtcMito, EtcThylakoid } from '../kits/chuoi-electron';
 import { CutProtein } from '../kits/mat-cat';
-import { MolReal, type MolKind } from '../kits/phan-tu-nho';
+import { MolReal } from '../kits/phan-tu-nho';
 import { MolFlow } from '../kits/dong-phan-tu';
 import { CurveArrow } from '../kits/sinh-thai';
+import { Cycle } from '../kits/chu-trinh';
 import { SunGlow } from '../kits/nature';
 
-type V3 = [number, number, number];
 
 const parts: ModelDef['parts'] = [
   { id: 'glycolysis', nameVi: 'Đường phân', nameEn: 'Glycolysis', ipa: '/ɡlaɪˈkɒləsɪs/', color: '#fbbf24', stages: [0], descVi: 'Diễn ra ở tế bào chất, không cần O₂: 1 glucose (6C) → 2 pyruvate (3C) + 2 NADH + 2 ATP.', descEn: 'In the cytoplasm without O₂: one glucose → two pyruvate + 2 NADH + 2 ATP.' },
@@ -35,7 +35,6 @@ const parts: ModelDef['parts'] = [
 const wrap = (map: Record<string, string>) => (id: string, n: React.ReactNode) => (map[id] ? <Part id={map[id]}>{n}</Part> : n);
 const W0 = wrap({ mito_outer: 'mito_outer', matrix: 'matrix', cristae: 'cristae' }), W1 = wrap({ mang: 'cristae', chuoi: 'etc', atp: 'atp_synthase' }), W2 = wrap({ mang: 'thylakoid', chuoi: 'thylakoid', atp: 'atp_synthase' }), W3 = wrap({ chloro_env: 'chloro_env', stroma: 'stroma', granum: 'granum' }), W4 = wrap({ mito_outer: 'mito_outer', matrix: 'mito_outer', cristae: 'mito_outer', chloro_env: 'chloro_env', stroma: 'chloro_env', granum: 'granum' });
 /** Vòng chu trình: các mũi tên cong nối tiếp và phân tử nằm giữa các mũi tên */
-const Cycle: React.FC<{ p: V3; r: number; c: string; mols: [MolKind, number][]; w?: number; a0?: number }> = ({ p, r, c, mols, w = 0.03, a0 = Math.PI / 2 }) => <group position={p}>{mols.map(([k, s], i) => { const n = mols.length, a = a0 - (i / n) * 6.28319, d = 6.28319 / n, g = 0.27, at = (u: number): V3 => [Math.cos(a - u) * r, Math.sin(a - u) * r, 0]; return <group key={i}><MolReal kind={k} p={at(0)} s={s} rot={[0.3, 0.3 * i, a]} /><CurveArrow pts={[0, 0.25, 0.5, 0.75, 1].map(u => at(d * (g + (1 - 2 * g) * u)))} c={c} r={w} /></group>; })}</group>;
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const w = (i: number) => kf(t, [0, 1, 2, 3, 4].map(k => (k === i ? 1 : 0)));
