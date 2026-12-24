@@ -1096,9 +1096,11 @@ const AutoFitCamera: React.FC<{
           const sc = new THREE.Vector3();
           mesh.getWorldScale(sc);
           if (Math.abs(sc.x) < 0.02) return;
-          mesh.geometry.computeBoundingBox();
-          if (!mesh.geometry.boundingBox) return;
-          const b = mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
+          const im = mesh as unknown as THREE.InstancedMesh, inst = im.isInstancedMesh && mesh.userData.fitInst; // cỡ thật nằm ở ma trận từng bản sao
+          if (inst) im.computeBoundingBox(); else mesh.geometry.computeBoundingBox();
+          const bb = inst ? im.boundingBox : mesh.geometry.boundingBox;
+          if (!bb) return;
+          const b = bb.clone().applyMatrix4(mesh.matrixWorld);
           // bỏ qua hộp quá lớn bất thường (mặt nền trang trí)
           const sz = b.getSize(new THREE.Vector3());
           if (sz.x > 30 || sz.y > 30) return;

@@ -41,7 +41,7 @@ const KIND = 6, _g: (THREE.BufferGeometry | undefined)[] = [];
 const coarseLipid = (seed: number): A5[] => { const q = rng(seed), J = (k: number) => (q() - 0.5) * k, L: A5[] = [[0.4, 7.4, J(2), 3.0, '#6f8fd0'], [0.9 + J(1), 4.2, J(2), 3.1, '#e2703a'], [0, 1.2, 0, 2.6, '#8a929a']]; for (const sd of [-1, 1]) { let x = sd * 2.2, z = J(1.4); for (let i = 0; i < 4; i++) { x += J(1.8); z += J(1.8); L.push([x, -3 - i * 4.8, z, 2.75, i % 2 ? TAIL : TAIL2]); } } return L; };
 /** kiểu 0–5: phospholipid; 6: cholesterol; 10–12: bản rút gọn; 20–25: phospholipid lưới thưa */
 export const lipidGeo = (k: number) => (_g[k] ??= k >= 10 && k < 20 ? mergeBalls(coarseLipid(k * 7), a => a[1] > 6) : mergeBalls(lipidAtoms(17 + (k % 20) * 31, k === KIND), a => k < 20 && a[1] > 2.4 || k === KIND));
-const noPick = () => null, NO = { noCast: true, noRecv: true };
+const noPick = () => null, NO = { noCast: true, noRecv: true }, FIT = { ...NO, fitInst: true };
 export interface Hole { x: number; z: number; r: number }
 export interface LipidPos { p: V3; up: V3; k: number; yaw: number }
 /** Vẽ các phân tử lipid đã cho vị trí: up là hướng đầu ưa nước */
@@ -53,13 +53,13 @@ const UPV = new THREE.Vector3(0, 1, 0);
 const LipidKind: React.FC<{ L: LipidPos[]; k: number; s: number; o: number }> = ({ L, k, s, o }) => {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => { const m = ref.current; if (!m) return; m.layers.set(1); const rr = rng(k * 7 + 3), C = new THREE.Color(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), y = new THREE.Quaternion(), S = new THREE.Vector3(s, s, s), v = new THREE.Vector3(), t = new THREE.Vector3(); L.forEach((a, i) => { q.setFromUnitVectors(UPV, v.set(...a.up).normalize()).multiply(y.setFromAxisAngle(UPV, a.yaw)); m.setMatrixAt(i, M.compose(t.set(...a.p), q, S)); m.setColorAt(i, C.setScalar(0.74 + rr() * 0.3)); }); if (m.instanceColor) m.instanceColor.needsUpdate = true; m.instanceMatrix.needsUpdate = true; }, [L, s]);
-  return <instancedMesh ref={ref} args={[lipidGeo(k), undefined, L.length]} frustumCulled={false} raycast={noPick} userData={NO} renderOrder={o < 1 ? 2 : 0}><meshStandardMaterial vertexColors roughness={0.55} transparent={o < 1} opacity={o} /></instancedMesh>;
+  return <instancedMesh ref={ref} args={[lipidGeo(k), undefined, L.length]} frustumCulled={false} raycast={noPick} userData={FIT} renderOrder={o < 1 ? 2 : 0}><meshStandardMaterial vertexColors roughness={0.55} transparent={o < 1} opacity={o} /></instancedMesh>;
 };
 /**
  * Mảng màng phẳng. s: đơn vị cảnh trên mỗi Å (chỉnh mỏng dày cùng tỉ lệ với protein đặt trong màng).
  * holes: chỗ dành cho protein xuyên màng (đơn vị cảnh); chol: tỉ lệ cholesterol. bend(x,z): độ cao mặt màng nếu cong.
  */
-export const LipidBilayer: React.FC<{ w: number; d: number; s?: number; p?: V3; holes?: Hole[]; chol?: number; seed?: number; gap?: number; bend?: (x: number, z: number) => number; pick?: boolean; coarse?: boolean; far?: boolean }> = ({ w, d, s = 0.03, p = [0, 0, 0], holes = [], chol = 0, seed = 5, gap = 8.1, bend, pick = true, coarse, far }) => {
+export const LipidBilayer: React.FC<{ w: number; d: number; s?: number; p?: V3; holes?: Hole[]; chol?: number; seed?: number; gap?: number; bend?: (x: number, z: number) => number; pick?: boolean; coarse?: boolean; far?: boolean; only?: 'lipid' | 'chol' }> = ({ w, d, s = 0.03, p = [0, 0, 0], holes = [], chol = 0, seed = 5, gap = 8.1, bend, pick = true, coarse, far, only }) => {
   const hk = JSON.stringify(holes);
   const at = useMemo(() => {
     const q = rng(seed), out: LipidPos[] = [], a = gap * s, H = 19.5 * s; // nửa bề dày tính tới glycerol
@@ -68,8 +68,8 @@ export const LipidBilayer: React.FC<{ w: number; d: number; s?: number; p?: V3; 
       const y = bend ? bend(X, Z) : 0, e = 0.02, nx = bend ? -(bend(X + e, Z) - y) / e : 0, nz = bend ? -(bend(X, Z + e) - y) / e : 0, l = Math.hypot(nx, 1, nz), n: V3 = [nx / l, 1 / l, nz / l], tl = 0.13, c = q() < chol;
       const up: V3 = [(n[0] + (q() - 0.5) * tl) * sd, n[1] * sd, (n[2] + (q() - 0.5) * tl) * sd], h = H + (q() - 0.5) * 2.4 * s; out.push({ p: [X + n[0] * h * sd, y + n[1] * h * sd, Z + n[2] * h * sd], up, k: coarse ? 10 + Math.floor(q() * 3) : c ? KIND : Math.floor(q() * KIND) + (far ? 20 : 0), yaw: q() * 6.283 });
     } }
-    return out;
-  }, [w, d, s, hk, chol, seed, gap, bend, coarse, far]);
+    return only ? out.filter(a => (a.k === KIND) === (only === 'chol')) : out;
+  }, [w, d, s, hk, chol, seed, gap, bend, coarse, far, only]);
   return <group position={p}><Lipids at={at} s={s} />{pick && <mesh visible={false}><boxGeometry args={[w, 50 * s, d]} /><meshBasicMaterial /></mesh>}</group>;
 };
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { atomGeo } from './phan-tu';
@@ -51,23 +52,30 @@ export interface ProtProps {
   move?: Record<string, V3>;
   /** bỏ nguyên tử thoả điều kiện (Å, trạng thái 0) để mở hốc bên trong; ck: tên phân biệt điều kiện */
   cut?: (x: number, y: number, z: number) => boolean; cutKey?: string;
+  /** độ sáng theo vị trí (Å): làm tối phần nằm sâu sau mặt cắt để lòng kênh hiện rõ */
+  shade?: (x: number, y: number, z: number) => number;
+  /** đổi hình theo thời gian (giây) → trạng thái; dùng cho chu trình lặp */
+  drive?: (T: number) => number;
 }
-export const Prot: React.FC<ProtProps> = ({ id, p = [0, 0, 0], rot, s = 0.02, u = 0, c, hide, o = 1, fat = 1.06, near = false, move, cut, cutKey }) => {
+export const Prot: React.FC<ProtProps> = ({ id, p = [0, 0, 0], rot, s = 0.02, u = 0, c, hide, o = 1, fat = 1.06, near = false, move, cut, cutKey, drive, shade }) => {
   const P = useProt(id), ref = useRef<THREE.InstancedMesh>(null), ck = JSON.stringify([c, hide, move, cutKey]);
   const idx = useMemo(() => { if (!P) return null; const L: number[] = []; for (let i = 0; i < P.n; i++) if (!hide?.includes(P.ch[P.grp[i]]) && !cut?.(P.pos[0][i * 3], P.pos[0][i * 3 + 1], P.pos[0][i * 3 + 2])) L.push(i); return L; }, [P, ck]);
   useLayoutEffect(() => {
     const m = ref.current; if (!m || !P || !idx) return;
     m.layers.set(1); const cs = P.ch.map(n => new THREE.Color(typeof c === 'string' ? c : c[n] ?? '#9aa7b0')), k = new THREE.Color();
-    idx.forEach((i, j) => m.setColorAt(j, tone(cs[P.grp[i]], P.el[i], P.sh[i] / 200, k)));
+    idx.forEach((i, j) => m.setColorAt(j, tone(cs[P.grp[i]], P.el[i], shade ? shade(P.pos[0][i * 3], P.pos[0][i * 3 + 1], P.pos[0][i * 3 + 2]) : P.sh[i] / 200, k)));
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [P, idx, ck]);
   const uu = P ? Math.max(0, Math.min(P.pos.length - 1, u)) : 0;
-  useLayoutEffect(() => {
-    const m = ref.current; if (!m || !P || !idx) return;
-    const a = Math.min(P.pos.length - 1, Math.floor(uu)), b = Math.min(P.pos.length - 1, a + 1), f = uu - a, A = P.pos[a], B = P.pos[b], M = m.instanceMatrix.array as Float32Array, mv = P.ch.map(n => move?.[n]);
+  const last = useRef(-9);
+  const write = (v: number) => {
+    const m = ref.current; if (!m || !P || !idx) return; last.current = v;
+    const a = Math.min(P.pos.length - 1, Math.floor(v)), b = Math.min(P.pos.length - 1, a + 1), f = v - a, A = P.pos[a], B = P.pos[b], M = m.instanceMatrix.array as Float32Array, mv = P.ch.map(n => move?.[n]);
     idx.forEach((i, j) => { const r = RAD[P.el[i]] * fat, q = j * 16, d = mv[P.grp[i]]; M.fill(0, q, q + 16); M[q] = M[q + 5] = M[q + 10] = r; M[q + 15] = 1; for (let k = 0; k < 3; k++) M[q + 12 + k] = A[i * 3 + k] + (B[i * 3 + k] - A[i * 3 + k]) * f + (d ? d[k] : 0); });
     m.instanceMatrix.needsUpdate = true;
-  }, [P, idx, uu, fat]);
+  };
+  useLayoutEffect(() => write(uu), [P, idx, uu, fat]);
+  useFrame(({ clock }) => { if (!drive || !P) return; const v = Math.max(0, Math.min(P.pos.length - 1, drive(clock.elapsedTime))); if (Math.abs(v - last.current) > 0.012 || (v !== last.current && (v === 0 || v === 1))) write(v); });
   if (!P || !idx) return null;
   return (
     <group position={p} rotation={rot} scale={s}>
@@ -78,6 +86,9 @@ export const Prot: React.FC<ProtProps> = ({ id, p = [0, 0, 0], rot, s = 0.02, u 
     </group>
   );
 };
+
+/** Độ sáng cho protein cắt đôi: sát mặt cắt sáng, càng sâu càng tối (d: Å tính từ mặt cắt vào trong) */
+export const deep = (d: number, k = 15) => { const u = Math.max(0, Math.min(1, (d - 2) / k)); return 1.08 - 0.72 * u; };
 
 /** Một nhóm nguyên tử cho sẵn toạ độ Å (phối tử trong hốc protein) */
 export const LigandAtoms: React.FC<{ at: [number, number, number, 'C' | 'N' | 'O' | 'P' | 'H' | 'S'][]; p?: V3; s?: number; rot?: V3; c?: string; fat?: number; o?: number }> = ({ at, p = [0, 0, 0], s = 0.02, rot, c, fat = 1.0, o = 1 }) => {

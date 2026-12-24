@@ -1,12 +1,15 @@
 import React, { useMemo, useRef } from 'react';
-import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Rod, Damp, Bob, Tag, Spin, kf, kfV3, stageWeight } from '../engine';
+import * as THREE from 'three';
+import { ModelDef, Part, Label, Tag, Damp, Bob, kf } from '../engine';
+import { MolBS, mol } from '../kits/cau-que';
+import { Prot } from '../kits/prot-that';
+import { Ride } from '../kits/qua-mang';
 
 type V3 = [number, number, number];
 
 const parts: ModelDef['parts'] = [
-  { id: 'adenine', nameVi: 'Adenine (2 vòng)', nameEn: 'Adenine', ipa: '/ˈædəniːn/', color: '#5a6fc4', stages: [0, 1], descVi: 'Base nitơ gồm hai vòng dính nhau (vòng 6 cạnh + vòng 5 cạnh), một trong ba thành phần của ATP.', descEn: 'A nitrogenous base of two fused rings, one of the three parts of ATP.' },
+  { id: 'adenine', nameVi: 'Adenine (2 vòng)', nameEn: 'Adenine', ipa: '/ˈædəniːn/', color: '#4a7fc4', stages: [0, 1], descVi: 'Base nitơ gồm hai vòng dính nhau (vòng 6 cạnh + vòng 5 cạnh), một trong ba thành phần của ATP.', descEn: 'A nitrogenous base of two fused rings, one of the three parts of ATP.' },
   { id: 'ribose', nameVi: 'Đường ribose', nameEn: 'Ribose sugar', ipa: '/ˈraɪbəʊs/', color: '#c46a5a', stages: [0, 1], descVi: 'Đường 5 carbon (vòng 5 cạnh) trong phân tử ATP.', descEn: 'The 5-carbon sugar (five-membered ring) in ATP.' },
   { id: 'phosphate', nameVi: 'Ba gốc phosphate', nameEn: 'Three phosphate groups', ipa: '/ˈfɒsfeɪt ɡruːps/', color: '#d9a51f', stages: [0, 1], descVi: 'ATP có 3 gốc phosphate; khi liên kết giữa các gốc phosphate bị phá vỡ sẽ giải phóng năng lượng.', descEn: 'ATP has three phosphate groups; breaking the bonds between them releases energy.' },
   { id: 'hebond', nameVi: 'Liên kết giàu năng lượng', nameEn: 'High-energy bond', ipa: '/haɪ ˈenədʒi bɒnd/', color: '#e8c85a', stages: [0, 1], descVi: 'ATP có hai liên kết phosphate giàu năng lượng; liên kết ngoài cùng dễ bị phá vỡ nhất: ATP → ADP + Pi + năng lượng.', descEn: 'ATP has two high-energy phosphate bonds; breaking the outer one gives ADP + Pi and energy.' },
@@ -18,227 +21,86 @@ const parts: ModelDef['parts'] = [
 ];
 
 /**
- * Bài 13 (pilot v4): ATP lớn rõ từng phần — adenine hai vòng dính nhau
- * (6 cạnh + 5 cạnh, nguyên tử + liên kết), ribose vòng 5, chuỗi 3 gốc
- * phosphate zigzag (P vàng + O đỏ); Pi tách ra kèm tia năng lượng.
- * Enzyme khối mềm vân, hốc lõm trung tâm hoạt động, hai hàm khớp cảm ứng
- * ôm cơ chất rồi nhả hai sản phẩm. Nhãn phụ onlySelected.
+ * Bài 13. ATP dựng từ toạ độ nguyên tử. Ví dụ về enzyme lấy hexokinase: hai trạng thái mở và khép là hai cấu trúc protein đã xác định;
+ * cơ chất glucose nằm đúng vị trí trong trung tâm hoạt động. Vị trí của ATP trong khe là minh hoạ.
  */
-const P_POS: V3[] = [[0.95, 0.18, 0], [1.78, -0.14, 0], [2.61, 0.18, 0]];
+const sm = (a: number, b: number, x: number) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+const mix = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+const S = 0.45, TINT = { ade: '#4a7fc4', rib: '#c46a5a' };
 
-const ringAtoms = (cx: number, cy: number, r: number, n: number, a0: number): V3[] =>
-  Array.from({ length: n }, (_, i) => [cx + Math.cos(a0 + (i / n) * Math.PI * 2) * r, cy + Math.sin(a0 + (i / n) * Math.PI * 2) * r, 0] as V3);
-
-/** Vòng nguyên tử: hạt nguyên tử + thanh liên kết + mặt vòng bán trong */
-const AtomRing: React.FC<{ atoms: V3[]; cAtom: string; cAlt: string; cBond: string; rAtom?: number }> =
-  ({ atoms, cAtom, cAlt, cBond, rAtom = 0.17 }) => {
-    const center = useMemo<V3>(() => [
-      atoms.reduce((s, p) => s + p[0], 0) / atoms.length,
-      atoms.reduce((s, p) => s + p[1], 0) / atoms.length,
-      0,
-    ], [atoms]);
-    const R = Math.hypot(atoms[0][0] - center[0], atoms[0][1] - center[1]);
-    return (
-      <group>
-        <mesh position={[center[0], center[1], -0.03]}>
-          <circleGeometry args={[R * 0.92, 40]} />
-          <M c={cAtom} o={0.16} side={THREE.DoubleSide} />
-        </mesh>
-        {atoms.map((p, i) => (
-          <group key={i}>
-            <Rod a={p} b={atoms[(i + 1) % atoms.length]} r={0.062} c={cBond} />
-            <Ball p={p} r={rAtom} c={i % 2 ? cAlt : cAtom} seg={32} />
-          </group>
-        ))}
-      </group>
-    );
-  };
-
-/** Một gốc phosphate: P vàng trung tâm + 3 O đỏ quanh, liên kết rõ */
-const Phosphate: React.FC = () => (
-  <group>
-    {([[0.3, 0.24, 0.1], [-0.28, 0.26, -0.08], [0.02, -0.36, 0.12]] as V3[]).map((p, i) => (
-      <group key={i}>
-        <Rod a={[0, 0, 0]} b={p} r={0.05} c="#b8840e" />
-        <Ball p={p} r={0.145} c="#c46a5a" seg={28} />
-      </group>
-    ))}
-    <Ball r={0.26} c="#d9a51f" seg={40} />
-    <Ball p={[0.09, 0.1, 0.2]} r={0.09} c="#e8c85a" seg={20} />
-  </group>
-);
-
-/** Tia năng lượng khi Pi tách: tia vàng toả + hạt bay */
-const EnergyBurst: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => {
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    if (ref.current) {
-      const k = 0.85 + Math.sin(t * 5) * 0.18;
-      ref.current.scale.setScalar(k * s);
-    }
-  });
-  return (
-    <group position={p}>
-      <group ref={ref}>
-        <Spin speed={1.4} axis="z">
-          {Array.from({ length: 12 }).map((_, i) => {
-            const a = (i / 12) * Math.PI * 2;
-            const r0 = 0.16, r1 = i % 2 ? 0.48 : 0.66;
-            return <Rod key={i} a={[Math.cos(a) * r0, Math.sin(a) * r0, 0]} b={[Math.cos(a) * r1, Math.sin(a) * r1, 0]} r={0.032} c="#e8c85a" />;
-          })}
-        </Spin>
-        <Ball r={0.15} c="#f2d98a" seg={28} />
-        {Array.from({ length: 10 }).map((_, i) => {
-          const a = i * 2.4;
-          return <Ball key={i} p={[Math.cos(a) * 0.78, Math.sin(a) * 0.78, (i % 3 - 1) * 0.14]} r={0.045} c="#d9a51f" seg={14} />;
-        })}
-      </group>
-    </group>
-  );
+/** Vỏ vàng ôm hai liên kết phosphate giàu năng lượng; k: thứ tự liên kết */
+const Bond: React.FC<{ k: 0 | 1 }> = ({ k }) => {
+  const g = useMemo(() => { const A = mol('atp').A, [a, b, c] = k ? [19, 22, 23] : [15, 18, 19]; return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([A[a].p.clone().lerp(A[b].p, 0.34), A[b].p.clone(), A[c].p.clone().lerp(A[b].p, 0.34)]), 24, 0.52, 16, false); }, [k]);
+  return <mesh geometry={g} scale={S} renderOrder={3} userData={{ noCast: true, noRecv: true }}><meshPhysicalMaterial color="#ffc21f" transparent opacity={0.5} roughness={0.15} clearcoat={0.9} emissive="#ffae00" emissiveIntensity={0.45} depthWrite={false} side={THREE.DoubleSide} /></mesh>;
+};
+/** Chu kì 8 giây: đứt liên kết ngoài cùng → Pi tách ra → nạp lại năng lượng */
+const TC = 8, off = (T: number) => { const x = (T / TC) % 1; return sm(0.16, 0.42, x) * (1 - sm(0.76, 0.96, x)); };
+let _halo: THREE.Texture | null = null;
+const halo = () => { if (_halo) return _halo; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!, g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,248,214,1)'); g.addColorStop(0.18, 'rgba(255,214,92,.95)'); g.addColorStop(0.5, 'rgba(255,170,30,.38)'); g.addColorStop(1, 'rgba(255,150,20,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return (_halo = new THREE.CanvasTexture(c)); };
+/** Năng lượng toả ra khi đứt liên kết: quầng sáng và các hạt nhiệt bay ra */
+const Burst: React.FC<{ p: V3 }> = ({ p }) => {
+  const a = useRef<THREE.Sprite>(null), b = useRef<THREE.Points>(null), N = 70;
+  const d = useMemo(() => Array.from({ length: N }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / N, t = i * 2.39996, w = Math.sqrt(1 - y * y), k = 0.6 + ((i * 37) % 40) / 50; return [Math.cos(t) * w * k, y * k, Math.sin(t) * w * k * 0.6]; }), []), pos = useMemo(() => new Float32Array(N * 3), []);
+  useFrame(({ clock }) => { const x = (clock.elapsedTime / TC) % 1, u = sm(0.14, 0.24, x) * (1 - sm(0.3, 0.6, x)), v = Math.max(0, Math.min(1, (x - 0.17) / 0.4)); if (a.current) { a.current.scale.setScalar(0.001 + 3.0 * u); a.current.material.opacity = 0.95 * u; } if (b.current) { const R = 0.3 + 1.9 * (1 - (1 - v) ** 2); d.forEach((q, i) => { pos[i * 3] = q[0] * R; pos[i * 3 + 1] = q[1] * R; pos[i * 3 + 2] = q[2] * R; }); b.current.geometry.attributes.position.needsUpdate = true; (b.current.material as THREE.PointsMaterial).opacity = v > 0 && v < 1 ? 0.95 * (1 - v) : 0; } });
+  return <group position={p}><sprite ref={a} raycast={() => null} renderOrder={4}><spriteMaterial map={halo()} transparent depthWrite={false} /></sprite><points ref={b} raycast={() => null} frustumCulled={false} renderOrder={5}><bufferGeometry><bufferAttribute attach="attributes-position" args={[pos, 3]} /></bufferGeometry><pointsMaterial map={halo()} color="#ff9d1c" size={0.2} transparent depthWrite={false} sizeAttenuation /></points></group>;
 };
 
-const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  // Timeline: ATP trượt trái thu nhỏ <-> enzyme trượt vào; Pi tách dần; cơ chất vào hốc;
-  // hàm khớp cảm ứng khép dần; sản phẩm lớn dần rời hốc trong khi cơ chất thu nhỏ (giữ danh tính)
-  const atpTo = kfV3(t, [[-0.55, 0.1, 0], [-0.55, 0.1, 0], [-3.6, 0.1, 0], [-3.6, 0.1, 0], [-3.6, 0.1, 0]]);
-  const atpS = kf(t, [1.12, 1.12, 0, 0, 0]);
-  const enzTo = kfV3(t, [[3.4, 0, 0], [3.4, 0, 0], [-0.35, 0, 0], [-0.35, 0, 0], [-0.35, 0, 0]]);
-  const enzS = kf(t, [0, 0, 1.08, 1.08, 1.08]);
-  const piTo = kfV3(t, [P_POS[2], [3.75, 0.95, 0], [3.75, 0.95, 0], [3.75, 0.95, 0], [3.75, 0.95, 0]]);
-  const subTo = kfV3(t, [[2.85, 0.2, 0.55], [2.85, 0.2, 0.55], [2.85, 0.2, 0.55], [0.62, 0, 1.12], [0.62, 0, 1.12]]);
-  const subS = kf(t, [1, 1, 1, 0.92, 0]);
-  const jawY = kf(t, [1.05, 1.05, 1.05, 0.68, 1.05]);
-  const jawRot = kf(t, [0.08, 0.08, 0.08, 0.34, 0.08]);
-  const prodS = kf(t, [0, 0, 0, 0, 1]);
-  const prod1To = kfV3(t, [[0.62, 0.19, 1.12], [0.62, 0.19, 1.12], [0.62, 0.19, 1.12], [0.62, 0.19, 1.12], [2.55, 0.95, 0.55]]);
-  const prod2To = kfV3(t, [[0.62, -0.19, 1.12], [0.62, -0.19, 1.12], [0.62, -0.19, 1.12], [0.62, -0.19, 1.12], [2.7, -0.95, 0.55]]);
-  // Nhãn bám theo cấu trúc khi ATP/enzyme trượt (delta so với vị trí mốc)
-  const atpD: V3 = [atpTo[0] + 0.55, atpTo[1] - 0.1, 0];
-  const enzD: V3 = [enzTo[0] + 0.35, enzTo[1], 0];
-  const off = (b: V3, d: V3): V3 => [b[0] + d[0], b[1] + d[1], b[2]];
-  // Adenine: vòng 6 (trái) + vòng 5 (phải) dính nhau; ribose vòng 5
-  const ade6 = ringAtoms(-2.15, 0.15, 0.52, 6, Math.PI / 6);
-  const ade5 = ringAtoms(-1.42, 0.42, 0.38, 5, Math.PI / 2 + 0.5);
-  const rib = ringAtoms(-0.55, -0.28, 0.42, 5, Math.PI / 2);
+/* ---- enzyme: toạ độ tính bằng Å, gốc là vị trí glucose trong trung tâm hoạt động ---- */
+const KE = 0.0655, CE = { lon: '#2f8a9c', nho: '#6cbf9f', khe: '#cf5b8d' };
+/** bỏ các nguyên tử phía trước khe để thấy trung tâm hoạt động */
+const mouth = (x: number, y: number, z: number) => z > 3 && y > -7 - (z - 3) * 0.2 && Math.abs(x - 1) < 10 + (y > 0 ? y * 0.25 : 0);
+const path = (K: [number, V3][], t: number): V3 => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) return mix(K[i - 1][1], K[i][1], sm(K[i - 1][0], K[i][0], t)); return K[K.length - 1][1]; };
 
+const Scene: ModelDef['Scene'] = ({ stage, t }) => {
+  const w = (i: number) => kf(t, [0, 1, 2, 3, 4].map(k => (k === i ? 1 : 0))), wa = Math.min(1, w(0) + w(1)), we = Math.min(1, w(2) + w(3) + w(4)), brk = sm(0.55, 1, t);
+  const close = sm(2.45, 2.85, t) * (1 - sm(3.35, 3.7, t)), done = t > 3.2;
+  const glu = path([[2, [-4, 27, 8]], [2.4, [0, 0, 1.6]], [3.55, [0, 0, 1.6]], [4, [-9, 44, 8]]], t), atp = path([[2, [18, 38, 9]], [2.15, [18, 38, 9]], [2.6, [3.6, 15.5, 7]], [3.5, [3.6, 15.5, 7]], [4, [24, 40, 10]]], t);
+  const flo = Math.max(1 - sm(2, 2.2, t), sm(3.85, 4, t));
   return (
     <group>
-      {/* ---------- ATP ---------- */}
-      <Damp exact s={atpS} to={atpTo}>
-        <Part id="adenine">
-          <AtomRing atoms={ade6} cAtom="#5a6fc4" cAlt="#42539e" cBond="#7a8ad4" />
-          <AtomRing atoms={ade5} cAtom="#7a6fc4" cAlt="#5a4fae" cBond="#9c8fd4" rAtom={0.155} />
-          {/* Nhóm –NH₂ trên vòng 6 */}
-          <Rod a={ade6[2]} b={[-2.95, 0.95, 0]} r={0.05} c="#7a8ad4" />
-          <Ball p={[-3.05, 1.05, 0]} r={0.15} c="#42539e" seg={28} />
-        </Part>
-        <Rod a={[-1.18, 0.05, 0]} b={[-0.82, -0.05, 0]} r={0.055} c="#8a8f98" />
-        <Part id="ribose">
-          <AtomRing atoms={rib} cAtom="#d98a7a" cAlt="#c46a5a" cBond="#e0a08e" rAtom={0.16} />
-          {/* Nhóm –OH của ribose */}
-          <Rod a={rib[2]} b={[-1.15, -0.85, 0]} r={0.045} c="#e0a08e" />
-          <Ball p={[-1.25, -0.98, 0]} r={0.13} c="#c4453c" seg={24} />
-          <Rod a={rib[3]} b={[-0.25, -0.95, 0]} r={0.045} c="#e0a08e" />
-          <Ball p={[-0.18, -1.08, 0]} r={0.13} c="#c4453c" seg={24} />
-        </Part>
-        <Rod a={[-0.15, -0.1, 0]} b={[0.3, -0.02, 0]} r={0.055} c="#8a8f98" />
-        <Ball p={[0.34, -0.01, 0]} r={0.14} c="#d98a7a" seg={26} />
-        <Rod a={[0.42, 0.02, 0]} b={[0.74, 0.12, 0]} r={0.055} c="#8a8f98" />
-        <Part id="phosphate">
-          {P_POS.map((p, i) => (
-            <Damp key={i} exact to={i === 2 ? piTo : p}>
-              <Phosphate />
-            </Damp>
-          ))}
-        </Part>
-        <Part id="hebond">
-          <Rod a={[1.2, 0.1, 0]} b={[1.55, -0.06, 0]} r={0.085} c="#e8c85a" />
-          <Damp exact s={kf(t, [1, 0, 0, 0, 0])} to={[2.2 * (1 - kf(t, [1, 0, 0, 0, 0])), 0, 0]}>
-            <Bob amp={0.025} speed={6}>
-              <Rod a={[2.03, -0.06, 0]} b={[2.38, 0.1, 0]} r={0.085} c="#e8c85a" />
-            </Bob>
-          </Damp>
-        </Part>
-        <Part id="energy">
-          <EnergyBurst p={[3.05, 0.55, 0.2]} s={stageWeight(t, 1)} />
-        </Part>
+      {/* ============ ATP ============ */}
+      <Damp exact s={wa}>
+        <group position={[-0.25 - 0.55 * brk, 0.1, 0]}>
+          <Part id="adenine"><MolBS kind="atp" s={S} only={['ade']} tint={TINT} ball={1.12} stick={0.16} /></Part>
+          <Part id="ribose"><MolBS kind="atp" s={S} only={['rib']} tint={TINT} ball={1.12} stick={0.16} /></Part>
+          <Part id="phosphate"><MolBS kind="atp" s={S} only={['p1']} ball={1.15} stick={0.17} />
+            {brk < 0.02 ? <MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /> : <Ride f={T => { const u = off(T) * brk; return { p: [2.15 * u, -0.55 * u, 0.25 * u] }; }}><MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /></Ride>}</Part>
+          <Part id="hebond"><Bond k={0} />{brk < 0.02 ? <Bond k={1} /> : <Ride f={T => ({ p: [0, 0, 0], s: off(T) * brk > 0.02 ? 0 : 1 })}><Bond k={1} /></Ride>}</Part>
+          {brk > 0.5 && <Part id="energy"><Burst p={[3.05, 0.0, 0.35]} /></Part>}
+        </group>
+        <Tag show={stage === 0} p={[2.6, -1.75, 0.5]} tone="amber">Hai liên kết giàu năng lượng (vàng)</Tag>
+        <Tag show={stage === 1} p={[-1.0, 2.45, 0.5]} tone="slate">ADP</Tag>
+        <Tag show={stage === 1} p={[4.6, -1.5, 0.5]} tone="slate">Pi</Tag>
+        <Tag show={stage === 1} p={[0.2, -2.5, 0.5]} tone="amber">ATP → ADP + Pi + năng lượng, rồi nạp lại thành ATP</Tag>
+        <Label id="adenine" p={[-3.3, 2.2, 0.5]} anchor={[-3.0, 0.55, 0.2]} at={{ 1: { p: [-3.9, 1.95, 0.5], anchor: [-3.55, 0.55, 0.2] } }} />
+        <Label id="ribose" p={[-1.35, -1.85, 0.5]} anchor={[-0.95, -0.75, 0.2]} at={{ 1: { p: [-2.1, -1.85, 0.5], anchor: [-1.5, -0.75, 0.2] } }} />
+        <Label id="phosphate" p={[1.2, 2.2, 0.5]} anchor={[1.05, 0.65, 0.2]} at={{ 1: { p: [0.75, 1.95, 0.5], anchor: [0.5, 0.65, 0.2] } }} />
+        <Label id="hebond" p={[3.4, 1.75, 0.5]} anchor={[2.72, 0.15, 0.25]} at={{ 1: { p: [0.9, -1.35, 0.5], anchor: [1.05, 0.15, 0.25] } }} />
+        <Label id="energy" p={[3.3, 1.75, 0.5]} anchor={[2.3, 0.15, 0.4]} />
       </Damp>
 
-      {/* ---------- Enzyme: khối mềm vân, hốc lõm rõ, hàm khớp cảm ứng ---------- */}
-      <Damp exact s={enzS} to={enzTo}>
-        <Part id="enzyme">
-          <Ball p={[-0.55, 0, 0]} r={1.32} c="#27798c" s={[1, 1.08, 0.92]} seg={56} />
-          <Ball p={[-1.25, 0.85, -0.3]} r={0.62} c="#27798c" seg={44} />
-          <Ball p={[-1.1, -0.95, 0.25]} r={0.58} c="#27798c" seg={44} />
-          <Ball p={[-0.1, 1.15, -0.35]} r={0.54} c="#3fa3b8" seg={44} />
-          <Ball p={[-0.3, -1.2, -0.3]} r={0.52} c="#27798c" seg={44} />
-          <Ball p={[-1.55, 0.05, 0.35]} r={0.5} c="#3fa3b8" seg={40} />
-          {/* Hai hàm quanh hốc: mở khi chờ/nhả, khép ôm cơ chất khi xúc tác */}
-          <Damp exact to={[0.62, jawY, 0.6]} rot={[0, 0, -jawRot]}>
-            <Ball r={0.58} c="#3fa3b8" s={[1.35, 0.72, 0.95]} seg={44} />
-          </Damp>
-          <Damp exact to={[0.62, -jawY, 0.6]} rot={[0, 0, jawRot]}>
-            <Ball r={0.58} c="#3fa3b8" s={[1.35, 0.72, 0.95]} seg={44} />
-          </Damp>
-        </Part>
-        <Part id="active_site">
-          {/* Đáy hốc lõm sâu + vành hốc + gốc amino acid xúc tác */}
-          <mesh position={[0.62, 0, 0.82]}>
-            <circleGeometry args={[0.66, 52]} />
-            <M c="#14424e" side={THREE.DoubleSide} />
-          </mesh>
-          <mesh position={[0.62, 0, 0.9]}>
-            <ringGeometry args={[0.42, 0.66, 52]} />
-            <M c="#1f6577" side={THREE.DoubleSide} />
-          </mesh>
-          <mesh position={[0.62, 0, 0.97]}>
-            <torusGeometry args={[0.66, 0.065, 18, 56]} />
-            <M c="#c45a8c" r={0.5} />
-          </mesh>
-          <Ball p={[0.62, 0.26, 0.88]} r={0.21} c="#8c2f5a" s={[1, 0.8, 0.45]} seg={28} />
-          <Ball p={[0.62, -0.26, 0.88]} r={0.21} c="#8c2f5a" s={[1, 0.8, 0.45]} seg={28} />
-          <Ball p={[0.34, 0, 0.9]} r={0.14} c="#a83a6e" s={[0.8, 1, 0.45]} seg={24} />
-        </Part>
-        <Part id="substrate">
-          <Damp exact to={subTo} s={subS}>
-            <Bob amp={0.09 * stageWeight(t, 2)}>
-              <Ball p={[0, 0.19, 0]} r={0.3} c="#e0a08e" s={[1, 0.72, 1]} seg={40} />
-              <Ball p={[0, -0.19, 0]} r={0.3} c="#d98a7a" s={[1, 0.72, 1]} seg={40} />
-              <Ball p={[0.14, 0, 0.14]} r={0.17} c="#eec0b2" seg={28} />
-              <Rod a={[0, 0.19, 0]} b={[0, -0.19, 0]} r={0.09} c="#c97a66" />
-            </Bob>
-          </Damp>
-        </Part>
-        <Part id="products">
-          <Damp exact to={prod1To} s={prodS}>
-            <Ball r={0.3} c="#d98ab0" s={[1, 0.72, 1]} seg={40} />
-            <Ball p={[0.18, 0.14, 0.08]} r={0.17} c="#e8a8c4" seg={28} />
-          </Damp>
-          <Damp exact to={prod2To} s={prodS}>
-            <Ball r={0.3} c="#c46a96" s={[1, 0.72, 1]} seg={40} />
-            <Ball p={[-0.17, -0.12, 0.08]} r={0.17} c="#d98ab0" seg={28} />
-          </Damp>
-        </Part>
+      {/* ============ Enzyme: kết hợp → xúc tác → nhả sản phẩm (một quá trình liền) ============ */}
+      <Damp exact s={we}>
+        <group position={[0.15, -0.35, 0]} scale={KE}>
+          <Part id="enzyme"><Prot id="hexokinase" s={1} u={close} c={CE} near cut={mouth} cutKey="khe" /></Part>
+          <Part id="active_site"><mesh visible={false}><sphereGeometry args={[7.5, 16, 12]} /><meshBasicMaterial /></mesh></Part>
+          <Part id={done ? 'products' : 'substrate'}>
+            <group position={glu}><Bob amp={0.9 * flo} speed={0.8}><MolBS kind={done ? 'g6p' : 'glucose'} s={1.4} rot={[0.35, 0.2, done ? 1.35 : 0.3]} tint={{ '': done ? '#c46a96' : '#c98a2d', p: '#ee8b2f' }} ball={1.35} stick={0.24} /></Bob></group>
+            <group position={atp}><Bob amp={0.9 * flo} speed={0.7} phase={2}><MolBS kind="atp" s={1.05} rot={[0.2, 0.25, -1.75]} only={done ? ['ade', 'rib', 'p1'] : undefined} tint={TINT} ball={1.3} stick={0.23} /></Bob></group>
+          </Part>
+        </group>
+        <Tag show={stage >= 2} p={[-3.95, 2.85, 0.5]} tone="slate">Ví dụ: enzyme hexokinase</Tag>
+        <Tag show={stage === 2} p={[-0.95, 2.2, 0.6]} tone="amber">Glucose</Tag>
+        <Tag show={stage === 2} p={[2.35, 2.45, 0.6]} tone="sky">ATP</Tag>
+        <Tag show={stage === 3} p={[2.7, 2.6, 0.6]} tone="emerald">Enzyme đổi hình, ôm chặt cơ chất</Tag>
+        <Tag show={stage === 4} p={[-2.0, 2.55, 0.6]} tone="rose">Glucose gắn phosphate</Tag>
+        <Tag show={stage === 4} p={[2.6, 2.5, 0.6]} tone="sky">ADP</Tag>
+        <Tag show={stage === 4} p={[3.3, -2.35, 0.6]} tone="emerald">Enzyme trở lại hình dạng ban đầu</Tag>
+        <Label id="enzyme" p={[-4.2, -2.3, 0.5]} anchor={[-1.6, -1.2, 1.0]} />
+        <Label id="active_site" p={[4.1, 0.9, 0.5]} anchor={[0.4, -0.45, 1.1]} />
+        <Label id="substrate" p={[-4.1, 1.95, 0.5]} anchor={[-0.2, 1.4, 0.6]} at={{ 3: { p: [-4.1, 1.95, 0.5], anchor: [0.1, -0.3, 1.0] } }} />
+        <Label id="products" p={[-4.2, 1.75, 0.5]} anchor={[-0.55, 2.4, 0.6]} />
       </Damp>
-
-      <Tag show={stage === 0} p={[0, -1.75, 0]} tone="amber">ATP = Adenine + Ribose + 3 Phosphate</Tag>
-      <Tag show={stage === 1} p={[0.2, -1.75, 0]} tone="amber">ATP → ADP + Pi + năng lượng</Tag>
-      <Tag show={stage === 1} p={[3.55, -0.15, 0]} tone="amber">Pi tách ra</Tag>
-      <Tag show={stage === 2} p={[0.35, -2.15, 0]} tone="sky">(1) Enzyme kết hợp cơ chất</Tag>
-      <Tag show={stage === 3} p={[0.35, -2.15, 0]} tone="sky">(2) Khớp cảm ứng: enzyme đổi hình ôm cơ chất</Tag>
-      <Tag show={stage === 4} p={[0.35, -2.15, 0]} tone="sky">(3) Hai sản phẩm tách khỏi enzyme</Tag>
-
-      {/* Nhãn chính thoáng; liên kết giàu năng lượng onlySelected */}
-      <Label id="adenine" p={off([-3.15, 1.75, 0], atpD)} anchor={off([-2.75, 1.05, 0.2], atpD)} />
-      <Label id="ribose" p={off([-1.7, -1.6, 0], atpD)} anchor={off([-1.25, -0.85, 0.2], atpD)} />
-      <Label id="phosphate" p={off([0.75, 1.35, 0], atpD)} anchor={off([0.55, 0.65, 0.2], atpD)} />
-      <Label id="hebond" p={off([0.85, -1.15, 0.2], atpD)} anchor={off([0.7, -0.15, 0.2], atpD)} onlySelected />
-      <Label id="energy" p={off([2.75, 1.85, 0], atpD)} anchor={off([2.55, 0.95, 0.2], atpD)} />
-      <Label id="enzyme" p={off([-1.6, 2.0, 0], enzD)} anchor={off([-1.35, 1.25, 0.2], enzD)} />
-      <Label id="active_site" p={off([0.45, 1.9, 0.6], enzD)} anchor={off([0.3, 1.05, 0.9], enzD)} />
-      <Label id="substrate" p={kfV3(t, [[2.9, 1.35, 0], [2.9, 1.35, 0], [2.9, 1.35, 0], [1.95, -0.95, 0.6], [1.95, -0.95, 0.6]])} anchor={kfV3(t, [[2.75, 0.65, 0.5], [2.75, 0.65, 0.5], [2.75, 0.65, 0.5], [0.95, -0.3, 0.95], [0.95, -0.3, 0.95]])} />
-      <Label id="products" p={[enzTo[0] + prod1To[0] * enzS + 1.35, 0.15, 0]} anchor={[enzTo[0] + prod1To[0] * enzS + 0.3, prod1To[1] * enzS + 0.2, 0.5]} />
     </group>
   );
 };
@@ -257,9 +119,10 @@ const def: ModelDef = {
     { titleVi: 'Sản phẩm tách khỏi enzyme', titleEn: 'Products are released', descVi: 'Hai sản phẩm rời enzyme, enzyme trở lại hình dạng ban đầu và tiếp tục xúc tác.', descEn: 'The two products leave and the enzyme returns to its original shape to work again.' },
   ],
   Scene,
-  camera: [0.2, 0.5, 7.8],
+  camera: [0, 0.1, 9.8],
   autoRotate: false,
   timeline: true,
+  real: true,
   sceneCuts: [1], // chuyển cảnh sạch, không morph: ATP → enzyme là cảnh khác; ATP→ADP và enzyme xúc tác là quá trình thật
   transitionSec: 4,
   theme: 'daylight',
