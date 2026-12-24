@@ -1,6 +1,7 @@
 import React from 'react';
 import { ModelDef, Part, Label, Tag, Arrow, Flow, Damp, kf } from '../engine';
-import { AgarPlate, BacteriumReal, InsulinMol } from '../kits/c5-bai05';
+import { AgarPlate, InsulinMol } from '../kits/c5-bai05';
+import { BacteriumCut } from '../kits/vi-khuan-cat';
 import { DnaDuplex, Loop, MiniPlasmid, lineAxis, ringAxis, ringR, ringTwist, seqWith, DX } from '../kits/dna-cat';
 import { EcoRiPdb, LigasePdb } from '../kits/pdb';
 import { MedVial } from '../kits/mien-dich';
@@ -62,10 +63,10 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage === 1} p={[0, P2[1], 0.3]} tone="sky">DNA tái tổ hợp</Tag>
 
       <Damp exact s={w(2)}>
-        <Part id="te_bao_nhan"><BacteriumReal p={[-2.6, -0.35, 0]} s={1.22} rot={[0, 0, 0.05]} /></Part>
+        <Part id="te_bao_nhan"><BacteriumCut p={[-2.35, -0.35, 0]} s={0.7} rot={[0.12, -0.08, 0]} lite tail={1.5} hide={['plasmid']} nuc={[-0.85, 0.78]} /></Part>
         <Part id="plasmid">
-          <MiniPlasmid p={[-1.15, -0.5, 1.0]} R={0.34} rot={[-0.35, 0.3, 0]} />
-          <Loop from={[1.15, 1.75, 0.5]} t0={0.6} t1={5} T={14} blink pivot={[-1.95, 0.0, 1.0]}><MiniPlasmid p={[-1.95, 0.0, 1.0]} R={0.42} rot={[-0.4, 0.2, 0.6]} /></Loop>
+          <MiniPlasmid p={[-1.0, -0.62, 0.12]} R={0.3} rot={[-0.25, 0.2, 0]} />
+          <Loop from={[1.15, 1.75, 0.5]} t0={0.6} t1={5} T={14} blink pivot={[-1.45, 0.02, 0.15]}><MiniPlasmid p={[-1.45, 0.02, 0.15]} R={0.34} rot={[-0.3, 0.2, 0.6]} /></Loop>
         </Part>
         <Part id="chon_loc"><AgarPlate p={[3.35, -0.55, 0]} s={1.28} rot={[0.95, 0, 0]} /></Part>
       </Damp>
@@ -74,8 +75,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage === 2} p={[3.35, 1.45, 0.3]} tone="amber">Thạch có kháng sinh: chỉ tế bào mang plasmid mọc</Tag>
 
       <Damp exact s={w(3)}>
-        <Part id="te_bao_nhan"><BacteriumReal p={[-3.1, 1.3, -0.1]} s={0.92} rot={[0, 0, 0.06]} /><BacteriumReal p={[-2.75, -1.15, 0.1]} s={0.92} rot={[0, 0, -0.05]} /></Part>
-        <Part id="plasmid">{([[-2.5, 1.2, 0.75], [-1.9, 1.5, 0.75], [-2.2, -1.3, 0.95], [-1.6, -1.05, 0.95]] as [number, number, number][]).map((p, i) => <MiniPlasmid key={i} p={p} R={0.29} rot={[-0.4, 0.3 * (i % 2 ? 1 : -1), i]} />)}</Part>
+        <Part id="te_bao_nhan"><BacteriumCut p={[-2.75, 1.25, -0.1]} s={0.6} rot={[0.12, -0.08, 0.05]} lite tail={1.4} hide={['plasmid']} nuc={[-0.85, 0.78]} /><BacteriumCut p={[-2.55, -1.1, 0.1]} s={0.6} rot={[0.12, -0.08, -0.04]} lite tail={1.4} hide={['plasmid']} nuc={[-0.85, 0.78]} /></Part>
+        <Part id="plasmid">{([[-2.05, 1.05, 0.05], [-1.55, 1.52, 0.05], [-1.85, -1.3, 0.25], [-1.35, -0.88, 0.25]] as [number, number, number][]).map((p, i) => <MiniPlasmid key={i} p={p} R={0.23} rot={[-0.25, 0.2 * (i % 2 ? 1 : -1), i]} />)}</Part>
         <Part id="insulin">
           <InsulinMol p={[1.35, 1.35, 0.4]} s={1.75} rot={[0.2, 0.4, 0.3]} />
           <InsulinMol p={[2.35, -0.2, 0.55]} s={1.5} rot={[-0.3, -0.5, 0.9]} />
@@ -88,9 +89,9 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Tag show={stage === 3} p={[1.7, 2.65, 0.3]} tone="rose">Insulin: chuỗi A và chuỗi B nối bằng cầu disulfide</Tag>
       <Tag show={stage === 3} p={[-2.9, -2.55, 0.3]} tone="emerald">Vi khuẩn nhân lên, mỗi tế bào mang gene insulin</Tag>
 
-      <Label id="plasmid" p={[[3.15, -0.35, 0.2], [3.7, -1.5, 0.2], [-1.1, -2.35, 0.3], [-4.9, 0.1, 0.3]][stage] as [number, number, number]} anchor={[[P1[0] + R1 * 0.95, P1[1] + 0.45, 0.3], [P2[0] + R2 * 0.88, P2[1] - 0.85, 0.3], [-1.2, -0.75, 1.0], [-2.65, 1.0, 0.75]][stage] as [number, number, number]} />
+      <Label id="plasmid" p={[[3.15, -0.35, 0.2], [3.7, -1.5, 0.2], [-1.1, -2.35, 0.3], [-4.9, 0.1, 0.3]][stage] as [number, number, number]} anchor={[[P1[0] + R1 * 0.95, P1[1] + 0.45, 0.3], [P2[0] + R2 * 0.88, P2[1] - 0.85, 0.3], [-1.0, -0.85, 0.15], [-2.15, 0.95, 0.1]][stage] as [number, number, number]} />
       <Label id="gene_khang" p={stage === 0 ? [5.2, -2.95, 0.3] : [-3.4, -2.1, 0.3]} anchor={stage === 0 ? [P1[0] + 0.6, P1[1] - R1 * 0.95, 0.25] : [-0.5, P2[1] - R2, 0.25]} />
-      <Label id="gene_dich" p={stage === 0 ? [-5.0, -1.75, 0.3] : [-3.6, 1.9, 0.3]} anchor={stage === 0 ? [xAt(11), YD - 1.75, 0.3] : [-0.25, P2[1] + R2 + 0.15, 0.3]} />
+      <Label id="gene_dich" p={stage === 0 ? [-5.0, -1.75, 0.3] : [-3.6, 1.9, 0.3]} anchor={stage === 0 ? [xAt(13), YD - 1.5, 0.3] : [-0.25, P2[1] + R2 + 0.15, 0.3]} />
       <Label id="enzyme_cat" p={[0.85, 2.9, 0.4]} anchor={[xAt(24.5) + 0.75, YD + 1.25, 0.3]} />
       <Label id="ligase" p={[3.7, 1.6, 0.5]} anchor={[j2(16.5)[0] + 0.35, j2(16.5)[1] + 0.15, 0.4]} />
       <Label id="te_bao_nhan" p={stage === 2 ? [-4.9, 1.6, 0.3] : [-4.9, 2.45, 0.3]} anchor={stage === 2 ? [-3.6, 0.5, 0.3] : [-3.9, 1.7, 0.3]} />

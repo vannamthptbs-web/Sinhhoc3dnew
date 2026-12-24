@@ -3,8 +3,9 @@ import { ModelDef, Part, Label, Tag, Arrow, Damp, kf } from '../engine';
 import { CurveArrow } from '../kits/sinh-thai';
 import { CornEar, CornPlant } from '../kits/sinh-thai3';
 import { SpermCell, OvumCell } from '../kits/nst';
-import { PedSym, PedLine, DnaRing, ChloroplastCut, MitoCloud, Mirabilis } from '../kits/nst2';
-import { MitochondrionReal } from '../kits/micro';
+import { ChloroBig, MitoBig } from '../kits/bao-quan-lon';
+import { PedSym, PedLine, DnaRing, MitoCloud, Mirabilis } from '../kits/nst2';
+
 import { PollenGrains25 } from '../kits/c4-bai25';
 
 /** Bài 15 Sinh 12 – Di truyền gene ngoài nhân: ti thể/lục lạp, dòng mẹ, hoa phấn, CMS. */
@@ -20,7 +21,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   return (
     <group>
       <Damp exact s={w(0)}>
-        <Part id="bao_quan"><MitochondrionReal p={[-2.75, 0.35, 0]} s={1.15} rot={[0.35, 0.2, 0.05]} /><DnaRing p={[-2.75, -1.75, 0.3]} R={0.42} r={0.055} rot={[0.5, 0, 0]} c="#c2453d" c2="#f0b24a" /><ChloroplastCut p={[2.6, 0.35, 0]} s={1.3} rot={[0.75, -0.2, 0]} /><DnaRing p={[2.6, -1.75, 0.3]} R={0.52} r={0.055} turns={18} rot={[0.5, 0, 0]} c="#2f7f46" c2="#a8d05a" /></Part>
+        <Part id="bao_quan"><MitoBig p={[-2.65, 0.45, 0]} s={0.82} /><DnaRing p={[-2.75, -1.75, 0.3]} R={0.42} r={0.055} rot={[0.5, 0, 0]} c="#c2453d" c2="#f0b24a" /><ChloroBig p={[2.6, 0.45, 0]} s={0.82} /><DnaRing p={[2.6, -1.75, 0.3]} R={0.52} r={0.055} turns={18} rot={[0.5, 0, 0]} c="#2f7f46" c2="#a8d05a" /></Part>
         <Tag show={stage === 0} p={[-2.75, 2.2, 0]} tone="rose">Ti thể</Tag><Tag show={stage === 0} p={[2.6, 2.4, 0]} tone="emerald">Lục lạp</Tag><Tag show={stage === 0} p={[-4.45, -1.75, 0]} tone="rose">mtDNA dạng vòng</Tag><Tag show={stage === 0} p={[4.45, -1.75, 0]} tone="emerald">cpDNA dạng vòng</Tag><Tag show={stage === 0} p={[0, -2.75, 0]} tone="slate">Gene ngoài nhân nằm trong tế bào chất, nên đi theo trứng của mẹ</Tag>
       </Damp>
       <Damp exact s={w(1)}>
