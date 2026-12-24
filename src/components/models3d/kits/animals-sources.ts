@@ -217,4 +217,16 @@ export const REAL_ANIMAL_SOURCES: RealAnimalSource[] = [
     license: "CC BY 4.0", file: "swallowtail.glb.b64", triangles: 18776, bytes: 443764,
     rotation: [0, 0, 0], note: "Dựng riêng cho ứng dụng; hoa văn cánh vẽ theo loài.",
   },
+  {
+    id: "sheep", nameVi: "Cừu mặt đen", title: "Realistic Woolly Sheep - Thick Curled Fleece", author: "Pigcraft",
+    url: "https://sketchfab.com/3d-models/realistic-woolly-sheep-thick-curled-fleece-7e3af9a88cb14eb3851c9f4871bb063b",
+    license: "CC BY 4.0", file: "sheep.glb.b64", triangles: 5000, bytes: 350276,
+    rotation: [0, 0, 0],
+  },
+  {
+    id: "sheep_white", nameVi: "Cừu mặt trắng", title: "Realistic Woolly Sheep - Thick Curled Fleece", author: "Pigcraft",
+    url: "https://sketchfab.com/3d-models/realistic-woolly-sheep-thick-curled-fleece-7e3af9a88cb14eb3851c9f4871bb063b",
+    license: "CC BY 4.0", file: "sheep_white.glb.b64", triangles: 5000, bytes: 363836,
+    rotation: [0, 0, 0], note: "Chỉnh ảnh da: đổi mặt và chân từ đen sang trắng để làm cừu cho nhân và cừu Dolly.",
+  },
 ];

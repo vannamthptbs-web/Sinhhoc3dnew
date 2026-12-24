@@ -1,10 +1,19 @@
-import React, { useMemo, useRef } from 'react';
-import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
-import { ModelDef, Part, Label, M, Ball, Rod, Tube, Damp, Flow, Tag, Bob, organic, kf, kfV3, clamp01, lerp, stageWeight, smootherstep } from '../engine';
+import React from 'react';
+import { ModelDef, Part, Label, Tag, Damp, Bob, kf } from '../engine';
+import { NucleatedCell } from '../kits/nst2';
+import { SynapseCut } from '../kits/thuc-hanh';
+import { VesselOpen } from '../kits/cam-ung';
+import { SeeThroughCell } from '../kits/te-bao-kinh';
+import { CurveArrow } from '../kits/sinh-thai';
+import { DnaAtoms } from '../kits/dna-that';
+import { RnaPolymerasePdb } from '../kits/pdb';
+import { MolReal } from '../kits/phan-tu-nho';
+import { MolFlow } from '../kits/dong-phan-tu';
+import { LipidBilayer } from '../kits/mang-that';
+import { Prot, LigandAtoms } from '../kits/prot-that';
+import { GapJunction, MrnaStrand } from '../kits/tin-hieu';
 
 type V3 = [number, number, number];
-
 const parts: ModelDef['parts'] = [
   { id: 'direct', nameVi: 'Truyền tin trực tiếp', nameEn: 'Direct contact (gap junction)', ipa: '/dəˈrekt ˈkɒntækt/', color: '#38bdf8', stages: [0], descVi: 'Tín hiệu truyền trực tiếp giữa các tế bào liền kề qua mối liên kết hở.', descEn: 'Signals pass directly between neighbouring cells through gap junctions.' },
   { id: 'paracrine', nameVi: 'Truyền tin cận tiết', nameEn: 'Paracrine signalling', ipa: '/ˈpærəkrɪn ˈsɪɡnəlɪŋ/', color: '#a78bfa', stages: [0], descVi: 'Tế bào tiết phân tử tín hiệu truyền cho các tế bào lân cận.', descEn: 'A cell releases signals that act on nearby cells.' },
@@ -17,381 +26,127 @@ const parts: ModelDef['parts'] = [
   { id: 'membrane', nameVi: 'Màng tế bào đích', nameEn: 'Target cell membrane', ipa: '/ˈtɑːɡɪt sel ˈmembreɪn/', color: '#7dd3fc', stages: [1, 2, 3], descVi: 'Tế bào đích có thụ thể phù hợp mới tiếp nhận được tín hiệu.', descEn: 'Only a target cell with the right receptor can receive the signal.' },
 ];
 
-
 /**
- * Bài 12 – Truyền tin tế bào (pilot v4 cụm A): tế bào đích là KHỐI THẬT lấp khung,
- * màng lớp kép phospholipid instancing, thụ thể xuyên màng chữ Y dày có hốc gắn,
- * chuỗi truyền tin khuếch đại dần trong tế bào chất tới nhân DNA. Theme daylight.
+ * Bài 12. Ví dụ xuyên suốt lấy theo SGK: epinephrine (adrenaline) tác động lên tế bào gan, phân giải glycogen thành glucose.
+ * Thụ thể, protein G và các enzyme trong chuỗi truyền tin dựng từ toạ độ nguyên tử thật; thụ thể đổi hình đúng theo hai cấu trúc
+ * đã xác định (bất hoạt và hoạt động). Kích thước các protein cùng một tỉ lệ (đơn vị Å trong nhóm ZOOM).
  */
+/** Adrenaline nằm trong hốc thụ thể (toạ độ thật, Å) */
+const ADR: [number, number, number, 'C' | 'N' | 'O'][] = [[3.32, 8.94, -1.1, 'C'], [4.53, 9.47, -1.5, 'C'], [5.71, 8.85, -1.12, 'C'], [5.68, 7.7, -0.35, 'C'], [4.47, 7.16, 0.06, 'C'], [3.29, 7.78, -0.32, 'C'], [6.94, 9.32, -1.48, 'O'], [6.88, 7.15, -0.02, 'O'], [1.01, 8.71, -1.19, 'O'], [0.61, 12.83, -0.38, 'C'], [0.73, 11.56, -1.11, 'N'], [1.97, 10.88, -0.73, 'C'], [2.13, 9.56, -1.48, 'C']];
+const GOLD = '#f2b632';
+/** Mở hốc gắn tín hiệu: bỏ nguyên tử phía trước hốc */
+const pocket = (x: number, y: number, z: number) => z > 1.5 && y > 1 && Math.abs(x - 3.2) < 11 + (y - 9) * 0.25;
+const sm = (a: number, b: number, x: number) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 
-function seeded(seed: number) {
-  let s = seed;
-  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-}
-
-/** Khối cầu hữu cơ phá độ tròn hoàn hảo */
-const OrgBall: React.FC<{ p?: V3; r?: number; c: string; o?: number; s?: V3; amp?: number; rough?: number }> =
-  ({ p = [0, 0, 0], r = 0.4, c, o, s, amp = 0.03, rough }) => {
-    const geo = useMemo(() => organic(new THREE.SphereGeometry(r, 48, 36), amp * r, 2.4), [r, amp]);
-    return (
-      <mesh position={p} scale={s} geometry={geo}>
-        <M c={c} o={o} r={rough ?? 0.55} side={o !== undefined && o < 0.9 ? THREE.DoubleSide : undefined} />
-      </mesh>
-    );
-  };
-
-/** Hạt instancing (đầu phospholipid, ribosome, hạt tế bào chất) */
-const Instanced: React.FC<{ items: { p: V3; s?: number }[]; r: number; c: string; o?: number; capsule?: number }> =
-  ({ items, r, c, o, capsule }) => {
-    const ref = useRef<THREE.InstancedMesh>(null);
-    React.useEffect(() => {
-      const mesh = ref.current;
-      if (!mesh) return;
-      const m = new THREE.Matrix4();
-      items.forEach((it, i) => {
-        const sc = it.s ?? 1;
-        m.makeScale(sc, sc, sc).setPosition(it.p[0], it.p[1], it.p[2]);
-        mesh.setMatrixAt(i, m);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-    }, [items]);
-    return (
-      <instancedMesh ref={ref} args={[undefined, undefined, items.length]} frustumCulled={false}>
-        {capsule !== undefined
-          ? <capsuleGeometry args={[r, capsule, 4, 8]} />
-          : <sphereGeometry args={[r, 18, 14]} />}
-        <M c={c} o={o} r={0.6} />
-      </instancedMesh>
-    );
-  };
-
-/** Tế bào khối thật: màng bán trong, tế bào chất, nhân, ti thể, ribosome */
-const BigCell: React.FC<{ p?: V3; r?: number; c?: string; nc?: string }> =
-  ({ p = [0, 0, 0], r = 0.95, c = '#7fa8a0', nc = '#6d639e' }) => {
-    const dots = useMemo(() => {
-      const rnd = seeded(4211);
-      return Array.from({ length: 46 }, () => {
-        const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * r * 0.78;
-        return { p: [Math.cos(a) * rr, Math.sin(a) * rr, (rnd() - 0.2) * r * 0.55] as V3, s: 0.6 + rnd() };
-      });
-    }, [r]);
-    return (
-      <group position={p}>
-        <OrgBall r={r} c={c} o={0.42} amp={0.05} rough={0.35} />
-        <OrgBall r={r * 0.93} c="#e6ddc4" o={0.3} amp={0.06} />
-        <OrgBall p={[-r * 0.16, r * 0.1, r * 0.18]} r={r * 0.42} c={nc} o={0.92} amp={0.05} />
-        <Ball p={[-r * 0.16, r * 0.1, r * 0.5]} r={r * 0.15} c="#4c4378" />
-        <group position={[r * 0.48, -r * 0.42, r * 0.3]} rotation={[0, 0, 0.7]}>
-          <mesh rotation={[0, 0, Math.PI / 2]}>
-            <capsuleGeometry args={[r * 0.17, r * 0.34, 12, 28]} />
-            <M c="#b5654a" r={0.6} />
-          </mesh>
-          <Tube pts={[[-r * 0.3, 0, r * 0.1], [-r * 0.1, r * 0.09, r * 0.13], [r * 0.1, -r * 0.09, r * 0.13], [r * 0.3, 0, r * 0.1]]} r={r * 0.035} c="#e0a184" seg={36} />
-        </group>
-        <Instanced items={dots} r={r * 0.035} c="#c9973f" />
-      </group>
-    );
-  };
-
-/** Màng lớp kép cong ngang khung: đầu ưa nước 2 hàng + đuôi kị nước ở giữa (instancing) */
-const Bilayer: React.FC = () => {
-  const { heads, tails } = useMemo(() => {
-    const heads: { p: V3; s?: number }[] = [];
-    const tails: { p: V3; s?: number }[] = [];
-    const rnd = seeded(777);
-    for (let xi = 0; xi <= 28; xi++) {
-      const x = -4.76 + xi * 0.34;
-      if (Math.abs(x) < 0.62) continue; // chừa chỗ thụ thể xuyên màng
-      const y = 1.92 + Math.cos(x * 0.3) * 0.16;
-      [-0.52, 0, 0.52].forEach((z, zi) => {
-        const jx = x + (zi === 1 ? 0.17 : 0) + (rnd() - 0.5) * 0.03;
-        heads.push({ p: [jx, y + 0.36, z], s: 0.92 + rnd() * 0.2 });
-        heads.push({ p: [jx, y - 0.36, z], s: 0.92 + rnd() * 0.2 });
-        tails.push({ p: [jx - 0.055, y + 0.08, z] });
-        tails.push({ p: [jx + 0.055, y + 0.08, z] });
-        tails.push({ p: [jx - 0.055, y - 0.08, z] });
-        tails.push({ p: [jx + 0.055, y - 0.08, z] });
-      });
-    }
-    return { heads, tails };
-  }, []);
-  return (
-    <group>
-      <Instanced items={heads} r={0.165} c="#4f8296" />
-      <Instanced items={tails} r={0.032} c="#9dbec9" capsule={0.3} />
-    </group>
-  );
-};
-
-/** Cụm protein truyền tin: khối đám mây hữu cơ + bản sao vệ tinh (khuếch đại) */
-const RelayCluster: React.FC<{ p: V3; i: number; act: number; c: string }> = ({ p, i, act, c }) => {
-  const R = 0.34 + i * 0.085;
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (!ref.current) return;
-    const t = clock.getElapsedTime() * 2.0 - i * 0.7;
-    ref.current.scale.setScalar(lerp(0.86, 1, act) + Math.max(0, Math.sin(t)) * 0.13 * act);
-  });
-  const sats = useMemo(() => Array.from({ length: i * 2 }, (_, k) => {
-    const a = k * 2.4 + i;
-    return [Math.cos(a) * R * 1.75, Math.sin(a) * R * 1.35, 0.12] as V3;
-  }), [i, R]);
-  return (
-    <group position={p}>
-      <group ref={ref}>
-        <OrgBall r={R} c={c} o={lerp(0.55, 0.96, act)} amp={0.09} />
-        <OrgBall p={[R * 0.78, R * 0.42, 0.05]} r={R * 0.7} c={c} o={lerp(0.55, 0.96, act)} amp={0.09} />
-        <OrgBall p={[-R * 0.72, R * 0.5, 0.08]} r={R * 0.64} c={c} o={lerp(0.55, 0.96, act)} amp={0.09} />
-        <OrgBall p={[R * 0.2, -R * 0.72, 0.12]} r={R * 0.6} c={c} o={lerp(0.55, 0.96, act)} amp={0.09} />
-        {act > 0.02 && <OrgBall r={R + 0.17} c={c} o={0.16 * act} amp={0.05} />}
-      </group>
-      {sats.map((q, k) => <OrgBall key={k} p={q} r={R * 0.3} c={c} o={lerp(0.4, 0.9, act)} amp={0.1} />)}
-    </group>
-  );
-};
-
-const RELAY: V3[] = [[-1.2, 0.05, 0.15], [1.15, -0.35, 0.2], [-0.95, -1.3, 0.2], [0.85, -1.72, 0.2]];
-const RELAY_C = ['#5d9a7d', '#5b84ad', '#c9973f', '#b5657d'];
-
-/** Nhân lớn với DNA xoắn kép dày, lỗ nhân, hạch nhân */
-const Nucleus: React.FC<{ glow: number }> = ({ glow }) => {
-  const dna = useMemo(() => {
-    const a: V3[] = [], b: V3[] = [];
-    for (let i = 0; i <= 44; i++) {
-      const t = i * 0.34, x = -0.82 + i * 0.037;
-      a.push([x, Math.cos(t) * 0.27, 0.66 + Math.sin(t) * 0.16]);
-      b.push([x, Math.cos(t + Math.PI) * 0.27, 0.66 + Math.sin(t + Math.PI) * 0.16]);
-    }
-    return { a, b };
-  }, []);
-  const pores = useMemo(() => Array.from({ length: 14 }, (_, i) => {
-    const a = (i / 14) * Math.PI * 2;
-    return [Math.cos(a) * 1.32, Math.sin(a) * 1.02, 0.35] as V3;
-  }), []);
-  return (
-    <group position={[2.65, -2.42, 0]}>
-      <OrgBall r={1.12} c="#8d84b8" o={0.5} s={[1.28, 1, 0.85]} amp={0.04} rough={0.35} />
-      <OrgBall r={1.02} c="#cfc8e4" o={0.42} s={[1.28, 1, 0.85]} amp={0.04} />
-      {pores.map((q, i) => (
-        <mesh key={i} position={q} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.075, 0.032, 10, 22]} />
-          <M c="#6d639e" r={0.55} />
-        </mesh>
-      ))}
-      <Tube pts={dna.a} r={0.075} c="#b5657d" seg={140} />
-      <Tube pts={dna.b} r={0.075} c="#c98a9a" seg={140} />
-      {dna.a.filter((_, i) => i % 3 === 0).map((q, i) => (
-        <Rod key={i} a={q} b={dna.b[i * 3]} r={0.042} c={i % 2 ? '#5b84ad' : '#e0c9a0'} />
-      ))}
-      <OrgBall p={[0.55, 0.45, 0.3]} r={0.24} c="#5d548a" amp={0.07} />
-      {glow > 0.02 && <OrgBall r={1.24} c="#e8b64c" o={0.14 * glow} s={[1.28, 1, 0.85]} amp={0.03} />}
-    </group>
-  );
-};
+/* Bước 2: vị trí các protein trong chuỗi (Å, gốc là tâm thụ thể) */
+const G0: V3 = [-5.4, -43.8, 16.6], CYC: V3 = [104, -58, 14], KIN: V3 = [172, -118, 18], PHO: V3 = [262, -92, 6];
 
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
-  // Timeline: tổng quan trượt lên thu nhỏ <-> tế bào đích trượt lên lớn dần;
-  // tín hiệu bay vào gắn thụ thể (mốc 1->2 ngồi chặt), chuỗi relay sáng lan
-  // từng cụm theo t tới nhân, đáp ứng hiện dần ở mốc 3
-  const sigP = kfV3(t, [[-2.7, 4.5, 0.18], [-0.88, 3.92, 0.18], [-0.88, 3.74, 0.18], [-0.88, 3.74, 0.18]]);
-  const relayAct = (i: number) => clamp01((t - 1.05 - i * 0.17) / 0.4);
-  // Tổng quan mờ/trượt lên trước, tế bào đích lớn dần sau (tránh chồng hình giữa mốc)
-  const ovS = 1 - smootherstep(clamp01(t / 0.85));
-  const ovY = 2.4 * smootherstep(clamp01(t / 0.85));
-  const cellS = smootherstep(clamp01((t - 0.15) / 0.85));
-  const cellY = -2.4 * (1 - cellS);
-  const ovL = (b: V3): V3 => [b[0] * ovS, ovY + b[1] * ovS, b[2]];
-  const cellL = (b: V3): V3 => [b[0] * cellS, cellY + b[1] * cellS, b[2]];
-  const granules = useMemo(() => {
-    const rnd = seeded(2024);
-    return Array.from({ length: 130 }, () => ({
-      p: [(rnd() - 0.5) * 8.6, -3.3 + rnd() * 4.4, -0.3 + rnd() * 0.7] as V3,
-      s: 0.5 + rnd() * 1.2,
-    })).filter(it => Math.hypot(it.p[0] - 2.65, it.p[1] + 2.42) > 1.7);
-  }, []);
+  const w = (i: number) => kf(t, [0, 1, 2, 3].map(k => (k === i ? 1 : 0)));
+  // 1 → 2: cùng một mảng màng, lùi máy ra để thấy cả chuỗi
+  const mol = Math.min(1, Math.max(0, t)) >= 0.5 && t < 2.5, z = sm(1, 2, t), K = 0.047 - 0.0245 * z, ox = -0.35 - 2.75 * z, oy = 0.25 + 1.25 * z;
+  const bind = sm(0.5, 1, t), act = sm(1, 1.45, t), dock = sm(1.3, 1.75, t), casc = sm(1.55, 2, t);
   return (
     <group>
-      {/* ===== Tổng quan: 4 cách truyền tin, tế bào khối thật lớn ===== */}
-      <Damp exact s={ovS} to={[0, ovY, 0]}>
-        <group position={[-3.35, 1.62, 0]}>
-          <Part id="direct">
-            <BigCell p={[-0.94, 0, 0]} r={0.98} />
-            <BigCell p={[0.94, 0, 0]} r={0.98} c="#8aa8b8" />
-            {/* Kênh mối liên kết hở nối hai tế bào */}
-            {[-0.32, 0, 0.32].map(y => (
-              <group key={y}>
-                <mesh position={[0, y, 0.28]} rotation={[0, 0, Math.PI / 2]}>
-                  <capsuleGeometry args={[0.1, 0.34, 10, 22]} />
-                  <M c="#4f8296" r={0.5} />
-                </mesh>
-              </group>
-            ))}
-            <Flow path={[[-0.8, 0, 0.45], [0, 0, 0.5], [0.8, 0, 0.45]]} n={3} c="#e8b64c" r={0.085} speed={0.5} />
-          </Part>
-        </group>
-        <group position={[2.75, 1.62, 0]}>
-          <Part id="paracrine">
-            <BigCell p={[-1.15, 0, 0]} r={0.95} c="#9a8fb8" />
-            <BigCell p={[1.15, 0.72, -0.2]} r={0.8} />
-            <BigCell p={[1.2, -0.78, 0.1]} r={0.8} c="#8aa8b8" />
-            <Flow path={[[-0.35, 0.25, 0.4], [0.3, 0.55, 0.4], [0.75, 0.68, 0.35]]} n={4} c="#e8b64c" r={0.08} speed={0.45} />
-            <Flow path={[[-0.35, -0.25, 0.4], [0.3, -0.6, 0.4], [0.78, -0.74, 0.35]]} n={4} c="#e8b64c" r={0.08} speed={0.45} offset={0.45} />
-          </Part>
-        </group>
-        <group position={[-2.85, -1.78, 0]}>
-          <Part id="endocrine">
-            {/* Mạch máu lớn: thành ống, hồng cầu đĩa lõm, hormone trôi theo dòng */}
-            <Tube pts={[[-2.3, -0.15, -0.25], [-0.8, 0.08, -0.25], [0.9, -0.05, -0.25], [2.3, -0.3, -0.25]]} r={0.52} c="#b5654a" o={0.42} seg={72} />
-            {Array.from({ length: 9 }).map((_, i) => (
-              <mesh key={i} position={[-2 + i * 0.5, -0.12 + Math.sin(i * 1.4) * 0.14, 0.05]} rotation={[0.5, i * 0.8, 0.3]} scale={[1, 1, 0.42]}>
-                <sphereGeometry args={[0.21, 30, 22]} />
-                <M c="#a63d3d" r={0.55} />
-              </mesh>
-            ))}
-            <BigCell p={[-1.55, 1.02, 0]} r={0.72} c="#c98a7d" />
-            <BigCell p={[1.95, -1.05, 0.1]} r={0.82} />
-            <Flow path={[[-1.55, 0.45, 0.35], [-1.2, 0.05, 0.35], [0.4, -0.02, 0.35], [1.7, -0.42, 0.35]]} n={5} c="#e8b64c" r={0.09} speed={0.32} />
-          </Part>
-        </group>
-        <group position={[2.85, -1.78, 0]}>
-          <Part id="synapse">
-            {/* Neuron: thân, sợi nhánh, sợi trục bọc myelin, cúc tận cùng */}
-            <OrgBall p={[-1.85, 0.25, 0]} r={0.72} c="#c9973f" o={0.94} amp={0.06} />
-            <OrgBall p={[-1.85, 0.25, 0.42]} r={0.3} c="#8a6420" amp={0.06} />
-            {[[-2.75, 1.0], [-2.6, -0.45], [-1.9, 1.15], [-1.15, 0.95]].map(([x, y], i) => (
-              <Tube key={i} pts={[[-1.85, 0.25, 0], [(x - 1.85) / 2 - 0.9, (y + 0.25) / 2, 0.1], [x, y, 0]]} r={0.075} c="#b5862f" seg={40} />
-            ))}
-            <Tube pts={[[-1.2, 0.18, 0], [-0.3, 0.05, 0], [0.55, 0.1, 0]]} r={0.11} c="#c9973f" seg={48} />
-            {[-0.85, -0.3, 0.25].map(x => (
-              <mesh key={x} position={[x, 0.1, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <capsuleGeometry args={[0.19, 0.3, 10, 24]} />
-                <M c="#e6ddc4" r={0.7} />
-              </mesh>
-            ))}
-            {[[0.78, 0.42], [0.92, 0.05], [0.78, -0.32]].map(([x, y], i) => (
-              <OrgBall key={i} p={[x, y, 0.15]} r={0.24} c="#b5862f" amp={0.08} />
-            ))}
-            {/* Tế bào cơ đích có vân ngang */}
-            <group position={[1.85, 0, 0]}>
-              <mesh rotation={[0, 0, Math.PI / 2]}>
-                <capsuleGeometry args={[0.78, 1.0, 16, 40]} />
-                <M c="#b5657d" o={0.92} r={0.6} />
-              </mesh>
-              {[-0.55, -0.2, 0.15, 0.5].map(x => (
-                <mesh key={x} position={[x, 0, 0.62]} rotation={[0, Math.PI / 2, 0]}>
-                  <torusGeometry args={[0.52, 0.055, 12, 40]} />
-                  <M c="#8f4a61" r={0.65} />
-                </mesh>
-              ))}
-            </group>
-            <Flow path={[[1.0, 0.05, 0.4], [1.2, 0.02, 0.45], [1.38, 0, 0.4]]} n={3} c="#e8b64c" r={0.07} speed={0.7} />
-          </Part>
-        </group>
+      {/* ============ Bốn cách truyền tin ============ */}
+      <Damp exact s={w(0)}>
+        <Part id="direct">
+          <NucleatedCell p={[-3.93, 1.52, 0]} r={0.98} c="#e6b9a0" />
+          <NucleatedCell p={[-1.93, 1.52, 0]} r={0.98} c="#e6b9a0" />
+          <GapJunction p={[-2.93, 1.52, 0.15]} />
+          <MolFlow kind="atp" path={[[-3.5, 1.35, 0.45], [-2.93, 1.45, 0.5], [-2.35, 1.6, 0.45]]} n={5} s={0.34} spread={0.05} />
+          <MolFlow kind="glucose" path={[[-3.45, 1.75, 0.45], [-2.93, 1.7, 0.5], [-2.4, 1.4, 0.45]]} n={4} s={0.26} seed={4} spread={0.05} />
+        </Part>
+        <Part id="paracrine">
+          <NucleatedCell p={[1.35, 1.5, 0]} r={0.86} c="#c3b0dc" />
+          <NucleatedCell p={[3.35, 2.4, 0]} r={0.5} c="#e6c9a0" />
+          <NucleatedCell p={[3.85, 1.35, 0]} r={0.52} c="#e6c9a0" />
+          <NucleatedCell p={[2.85, 0.5, 0]} r={0.46} c="#e6c9a0" />
+          <MolFlow kind="thyroxine" path={[[1.95, 1.7, 0.5], [2.4, 2.05, 0.6], [2.95, 2.25, 0.5]]} n={6} s={0.3} />
+          <MolFlow kind="thyroxine" path={[[2.05, 1.5, 0.5], [2.65, 1.5, 0.6], [3.35, 1.35, 0.5]]} n={7} s={0.3} seed={3} />
+          <MolFlow kind="thyroxine" path={[[1.95, 1.25, 0.5], [2.25, 0.95, 0.6], [2.55, 0.68, 0.5]]} n={5} s={0.3} seed={5} />
+        </Part>
+        <Part id="endocrine">
+          <NucleatedCell p={[-4.15, -0.78, 0]} r={0.6} c="#e8a9a0" />
+          <VesselOpen pts={[[-4.75, -2.1, 0], [-3.2, -1.92, 0], [-1.7, -2.12, 0], [-0.35, -1.95, 0]]} r={0.44} n={16} />
+          <NucleatedCell p={[-1.0, -0.76, 0]} r={0.62} c="#a9c7a0" />
+          <MolFlow kind="adrenaline" path={[[-4.0, -1.1, 0.4], [-3.85, -1.7, 0.42], [-3.0, -1.92, 0.42], [-1.9, -2.05, 0.42], [-1.25, -1.75, 0.42], [-1.02, -1.15, 0.45]]} n={16} s={0.42} speed={0.07} spread={0.07} />
+        </Part>
+        <Part id="synapse"><SynapseCut p={[2.75, -1.78, 0]} s={0.52} /></Part>
+        <Tag show={stage === 0} p={[-2.93, 0.25, 0.4]} tone="slate">Qua mối nối hở, hai tế bào liền kề</Tag>
+        <Tag show={stage === 0} p={[1.3, 0.36, 0.9]} tone="slate">Tới các tế bào lân cận</Tag>
+        <Tag show={stage === 0} p={[-2.6, -2.82, 0.4]} tone="slate">Hormone theo máu tới tế bào đích ở xa</Tag>
+        <Tag show={stage === 0} p={[2.75, -2.98, 0.4]} tone="slate">Chất dẫn truyền qua khe synapse</Tag>
+        <Label id="direct" p={[-4.4, 2.95, 0.5]} anchor={[-2.93, 1.9, 0.4]} />
+        <Label id="paracrine" p={[1.7, 2.95, 0.5]} anchor={[1.6, 1.95, 0.6]} />
+        <Label id="endocrine" p={[-2.58, -0.98, 0.5]} anchor={[-2.6, -1.75, 0.45]} />
+        <Label id="synapse" p={[4.4, -1.2, 0.5]} anchor={[2.95, -1.75, 0.4]} />
       </Damp>
 
-      {/* ===== Tế bào đích khối thật: màng lớp kép + thụ thể Y + chuỗi truyền tin ===== */}
-      <Damp exact s={cellS} to={[0, cellY, 0]}>
-        <Part id="membrane">
-          {/* Thân tế bào đích lấp khung phía dưới màng */}
-          <OrgBall p={[0, -1.5, -0.75]} r={2.5} c="#a8bfb2" o={0.34} s={[2.0, 1.3, 0.8]} amp={0.035} rough={0.35} />
-          <OrgBall p={[0, -1.6, -0.5]} r={2.42} c="#e6ddc4" o={0.26} s={[1.97, 1.26, 0.78]} amp={0.04} />
-          <Bilayer />
-          <Instanced items={granules} r={0.045} c="#b5a06a" o={0.85} />
-          {/* Ti thể + lưới nội chất + bộ máy Golgi trong tế bào chất */}
-          <group position={[-3.35, -1.35, 0.15]} rotation={[0, 0, 0.5]}>
-            <mesh rotation={[0, 0, Math.PI / 2]}>
-              <capsuleGeometry args={[0.42, 0.85, 16, 40]} />
-              <M c="#b5654a" o={0.95} r={0.6} />
-            </mesh>
-            <Tube pts={[[-0.62, 0.1, 0.3], [-0.3, -0.18, 0.38], [0, 0.16, 0.4], [0.32, -0.16, 0.38], [0.62, 0.08, 0.3]]} r={0.05} c="#d98a68" seg={56} />
-          </group>
-          <Tube pts={[[-4.2, -2.9, 0.1], [-3.2, -2.55, 0.25], [-2.2, -2.95, 0.1], [-1.3, -2.6, 0.2]]} r={0.13} c="#7d9a8a" o={0.9} seg={64} />
-          <Tube pts={[[-4.1, -3.25, 0], [-3.1, -2.95, 0.15], [-2.1, -3.3, 0]]} r={0.11} c="#93b3a0" o={0.9} seg={56} />
-          {[-0.22, 0, 0.22].map((dy, i) => (
-            <mesh key={i} position={[-1.55, -3.05 + dy, 0.25]} scale={[1.5 - i * 0.18, 0.32, 0.8]}>
-              <sphereGeometry args={[0.42, 36, 26]} />
-              <M c="#c9973f" o={0.94} r={0.65} />
-            </mesh>
-          ))}
-          <Tag show p={[-4.35, 3.05, 0]} tone="sky">Ngoài tế bào</Tag>
-          <Tag show p={[-4.35, 0.95, 0]} tone="slate">Tế bào chất</Tag>
-        </Part>
+      {/* ============ Tiếp nhận → truyền tín hiệu: cùng một mảng màng ============ */}
+      <Damp exact s={mol ? 1 : 0}>
+        <group position={[ox, oy, 0]} scale={K}>
+          <Part id="membrane"><LipidBilayer s={1} w={196} d={32} p={[8, 0, -8]} chol={0.1} holes={[{ x: -8, z: 8, r: 19 }]} />{z > 0.12 && <LipidBilayer s={1} far w={232} d={32} p={[229, 0, -8]} chol={0.1} seed={9} />}</Part>
+          <Part id="receptor"><Prot id="b2ar" s={1} u={act} c="#3f9d78" near cut={pocket} cutKey="hoc" /></Part>
+          <Part id="signal">
+            <group position={[14 * (1 - bind), 34 * (1 - bind), 10 * (1 - bind)]}><LigandAtoms at={ADR} s={1} c={GOLD} fat={1.12} /></group>
+            {[[-46, 48, 6], [-14, 53, 12], [44, 47, 4], [66, 55, 10], [-74, 50, 0]].map((q, i) => <group key={i} position={q as V3}><Bob amp={3} speed={0.8} phase={i * 1.7}><LigandAtoms at={ADR.map(a => [a[0] - 3.6, a[1] - 9.2, a[2] + 0.8, a[3]])} s={1} rot={[i, i * 2.1, i * 0.7]} c={GOLD} fat={1.12} /></Bob></group>)}
+          </Part>
+          <Part id="relay">
+            <Prot id="gprotein" s={1} p={[G0[0] + 8 * (1 - dock), G0[1] - 26 * (1 - dock), G0[2]]} c={{ alpha: '#d98c4a', beta: '#6f86c9', gamma: '#b06fae' }} hide={casc > 0.02 ? ['alpha'] : undefined} />
+            {casc > 0.02 && <Prot id="gprotein" s={1} p={[G0[0] + (62 * casc), G0[1] - 4 * casc, G0[2] + 6 * casc]} c="#d98c4a" hide={['beta', 'gamma']} />}
+            {z > 0.25 && <group>
+              <Prot id="cyclase" s={1} p={CYC} rot={[0, 0.3, 0]} hide={['C']} c={{ A: '#4f94c7', B: '#58a89a' }} />
+              <Prot id="kinase" s={1} p={KIN} rot={[0, 0.4, 0.3]} c="#c2637f" />
+              <Prot id="phosphorylase" s={1} p={PHO} rot={[0, -0.25, 0]} c={{ A0: '#8a77c2', A1: '#ad99da' }} />
+            </group>}
+          </Part>
+          {casc > 0.5 && <group>
+            <CurveArrow pts={[[36, -88, 30], [56, -98, 32], [78, -90, 32]]} c="#c98a1f" r={1.7} />
+            <CurveArrow pts={[[112, -100, 34], [122, -112, 36], [136, -118, 36]]} c="#c98a1f" r={1.7} />
+            <CurveArrow pts={[[196, -130, 36], [208, -132, 36], [222, -122, 36]]} c="#c98a1f" r={1.7} />
+          </group>}
+        </group>
+        <Tag show={stage === 1} p={[-0.4, 3.1, 0.6]} tone="amber">Epinephrine (adrenaline) từ máu tới</Tag>
+        <Tag show={stage === 1} p={[3.5, -1.5, 0.6]} tone="slate">Trong tế bào</Tag>
+        <Tag show={stage === 1} p={[3.6, 2.75, 0.6]} tone="slate">Ngoài tế bào</Tag>
+        <Tag show={stage === 1} p={[-0.2, -2.55, 0.6]} tone="emerald">Khớp nhau như chìa khoá với ổ khoá, thụ thể đổi hình dạng</Tag>
+        <Tag show={stage === 2} p={[-3.1, -0.62, 0.8]} tone="slate">① Thụ thể hoạt động</Tag>
+        <Tag show={stage === 2} p={[-0.95, -0.95, 0.8]} tone="slate">② Hoạt hoá phân tử liền kề</Tag>
+        <Tag show={stage === 2} p={[1.0, -2.05, 0.8]} tone="slate">③ Tiếp tục hoạt hoá</Tag>
+        <Tag show={stage === 2} p={[3.0, -1.95, 0.8]} tone="emerald">④ Phân tử đích</Tag>
+        <Label id="signal" p={[-3.3, 2.55, 0.5]} anchor={[-0.18, 0.72, 0.2]} at={{ 2: { p: [-1.6, 2.85, 0.5], anchor: [-3.0, 1.75, 0.2] } }} />
+        <Label id="receptor" p={[-3.4, -1.35, 0.5]} anchor={[-0.85, -0.45, 0.7]} at={{ 2: { p: [-4.4, 2.75, 0.5], anchor: [-3.45, 1.6, 0.35] } }} />
+        <Label id="membrane" p={[3.6, 1.95, 0.5]} anchor={[2.6, 1.0, 0.35]} at={{ 2: { p: [2.6, 2.7, 0.5], anchor: [2.0, 1.9, 0.2] } }} />
+        <Label id="relay" p={[0.4, 0.55, 0.9]} anchor={[-0.8, 0.0, 0.7]} />
+      </Damp>
 
-        <Part id="receptor">
-          {/* Thụ thể chữ Y dày: 2 nhánh ngoài màng có hốc gắn, thân xuyên lớp kép, đuôi trong */}
-          <Tube pts={[[-0.88, 3.28, 0], [-0.62, 2.62, 0], [-0.3, 2.05, 0], [-0.24, 1.35, 0], [-0.42, 0.62, 0.08]]} r={0.27} c="#8d84b8" seg={72} />
-          <Tube pts={[[0.88, 3.28, 0], [0.62, 2.62, 0], [0.3, 2.05, 0], [0.24, 1.35, 0], [0.42, 0.62, 0.08]]} r={0.27} c="#7a71a8" seg={72} />
-          {/* Ngạnh hốc gắn ở đầu mỗi nhánh */}
-          <Tube pts={[[-0.88, 3.28, 0], [-1.08, 3.62, 0.05]]} r={0.13} c="#a39ac4" seg={24} />
-          <Tube pts={[[-0.88, 3.28, 0], [-0.68, 3.64, -0.05]]} r={0.13} c="#a39ac4" seg={24} />
-          <Tube pts={[[0.88, 3.28, 0], [0.68, 3.64, -0.05]]} r={0.13} c="#968ec0" seg={24} />
-          <Tube pts={[[0.88, 3.28, 0], [1.08, 3.62, 0.05]]} r={0.13} c="#968ec0" seg={24} />
-          <OrgBall p={[-0.45, 0.55, 0.1]} r={0.2} c="#5d9a7d" amp={0.08} />
-          <OrgBall p={[0.45, 0.55, 0.1]} r={0.2} c="#5d9a7d" amp={0.08} />
-          <group position={[-0.88, 3.45, 0.1]}>
-            <Damp exact s={kf(t, [0, 0.55, 1, 1])}>
-              <mesh rotation={[Math.PI / 2.6, 0, 0.4]}>
-                <torusGeometry args={[0.42, 0.045, 12, 40]} />
-                <M c="#e8b64c" e={0.7} r={0.3} />
-              </mesh>
-            </Damp>
-          </group>
-        </Part>
-
-        <Part id="signal">
-          <Bob amp={0.05} speed={1.4}>
-            <group position={sigP}>
-              <OrgBall r={0.34} c="#d99a5b" amp={0.08} />
-              <OrgBall p={[0.32, 0.16, 0.08]} r={0.26} c="#e0aa6e" amp={0.08} />
-              <OrgBall p={[-0.3, 0.2, 0]} r={0.24} c="#e8bc85" amp={0.08} />
-              <OrgBall p={[0.08, -0.3, 0.14]} r={0.23} c="#cf8a4a" amp={0.08} />
-              <OrgBall p={[-0.12, 0.02, 0.3]} r={0.2} c="#e8bc85" amp={0.08} />
-            </group>
-          </Bob>
-          {/* Vài phân tử tín hiệu khác trôi ngoài tế bào */}
-          {([[-3.1, 3.55, -0.3], [2.9, 3.7, -0.4], [4.3, 3.15, -0.2]] as V3[]).map((q, i) => (
-            <Bob key={i} amp={0.09} speed={1 + i * 0.3} phase={i * 2}>
-              <group position={q} scale={0.62}>
-                <OrgBall r={0.3} c="#d99a5b" o={0.92} amp={0.08} />
-                <OrgBall p={[0.28, 0.14, 0]} r={0.22} c="#e8bc85" o={0.92} amp={0.08} />
-                <OrgBall p={[-0.24, -0.16, 0.08]} r={0.2} c="#cf8a4a" o={0.92} amp={0.08} />
-              </group>
-            </Bob>
-          ))}
-        </Part>
-
-        <Part id="relay">
-          {RELAY.map((q, i) => <RelayCluster key={i} p={q} i={i} act={relayAct(i)} c={RELAY_C[i]} />)}
-          <Tube pts={[[-0.42, 0.55, 0.12], [-0.7, 0.3, 0.18], RELAY[0]]} r={0.07} c="#9dbec9" o={0.9} seg={36} />
-          {RELAY.slice(0, -1).map((q, i) => (
-            <Tube key={i} pts={[q, [(q[0] + RELAY[i + 1][0]) / 2 + 0.22, (q[1] + RELAY[i + 1][1]) / 2, 0.32], RELAY[i + 1]]} r={0.07} c="#9dbec9" o={0.9} seg={44} />
-          ))}
-          <Tube pts={[RELAY[3], [1.85, -2.15, 0.3], [2.3, -2.35, 0.35]]} r={0.07} c="#9dbec9" o={0.9} seg={40} />
-          <Damp exact s={kf(t, [0, 0, 1, 1])} to={[0, -0.9 * (1 - kf(t, [0, 0, 1, 1])), 0.25 * (1 - kf(t, [0, 0, 1, 1]))]}><Flow path={[[0, 0.55, 0.3], ...RELAY, [1.9, -2.2, 0.35], [2.5, -2.4, 0.4]]} n={7} c="#e8b64c" r={0.085} speed={0.3} /></Damp>
-        </Part>
-
+      {/* ============ Đáp ứng ============ */}
+      <Damp exact s={w(3)}>
         <Part id="response">
-          <Nucleus glow={stageWeight(t, 3)} />
-          <Damp exact s={stageWeight(t, 3)} to={[0.5 * (1 - stageWeight(t, 3)), -3.0 * (1 - stageWeight(t, 3)), 0.5 * (1 - stageWeight(t, 3))]}>
-            <Flow path={[[1.6, -2.7, 0.5], [0.6, -3.05, 0.5], [-0.6, -3.2, 0.5]]} n={4} c="#b5657d" r={0.09} speed={0.4} />
-          </Damp>
-          <Tag show={stage === 3} p={[0.35, -3.78, 0]} tone="rose">mRNA → tổng hợp protein</Tag>
+          {/* nhân tế bào: mở gene */}
+          <group position={[-2.35, 0.15, 0]}>
+            <SeeThroughCell scale={[2.05, 2.0, 1.5]} c="#a99ad6" />
+            <group rotation={[0, 0, -0.18]}><DnaAtoms rot={[0, 0, Math.PI / 2]} bp={30} unit={0.33} p={[0, 0.35, 0]} /></group>
+            <group position={[0.25, 0.36, 0.05]} scale={0.42}><RnaPolymerasePdb p={[0, 0, 0]} /></group>
+            <MrnaStrand pts={[[0.15, 0.1, 0.55], [0.0, -0.35, 0.8], [0.35, -0.75, 0.75], [0.0, -1.1, 0.7], [0.5, -1.45, 0.5]]} />
+          </group>
+          {/* tế bào gan: glycogen → glucose */}
+          <group position={[2.45, 0.35, 0]}>
+            <Prot id="glycogen" s={0.0285} p={[-0.55, 0.15, 0]} c="#dba24a" />
+            <Prot id="phosphorylase" s={0.0165} p={[1.05, 0.55, 0.35]} rot={[0.1, -0.3, 0.35]} c={{ A0: '#8a77c2', A1: '#ad99da' }} />
+            <Prot id="phosphorylase" s={0.0165} p={[-0.55, -1.25, 0.45]} rot={[0.2, 0.5, 1.4]} c={{ A0: '#8a77c2', A1: '#ad99da' }} />
+            <MolFlow kind="glucose" path={[[0.55, 0.1, 0.8], [1.1, -0.45, 0.9], [1.7, -1.1, 0.8], [2.1, -1.75, 0.6]]} n={9} s={0.55} spread={0.14} />
+            <MolFlow kind="glucose" path={[[-0.1, -0.9, 0.9], [0.4, -1.5, 1.0], [1.0, -2.05, 0.8]]} n={5} s={0.55} spread={0.12} seed={6} />
+          </group>
         </Part>
+        <Tag show={stage === 3} p={[-2.35, 2.55, 0.5]} tone="rose">Đóng, mở gene: phiên mã rồi dịch mã</Tag>
+        <Tag show={stage === 3} p={[2.1, 2.55, 0.5]} tone="amber">Thay đổi chuyển hoá (tế bào gan)</Tag>
+        <Tag show={stage === 3} p={[1.9, 1.62, 0.9]} tone="slate">Glycogen</Tag>
+        <Tag show={stage === 3} p={[4.35, -0.85, 0.9]} tone="slate">Glucose</Tag>
+        <Tag show={stage === 3} p={[-1.55, -2.3, 0.6]} tone="slate">mRNA đi ra tế bào chất</Tag>
+        <Label id="response" p={[0.1, -2.75, 0.5]} anchor={[1.6, -0.5, 0.8]} />
       </Damp>
-
-      <Tag show={stage === 1} p={[-3.55, -3.85, 0]} tone="amber">1. Tiếp nhận · Reception</Tag>
-      <Tag show={stage === 2} p={[-3.55, -3.85, 0]} tone="sky">2. Truyền tín hiệu · khuếch đại dần</Tag>
-      <Tag show={stage === 3} p={[-3.55, -3.85, 0]} tone="rose">3. Đáp ứng · Response</Tag>
-
-      <Label id="direct" p={ovL([-3.35, 3.15, 0])} anchor={ovL([-3.35, 2.6, 0.3])} />
-      <Label id="paracrine" p={ovL([2.75, 3.15, 0])} anchor={ovL([2.2, 2.55, 0.3])} />
-      <Label id="endocrine" p={ovL([-2.85, -3.85, 0])} anchor={ovL([-2.85, -2.95, 0.3])} />
-      <Label id="synapse" p={ovL([2.85, -3.85, 0])} anchor={ovL([3.6, -2.6, 0.3])} />
-      <Label id="signal" p={cellL([-2.95, 4.35, 0])} anchor={cellL([sigP[0] - 0.27, sigP[1] + 0.12, 0.2])} />
-      <Label id="receptor" p={cellL([2.45, 4.05, 0])} anchor={cellL([0.95, 3.45, 0.1])} />
-      <Label id="relay" p={cellL([-3.1, -0.5, 0.2])} anchor={cellL([-1.45, 0.0, 0.2])} />
-      <Label id="response" p={cellL([4.55, -2.42, 0.2])} anchor={cellL([3.95, -2.42, 0.2])} />
-      <Label id="membrane" p={cellL([3.9, 3.0, 0])} anchor={cellL([3.55, 2.3, 0.3])} onlySelected />
     </group>
   );
 };
@@ -409,11 +164,13 @@ const def: ModelDef = {
     { titleVi: 'Đáp ứng', titleEn: 'Response', descVi: 'Tế bào phát tín hiệu điều khiển phiên mã, dịch mã hoặc điều hoà hoạt động của tế bào.', descEn: 'The cell controls transcription, translation or other activities.' },
   ],
   Scene,
-  camera: [0, 0.1, 10.6],
+  camera: [0, 0.1, 9.8],
   theme: 'daylight',
   autoRotate: false,
   timeline: true,
-  sceneCuts: [0], // chuyển cảnh sạch, không morph: tổng quan 4 cách truyền tin → tiếp nhận là cảnh khác; tiếp nhận→truyền→đáp ứng là quá trình thật
+  sceneCuts: [0, 2], // tiếp nhận → truyền tín hiệu là quá trình liên tục trên cùng một mảng màng
+  real: true,
   transitionSec: 4,
 };
 export default def;
+

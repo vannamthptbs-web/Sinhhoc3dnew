@@ -1,5 +1,7 @@
 import React from 'react';
 import { REAL_ANIMAL_SOURCES } from '../components/models3d/kits/animals-sources';
+import { PROT_SOURCES } from '../components/models3d/kits/prot-sources';
+import { PROP_SOURCES } from '../components/models3d/kits/do-that';
 
 /** Nguồn mô hình 3D dùng trong BIOGEN (đợt 3): ghi tên, tác giả, giấy phép, link.
  *  Chỉ dùng mô hình đã xác nhận giấy phép mở; không rõ giấy phép thì không dùng. */
@@ -241,6 +243,24 @@ const EXTRA_SOURCES = [
     usedIn: 'Các bài có cảnh ngoài trời, sinh thái',
     note: 'Dựng sẵn thành mô hình tĩnh, rút nhỏ ảnh bề mặt.',
   },
+  ...PROT_SOURCES.map(a => ({
+    name: `Protein Data Bank — ${a.name}`,
+    author: `${a.author} — RCSB Protein Data Bank / wwPDB (${a.code})`,
+    license: 'CC0',
+    licenseUrl: 'https://www.wwpdb.org/about/usage-policies',
+    url: `https://www.rcsb.org/structure/${a.code.split(',')[0].trim()}`,
+    usedIn: a.usedIn,
+    note: `Mỗi quả cầu là một nguyên tử thật nằm ở mặt ngoài protein. ${a.note}`,
+  })),
+  ...PROP_SOURCES.map(a => ({
+    name: `Poly Haven — ${a.title} (${a.nameVi})`,
+    author: 'Poly Haven',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://polyhaven.com/license',
+    url: a.url,
+    usedIn: a.usedIn,
+    note: 'Vật thật quét bằng ảnh; đã giảm lưới và rút nhỏ ảnh bề mặt để mở nhanh.',
+  })),
   ...REAL_ANIMAL_SOURCES.map(a => ({
     name: `${a.title} — ${a.nameVi}`,
     author: a.author,

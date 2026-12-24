@@ -14,9 +14,10 @@ const K: Record<string, number> = { o2: 0.125, co2: 0.108, h2o: 0.12, glucose: 0
 export type MolKind = 'o2' | 'co2' | 'h2o' | 'glucose' | 'galactose' | 'lactose' | 'atp' | 'nadph' | 'pyruvate' | 'lactate' | 'ethanol' | 'rubp' | 'apg' | 'g3p' | 'malate' | 'nitrate' | 'ammonium' | 'phosphate' | 'urea' | 'acetylcholine' | 'auxin' | 'adrenaline' | 'thyroxine' | 'ethylene' | 'glycerol' | 'fatty' | 'ga3' | 'zeatin' | 'aba' | 'citrate' | 'isocitrate' | 'akg' | 'succinate' | 'fumarate' | 'oaa';
 const cache = new Map<string, THREE.BufferGeometry>();
 const sphere = (d: number) => { let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, d); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); return g; };
-export const molGeo = (kind: string, fill = 0.6): THREE.BufferGeometry => {
-  const key = `${kind}|${fill}`, have = cache.get(key); if (have) return have;
-  const A = MOL_XYZ[kind].split(' ').map(t => { const [e, x, y, z] = t.split(','); return { e, x: +x / 100, y: +y / 100, z: +z / 100 }; }), S = sphere(A.length < 5 ? 4 : A.length < 30 ? 3 : 2), P = S.attributes.position, I = S.index!, k = K[kind] ?? 0.07, pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [], C = new THREE.Color();
+/** lo: lưới thưa cho dòng phân tử nhỏ đang trôi */
+export const molGeo = (kind: string, fill = 0.6, lo = false): THREE.BufferGeometry => {
+  const key = `${kind}|${fill}|${lo}`, have = cache.get(key); if (have) return have;
+  const A = MOL_XYZ[kind].split(' ').map(t => { const [e, x, y, z] = t.split(','); return { e, x: +x / 100, y: +y / 100, z: +z / 100 }; }), S = sphere(lo ? 1 : A.length < 5 ? 4 : A.length < 30 ? 3 : 2), P = S.attributes.position, I = S.index!, k = K[kind] ?? 0.07, pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [], C = new THREE.Color();
   A.forEach(a => { const [c, w] = EL[a.e], r = w * fill, b = pos.length / 3; C.set(c); for (let i = 0; i < P.count; i++) { pos.push((a.x + P.getX(i) * r) * k, (a.y + P.getY(i) * r) * k, (a.z + P.getZ(i) * r) * k); nor.push(P.getX(i), P.getY(i), P.getZ(i)); col.push(C.r, C.g, C.b); } for (let i = 0; i < I.count; i++) idx.push(I.getX(i) + b); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); cache.set(key, g); return g;
 };

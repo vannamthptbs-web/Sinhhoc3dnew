@@ -70,6 +70,8 @@ export interface ModelDef {
    *  Chỉ nội suy liên tục khi cùng một đối tượng biến đổi theo quá trình
    *  thật (nguyên phân, giảm phân, phage xâm nhập, bơm màng, phân đôi…). */
   sceneCuts?: number[];
+  /** Bài Sinh 10 đã dựng lại theo chuẩn mô hình thật: dùng chung cơ chế chống giật, nhãn rộng, tự đẩy nhãn của Sinh 11/12 */
+  real?: boolean;
   /** Môi trường mặc định: microscope = nền tối kiểu hiển vi (hình thái), daylight = nền sáng (cơ chế) */
   theme?: VisualTheme;
 }
@@ -1341,7 +1343,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const stages = def.stages || [];
   const isTl = !!def.timeline && stages.length > 1;
   // Đợt 2 chống giật + nhãn: chỉ Sinh 11/12 (Sinh 10 giữ nguyên)
-  const perf = /^b1[12]_/.test(def.id) && isTl;
+  const perf = (/^b1[12]_/.test(def.id) || !!def.real) && isTl;
   const maxT = Math.max(0, stages.length - 1);
   const stage = isTl ? Math.min(maxT, Math.max(0, Math.round(t))) : stageState;
   /* Đoạn chuyển cảnh sạch: Scene/nhãn/danh sách bộ phận chỉ thấy t đã chốt
@@ -1453,7 +1455,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
          rút còn ~0,9s như nhịp chuyển của b12 bài 1–8, hết mờ kéo dài. */
       const segRate = (cur: number, dir: number) => {
         const seg = dir >= 0 ? Math.floor(cur) : Math.ceil(cur) - 1;
-        const cutSec = /^b1[12]_/.test(def.id) ? 0.9 : 1.4;
+        const cutSec = perf ? 0.9 : 1.4;
         const boost = def.sceneCuts?.includes(seg) ? transSec / cutSec : 1;
         return (speedRef.current / transSec) * boost; // mốc/giây
       };

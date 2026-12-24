@@ -1,0 +1,7 @@
+/** Nguồn cấu trúc protein (Protein Data Bank, CC0) dùng qua thành phần Prot: public/models/prot-*.json */
+export interface ProtSource { files: string; code: string; name: string; author: string; usedIn: string; note: string }
+export const PROT_SOURCES: ProtSource[] = [
+  { files: 'prot-b2ar', code: '2RH1, 4LDO', name: 'Thụ thể adrenaline β₂ ở trạng thái nghỉ (2RH1) và khi gắn adrenaline (4LDO)', author: '2RH1: Cherezov, V. và cộng sự; 4LDO: Ring, A.M. và cộng sự', usedIn: 'Sinh học 10 – Bài 12 Truyền tin tế bào (tiếp nhận tín hiệu)', note: 'Chồng khít hai cấu trúc theo phần xuyên màng, bỏ đoạn protein ghép thêm khi kết tinh; hoạt cảnh đổi hình dạng nội suy giữa hai bộ toạ độ thật. Phân tử adrenaline nằm đúng vị trí trong hốc theo 4LDO.' },
+  { files: 'prot-gprotein', code: '3SN6', name: 'Protein G (Gs) gắn thụ thể β₂', author: 'Rasmussen, S.G.F. và cộng sự', usedIn: 'Sinh học 10 – Bài 12 Truyền tin tế bào (truyền tín hiệu)', note: 'Lấy ba tiểu đơn vị α, β, γ; đặt vào thụ thể đúng vị trí trong tinh thể.' },
+  { files: 'prot-cyclase, prot-kinase, prot-phosphorylase', code: '1AZS, 1ATP, 1GPB', name: 'Adenylyl cyclase (phần xúc tác), protein kinase A, glycogen phosphorylase', author: '1AZS: Tesmer, J.J.G. và Sprang, S.R.; 1ATP: Zheng, J. và cộng sự; 1GPB: Johnson, L.N., Acharya, K.R., Stuart, D.I.', usedIn: 'Sinh học 10 – Bài 12 (chuỗi protein truyền tin, phân giải glycogen), Bài 1 (protein đích của thuốc)', note: 'Chuỗi truyền tin của adrenaline ở tế bào gan. Khoảng cách giữa các protein trong hình là minh hoạ.' },
+];

@@ -34,6 +34,8 @@ Objaverse (allenai/objaverse) chỉ lấy giấy phép `by` (CC BY 4.0) hoặc `
 | snail | Ốc sên | Snail | radiator | CC BY 4.0 | 13383 | 573856 | https://sketchfab.com/3d-models/654484ba9d024c068e3ae16157aa8f28 |
 | crow | Quạ | Crow | zixisun02 | CC BY 4.0 | 5690 | 283524 | https://sketchfab.com/3d-models/45a169ef98804f06a9b7a4af1a04d6f9 |
 | deer | Tuần lộc | deer | konstaintin | CC BY 4.0 | 15000 | 136364 | https://sketchfab.com/3d-models/555cb2de36f54e80a588ddd461dab91b |
+| sheep | Cừu mặt đen | Realistic Woolly Sheep - Thick Curled Fleece | Pigcraft | CC BY 4.0 | 5000 | 350276 | https://sketchfab.com/3d-models/realistic-woolly-sheep-thick-curled-fleece-7e3af9a88cb14eb3851c9f4871bb063b |
+| sheep_white | Cừu mặt trắng (chỉnh màu da từ bản trên) | Realistic Woolly Sheep - Thick Curled Fleece | Pigcraft | CC BY 4.0 | 5000 | 363836 | như trên |
 
 ## Chưa tìm được bản đạt (không nặn thay)
 
