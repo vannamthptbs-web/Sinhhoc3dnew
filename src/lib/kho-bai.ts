@@ -40,19 +40,29 @@ export const KHO_BAI: BaiHoc[] = ALL_LESSONS.map(l => ({
 }));
 export const BAI_THEO_ID: Record<string, BaiHoc> = Object.fromEntries(KHO_BAI.map(b => [b.id, b]));
 
-export interface Ke { key: string; ten: string; so: string; baiHoc: BaiHoc[] }
+export interface Ke {
+  key: string; ten: string; so: string; baiHoc: BaiHoc[];
+  /** Tên phần trong SGK, chỉ có ở chương mở đầu mỗi phần */
+  phan?: { so: string; ten: string };
+}
 
 /** Các chương của một khối, mỗi chương kèm danh sách bài theo thứ tự SGK */
 export function keTheoChuong(grade: Grade, loc?: (b: BaiHoc) => boolean): Ke[] {
+  let phanTruoc = '';
   return chaptersOfGrade(grade).map(c => {
     const m = c.titleVi.match(/^(Chương \d+)\.\s*(.*)$/);
     return {
       key: c.key,
+      part: c.part,
       so: m ? m[1] : '',
       ten: m ? m[2] : c.titleVi,
       baiHoc: KHO_BAI.filter(b => b.grade === grade && b.chapter === c.key && (!loc || loc(b))),
     };
-  }).filter(k => k.baiHoc.length > 0);
+  }).filter(k => k.baiHoc.length > 0).map(({ part, ...k }) => {
+    const p = part !== phanTruoc && part.match(/^(Phần [^–]+?)\s*–\s*(.*)$/);
+    phanTruoc = part;
+    return p ? { ...k, phan: { so: p[1], ten: p[2] } } : k;
+  });
 }
 
 export function timBai(q: string, ds: BaiHoc[] = KHO_BAI): BaiHoc[] {

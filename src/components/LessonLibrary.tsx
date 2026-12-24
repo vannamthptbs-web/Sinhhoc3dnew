@@ -73,6 +73,7 @@ export const LessonLibrary: React.FC<{ grade: Grade; setGrade: (g: Grade) => voi
             <ul className="sticky top-24 space-y-1 text-[15px]">
               {ke.map(k => (
                 <li key={k.key}>
+                  {k.phan && <p className="px-3 pb-1 pt-4 text-sm font-semibold leading-snug text-teal-800">{k.phan.so}. {k.phan.ten}</p>}
                   <button onClick={() => document.getElementById(`chuong-${k.key}`)?.scrollIntoView({ behavior: 'smooth' })} className="block w-full rounded-lg px-3 py-2 text-left leading-snug text-slate-700 hover:bg-slate-100 hover:text-slate-950">
                     {k.so && <span className="block text-sm text-slate-500">{k.so}</span>}{k.ten}
                   </button>
@@ -84,6 +85,7 @@ export const LessonLibrary: React.FC<{ grade: Grade; setGrade: (g: Grade) => voi
             {ke.length === 0 && <p className="khay px-6 py-10 text-slate-600">Sinh học {grade} không có bài thực hành riêng trong kho này.</p>}
             {ke.map(k => (
               <section key={k.key} id={`chuong-${k.key}`} aria-labelledby={`ten-${k.key}`}>
+                {k.phan && <p className="ten-phan mb-4 border-b border-slate-200 font-bold"><span>{k.phan.so}</span>{k.phan.ten}</p>}
                 <h2 id={`ten-${k.key}`} className="text-xl leading-snug sm:text-2xl">{k.so && <span className="block text-base font-medium tracking-normal text-slate-600">{k.so}</span>}{k.ten}</h2>
                 <ul className={`mt-5 ${luoi}`}>{k.baiHoc.map(b => <TheBai key={b.id} bai={b} />)}</ul>
               </section>

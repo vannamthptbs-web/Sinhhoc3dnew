@@ -141,15 +141,16 @@ export const LandingPage: React.FC = () => {
           </div>
           <ChonKhoi grade={grade} setGrade={setGrade} />
         </div>
-        {/* Máy tính: thẻ chương nằm xen giữa các bài như nhãn ngăn trong tủ tiêu bản. Điện thoại: mỗi chương một hàng vuốt ngang */}
-        <div className="tu-tieu-ban mt-7">
+        {/* Mục lục như SGK: tên phần, rồi mỗi chương một hàng. Máy tính: tên chương bên trái, bài bên phải. Điện thoại: bài vuốt ngang */}
+        <div className="mt-8">
           {ke.map(k => (
-            <section key={k.key} aria-labelledby={`ke-${k.key}`} className="chuong">
-              <h3 id={`ke-${k.key}`} className="the-chuong">
-                {k.so && <span className="block text-[15px] font-medium">{k.so}</span>}<span className={k.ten.length > 60 ? 'sm:text-[13px]' : ''}>{k.ten}</span>
-              </h3>
-              <div className="ke-truot">{k.baiHoc.map(b => <TieuBan key={b.id} bai={b} />)}</div>
-            </section>
+            <React.Fragment key={k.key}>
+              {k.phan && <h3 className="ten-phan"><span>{k.phan.so}</span>{k.phan.ten}</h3>}
+              <section aria-labelledby={`ke-${k.key}`} className="chuong">
+                <h4 id={`ke-${k.key}`} className={k.so ? 'ten-chuong' : 'ten-chuong phan'}>{k.so && <span>{k.so}</span>}{k.ten}</h4>
+                <div className="ke-truot">{k.baiHoc.map(b => <TieuBan key={b.id} bai={b} />)}</div>
+              </section>
+            </React.Fragment>
           ))}
         </div>
         <p className="mt-10"><a href={hrefFor('knowledge_map')} className="lien-ket">Tìm theo tên bài và chương</a></p>

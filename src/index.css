@@ -334,18 +334,23 @@
   .ke-truot { display: grid; grid-auto-flow: column; grid-auto-columns: 44%; gap: 1rem .875rem; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; scrollbar-width: none; }
   .ke-truot::-webkit-scrollbar { display: none; }
   .ke-truot > * { scroll-snap-align: start; }
+  .ten-phan { margin-top: 2.5rem; padding-bottom: .75rem; font-size: 1.375rem; line-height: 1.3; color: #0b3d2a; }
+  .ten-phan:first-child { margin-top: 0; }
+  .ten-phan > span { display: block; font-size: 1rem; font-weight: 500; letter-spacing: 0; color: #0c653e; }
   .chuong { border-top: 1px solid #d7e0da; padding-block: 1.5rem; }
-  .the-chuong { margin-bottom: 1rem; font-size: 1.125rem; line-height: 1.35; }
-  .the-chuong > :first-child:not(:only-child) { color: #45544c; }
+  .ten-chuong { margin-bottom: 1rem; font-size: 1.125rem; line-height: 1.35; }
+  .ten-chuong.phan { font-size: 1.375rem; color: #0b3d2a; }
+  .ten-chuong > span { display: block; font-size: 1rem; font-weight: 500; color: #45544c; }
   @media (min-width: 640px) {
-    .tu-tieu-ban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.25rem; }
-    .chuong, .ke-truot { display: contents; }
-    .the-chuong { margin: 0; padding: 1rem; border-radius: .75rem; background: #0b3d2a; color: #fff; font-size: 1.0625rem; text-wrap: wrap; overflow-wrap: break-word; }
-    .the-chuong > :first-child:not(:only-child) { color: #b7dec6; margin-bottom: .25rem; }
+    .ke-truot { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 1.25rem; overflow: visible; margin-inline: 0; padding-inline: 0; }
+    .ten-phan { font-size: 1.625rem; }
   }
-  @media (min-width: 768px) { .tu-tieu-ban { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (min-width: 1024px) { .tu-tieu-ban { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-  @media (min-width: 1280px) { .tu-tieu-ban { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (min-width: 768px) { .ke-truot { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) {
+    .chuong { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 2.5rem; padding-block: 2rem; }
+    .ten-chuong { margin: 0; position: sticky; top: 6rem; align-self: start; }
+  }
+  @media (min-width: 1280px) { .chuong { grid-template-columns: 15rem minmax(0, 1fr); } }
 
   .lien-ket { color: #0c653e; font-weight: 600; text-decoration: underline; text-decoration-color: #86c5a0; text-underline-offset: 4px; }
   .lien-ket:hover { text-decoration-color: currentColor; }

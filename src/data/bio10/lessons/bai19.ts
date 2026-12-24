@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai19: LessonPack = {
   id: 'bai19_cong_nghe_te_bao',
   lesson: 19,
-  chapter: 'chuong4',
+  chapter: 'chuong5',
   titleVi: 'Bài 19. Công nghệ tế bào',
   titleEn: 'Cell Technology',
   pages: 'SGK tr. 110–114',

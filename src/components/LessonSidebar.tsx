@@ -34,6 +34,7 @@ export const LessonSidebar: React.FC<{ currentId?: string; grade?: Grade; onPick
         {ke.length === 0 && <p className="px-2 py-3 text-[15px] text-slate-600">Không có bài nào chứa “{q}”.</p>}
         {ke.map(k => (
           <div key={k.key} className="mb-4">
+            {k.phan && <p className="mb-2 border-t border-slate-200 px-2 pt-3 text-[15px] font-semibold leading-snug text-teal-800">{k.phan.so}. {k.phan.ten}</p>}
             <p className="px-2 pb-1 text-sm font-semibold leading-snug text-slate-600">{k.so ? `${k.so}. ` : ''}{k.ten}</p>
             <ul>
               {k.baiHoc.map(b => {

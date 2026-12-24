@@ -14,6 +14,7 @@ export type ChapterKey =
   | 'chuong4'
   | 'chuong5'
   | 'chuong6'
+  | 'chuong7'
   // Sinh học 11 (pilot): khoá riêng để không lẫn chương khối 10
   | 'b11_chuong1'
   | 'b11_chuong2'
@@ -38,14 +39,16 @@ export interface ChapterInfo {
   color: string;
 }
 
+/** Mục lục SGK Sinh học 10 KNTT: phần mở đầu và 7 chương (đối chiếu 24/12/2026 với mục lục đăng trên loigiaihay và vietjack) */
 export const CHAPTERS: ChapterInfo[] = [
-  { key: 'mo_dau', part: 'Phần mở đầu', titleVi: 'Mở đầu', titleEn: 'Introduction to Biology', color: '#57a98e' },
+  { key: 'mo_dau', part: 'Phần mở đầu', titleVi: 'Phần mở đầu', titleEn: 'Introduction to Biology', color: '#57a98e' },
   { key: 'chuong1', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 1. Thành phần hoá học của tế bào', titleEn: 'Chemical Composition of the Cell', color: '#358a70' },
   { key: 'chuong2', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 2. Cấu trúc tế bào', titleEn: 'Cell Structure', color: '#0f766e' },
-  { key: 'chuong3', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 3. Trao đổi chất và chuyển hoá năng lượng ở tế bào', titleEn: 'Metabolism and Energy Conversion in the Cell', color: '#0b5f57' },
-  { key: 'chuong4', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 4. Chu kì tế bào, phân bào và công nghệ tế bào', titleEn: 'The Cell Cycle, Cell Division and Cell Technology', color: '#565b50' },
-  { key: 'chuong5', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 5. Vi sinh vật và ứng dụng', titleEn: 'Microorganisms and Their Applications', color: '#43473f' },
-  { key: 'chuong6', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 6. Virus và ứng dụng', titleEn: 'Viruses and Their Applications', color: '#0a4a44' },
+  { key: 'chuong3', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 3. Trao đổi chất qua màng và truyền tin tế bào', titleEn: 'Membrane Transport and Cell Communication', color: '#0b5f57' },
+  { key: 'chuong4', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 4. Chuyển hoá năng lượng trong tế bào', titleEn: 'Energy Conversion in the Cell', color: '#565b50' },
+  { key: 'chuong5', part: 'Phần một – Sinh học tế bào', titleVi: 'Chương 5. Chu kì tế bào và phân bào', titleEn: 'The Cell Cycle and Cell Division', color: '#43473f' },
+  { key: 'chuong6', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 6. Sinh học vi sinh vật', titleEn: 'Microbiology', color: '#0a4a44' },
+  { key: 'chuong7', part: 'Phần hai – Sinh học vi sinh vật và virus', titleVi: 'Chương 7. Virus', titleEn: 'Viruses', color: '#7c3aed' },
 ];
 
 export interface KnowledgeSection {

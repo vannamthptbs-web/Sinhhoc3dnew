@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai24: LessonPack = {
   id: 'bai24_khai_quat_virus',
   lesson: 24,
-  chapter: 'chuong6',
+  chapter: 'chuong7',
   titleVi: 'Bài 24. Khái quát về virus',
   titleEn: 'Introduction to Viruses',
   pages: 'SGK tr. 141–144',

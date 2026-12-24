@@ -3,7 +3,7 @@ import { LessonPack } from '../types';
 export const bai25: LessonPack = {
   id: 'bai25_benh_do_virus',
   lesson: 25,
-  chapter: 'chuong6',
+  chapter: 'chuong7',
   titleVi: 'Bài 25. Một số bệnh do virus và các thành tựu nghiên cứu ứng dụng virus',
   titleEn: 'Viral Diseases and Applications of Viruses',
   pages: 'SGK tr. 145–154',
