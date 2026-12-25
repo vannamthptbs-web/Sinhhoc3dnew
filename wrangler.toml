@@ -1,0 +1,9 @@
+# Cloudflare Pages — Sinhhoc3dnew (BIOGEN)
+# Hướng dẫn nối Git + đặt biến môi trường: xem CLOUDFLARE-PAGES.md
+# KHÔNG ghi token/secret vào file này; đặt ở Dashboard → Settings → Variables and Secrets.
+name = "sinhhoc3dnew"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-04-08"
+# nodejs_compat: api/_core.ts dùng node:crypto (scrypt/HMAC) + Buffer.
+# nodejs_compat_populate_process_env: chép binding env vào process.env.
+compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
