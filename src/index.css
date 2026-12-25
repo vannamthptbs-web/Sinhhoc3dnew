@@ -311,6 +311,9 @@
   .khung { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1rem; }
   @media (min-width: 640px) { .khung { padding-inline: 1.5rem; } }
   @media (min-width: 1024px) { .khung { padding-inline: 2rem; } }
+  /* Trang bài học dùng hết bề ngang màn hình để khung mô hình được lớn */
+  .khung-rong { max-width: 2100px; }
+  @media (min-width: 1024px) { .khung-rong { padding-inline: 1.5rem; } }
 
   .nut { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1.125rem; border-radius: .5rem; font-weight: 600; font-size: .9375rem; line-height: 1.25; text-align: center; border: 1px solid transparent; transition: background-color .15s, border-color .15s, color .15s; }
   .nut-chinh { background: #0f7a4b; color: #fff; }

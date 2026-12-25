@@ -70,7 +70,7 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white">
       <a href="#noi-dung" onClick={e => { e.preventDefault(); document.getElementById('noi-dung')?.focus(); }}
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold">Tới nội dung chính</a>
-      <div className="khung flex h-16 items-center gap-1 sm:gap-2">
+      <div className={`khung flex h-16 items-center gap-1 sm:gap-2 ${currentView === 'topic_detail' ? 'khung-rong' : ''}`}>
         <a href={hrefFor('landing')} className="shrink-0 rounded-lg" aria-label="BIOGEN, về trang chủ"><TenWeb /></a>
 
         <nav aria-label="Các mục chính" className="ml-6 hidden h-full items-stretch gap-1 lg:flex">

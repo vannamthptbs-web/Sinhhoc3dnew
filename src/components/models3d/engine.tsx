@@ -16,7 +16,7 @@ import React, { createContext, useContext, useMemo, useRef, useState, useEffect,
 import { Canvas, addAfterEffect, useFrame, useThree, ThreeEvent, ThreeElements } from '@react-three/fiber';
 import { OrbitControls, Html, Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
-import { Volume2, Play, Pause, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Settings2 } from 'lucide-react';
+import { Volume2, Play, Pause, ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Settings2, Hand, Rotate3d } from 'lucide-react';
 import { speakEnglish, useVoiceGender } from '../../utils/speech';
 
 /* ------------------------------------------------------------------ */
@@ -624,6 +624,9 @@ const LuuCanh: React.FC<{ vao: React.MutableRefObject<Canh | null>; moc: number 
   return null;
 };
 
+const CHUOT_XOAY = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN }, CHUOT_KEO = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+const NGON_XOAY = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }, NGON_KEO = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+
 /** Máy yếu thì giảm độ nét từng nấc để hình chạy đều; nhớ lại cho những bài mở sau */
 const NET = [1.5, 1.15, 0.85];
 const nacNho = (): number => { try { return Math.min(NET.length - 1, Math.max(0, Number(sessionStorage.getItem('net3d')) || 0)); } catch { return 0; } };
@@ -1083,7 +1086,7 @@ export const Tag: React.FC<{
           ref={gan}
           data-bio-tag="1"
           style={hep && rongHep ? { maxWidth: rongHep, paddingInline: 4 } : undefined}
-          className={`w-max max-w-[min(40vw,164px)] whitespace-normal text-balance text-center leading-tight sm:max-w-none sm:whitespace-nowrap sm:leading-normal rounded-lg border px-2 py-1 sm:py-0.5 text-[10px] sm:text-[10.5px] font-extrabold tracking-tight shadow-md ${tones[tone]}`}
+          className={`w-max max-w-[min(40vw,164px)] whitespace-normal text-balance text-center leading-tight sm:max-w-none sm:whitespace-nowrap sm:leading-normal rounded-lg border px-2 py-1 sm:py-0.5 text-[10px] sm:text-[11.5px] font-semibold shadow-md ${tones[tone]}`}
         >
           {children}
         </div>
@@ -1144,7 +1147,7 @@ const AutoFitCamera: React.FC<{
         // cỡ đã đo sẵn trên hình vẽ thật: không phụ thuộc mạng nhanh hay chậm, máy nào cũng thấy trọn mô hình
         const [x0, y0, x1, y1] = khung, tx = THREE.MathUtils.clamp((x0 + x1) / 2, -1.2, 1.2), ty = THREE.MathUtils.clamp((y0 + y1) / 2, -1, 1);
         const nuaRong = Math.max(x1 - tx, tx - x0) + (tyLe < 1 ? 0.2 : 0.95), nuaCao = Math.max(y1 - ty, ty - y0) + 0.6; // chừa chỗ cho nhãn quanh mô hình
-        dat(new THREE.Vector3(tx, ty, 0), Math.min(24, Math.max(xaGoc, nuaCao / tanV, nuaRong / (tanV * tyLe))));
+        dat(new THREE.Vector3(tx, ty, 0), Math.min(24, Math.max(xaGoc * 0.7, nuaCao / tanV, nuaRong / (tanV * tyLe))));
         return;
       }
       const g = groupRef.current;
@@ -1388,6 +1391,10 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   const vuaRef = useRef<Vua | null>(null);
   const [goc] = useState(() => new GocNhin());
   const [nac, setNac] = useState(nacNho);
+  // Kéo chuột trái (hay một ngón) để xoay, hoặc để dời cả hình qua lại. Phóng to thì tự sang "Kéo", về toàn cảnh thì tự
+  // về "Xoay", trừ khi học sinh đã tự chọn
+  const [cheDoKeo, setCheDoKeo] = useState<'xoay' | 'keo'>('xoay'), tuChonKeo = useRef(false);
+  useEffect(() => { goc.khiPhong = tiLe => { if (!tuChonKeo.current) setCheDoKeo(tiLe < 0.86 ? 'keo' : 'xoay'); }; return () => { goc.khiPhong = null; }; }, [goc]);
   const sceneGroupRef = useRef<THREE.Group>(null);
   const canhRef = useRef<Canh | null>(null);
   const [xep] = useState(() => new XepNhan());
@@ -1716,7 +1723,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
           onPointerLeave={() => { setHoverPause(false); setZoomActive(false); }}
           onPointerDown={() => setZoomActive(true)}
           className={`relative rounded-xl overflow-hidden border border-slate-200 transition-colors duration-300 ${canvasBgClass} ${
-            isExpanded ? 'h-[calc(100dvh-90px)] min-h-[360px]' : 'h-[clamp(400px,62vh,480px)] sm:h-[560px]'
+            isExpanded ? 'h-[calc(100dvh-90px)] min-h-[360px]' : 'h-[clamp(400px,62vh,480px)] sm:h-[560px] lg:h-[clamp(440px,calc(100vh-300px),900px)]'
           }`}
         >
           <SceneCtx.Provider value={ctx}>
@@ -1780,6 +1787,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       enableDamping
                       dampingFactor={0.07}
                       enablePan
+                      mouseButtons={cheDoKeo === 'keo' ? CHUOT_KEO : CHUOT_XOAY}
+                      touches={cheDoKeo === 'keo' ? NGON_KEO : NGON_XOAY}
                       enableZoom={false /* phóng to do goc-nhin.tsx lo: êm và theo đúng chỗ đang chỉ */}
                       autoRotate={autoRotate && !hoverPause && !quiz?.active}
                       autoRotateSpeed={0.55}
@@ -1806,8 +1815,14 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
           {visualTheme !== 'daylight' && <div className="pointer-events-none absolute inset-0 z-[4]" style={{ background: 'radial-gradient(ellipse 78% 68% at 50% 46%, transparent 62%, rgba(2,6,12,0.34) 100%)' }} />}
           {/* Chọn nhanh góc nhìn */}
           <div data-bio-fixed="bar" role="group" aria-label="Góc nhìn" className="absolute bottom-3 right-3 z-10 flex rounded-lg bg-white/95 p-1 text-sm font-medium text-slate-800 ring-1 ring-slate-900/10">
+            <span role="group" aria-label="Kéo chuột để" className="mr-1 flex gap-0.5 border-r border-slate-300 pr-1">
+              {([['xoay', 'Xoay', Rotate3d], ['keo', 'Kéo', Hand]] as const).map(([k, t, Hinh]) => (
+                <button key={k} onClick={() => { tuChonKeo.current = true; setCheDoKeo(k); }} aria-pressed={cheDoKeo === k} title={k === 'xoay' ? 'Kéo để xoay mô hình' : 'Kéo để dời hình qua lại'}
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 sm:px-3 ${cheDoKeo === k ? 'bg-teal-700 text-white' : 'hover:bg-teal-50 hover:text-teal-900'}`}><Hinh className="h-[18px] w-[18px]" aria-hidden="true" /><span className="max-sm:sr-only">{t}</span></button>
+              ))}
+            </span>
             {([['default', 'Chuẩn'], ['close', 'Gần'], ['top', 'Từ trên'], ['side', 'Nghiêng']] as const).map(([k, t]) => (
-              <button key={k} onClick={() => setCameraPreset(k)} className="min-h-10 rounded-md px-2.5 hover:bg-teal-50 hover:text-teal-900 sm:px-3">{t}</button>
+              <button key={k} onClick={() => setCameraPreset(k)} className="min-h-10 rounded-md px-2 hover:bg-teal-50 hover:text-teal-900 sm:px-3">{t}</button>
             ))}
           </div>
 
@@ -1842,7 +1857,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
             </div>
           )}
         </div>
-        <p className="text-sm text-slate-600"><span className="sm:hidden">Chạm vào vật để đưa nó vào giữa. Một ngón để xoay, hai ngón để phóng to và kéo sang bên.</span><span className="hidden sm:inline">Bấm vào vật để đưa nó vào giữa. Kéo để xoay, cuộn để phóng to chỗ đang chỉ, giữ chuột phải để kéo sang bên.</span></p>
+        <p className="text-sm text-slate-600"><span className="sm:hidden">Chạm vào vật để đưa nó vào giữa. Hai ngón để phóng to và kéo qua lại.</span><span className="hidden sm:inline">Bấm vào vật để đưa nó vào giữa, cuộn để phóng to chỗ đang chỉ. Chọn Xoay hay Kéo ở góc dưới; chuột phải làm việc còn lại.</span></p>
         </div>
 
         {/* Cột bên: các giai đoạn, giải thích, danh sách bộ phận */}

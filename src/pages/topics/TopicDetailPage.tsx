@@ -1,3 +1,4 @@
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigation, hrefFor } from '../../hooks/useNavigation';
 import { useAuth } from '../../hooks/useAuth';
@@ -189,6 +190,7 @@ export const TopicDetailPage: React.FC = () => {
   const truoc = viTri > 0 ? cungKhoi[viTri - 1] : undefined;
   const sau = viTri >= 0 ? cungKhoi[viTri + 1] : undefined;
   const [mucLuc, setMucLuc] = useState(false);
+  const [anMucLuc, setAnMucLuc] = useState(() => { try { return localStorage.getItem('anMucLuc') === '1'; } catch { return false; } });
   const dayTab = useRef<HTMLDivElement>(null);
   useEffect(() => { document.title = `${topic.titleVi} – Sinh học ${topic.grade || 10} | BIOGEN`; setMucLuc(false); }, [topic.id, topic.titleVi, topic.grade]);
   useEffect(() => {
@@ -208,22 +210,25 @@ export const TopicDetailPage: React.FC = () => {
   const tab = activeTab === 'challenge' ? 'practice' : VALID_TABS.includes(activeTab) ? activeTab : 'interactive';
 
   return (
-    <div className="mx-auto grid max-w-[1500px] items-start gap-x-8 px-4 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:px-8">
-      <aside className="sticky top-16 hidden max-h-[calc(100vh-4rem)] overflow-hidden border-r border-slate-200 pb-4 pr-5 pt-6 lg:block"><LessonSidebar currentId={topic.id} /></aside>
-      <div className="min-w-0 pb-14 pt-4 lg:pt-6">
+    <div className={`mx-auto grid max-w-[2100px] items-start gap-x-7 px-4 sm:px-6 ${anMucLuc ? '' : 'lg:grid-cols-[236px_minmax(0,1fr)]'}`}>
+      <aside className={`sticky top-16 hidden max-h-[calc(100vh-4rem)] overflow-hidden border-r border-slate-200 pb-4 pr-4 pt-5 ${anMucLuc ? '' : 'lg:block'}`}><LessonSidebar currentId={topic.id} /></aside>
+      <div className="min-w-0 pb-14 pt-4 lg:pt-4">
         <div className="flex items-start justify-between gap-3">
           <p className="text-[15px] leading-snug text-slate-600">
             <a href={hrefFor('knowledge_map')} className="font-medium text-teal-800 hover:underline underline-offset-4">Sinh học {topic.grade || 10}</a>
             <span aria-hidden="true" className="px-1.5 text-slate-400">/</span><span className="sm:hidden">{chuong.titleVi.split('.')[0]}</span><span className="hidden sm:inline">{chuong.titleVi}</span>
           </p>
+          <button onClick={() => { const v = !anMucLuc; setAnMucLuc(v); try { localStorage.setItem('anMucLuc', v ? '1' : ''); } catch { /* không lưu được thì thôi */ } }} aria-pressed={anMucLuc} className="hidden shrink-0 items-center gap-1.5 text-[15px] font-medium text-teal-800 underline-offset-4 hover:underline lg:inline-flex">{anMucLuc ? <PanelLeftOpen className="h-[18px] w-[18px]" aria-hidden="true" /> : <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden="true" />}{anMucLuc ? 'Hiện mục lục' : 'Ẩn mục lục'}</button>
           <button onClick={() => setMucLuc(v => !v)} aria-expanded={mucLuc} className="nut nut-phu -mt-1 !min-h-10 shrink-0 !px-3 !py-1 lg:hidden">Mục lục</button>
         </div>
         {mucLuc && <div className="mt-3 rounded-xl border border-slate-200 p-4 lg:hidden"><LessonSidebar currentId={topic.id} onPick={() => setMucLuc(false)} /></div>}
 
-        <h1 className="mt-2 text-[1.625rem] leading-tight sm:text-4xl sm:leading-tight">{topic.titleVi}</h1>
-        <p className="mt-1.5 text-slate-600"><i>{topic.titleEn}</i>{bai?.trang ? <span className="hidden sm:inline">. {bai.trang}.</span> : null}</p>
+        <div className="lg:mt-1 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4">
+        <h1 className="mt-2 text-[1.625rem] leading-tight sm:text-4xl sm:leading-tight lg:mt-0 lg:text-[2rem] lg:leading-tight">{topic.titleVi}</h1>
+        <p className="mt-1.5 text-slate-600 lg:mt-0"><i>{topic.titleEn}</i>{bai?.trang ? <span className="hidden sm:inline">. {bai.trang}.</span> : null}</p>
+        </div>
 
-        <div className="sticky top-16 z-20 -mx-4 mt-4 border-b border-slate-200 bg-white px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+        <div className="sticky top-16 z-20 -mx-4 mt-4 lg:mt-2 border-b border-slate-200 bg-white px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
           <div ref={dayTab} className="flex gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
             {TABS.map(t => (
               <a key={t.key} href={hrefFor('topic_detail', { topicId: topic.id, tab: t.key })} onClick={() => setActiveTab(t.key)} aria-current={tab === t.key ? 'page' : undefined}
@@ -234,7 +239,7 @@ export const TopicDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="pt-4 sm:pt-6">
+        <div className={`pt-4 sm:pt-6 ${tab === 'interactive' ? 'lg:pt-4' : tab === 'materials' || tab === 'assessment' ? 'mx-auto max-w-5xl' : 'mx-auto max-w-[820px]'}`}>
           {tab === 'interactive' && <TopicModelRenderer topicId={topic.id} />}
           {tab === 'knowledge' && <TopicKnowledgeViewer topicId={topic.id} topicTitleVi={topic.titleVi} />}
           {tab === 'english_bio' && (

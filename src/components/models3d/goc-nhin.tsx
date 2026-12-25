@@ -1,7 +1,7 @@
 /**
  * Góc nhìn của mô hình: bay êm tới vật được chạm, phóng to theo chỗ đang chỉ, kéo ngang có giới hạn.
  *
- * Càng phóng to thì tâm nhìn càng được dời xa tâm mô hình; lùi ra hết cỡ thì tâm tự về giữa.
+ * Ở cỡ nào cũng kéo qua lại được; càng phóng to thì càng được kéo xa. Lùi ra thì tâm nhìn tự về giữa mô hình.
  * Nhờ vậy vật ở hai bên luôn đưa vào khung được, mà không bao giờ kéo mất mô hình.
  */
 import { useEffect, type MutableRefObject, type RefObject } from 'react';
@@ -43,6 +43,8 @@ export class GocNhin {
   vua: Vua | null = null;
   /** đang đứng gần một vật do chạm vào nó (chưa tự tay xoay hay kéo) */
   dangGan = false;
+  /** báo cho giao diện biết học sinh vừa tự phóng: tỉ lệ khoảng cách sẽ tới so với toàn cảnh */
+  khiPhong: ((tiLe: number) => void) | null = null;
   private tu: Dich | null = null;
   private den: Dich | null = null;
   private u = 1;
@@ -81,6 +83,7 @@ export class GocNhin {
     this.u = 1; this.dangGan = false;
     const goc = this.phongToi?.xa ?? c.object.position.distanceTo(c.target);
     this.phongToi = { xa: THREE.MathUtils.clamp(goc * tiLe, Math.max(2.2, v.xa * 0.2), v.xa * 1.08), mx, my, nhanh };
+    this.khiPhong?.(this.phongToi.xa / v.xa);
   }
 
   /** Kéo cả khung hình theo ngón tay: dx, dy tính bằng px, cao là chiều cao khung */
@@ -93,7 +96,7 @@ export class GocNhin {
   }
 
   /** Về góc nhìn thấy trọn mô hình */
-  toanCanh(huong?: THREE.Vector3, tiLe = 1) { if (!this.vua) return; this.dangGan = false; this.bay(this.vua.tam, this.vua.xa * tiLe, huong); }
+  toanCanh(huong?: THREE.Vector3, tiLe = 1) { if (!this.vua) return; this.dangGan = false; this.khiPhong?.(tiLe); this.bay(this.vua.tam, this.vua.xa * tiLe, huong); }
   /** Đưa một vật vào giữa khung, cỡ vừa khung và còn thấy vật bên cạnh */
   toi(hop: THREE.Box3) {
     const c = this.ctrl, v = this.vua; if (!c?.object || !v) return;
@@ -108,7 +111,7 @@ export class GocNhin {
   /** Đặt ngay về toàn cảnh, giữ hướng nhìn: dùng lúc đổi giai đoạn, phần chuyển động do lớp chuyển cảnh lo */
   datToanCanh() {
     const c = this.ctrl, v = this.vua; if (!c?.object || !v || !this.lech) return;
-    this.u = 1; this.phongToi = null; this.dangGan = false; c.enableDamping = false; c.update();
+    this.u = 1; this.phongToi = null; this.dangGan = false; this.khiPhong?.(1); c.enableDamping = false; c.update();
     _v.copy(c.object.position).sub(c.target).setLength(v.xa); c.target.copy(v.tam); c.object.position.copy(v.tam).add(_v);
     c.update(); c.enableDamping = true; c.object.updateMatrixWorld();
   }
@@ -116,10 +119,10 @@ export class GocNhin {
   /** Kéo điểm về trong vùng cho phép ở khoảng cách xa */
   private gioiHan(p: THREE.Vector3, xa: number) {
     const v = this.vua; if (!v) return;
-    const k = THREE.MathUtils.clamp(2.4 * (1 - xa / v.xa), 0, 1), [x0, y0, x1, y1] = v.khung ?? [-4.5, -2.8, 4.5, 2.8];
+    const k = THREE.MathUtils.clamp(0.6 + 2.4 * (1 - xa / v.xa), 0.6, 1), [x0, y0, x1, y1] = v.khung ?? [-4.5, -2.8, 4.5, 2.8];
     p.x = THREE.MathUtils.clamp(p.x, v.tam.x - Math.max(0.5, v.tam.x - x0) * k, v.tam.x + Math.max(0.5, x1 - v.tam.x) * k);
     p.y = THREE.MathUtils.clamp(p.y, v.tam.y - Math.max(0.5, v.tam.y - y0) * k, v.tam.y + Math.max(0.5, y1 - v.tam.y) * k);
-    p.z = THREE.MathUtils.clamp(p.z, v.tam.z - 2 * k, v.tam.z + 2 * k);
+    p.z = THREE.MathUtils.clamp(p.z, v.tam.z - 2, v.tam.z + 2);
   }
   /** Trước khi bộ điều khiển cập nhật: đi tiếp chặng bay */
   truoc(dt: number) {
@@ -129,7 +132,10 @@ export class GocNhin {
       const xong = Math.abs(q.xa / moi - 1) < 0.002, d2 = xong ? q.xa : moi, tanV = Math.tan(cam.fov * Math.PI / 360) * (d - d2);
       // giữ nguyên trên màn hình điểm đang chỉ: tâm nhìn dời về phía điểm đó đúng bằng phần khung hẹp lại
       _w.setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(q.mx * cam.aspect * tanV).addScaledVector(_v.setFromMatrixColumn(cam.matrixWorld, 1), q.my * tanV);
-      _v.copy(cam.position).sub(c.target).setLength(d2); c.target.add(_w); cam.position.copy(c.target).add(_v);
+      _v.copy(cam.position).sub(c.target).setLength(d2); c.target.add(_w);
+      // lùi ra thì tâm nhìn về dần giữa mô hình, tới toàn cảnh là vừa đúng giữa
+      if (d2 > d && this.vua) c.target.lerp(this.vua.tam, THREE.MathUtils.clamp((d2 - d) / Math.max(1e-3, this.vua.xa - d), 0, 1));
+      cam.position.copy(c.target).add(_v);
       if (xong) this.phongToi = null;
     }
     if (this.u >= 1 || !this.tu || !this.den || !c?.object) return;
