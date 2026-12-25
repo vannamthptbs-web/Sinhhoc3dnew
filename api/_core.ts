@@ -45,7 +45,11 @@ function tursoHttp(url: string, token: string): Db {
 }
 
 async function fileDb(path: string): Promise<Db> {
-  const { DatabaseSync } = await import('node:sqlite' as any);
+  // Chỉ test local (file:). Specifier gián tiếp để bundler Cloudflare Pages
+  // Functions không cố resolve node:sqlite (Workers không có module này);
+  // production luôn đi đường Turso HTTP ở trên.
+  const spec = 'node:sqlite';
+  const { DatabaseSync } = await import(/* @vite-ignore */ spec as any);
   const raw = new DatabaseSync(path);
   return { async execute(sql, args = []) {
     const stmt = raw.prepare(sql);
