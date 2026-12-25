@@ -7,3 +7,8 @@ compatibility_date = "2025-04-08"
 # nodejs_compat: api/_core.ts dùng node:crypto (scrypt/HMAC) + Buffer.
 # nodejs_compat_populate_process_env: chép binding env vào process.env.
 compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
+
+# Địa chỉ cơ sở dữ liệu (không phải bí mật). Khi dự án có tệp này, Cloudflare bỏ qua biến kiểu Text đặt trên Dashboard,
+# chỉ còn nhận biến kiểu Secret, nên địa chỉ phải ghi ở đây. TURSO_AUTH_TOKEN và SESSION_SECRET vẫn đặt kiểu Secret trên Dashboard.
+[vars]
+TURSO_DATABASE_URL = "libsql://biogen10-vannamthptbs-web.aws-ap-southeast-1.turso.io"
