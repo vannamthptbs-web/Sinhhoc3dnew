@@ -17,7 +17,7 @@ Cloudflare Pages miễn phí, không đụng dữ liệu/tài khoản cũ:
 3. Chọn GitHub, cấp quyền cho repo `vannamthptbs-web/Sinhhoc3dnew`, bấm **Begin setup**.
 4. Điền:
    - Project name: `sinhhoc3dnew` (địa chỉ sẽ là `sinhhoc3dnew.pages.dev`)
-   - Production branch: `cham-truoc` (giai đoạn test; chưa dùng `main`)
+   - Production branch: `main` (đổi từ `cham-truoc` ngày 25/12/2026)
    - Framework preset: `None` (hoặc Vite)
    - Build command: `npm run build`
    - Build output directory: `dist`
@@ -43,10 +43,10 @@ Cloudflare Pages miễn phí, không đụng dữ liệu/tài khoản cũ:
 ## Sau khi test đạt
 
 - Gửi link `sinhhoc3dnew.pages.dev` cho học sinh dùng thay link Vercel đang paused.
-- Mỗi lần đẩy nhánh `cham-truoc`, Cloudflare tự build bản mới; các nhánh khác
-  thành bản Preview riêng.
-- Khi thầy duyệt gộp `main`: vào **Settings → Builds & deployments →
-  Branch control**, đổi Production branch sang `main`, rồi Deploy lại.
+- Mỗi lần đẩy nhánh `main`, Cloudflare tự build bản mới; các nhánh khác
+  thành bản Preview riêng. Trước khi sửa luôn lấy bản mới nhất của `main` về.
+- Địa chỉ Turso ghi trong `wrangler.toml` (mục `[vars]`): khi có tệp này, Cloudflare bỏ qua
+  biến kiểu Text đặt trên Dashboard, chỉ nhận biến kiểu Secret.
 - Vercel mở lại sau 24/01/2027 thì cân nhắc giữ Cloudflare làm chính cho web
   Sinh (băng thông tĩnh không giới hạn, tách khỏi hạn mức CPU của Giáo viên Plus).
 
