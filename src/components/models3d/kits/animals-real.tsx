@@ -33,7 +33,7 @@ export function loadAnimal(file: string): Promise<THREE.Group> {
   if (!p) {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    const url = `${import.meta.env.BASE_URL}models/animals/${file}`;
+    const url = `${import.meta.env.BASE_URL}models/animals/${file}?v=2`;
     p = fetch(url)
       .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
       .then(b64 => {
