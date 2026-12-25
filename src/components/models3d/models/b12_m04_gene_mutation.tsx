@@ -167,5 +167,6 @@ const def: ModelDef = {
   theme: 'daylight',
   timeline: true,
   transitionSec: 4,
+  sceneCuts: [0, 1, 2],
 };
 export default def;

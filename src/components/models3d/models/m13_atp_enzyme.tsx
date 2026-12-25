@@ -64,8 +64,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Part id="adenine"><MolBS kind="atp" s={S} only={['ade']} tint={TINT} ball={1.12} stick={0.16} /></Part>
           <Part id="ribose"><MolBS kind="atp" s={S} only={['rib']} tint={TINT} ball={1.12} stick={0.16} /></Part>
           <Part id="phosphate"><MolBS kind="atp" s={S} only={['p1']} ball={1.15} stick={0.17} />
-            {brk < 0.02 ? <MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /> : <Ride f={T => { const u = off(T) * brk; return { p: [1.45 * u, -0.5 * u, 0.25 * u] }; }}><MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /></Ride>}</Part>
-          <Part id="hebond"><Bond k={0} />{brk < 0.02 ? <Bond k={1} /> : <Ride f={T => ({ p: [0, 0, 0], s: off(T) * brk > 0.02 ? 0 : 1 })}><Bond k={1} /></Ride>}</Part>
+            <Ride f={T => { const u = off(T) * brk; return { p: [1.45 * u, -0.5 * u, 0.25 * u] }; }}><MolBS kind="atp" s={S} only={['p3']} ball={1.15} stick={0.17} /></Ride></Part>
+          <Part id="hebond"><Bond k={0} /><Ride f={T => ({ p: [0, 0, 0], s: off(T) * brk > 0.02 ? 0 : 1 })}><Bond k={1} /></Ride></Part>
           {brk > 0.5 && <Part id="energy"><Burst p={[3.05, 0.0, 0.35]} /></Part>}
         </group>
         <Tag show={stage === 0} p={[2.6, -1.75, 0.5]} tone="amber">Hai liên kết giàu năng lượng (vàng)</Tag>

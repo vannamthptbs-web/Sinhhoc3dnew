@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelDef, Part, Label, Tag, Damp, Bob, kf } from '../engine';
+import { ModelDef, Part, Label, Tag, Damp, Bob, kf, hien } from '../engine';
 import { NucleatedCell } from '../kits/nst2';
 import { SynapseCut } from '../kits/thuc-hanh';
 import { VesselOpen } from '../kits/cam-ung';
@@ -46,6 +46,8 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   // 1 → 2: cùng một mảng màng, lùi máy ra để thấy cả chuỗi
   const mol = Math.min(1, Math.max(0, t)) >= 0.5 && t < 2.5, z = sm(1, 2, t), K = 0.047 - 0.0245 * z, ox = -0.35 - 2.75 * z, oy = 0.25 + 1.25 * z;
   const bind = sm(0.5, 1, t), act = sm(1, 1.45, t), dock = sm(1.3, 1.75, t), casc = sm(1.55, 2, t);
+  // từng protein của chuỗi lần lượt tới đứng vào chỗ, không hiện ra đột ngột
+  const toiG = hien(t, 1, 1.3), toi = (a: number) => hien(t, a, a + 0.34), noi = hien(t, 1.02, 1.42);
   return (
     <group>
       {/* ============ Bốn cách truyền tin ============ */}
@@ -86,25 +88,25 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* ============ Tiếp nhận → truyền tín hiệu: cùng một mảng màng ============ */}
       <Damp exact s={mol ? 1 : 0}>
         <group position={[ox, oy, 0]} scale={K}>
-          <Part id="membrane"><LipidBilayer s={1} w={196} d={32} p={[8, 0, -8]} chol={0.1} holes={[{ x: -8, z: 8, r: 19 }]} />{z > 0.12 && <LipidBilayer s={1} far w={232} d={32} p={[229, 0, -8]} chol={0.1} seed={9} />}</Part>
+          <Part id="membrane"><LipidBilayer s={1} w={196} d={32} p={[8, 0, -8]} chol={0.1} holes={[{ x: -8, z: 8, r: 19 }]} />{t > 1.002 && <group position={[150 * (1 - noi), 0, 0]}><LipidBilayer s={1} far w={232} d={32} p={[229, 0, -8]} chol={0.1} seed={9} /></group>}</Part>
           <Part id="receptor"><Prot id="b2ar" s={1} u={act} c="#3f9d78" near cut={pocket} cutKey="hoc" /></Part>
           <Part id="signal">
             <group position={[14 * (1 - bind), 34 * (1 - bind), 10 * (1 - bind)]}><LigandAtoms at={ADR} s={1} c={GOLD} fat={1.12} /></group>
             {[[-46, 48, 6], [-14, 53, 12], [44, 47, 4], [66, 55, 10], [-74, 50, 0]].map((q, i) => <group key={i} position={q as V3}><Bob amp={3} speed={0.8} phase={i * 1.7}><LigandAtoms at={ADR.map(a => [a[0] - 3.6, a[1] - 9.2, a[2] + 0.8, a[3]])} s={1} rot={[i, i * 2.1, i * 0.7]} c={GOLD} fat={1.12} /></Bob></group>)}
           </Part>
           <Part id="relay">
-            <Prot id="gprotein" s={1} p={[G0[0] + 8 * (1 - dock), G0[1] - 26 * (1 - dock), G0[2]]} c={{ alpha: '#d98c4a', beta: '#6f86c9', gamma: '#b06fae' }} hide={casc > 0.02 ? ['alpha'] : undefined} />
+            <Prot id="gprotein" s={Math.max(1e-4, toiG)} p={[G0[0] + 8 * (1 - dock) - 14 * (1 - toiG), G0[1] - 26 * (1 - dock) - 46 * (1 - toiG), G0[2]]} c={{ alpha: '#d98c4a', beta: '#6f86c9', gamma: '#b06fae' }} hide={casc > 0.02 ? ['alpha'] : undefined} />
             {casc > 0.02 && <Prot id="gprotein" s={1} p={[G0[0] + (62 * casc), G0[1] - 4 * casc, G0[2] + 6 * casc]} c="#d98c4a" hide={['beta', 'gamma']} />}
-            {z > 0.25 && <group>
-              <Prot id="cyclase" s={1} p={CYC} rot={[0, 0.3, 0]} hide={['C']} c={{ A: '#4f94c7', B: '#58a89a' }} />
-              <Prot id="kinase" s={1} p={KIN} rot={[0, 0.4, 0.3]} c="#c2637f" />
-              <Prot id="phosphorylase" s={1} p={PHO} rot={[0, -0.25, 0]} c={{ A0: '#8a77c2', A1: '#ad99da' }} />
+            {t > 1.12 && <group>
+              <Prot id="cyclase" s={Math.max(1e-4, toi(1.14))} p={[CYC[0] + 10 * (1 - toi(1.14)), CYC[1] - 60 * (1 - toi(1.14)), CYC[2]]} rot={[0, 0.3, 0]} hide={['C']} c={{ A: '#4f94c7', B: '#58a89a' }} />
+              <Prot id="kinase" s={Math.max(1e-4, toi(1.26))} p={[KIN[0] + 20 * (1 - toi(1.26)), KIN[1] - 60 * (1 - toi(1.26)), KIN[2]]} rot={[0, 0.4, 0.3]} c="#c2637f" />
+              <Prot id="phosphorylase" s={Math.max(1e-4, toi(1.38))} p={[PHO[0] + 50 * (1 - toi(1.38)), PHO[1] - 50 * (1 - toi(1.38)), PHO[2]]} rot={[0, -0.25, 0]} c={{ A0: '#8a77c2', A1: '#ad99da' }} />
             </group>}
           </Part>
           {casc > 0.5 && <group>
-            <CurveArrow pts={[[36, -88, 30], [56, -98, 32], [78, -90, 32]]} c="#c98a1f" r={1.7} />
-            <CurveArrow pts={[[112, -100, 34], [122, -112, 36], [136, -118, 36]]} c="#c98a1f" r={1.7} />
-            <CurveArrow pts={[[196, -130, 36], [208, -132, 36], [222, -122, 36]]} c="#c98a1f" r={1.7} />
+            <CurveArrow pts={[[36, -88, 30], [56, -98, 32], [78, -90, 32]]} c="#c98a1f" r={1.7 * hien(casc, 0.5, 0.9)} />
+            <CurveArrow pts={[[112, -100, 34], [122, -112, 36], [136, -118, 36]]} c="#c98a1f" r={1.7 * hien(casc, 0.5, 0.9)} />
+            <CurveArrow pts={[[196, -130, 36], [208, -132, 36], [222, -122, 36]]} c="#c98a1f" r={1.7 * hien(casc, 0.5, 0.9)} />
           </group>}
         </group>
         <Tag show={stage === 1} p={[-0.4, 3.1, 0.6]} tone="amber">Epinephrine (adrenaline) từ máu tới</Tag>

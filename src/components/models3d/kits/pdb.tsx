@@ -20,7 +20,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
  * - pdb-nucleosome: 1AOI hạt lõi nucleosome, DNA 146 bp (hai mạch xanh)
  *   quấn quanh lõi histone H3/H4/H2A/H2B bốn màu, trục đĩa căn theo z.
  */
-const atomCache = new Map<string, { name: string; mat: THREE.Material; core: THREE.BufferGeometry; atoms: Atom[] }[]>();
+const atomCache = new Map<string, { name: string; mat: THREE.Material; core: THREE.BufferGeometry; atoms: Atom[]; tam?: [number, number, number] }[]>();
 const cache = new Map<string, Promise<THREE.Group>>();
 function load(file: string): Promise<THREE.Group> {
   let p = cache.get(file);
@@ -50,6 +50,8 @@ export interface PdbModelProps {
   rotation?: [number, number, number];
   /** Dịch từng mesh theo tên nút (đơn vị Å gốc), vd tách tiểu đơn vị */
   nodeOffsets?: Record<string, [number, number, number]>;
+  /** Cỡ từng mesh theo tên nút, phóng quanh tâm của nó (0: ẩn) */
+  nodeGrow?: Record<string, number>;
   /** Ẩn mesh theo tên nút */
   hideNodes?: string[];
   /** Độ mờ từng mesh theo tên nút (0–1), vd tiểu đơn vị lớn ribosome mờ 35% */
@@ -61,7 +63,7 @@ export interface PdbModelProps {
 }
 
 export const PdbModel: React.FC<PdbModelProps> = ({
-  file, scale, position = [0, 0, 0], rotation = [0, 0, 0], nodeOffsets, hideNodes, nodeOpacity, grain = 2.7, nodeColor,
+  file, scale, position = [0, 0, 0], rotation = [0, 0, 0], nodeOffsets, hideNodes, nodeOpacity, grain = 2.7, nodeColor, nodeGrow,
 }) => {
   const [scene, setScene] = useState<THREE.Group | null>(null);
   useEffect(() => {
@@ -93,11 +95,14 @@ export const PdbModel: React.FC<PdbModelProps> = ({
   if (!meshes) return null;
   return (
     <group position={position} rotation={rotation} scale={scale}>
-      {meshes.map(({ name, mat, core, atoms }, i) => {
+      {meshes.map((q, i) => {
+        const { name, mat, core, atoms } = q, co = nodeGrow?.[name] ?? 1;
         if (hideNodes?.includes(name)) return null;
+        let cho = nodeOffsets?.[name];
+        if (co < 1) { const c = (q.tam ??= [0, 1, 2].map(k => atoms.reduce((n, a) => n + a.p[k], 0) / Math.max(1, atoms.length)) as [number, number, number]); cho = [0, 1, 2].map(k => (cho?.[k] ?? 0) + c[k] * (1 - co)) as [number, number, number]; }
         const op = nodeOpacity?.[name] ?? 1;
         return (
-          <group key={name + i} position={nodeOffsets?.[name]}>
+          <group key={name + i} position={cho} scale={Math.max(1e-4, co)} visible={co > 0.004}>
             <mesh geometry={core} material={darkCore(mat)} visible={op > 0.8} />
             <Atoms items={atoms} o={op > 0.8 ? 1 : op} far={grain > 4.5 && scale < 0.02} />
           </group>
@@ -116,12 +121,12 @@ const darkCore = (m: THREE.Material) => { let c = coreCache.get(m.uuid); if (!c)
  *  tiểu đơn vị lớn (xanh ngọc) ở trên; cả hai nhìn xuyên để thấy tRNA và mRNA bên trong.
  *  lift: tiểu đơn vị lớn nhấc lên; away: lớn rời hẳn sang phải (kết thúc dịch mã). */
 const UP = [0.127, 0.558, 0.82], RIGHT = [0.028, 0.825, -0.565];
-export const RibosomePdb: React.FC<{ p: [number, number, number]; lift?: number; away?: number; hide?: string[] }> = ({ p, lift = 0, away = 0, hide }) => {
+export const RibosomePdb: React.FC<{ p: [number, number, number]; lift?: number; away?: number; hide?: string[]; /** tRNA ở vị trí A và E: 0 chưa có, 1 đã vào chỗ */ ae?: number }> = ({ p, lift = 0, away = 0, hide, ae = 1 }) => {
   const offsets = useMemo(() => { const mk = (u: number, r: number) => UP.map((v, k) => v * u + RIGHT[k] * r) as [number, number, number]; return { small: mk(-10, 0), large: mk(14 + 62 * lift + 78 * away, 70 * away) }; }, [lift, away]);
-  const opacity = useMemo(() => ({ large: 0.36, small: 0.5 }), []);
+  const opacity = useMemo(() => ({ large: 0.36, small: 0.5 }), []), to = useMemo(() => ({ trnaA: ae, trnaE: ae }), [ae]);
   return (
     <PdbModel grain={5.2} file="pdb-ribosome70s.glb.b64" scale={0.0099} position={p}
-      rotation={[-1.68, -0.602, -1.538]} nodeOffsets={offsets} nodeOpacity={opacity} hideNodes={hide} />
+      rotation={[-1.68, -0.602, -1.538]} nodeOffsets={offsets} nodeOpacity={opacity} hideNodes={hide} nodeGrow={to} />
   );
 };
 

@@ -37,7 +37,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const st = (c: number, s: 0 | 1): ChromState => { const sd = s ? 1 : -1, g = SIDE[c], h = c % 2 ? 1 : -1, inner = c === 0 ? s === 1 : c === 1 ? s === 0 : false, yb = c < 2 ? 0.42 : -0.72; return {
     to: kfV3(t, [[0, 0, 0], [h * 0.34, PY1[c] + 0.05, 0.08], [g * 0.37, PY1[c], 0.02], [g * 1.5, PY1[c] * 0.8, 0], [g * 2.14, PY1[c] * 0.75 + 0.05, 0], [g * 2.3, yb, 0.02], [g * 2.5 + sd * 0.98, yb * 0.85, 0], [g * 2.5 + sd * 1.22, 0, 0]]),
     tilt: kf(t, [0, h * -0.03, 0, 0, g * 0.25, 0, 0, 0]), side: sd * kf(t, [1, 1, 1, 1, 1, 1, 0, 0]), open: kf(t, [0.05, 0.05, 0.07, 0.12, 0.2, 0.22, 0, 0]), bend: kf(t, [0, 0, 0, g * 0.7, g * 0.4, 0, sd * 1.1, sd * 0.4]), cond,
-    nuc: [second ? g * cx + sd * x2 : 0, 0, 0], nr: kf(t, [1.15, 1.15, 1.15, 0.6, 0.6, 0.6, 0.45, 0.56]),
+    nuc: [t > 3 ? g * cx + sd * x2 : 0, 0, 0], nr: kf(t, [1.15, 1.15, 1.15, 0.6, 0.6, 0.6, 0.45, 0.56]),
     cross: inner && t < SWAP ? { at: CHI, dx: (c === 0 ? 1 : -1) * 0.52 * Math.min(1, t), dz: (c === 0 ? 1 : -1) * 0.14 * Math.min(1, t) } : undefined }; };
   const S = CH.map((_, c) => [st(c, 0), st(c, 1)] as const);
   const spec = (c: number, s: number): ChromSpec => { const inner = (c === 0 && s === 1) || (c === 1 && s === 0); return inner && t >= SWAP ? { ...CH[c], swap: { from: CHI, c: c === 0 ? BLU : RED } } : CH[c]; };

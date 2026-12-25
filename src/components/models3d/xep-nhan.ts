@@ -17,6 +17,8 @@ interface Muc {
   dx: number; dy: number; daXep: boolean;
   /** chỗ hộp chữ sẽ đứng khi chạy xong */
   toiX?: number; toiY?: number;
+  /** chi tiết đang nằm ngoài khung (đã phóng to chỗ khác) nên cất nhãn đi */
+  ngoai?: boolean;
   day?: SVGGElement;
 }
 interface O { m: Muc; bx: number; by: number; w: number; h: number; x: number; y: number; t: [number, number] | null }
@@ -60,6 +62,21 @@ export class XepNhan {
   }
   bo(k: string) { const m = this.muc.get(k); m?.day?.remove(); this.muc.delete(k); this.doi(); }
 
+  /** Điểm mà nhãn của bộ phận trỏ tới, theo toạ độ thế giới */
+  viTri(id: string): THREE.Vector3 | null {
+    for (const [k, m] of this.muc) if (k.startsWith(`n:${id}:`) && m.diem && m.nhom?.parent) return new THREE.Vector3(...m.diem).applyMatrix4(m.nhom.parent.matrixWorld);
+    return null;
+  }
+
+  private xetNgoai(m: Muc, camera: THREE.Camera, R: DOMRect): boolean {
+    const cha = m.hop?.parentElement; if (!m.hop || !cha) return false;
+    let q = this.chieu(m, camera, R.width, R.height);
+    if (!q) { const r = cha.getBoundingClientRect(); q = [r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top]; }
+    m.ngoai = !m.chon && (q[0] < -6 || q[1] < -6 || q[0] > R.width + 6 || q[1] > R.height + 6);
+    if (m.daXep) m.hop.style.visibility = m.ngoai ? 'hidden' : '';
+    return m.ngoai;
+  }
+
   /** Gọi sau mỗi khung hình đã vẽ */
   khung(host: HTMLElement, lop: HTMLElement, gl: THREE.WebGLRenderer, camera: THREE.Camera, moc: number) {
     const now = performance.now();
@@ -80,7 +97,7 @@ export class XepNhan {
       if (dangQuay ? now - this.lucQuay > 1200 && lau > 1200 : now - this.ban > 40 || lau > 260) {
         const lang = !dangQuay && now - this.ban > 40;
         this.canXep = !lang; this.lucXep = now; this.lucTruoc.set(this.cu);
-        try { this.xep(host, gl, camera, lang || moc !== this.moc); } finally { this.moc = moc; this.muc.forEach(m => { if (m.hop) m.hop.style.visibility = ''; }); }
+        try { this.xep(host, gl, camera, lang || moc !== this.moc); } finally { this.moc = moc; this.muc.forEach(m => { if (m.hop) m.hop.style.visibility = m.ngoai ? 'hidden' : ''; }); }
         this.veToi = now + 420; this.conVe = true;
       }
     }
@@ -126,6 +143,7 @@ export class XepNhan {
         const g = document.createRange(); g.selectNodeContents(el);
         const kieu = getComputedStyle(el), rong = Math.ceil(g.getBoundingClientRect().width) + parseFloat(kieu.paddingLeft) * 2 + 3; if (rong < el.offsetWidth) el.style.width = `${rong}px`;
       }
+      if (this.xetNgoai(m, camera, R)) return;
       const r = cha.getBoundingClientRect(), k = m.chon ? 1.1 : 1, w = el.offsetWidth * k, h = el.offsetHeight * k;
       const bx = r.left - R.left + (r.width - w) / 2, by = r.top - R.top + (r.height - h) / 2;
       L.push({ m, bx, by, w, h, x: bx + m.dx, y: by + m.dy, t: this.chieu(m, camera, W, H) });
@@ -201,7 +219,8 @@ export class XepNhan {
     const R = host.getBoundingClientRect(), svg = this.svg;
     const viec: [Muc, [number, number], DOMRect][] = [];
     this.muc.forEach(m => {
-      const t = m.hop && m.hop.offsetWidth ? this.chieu(m, camera, R.width, R.height) : null;
+      if (m.hop && m.hop.offsetWidth) this.xetNgoai(m, camera, R);
+      const t = m.hop && m.hop.offsetWidth && !m.ngoai ? this.chieu(m, camera, R.width, R.height) : null;
       if (t && m.daXep) viec.push([m, t, m.hop!.getBoundingClientRect()]); else if (m.day) m.day.style.display = 'none';
     });
     for (const [m, t, r] of viec) {

@@ -560,7 +560,7 @@ const MobileCarriers: React.FC = () => {
   const qRef = useRef<THREE.Group>(null);
   const cRef = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
+    const t = clock.elapsedTime;
     if (qRef.current) qRef.current.children.forEach((g, i) => {
       const u = (Math.sin(t * 0.55 + i * 2.1) + 1) / 2;
       g.position.set(-2.1 + u * 1.75, membraneY(-2.1 + u * 1.75, 0.55) + (i % 2 ? 0.13 : -0.13), 0.55);

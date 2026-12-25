@@ -133,7 +133,7 @@ export const AnimatedChromatid: React.FC<{
   const armB = useRef<THREE.Group>(null);
   const start = useRef<number | null>(null);
   useFrame(({ clock }) => {
-    const now = clock.getElapsedTime();
+    const now = clock.elapsedTime;
     if (start.current === null) start.current = now;
     const t = ((now - start.current) % period) / period;
     const u = Math.min(1, t / 0.72);

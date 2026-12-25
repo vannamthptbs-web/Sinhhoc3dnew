@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelDef, Part, Label, Tag, Arrow, Flow, kf } from '../engine';
+import { ModelDef, Part, Label, Tag, Arrow, Flow, kf, lerp, hien, coHien } from '../engine';
 import { OperonDna, LactoseMol, MrnaGrow, OPERON_Y, OPERATOR_X, PROMOTER_X } from '../kits/c5-bai03';
 import { BetaGalPdb, RepressorBoundPdb, RepressorInducedPdb, RnaPolymerasePdb } from '../kits/pdb';
 
@@ -27,10 +27,29 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   // (không đè/xuyên nhau); GĐ3 trượt qua lacZ phiên mã; GĐ4 tới cuối lacA.
   const polX = kf(t, [PROMOTER_X - 0.85, PROMOTER_X - 0.85, 0.1, 2.75]);
   const mrnaLen = kf(t, [0.001, 0.001, 0.55, 1]);
-  const split = kf(t, [0, 0, 0, 1]);
+  const split = hien(t, 2.7, 3);
+  // Protein ức chế bay tới bám operator, có allolactose thì đổi hình dạng, rời ra; polymerase tới promoter chờ sẵn
+  const wUc = hien(t, 0.08, 0.5), roi = hien(t, 1.3, 1.85), doiHinh = hien(t, 1.44, 1.62), het = hien(t, 2.08, 2.5), wPol = hien(t, 0.35, 0.85);
+  const uc: [number, number, number] = [lerp(OPERATOR_X, -3.15, roi) - 1.6 * (1 - wUc) - 0.9 * het, lerp(OPERON_Y, 1.85, roi) + 2.6 * (1 - wUc) + 0.7 * het, 0.25 * roi + 0.6 * (1 - wUc)];
+  const lac = (a: number) => hien(t, 1.02 + a, 1.34 + a) * (1 - hien(t, 2.08 + a, 2.45 + a)), wEn = hien(t, 2.35, 2.75);
   return (
     <group>
       <OperonDna />
+      {t < 0.45 && <Arrow a={[-3.3, -2.18, 0.2]} b={[lerp(3.4, -2.9, hien(t, 0.05, 0.45)), -2.18, 0.2]} c="#64748b" r={0.03} />}
+
+      {/* Các phân tử có mặt liền mạch qua các giai đoạn, chỉ dời chỗ, tới hoặc rời đi */}
+      {t < 1.7 && <Part id="repressor" position={uc} {...coHien(wUc * (1 - doiHinh))}><RepressorBoundPdb p={[0, 0, 0]} /></Part>}
+      {t > 1.4 && <Part id="repressor" position={uc} {...coHien(doiHinh * (1 - het))}><RepressorInducedPdb p={[0, 0, 0]} rotZ={-0.3} /></Part>}
+      <Part id="polymerase" position={[polX - 0.9 * (1 - wPol), OPERON_Y + 0.12 + 2.4 * (1 - wPol), 0.1 + 0.5 * (1 - wPol)]} scale={Math.max(1e-4, 0.6 * wPol)} visible={wPol > 0.004}><RnaPolymerasePdb p={[0, 0, 0]} /></Part>
+      <Part id="lactose">
+        {([[3.35, 2.35, 0.4, 0.9, 0.3, 0], [4.05, 1.6, 0.25, 0.75, -0.5, 0.06], [2.65, 1.75, 0.3, 0.7, 0.9, 0.12]] as const).map(([x, y, z, k, rz, a]) => <group key={a} position={[x + 1.8 * (1 - lac(a)), y + 0.5 * (1 - lac(a)), z]} {...coHien(lac(a))}><LactoseMol p={[0, 0, 0]} s={k} rotZ={rz} /></group>)}
+        {stage === 2 && <Flow path={[[3.1, 2.1, 0.45], [0.4, 2.65, 0.5], [-2.5, 2.35, 0.55]]} n={3} c="#fbbf24" r={0.05} speed={0.35} />}
+      </Part>
+      <Part id="mrna"><MrnaGrow len={mrnaLen} /></Part>
+      <Part id="enzyme" position={[2.45 + 0.8 * (1 - wEn), 1.85 + 1.4 * (1 - wEn), 0.35]} {...coHien(wEn)}>
+        <BetaGalPdb p={[0, 0, 0]} />
+        <LactoseMol p={[0, -0.05, 0.8]} s={0.95} split={split} />
+      </Part>
 
       {/* GĐ1 – Cấu trúc: chỉ DNA + thẻ vùng gene, chưa protein nào bám */}
       {stage === 0 && (
@@ -41,7 +60,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           <Tag p={[-0.44, -1.62, 0.2]} tone="sky">lacZ</Tag>
           <Tag p={[1.3, -1.62, 0.2]} tone="sky">lacY</Tag>
           <Tag p={[2.7, -1.62, 0.2]} tone="sky">lacA</Tag>
-          <Arrow a={[-3.3, -2.18, 0.2]} b={[3.4, -2.18, 0.2]} c="#64748b" r={0.03} />
           <Tag p={[0.05, -2.55, 0.2]} tone="slate">Chiều phiên mã 5′ → 3′</Tag>
           <Label id="promoter" p={[PROMOTER_X, 0.55, 0.2]} anchor={[PROMOTER_X, OPERON_Y + 0.35, 0.2]} />
           <Label id="operator" p={[OPERATOR_X, 0.7, 0.2]} anchor={[OPERATOR_X, OPERON_Y + 0.35, 0.2]} />
@@ -53,12 +71,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           promoter, không mRNA, không lactose */}
       {stage === 1 && (
         <>
-          <Part id="repressor">
-            <RepressorBoundPdb p={[OPERATOR_X, OPERON_Y, 0]} />
-          </Part>
-          <Part id="polymerase">
-            <group position={[polX, OPERON_Y + 0.12, 0.1]} scale={0.6}><RnaPolymerasePdb p={[0, 0, 0]} /></group>
-          </Part>
           <Tag p={[0.9, 1.15, 0.4]} tone="rose">Operon ĐÓNG – không phiên mã</Tag>
           <Label id="repressor" p={[OPERATOR_X, 2.15, 0.4]} anchor={[OPERATOR_X, 0.95, 0.4]} />
           <Label id="polymerase" p={[polX - 0.35, 1.15, 0.4]} anchor={[polX - 0.4, 0.25, 0.4]} />
@@ -70,21 +82,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
           túi) làm nó rời operator; polymerase trượt phiên mã, mRNA mọc */}
       {stage === 2 && (
         <>
-          <Part id="repressor">
-            <RepressorInducedPdb p={[-3.15, 1.85, 0.25]} rotZ={-0.3} />
-          </Part>
-          <Part id="polymerase">
-            <group position={[polX, OPERON_Y + 0.12, 0.1]} scale={0.6}><RnaPolymerasePdb p={[0, 0, 0]} /></group>
-          </Part>
-          <Part id="lactose">
-            <LactoseMol p={[3.35, 2.35, 0.4]} s={0.9} rotZ={0.3} />
-            <LactoseMol p={[4.05, 1.6, 0.25]} s={0.75} rotZ={-0.5} />
-            <LactoseMol p={[2.65, 1.75, 0.3]} s={0.7} rotZ={0.9} />
-            <Flow path={[[3.1, 2.1, 0.45], [0.4, 2.65, 0.5], [-2.5, 2.35, 0.55]]} n={3} c="#fbbf24" r={0.05} speed={0.35} />
-          </Part>
-          <Part id="mrna">
-            <MrnaGrow len={mrnaLen} />
-          </Part>
           <Tag p={[1.15, 2.9, 0.3]} tone="emerald">Operon MỞ – phiên mã lacZ/Y/A</Tag>
           <Label id="repressor" p={[-3.15, 3.05, 0.4]} anchor={[-3.15, 2.35, 0.4]} />
           <Label id="lactose" p={[3.55, 3.1, 0.4]} anchor={[3.4, 2.5, 0.4]} />
@@ -95,16 +92,6 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* GĐ4 – Enzyme: mRNA hoàn chỉnh, β-galactosidase cắt lactose */}
       {stage === 3 && (
         <>
-          <Part id="polymerase">
-            <group position={[polX, OPERON_Y + 0.12, 0.1]} scale={0.6}><RnaPolymerasePdb p={[0, 0, 0]} /></group>
-          </Part>
-          <Part id="mrna">
-            <MrnaGrow len={mrnaLen} />
-          </Part>
-          <Part id="enzyme">
-            <BetaGalPdb p={[2.45, 1.85, 0.35]} />
-            <LactoseMol p={[2.45, 1.8, 1.15]} s={0.95} split={split} />
-          </Part>
           <Tag p={[2.45, 0.55, 0.6]} tone="emerald">Lactose → glucose + galactose</Tag>
           <Label id="enzyme" p={[2.45, 3.15, 0.5]} anchor={[2.45, 2.6, 0.5]} />
           <Label id="mrna" p={[-0.85, 1.5, 0.6]} anchor={[-0.25, 0.68, 0.6]} />

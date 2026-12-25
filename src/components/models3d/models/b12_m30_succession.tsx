@@ -76,5 +76,6 @@ const def: ModelDef = {
     { titleVi: 'Quần xã đỉnh cực', titleEn: 'Climax community', descVi: 'Đa dạng, phức tạp, tương đối ổn định với khí hậu.', descEn: 'A diverse, stable climax community.' },
   ],
   Scene, camera: [0, 0.15, 10.8], autoRotate: false, theme: 'daylight', timeline: true, transitionSec: 4,
+  sceneCuts: [0, 1, 2],
 };
 export default def;

@@ -91,14 +91,12 @@ export const LactoseMol: React.FC<{ p?: V3; s?: number; split?: number; rotZ?: n
 export const MrnaGrow: React.FC<{ len: number }> = ({ len }) => {
   const x0 = -1.44, x1 = 3.36;
   const end = x0 + (x1 - x0) * Math.max(0.001, len);
-  const pts: V3[] = Array.from({ length: 37 }, (_, i) => {
-    const x = x0 + ((end - x0) * i) / 36;
-    return [x, 0.34 + Math.sin(i * 0.42) * 0.13 + (x - x0) * 0.04, 0.55 + Math.cos(i * 0.35) * 0.06] as V3;
-  });
+  const cho = (x: number): V3 => { const k = ((x - x0) / (x1 - x0)) * 36; return [x, 0.36 + Math.sin(k * 0.42) * 0.13 + (x - x0) * 0.04, 0.55 + Math.cos(k * 0.35) * 0.06]; };
+  const pts: V3[] = Array.from({ length: 37 }, (_, i) => cho(x0 + ((end - x0) * i) / 36)), B = (x1 - x0 - 0.24) / 21;
   return (
-    <group>
+    <group visible={len > 0.01}>
       <Tube pts={pts} r={0.045} c="#3a8ea6" seg={120} />
-      <InstancedNucleotides items={Array.from({ length: Math.floor(len * 22) }, (_, i) => { const x = x0 + 0.12 + i * ((x1 - x0 - 0.24) / 21), k = ((x - x0) / Math.max(0.001, end - x0)) * 36; return { p: [x, 0.36 + Math.sin(k * 0.42) * 0.13 + (x - x0) * 0.04, 0.55 + Math.cos(k * 0.35) * 0.06] as V3, q: [0, 0, -Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: BASE_C[i % 4], s: 1.1 }; })} />
+      <InstancedNucleotides items={Array.from({ length: 22 }, (_, i) => { const x = x0 + 0.12 + i * B; return { p: cho(x), q: [0, 0, -Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: BASE_C[i % 4], s: Math.max(1e-4, 1.1 * Math.min(1, Math.max(0, (end - x) / B + 0.4))) }; })} />
     </group>
   );
 };

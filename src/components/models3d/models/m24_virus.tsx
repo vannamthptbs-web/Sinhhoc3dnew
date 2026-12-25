@@ -73,7 +73,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <TmvReal p={[-4.05, 0, 0]} s={0.0046} rot={[0, 0, 0.05]} on={on} />
         <AdenoReal p={[-1.72, -0.02, 0]} s={0.0017} on={on} />
         <FluReal p={[1.12, 0, 0]} s={0.00185} on={on} />
-        <PhageT4 p={[3.85, -1.62, 0]} s={0.00148} cut={0.75} on={on} />
+        <group userData={{ vat: 'phage' }}><PhageT4 p={[3.85, -1.62, 0]} s={0.00148} cut={0.75} on={on} /></group>
         <Tag show={stage === 0} p={[-4.05, -2.35, 0.3]} tone="slate">Xoắn: khảm thuốc lá</Tag>
         <Tag show={stage === 0} p={[-1.72, -2.35, 0.3]} tone="slate">Khối: Adenovirus</Tag>
         <Tag show={stage === 0} p={[1.12, -2.35, 0.3]} tone="slate">Xoắn, có vỏ ngoài: virus cúm</Tag>

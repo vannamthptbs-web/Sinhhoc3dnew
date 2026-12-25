@@ -88,7 +88,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* ============ Khuếch tán tăng cường, thẩm thấu ============ */}
       <Damp exact s={w(2)}>
-        <LipidBilayer s={0.047} w={9.4} d={1.9} p={[0, 0, -0.97]} chol={0.08} seed={21} holes={[{ x: -3.3, z: 0.97, r: 1.02 }, { x: 0.05, z: 0.97, r: 1.2 }, { x: 3.4, z: 0.6, r: 1.62 }]} />
+        <group userData={{ vat: 'bilayer' }}><LipidBilayer s={0.047} w={9.4} d={1.9} p={[0, 0, -0.97]} chol={0.08} seed={21} holes={[{ x: -3.3, z: 0.97, r: 1.02 }, { x: 0.05, z: 0.97, r: 1.2 }, { x: 3.4, z: 0.6, r: 1.62 }]} /></group>
         <Part id="channel"><CutProtein id="kenhk" s={0.047} p={[-3.3, 0.12, 0]} c={C_K} /></Part>
         <Part id="ions">
           {[0, 1, 2, 3, 4, 5].map(i => <Ride key={i} f={T => { const u = (T * 0.085 + i / 6) % 1; return { p: [-3.3 + (u < 0.12 ? (0.12 - u) * 3 : u > 0.9 ? (u - 0.9) * 3 : 0), -2.1 + u * 4.3, 0.06], s: sm(0, 0.06, u) * (1 - sm(0.94, 1, u)) }; }}><Ion c={KC} r={0.115} /></Ride>)}
@@ -98,7 +98,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <group position={[0, 0.1, 0]} scale={0.047}><Ride f={gluPos}><MolBS kind="glucose" s={1.6} rot={[0.2, 0.3, 0.9]} /></Ride></group>
         <Cloud kind="glucose" n={11} box={[-1.1, 1.3, 1.65, 2.5, -0.5, 0.7]} s={0.5} seed={9} amp={0.09} /><Cloud kind="glucose" n={2} box={[-0.7, 1.0, -2.6, -2.1, -0.3, 0.6]} s={0.5} seed={11} amp={0.09} />
         <Part id="aquaporin"><group position={[3.4, 0.05, -0.58]} rotation={[0, -AT, 0]} scale={0.047}><CutProtein id="aquaporin" s={1} c={C_Q} />
-          <MolFlow kind="h2o" path={AQ1} n={13} s={9.5} speed={0.1} spread={0.2} ease={false} /><MolFlow kind="h2o" path={AQ2} n={13} s={9.5} speed={0.11} spread={0.2} seed={4} ease={false} /></group></Part>
+          <MolFlow kind="h2o" path={AQ1} n={13} s={9.5} speed={0.1} spread={0.2} /><MolFlow kind="h2o" path={AQ2} n={13} s={9.5} speed={0.11} spread={0.2} seed={4} /></group></Part>
         <Tag show={stage === 2} p={[-4.6, 1.85, 0.5]} tone="sky">Ngoài tế bào</Tag>
         <Tag show={stage === 2} p={[-4.75, -1.45, 0.5]} tone="slate">Tế bào chất</Tag>
         <Tag show={stage === 2} p={[-3.3, -3.05, 0.6]} tone="slate">K⁺ từ nơi nhiều tới nơi ít</Tag>
@@ -110,7 +110,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       {/* ============ Bơm Na⁺–K⁺ ============ */}
       <Damp exact s={w(3)}>
         <group position={[-0.35, 0.72, 0]} scale={0.0335}>
-          <LipidBilayer s={1} w={282} d={52} p={[10, 0, -34]} chol={0.08} seed={31} far holes={[{ x: -10, z: 27, r: 27 }]} />
+          <group userData={{ vat: 'bilayer' }}><LipidBilayer s={1} w={282} d={52} p={[10, 0, -34]} chol={0.08} seed={31} far holes={[{ x: -10, z: 27, r: 27 }]} /></group>
           <Part id="pump"><CutProtein id="bom" s={1} drive={pu} c={C_P} /></Part>
           <Part id="pump">
             {[0, 1, 2].map(i => <Ride key={i} f={naPos(i)}><Ion c={NA} r={3.1} /></Ride>)}

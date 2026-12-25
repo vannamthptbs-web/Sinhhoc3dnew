@@ -1,6 +1,6 @@
 import React from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, Tube, Tag, Arrow, kf, lerp, clamp01 } from '../engine';
+import { ModelDef, Part, Label, Tube, Tag, Arrow, kf, lerp, clamp01, smootherstep, hien } from '../engine';
 import { EnzymeReal, FreeNucleotide, InstancedBonds, InstancedNucleotides, type NucItem } from '../kits/c5-bai01';
 import type { V3 } from '../kits/micro';
 
@@ -49,6 +49,9 @@ const slerpQ = (a: [number, number, number, number], b: [number, number, number,
   return [q.x, q.y, q.z, q.w];
 };
 
+/** Đoạn Okazaki thứ k kéo dài khi g đi từ k·0,85 tới k·0,85 + 0,48; phần còn lại là lúc polymerase sang đoạn kế */
+const KY = 0.85, MOC = 0.48;
+
 const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   const fork = kf(t, [-1.55, -0.15, 1.25, 2.6]);
   const xs = Array.from({ length: N }, (_, i) => X0 + i * DX);
@@ -81,25 +84,37 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
   }).filter(b => b.o > 0.04);
 
   // Mạch dẫn đầu (trên): mồi RNA ở đầu 5′ bên trái, mọc liên tục 5′→3′ đuổi theo chạc
-  const leadTip = kf(t, [-3.55, -0.55, 0.85, 2.2]);
-  const leadIdx = xs.map((x, i) => i).filter(i => xs[i] < leadTip && sep(xs[i]) > 0.55);
-  const leadPts = leadIdx.map(i => ({ p: [xs[i], 0.74, 0.2] as V3, q: quatFromBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1, 0, 0)) }));
-  const primerLead = leadPts.slice(0, 3);
+  const leadTip = kf(t, [-3.75, -0.55, 0.85, 2.2]);
+  // Mỗi nucleotide lớn dần đúng lúc đầu mọc đi qua, nên mạch dài ra đều chứ không nhảy từng nấc
+  const tach = (x: number) => smootherstep((sep(x) - 0.4) / 0.25);
+  const leadPts = xs.map(x => ({ p: [x, 0.74, 0.2] as V3, q: quatFromBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1, 0, 0)), s: Math.max(1e-4, clamp01((leadTip - x) / DX + 0.35) * tach(x)) }));
+  const leadEnd = Math.max(X0 + 0.02, Math.min(leadTip, fork - 0.5));
+  // đoạn mồi được thay bằng DNA ở cuối quá trình: màu chuyển dần
+  const thay = hien(t, 2.35, 2.75), mauMoi = (c: string) => (thay <= 0 ? '#f9a8d4' : thay >= 1 ? c : `#${new THREE.Color('#f9a8d4').lerp(new THREE.Color(c), thay).getHexString()}`);
 
   // Mạch chậm (dưới): mỗi đoạn Okazaki mồi ở đầu 5′ phía chạc (bên phải đoạn),
   // polymerase chạy ra xa chạc (sang trái) nên đoạn dài dần về phía trái.
-  const fragGrow = kf(t, [0, 0.4, 2.6, 4]);
-  const frags = [0, 1, 2, 3].map(k => {
-    const xRight = -1.15 + k * 1.28; // đầu 5′ (mồi) của đoạn
-    const grow = clamp01(fragGrow - k * 0.85);
-    const len = 0.18 + grow * 0.92;
-    const idx = xs.map((x, i) => i).filter(i => xs[i] <= xRight && xs[i] > xRight - len && sep(xs[i]) > 0.5);
-    const pts = idx.map(i => ({ p: [xs[i], -0.74, 0.2] as V3, q: quatFromBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-1, 0, 0)) }));
-    return { k, xRight, grow, pts, tipX: xRight - len };
-  }).filter(f => f.grow > 0.03 && f.pts.length > 1);
-  const activeFrag = frags[frags.length - 1];
+  const fragGrow = kf(t, [0, 0, 2.18, 3.08]);
+  const FR = [0, 1, 2, 3].map(k => {
+    const xRight = -1.15 + k * 1.28, grow = clamp01((fragGrow - k * KY) / MOC), len = 0.18 + grow * 0.92, tipX = xRight - len;
+    const pts = xs.filter(x => x <= xRight && x > xRight - 1.1).map(x => ({ p: [x, -0.74, 0.2] as V3, q: quatFromBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-1, 0, 0)), s: Math.max(1e-4, clamp01((x - tipX) / DX + 0.35) * clamp01(grow * 12) * tach(x)) }));
+    return { k, xRight, grow, pts, tipX, phai: Math.min(xRight, fork - 0.5) };
+  });
+  // Polymerase mạch chậm: kéo dài xong một đoạn thì rời khuôn, vòng về phía chạc và bám vào mồi kế tiếp
+  const kA = Math.min(3, Math.max(0, Math.floor(fragGrow / KY))), doan = FR[kA], ke = FR[Math.min(3, kA + 1)];
+  const sang = kA < 3 ? smootherstep((fragGrow - kA * KY - MOC) / (KY - MOC)) : 0, xChay = doan.tipX - 0.1, xKe = ke.xRight - 0.28;
+  const polX = lerp(xChay, xKe, sang), vong = Math.sin(Math.PI * sang);
+  const wLead = hien(t, 0.02, 0.32), wLag = hien(t, 1.0, 1.2) * (1 - hien(t, 2.12, 2.42));
+  const wPri0 = 1 - hien(t, 0.06, 0.4), wPri2 = hien(t, 1.0, 1.2) * (1 - hien(t, 2.06, 2.36)), wLig = hien(t, 2.35, 2.78);
 
   const tubePts = (pts: { p: V3 }[]): V3[] => pts.map(pt => pt.p);
+
+  const machDau = (
+    <group>
+        {leadEnd - X0 > 0.1 && <Tube pts={[[X0, 0.74, 0.2], [(X0 + leadEnd) / 2, 0.74, 0.2], [leadEnd, 0.74, 0.2]]} r={0.034} c="#15803d" seg={90} />}
+        <InstancedNucleotides items={leadPts.map((pt, j) => ({ p: pt.p, q: pt.q, s: pt.s, c: j < 3 ? mauMoi(BASE_C[compSeq[j % compSeq.length]]) : BASE_C[compSeq[j % compSeq.length]] }))} />
+    </group>
+  );
 
   return (
     <group>
@@ -124,30 +139,21 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
         <EnzymeReal kind="helicase" s={0.92} />
       </Part>
 
-      {/* Primase + mồi RNA mạch dẫn đầu */}
-      {stage === 0 && <Part id="primase" position={[-3.3, 0.5, 0.5]}>
+      {/* Primase + mồi RNA mạch dẫn đầu: tổng hợp mồi xong thì rời ra */}
+      {t < 1.0 && <Part id="primase" position={[-3.3 - 0.5 * (1 - wPri0), 0.5 - 0.7 * (1 - wPri0), 0.5 + 0.5 * (1 - wPri0)]} scale={Math.max(1e-4, wPri0)} visible={wPri0 > 0.004}>
         <EnzymeReal kind="primase" s={0.9} />
       </Part>}
-      {stage === 2 && activeFrag && <Part id="primase" position={[Math.min(activeFrag.xRight + 0.55, fork - 0.75), -0.72, 0.5]}><EnzymeReal kind="primase" s={0.8} /></Part>}
+      {t >= 1.0 && <Part id="primase" position={[fork - 0.75, -0.72 - 0.9 * (1 - wPri2), 0.5 + 0.3 * (1 - wPri2)]} scale={Math.max(1e-4, wPri2)} visible={wPri2 > 0.004}><EnzymeReal kind="primase" s={0.8} /></Part>}
       <Tag show={stage <= 2} p={[-3.85, 0.05, 0.35]} tone="rose">Mồi RNA</Tag>
-      {stage === 0 && (
-        <InstancedNucleotides items={[-4.05, -3.78, -3.51].map(x => ({
-          p: [x, 0.74, 0.2] as V3,
-          q: quatFromBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1, 0, 0)),
-          c: '#f9a8d4',
-        }))} />
-      )}
 
       {/* Mạch dẫn đầu liên tục */}
-      <Part id="mach_dan_dau">
-        {leadPts.length > 1 && <Tube pts={tubePts(leadPts)} r={0.034} c="#15803d" seg={90} />}
-        <InstancedNucleotides items={leadPts.map((pt, j) => ({ p: pt.p, q: pt.q, c: j < 3 && stage < 3 ? '#f9a8d4' : BASE_C[compSeq[leadIdx[j] % compSeq.length]] }))} />
-      </Part>
+      {/* ở giai đoạn đầu mới có đoạn mồi, chưa tính là mạch dẫn đầu */}
+      {t < 0.001 ? machDau : <Part id="mach_dan_dau">{machDau}</Part>}
       <Arrow a={[-3.4, 0.42, 0.35]} b={[Math.min(leadTip, 1.9), 0.42, 0.35]} c="#16a34a" r={0.03} />
       <Tag show={stage >= 1 && stage <= 2} p={[-1.15, 0.18, 0.35]} tone="emerald">Mạch dẫn đầu 5′ → 3′</Tag>
 
       {/* Polymerase mạch dẫn đầu ôm đầu mọc, nucleotide tự do vào khe */}
-      <Part id="polymerase" position={[leadTip + 0.1, 0.82, 0.3]}>
+      <Part id="polymerase" position={[leadTip + 0.1 - 0.5 * (1 - wLead), 0.82 + 1.5 * (1 - wLead), 0.3 + 0.5 * (1 - wLead)]} scale={Math.max(1e-4, wLead)} visible={wLead > 0.004}>
         <EnzymeReal kind="polymerase" s={0.95} />
         <FreeNucleotide p={[0.55, 0.62, 0.35]} rot={[0.4, 0.3, -0.7]} c="#34d399" s={1.15} />
         <FreeNucleotide p={[0.95, 1.05, 0.15]} rot={[-0.3, 0.8, 0.4]} c="#38bdf8" s={1.15} />
@@ -155,27 +161,24 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
 
       {/* Đoạn Okazaki: mồi hồng ở đầu 5′ (phải), thân đoạn mọc về trái */}
       <Part id="mach_cham">
-        {frags.map(f => (
-          <group key={f.k}>
-            <Tube pts={tubePts(f.pts)} r={0.05} c={f.k % 2 ? '#ec4899' : '#be185d'} seg={40} />
-            <InstancedNucleotides items={f.pts.map((pt, j) => ({
-              p: pt.p, q: pt.q,
-              c: j >= f.pts.length - 2 && stage < 3 ? '#f9a8d4' : BASE_C[BASE_SEQ[xs.indexOf(pt.p[0]) % BASE_SEQ.length]],
-            }))} />
+        {FR.map(f => (
+          <group key={f.k} visible={f.grow > 0.004 && f.phai - f.tipX > 0.06}>
+            <Tube pts={[[Math.min(f.tipX, f.phai - 0.05), -0.74, 0.2], [(Math.min(f.tipX, f.phai - 0.05) + f.phai) / 2, -0.74, 0.2], [f.phai, -0.74, 0.2]]} r={0.05} c={f.k % 2 ? '#ec4899' : '#be185d'} seg={40} />
+            <InstancedNucleotides items={f.pts.map((pt, j) => { const c = BASE_C[BASE_SEQ[xs.indexOf(pt.p[0]) % BASE_SEQ.length]]; return { p: pt.p, q: pt.q, s: pt.s, c: j >= f.pts.length - 2 ? mauMoi(c) : c }; })} />
           </group>
         ))}
       </Part>
-      {activeFrag && stage === 2 && (
-        <Part id="polymerase" position={[activeFrag.tipX - 0.1, -0.82, 0.3]}>
+      {t >= 1 && t <= 3 && (
+        <Part id="polymerase" position={[polX, -0.82 - 0.55 * vong - 1.3 * (1 - wLag), 0.3 + 0.5 * vong + 0.4 * (1 - wLag)]} scale={Math.max(1e-4, wLag)} visible={wLag > 0.004}>
           <EnzymeReal kind="polymerase" s={0.9} flip />
           <FreeNucleotide p={[-0.55, -0.62, 0.35]} rot={[0.4, -0.3, 0.7]} c="#fbbf24" s={1.15} />
         </Part>
       )}
-      {stage === 3 && <Arrow a={[0.9, -0.42, 0.35]} b={[-2.6, -0.42, 0.35]} c="#db2777" r={0.03} />}
+      {t > 2.55 && <Arrow a={[0.9, -0.42, 0.35]} b={[lerp(0.6, -2.6, hien(t, 2.55, 2.95)), -0.42, 0.35]} c="#db2777" r={0.03} />}
       <Tag show={stage === 2} p={[-0.85, -0.12, 0.35]} tone="rose">Đoạn Okazaki mọc ngược hướng mở chạc</Tag>
 
       {/* Ligase kẹp vết nick giữa hai đoạn ở giai đoạn cuối */}
-      <Part id="ligase" position={[-0.15, -0.78, 0.45]}>
+      <Part id="ligase" position={[-0.15, -0.78 - 1.2 * (1 - wLig), 0.45 + 0.4 * (1 - wLig)]} scale={Math.max(1e-4, wLig)} visible={wLig > 0.004}>
         <EnzymeReal kind="ligase" s={0.95} />
       </Part>
       <Tag show={stage === 3} p={[-1.7, 2.05, 0.2]} tone="emerald">2 DNA con: 1 mạch cũ + 1 mạch mới</Tag>
@@ -184,7 +187,7 @@ const Scene: ModelDef['Scene'] = ({ stage, t }) => {
       <Label id="dna_me" p={[3.5, 2.3, 0]} anchor={[3.55, 0.5, 0.2]} />
       <Label id="ranh" p={[2.15, 2.3, 0.2]} anchor={[2.6, 0.45, 0.35]} onlySelected />
       <Label id="helicase" p={[fork + 0.2, 2.45, 0.3]} anchor={[fork + 0.15, 0.75, 0.3]} />
-      <Label id="primase" p={stage === 0 ? [-2.6, -0.45, 0.4] : [0.9, -2.35, 0.4]} anchor={stage === 0 ? [-3.2, 0.35, 0.7] : [Math.min((activeFrag?.xRight ?? 0) + 0.55, fork - 0.75), -0.95, 0.6]} onlySelected />
+      <Label id="primase" p={stage === 0 ? [-2.6, -0.45, 0.4] : [0.9, -2.35, 0.4]} anchor={stage === 0 ? [-3.2, 0.35, 0.7] : [fork - 0.75, -0.95, 0.6]} onlySelected />
       <Label id="polymerase" p={[leadTip - 1.15, 2.3, 0.35]} anchor={[leadTip + 0.05, 1.15, 0.35]} />
       <Label id="mach_dan_dau" p={[-2.3, 1.95, 0.25]} anchor={[-2.4, 0.8, 0.25]} onlySelected />
       <Label id="mach_cham" p={[-2.6, -2.5, 0.3]} anchor={[-2.75, -0.82, 0.3]} />

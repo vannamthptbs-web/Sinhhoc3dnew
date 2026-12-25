@@ -39,9 +39,11 @@ const Pulse: React.FC<{ pts: number[]; y?: number; z?: number }> = ({ pts, y = 0
     const g = ref.current;
     if (!g) return;
     const hops = pts.length - 1;
-    const seg = (clock.getElapsedTime() * 0.7) % hops;
+    // hết một lượt thì nghỉ một nhịp: xung tắt dần ở eo cuối rồi xung mới sáng lên ở eo đầu
+    const seg = (clock.elapsedTime * 0.7) % (hops + 1);
     const i = Math.min(hops - 1, Math.floor(seg));
-    const f = seg - i;
+    const f = seg >= hops ? 1 : seg - i;
+    if (seg >= hops) { const u = seg - hops; g.position.set(u < 0.5 ? pts[hops] : pts[0], y, z); g.scale.setScalar(Math.max(0.001, u < 0.5 ? 0.75 + (1 - 0.75) * Math.min(1, u * 8) - Math.max(0, u - 0.12) / 0.38 : (u - 0.5) * 2)); return; }
     if (f < 0.55) {
       g.position.set(pts[i], y, z);
       g.scale.setScalar(1 + 0.4 * Math.sin((f / 0.55) * Math.PI));

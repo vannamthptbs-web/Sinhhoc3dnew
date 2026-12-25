@@ -514,7 +514,7 @@ export const OrganGLB: React.FC<OrganGLBProps> = ({
   useFrame(({ clock }) => {
     const root = rootRef.current;
     if (!root || beatAmp <= 0) return;
-    const s = 1 + beatAmp * Math.pow(Math.max(0, Math.sin(clock.getElapsedTime() * 4.4)), 3);
+    const s = 1 + beatAmp * Math.pow(Math.max(0, Math.sin(clock.elapsedTime * 4.4)), 3);
     root.scale.setScalar(s);
   });
 

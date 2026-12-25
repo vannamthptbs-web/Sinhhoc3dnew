@@ -47,7 +47,7 @@ export const CloudSoft: React.FC<Base & { dark?: boolean }> = ({ p = [0, 0, 0], 
 export const RainFall: React.FC<Base & { w?: number; h?: number; d?: number; n?: number }> = ({ p = [0, 0, 0], w = 2.2, h = 3, d = 1.2, n = 130 }) => {
   const ref = useRef<THREE.InstancedMesh>(null!), seeds = useMemo(() => { const r = rng(6); return Array.from({ length: n }, () => [(r() - 0.5) * w, r(), (r() - 0.5) * d, 0.7 + r() * 0.6]); }, [n, w, d]);
   const m = useMemo(() => new THREE.Matrix4(), []);
-  useFrame(({ clock }) => { if (!ref.current) return; const t = clock.getElapsedTime(); seeds.forEach(([x, u, z, v], i) => { m.makeTranslation(x, h / 2 - (((u + t * v * 0.9) % 1) * h), z); ref.current.setMatrixAt(i, m); }); ref.current.instanceMatrix.needsUpdate = true; });
+  useFrame(({ clock }) => { if (!ref.current) return; const t = clock.elapsedTime; seeds.forEach(([x, u, z, v], i) => { const k = (u + t * v * 0.9) % 1, f = Math.max(0.001, Math.min(1, Math.min(k, 1 - k) * 12)); m.makeScale(1, f, 1).setPosition(x, h / 2 - k * h, z); ref.current.setMatrixAt(i, m); }); ref.current.instanceMatrix.needsUpdate = true; });
   return <group position={p}><instancedMesh ref={ref} args={[undefined, undefined, n]} frustumCulled={false} castShadow={false}><cylinderGeometry args={[0.006, 0.009, 0.2, 5]} /><meshBasicMaterial color="#6aa7c8" transparent opacity={0.55} depthWrite={false} /></instancedMesh></group>;
 };
 

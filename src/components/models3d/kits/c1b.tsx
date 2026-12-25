@@ -115,8 +115,7 @@ export const PulseRing: React.FC<{ p: V3; r: number; c: string; speed?: number }
   useFrame(({ clock }) => {
     const g = ref.current;
     if (!g) return;
-    const u = (clock.getElapsedTime() * speed) % 1;
-    const s = 0.72 + u * 0.55;
+    const s = 1 + 0.2 * Math.sin(clock.elapsedTime * speed * 2 * Math.PI);
     g.scale.set(s, s, 1);
   });
   return (
@@ -766,7 +765,7 @@ export const BirdAirSacReal: React.FC<{ p?: V3; s?: number }> = ({ p = [0, 0, 0]
   useFrame(({ clock }) => {
     const g = sacRef.current;
     if (!g) return;
-    const k = 1 + 0.05 * Math.sin(clock.getElapsedTime() * 1.7);
+    const k = 1 + 0.05 * Math.sin(clock.elapsedTime * 1.7);
     g.scale.set(k, k, 1);
   });
   const sac = (q: V3, r: number, sc: V3, c: string, seed: number) => (
@@ -924,7 +923,7 @@ export const DiaphragmReal: React.FC<{ p?: V3; w?: number }> = ({ p = [0, 0, 0],
   useFrame(({ clock }) => {
     const g = ref.current;
     if (!g) return;
-    const u = 0.5 + 0.5 * Math.sin(clock.getElapsedTime() * 1.35);
+    const u = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 1.35);
     g.position.y = -0.16 * u;
     g.scale.y = 1 - 0.22 * u;
   });
@@ -1206,7 +1205,7 @@ export const FrogHeartReal: React.FC<{ p?: V3; s?: number; beatSpeed?: number; b
   useFrame(({ clock }) => {
     const g = ref.current;
     if (!g) return;
-    const u = Math.pow(Math.max(0, Math.sin(clock.getElapsedTime() * 3.4 * beatSpeed)), 3);
+    const u = Math.pow(Math.max(0, Math.sin(clock.elapsedTime * 3.4 * beatSpeed)), 3);
     const k = 1 + beatAmp * u;
     g.scale.set(k, k, 1);
   });

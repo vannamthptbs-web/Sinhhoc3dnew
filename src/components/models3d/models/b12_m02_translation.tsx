@@ -1,6 +1,6 @@
 import React from 'react';
 import * as THREE from 'three';
-import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Bob, kf } from '../engine';
+import { ModelDef, Part, Label, Ball, Tube, Flow, Tag, Arrow, Bob, kf, lerp, hien, coHien } from '../engine';
 import { MrnaReal, PolypeptideReal, ReleaseFactorReal, V3, RNA_C } from '../kits/c5-bai02';
 import { InstancedBonds, InstancedNucleotides, type NucItem } from '../kits/c5-bai01';
 import { RibosomePdb, RnaPolymerasePdb, TrnaPdb } from '../kits/pdb';
@@ -84,11 +84,21 @@ const DnaBai01: React.FC<{ y: number; openX: number; openAmt: number }> = ({ y, 
 const GeneScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
   const bubble = kf(t, [0, 1]);
   const polX = kf(t, [-3.2, 1.55]);
+  // mRNA: đầu 5′ đứng yên, đầu 3′ dài thêm ngay tại RNA polymerase
+  const dai = Math.max(0, polX - 0.2 + 2.25), cao = Math.min(1, dai / 2.4);
   const mrnaPts: V3[] = Array.from({ length: 25 }, (_, i) => {
     const u = i / 24;
-    const x = polX - 0.2 - u * Math.max(0.01, (polX + 2.05)) ;
-    return [x, 0.85 + u * 0.85 + Math.sin(i * 0.8) * 0.06, 0.55 + u * 0.25] as V3;
+    return [polX - 0.2 - u * Math.max(0.02, dai), 0.85 + u * 0.85 * cao + Math.sin(i * 0.8) * 0.06 * cao, 0.55 + u * 0.25 * cao] as V3;
   });
+  const nuMrna = () => {
+    const cv = new THREE.CatmullRomCurve3(mrnaPts.map(q => new THREE.Vector3(...q))), L = cv.getLength();
+    return Array.from({ length: 22 }, (_, i) => {
+      const d = (i + 0.5) * 0.2, u = Math.max(0, Math.min(1, 1 - d / L)), o = cv.getPointAt(u), tg = cv.getTangentAt(u);
+      const X = new THREE.Vector3(tg.y, -tg.x, 0).normalize(), Z = new THREE.Vector3().crossVectors(X, tg).normalize(), k = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, tg.clone().normalize(), Z));
+      return { p: [o.x, o.y, o.z] as V3, q: [k.x, k.y, k.z, k.w] as [number, number, number, number], c: ['#38bdf8', '#f472b6', '#34d399', '#fbbf24'][(i * 3 + (i >> 1)) % 4], s: Math.max(1e-4, 1.05 * Math.min(1, Math.max(0, (L - d) / 0.2 + 0.5))) };
+    });
+  };
+  const mui = hien(t, 0.3, 0.75);
   return (
     <group>
       <Part id="gene">
@@ -112,17 +122,17 @@ const GeneScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) => {
         </group>
       )}
 
+      {dai > 0.03 && <Part id="mrna">
+        <Tube pts={mrnaPts} r={0.04} c="#3a8ea6" seg={90} />
+        <InstancedNucleotides items={nuMrna()} />
+      </Part>}
+      {mui > 0.03 && <Arrow a={[-3.9, -1.7, 0.2]} b={[lerp(-3.9, 3.9, mui), -1.7, 0.2]} c="#0369a1" r={0.035} />}
+      {mui > 0.08 && <Arrow a={[-2.25, 2.5, 0.6]} b={[lerp(-2.25, 1.3, mui), 2.5, 0.6]} c="#0d9488" r={0.035} />}
       {stage === 1 && (
         <group>
-          <Part id="mrna">
-            <Tube pts={mrnaPts} r={0.04} c="#3a8ea6" seg={90} />
-            <InstancedNucleotides items={(() => { const cv = new THREE.CatmullRomCurve3(mrnaPts.map(q => new THREE.Vector3(...q))), n = Math.max(2, Math.floor(cv.getLength() / 0.2)); return Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n, o = cv.getPointAt(u), tg = cv.getTangentAt(u), X = new THREE.Vector3(tg.y, -tg.x, 0).normalize(), Z = new THREE.Vector3().crossVectors(X, tg).normalize(), k = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, tg.clone().normalize(), Z)); return { p: [o.x, o.y, o.z] as V3, q: [k.x, k.y, k.z, k.w] as [number, number, number, number], c: ['#38bdf8', '#f472b6', '#34d399', '#fbbf24'][(i * 3 + (i >> 1)) % 4], s: 1.05 }; }); })()} />
-          </Part>
           <Tag p={[-2.35, 2.05, 0.6]} tone="emerald">5′</Tag>
           <Tag p={[polX - 0.1, 1.75, 0.6]} tone="emerald">3′ · mRNA</Tag>
-          <Arrow a={[-3.9, -1.7, 0.2]} b={[3.9, -1.7, 0.2]} c="#0369a1" r={0.035} />
           <Tag p={[0, -2.15, 0.2]} tone="sky">RNA polymerase đọc mạch khuôn 3′ → 5′</Tag>
-          <Arrow a={[-2.25, 2.5, 0.6]} b={[1.3, 2.5, 0.6]} c="#0d9488" r={0.035} />
           <Tag p={[-0.45, 2.9, 0.6]} tone="emerald">mRNA tổng hợp 5′ → 3′</Tag>
           <Flow path={[[polX + 0.9, -0.9, 0.7], [polX + 0.45, -0.4, 0.7], [polX + 0.15, 0.1, 0.65]]} n={3} c="#34d399" r={0.06} speed={0.5} />
         </group>
@@ -156,6 +166,8 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
   // Lúc mở đầu Met còn ở đầu tRNA tại vị trí P (chỉ số âm), sau đó đi qua hầm thoát ra đỉnh tiểu đơn vị lớn
   const nAA = Math.max(1, Math.ceil(kf(t, chainN) - 0.02)), count = kf(t, [-2, 3, 6, 9]);
   const ACOD = ['UAC', 'GAC', 'CGU'][stage - 2] ?? '';
+  // bộ ba đối mã rời codon cũ rồi bộ ba kế tiếp mới vào khớp, đổi chữ đúng lúc đang ẩn
+  const khop = hien(Math.abs(t - Math.floor(t) - 0.5), 0.05, 0.3);
   const chainPts = Array.from({ length: nAA }, (_, k) => chainPos(count - 1 - k));
   return (
     <group>
@@ -169,7 +181,7 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
       {stage === 5 && <Tag p={[px(9), -2.6, 0.3]} tone="rose">UAA kết thúc</Tag>}
 
       <Part id="ribosome">
-        <RibosomePdb p={[rx, -0.46, 0]} lift={kf(t, [1, 0, 0, 0])} away={rel} hide={stage === 2 || stage === 5 ? ['trnaA', 'trnaE'] : undefined} />
+        <RibosomePdb p={[rx, -0.46, 0]} lift={kf(t, [1, 0, 0, 0])} away={rel} ae={hien(t, 0.12, 0.6) * (1 - hien(t, 2.1, 2.5))} />
       </Part>
       {(stage === 3 || stage === 4) && (
         <group>
@@ -180,9 +192,9 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
       )}
       {stage === 2 && <Tag p={[-1.15, -2.6, 0.3]} tone="amber">Vị trí P: tRNA mở đầu mang Met</Tag>}
 
-      {stage !== 5 && <Part id="trna">
+      {t < 2.6 && <Part id="trna">
         <Bob amp={0.07} speed={1.1}>
-          <group>
+          <group position={[1.4 * hien(t, 2.05, 2.55), 0.9 * hien(t, 2.05, 2.55), 0]} {...coHien(1 - hien(t, 2.05, 2.55))}>
             <TrnaPdb p={[3.15, 1.55, 0.2]} s={0.95} rotZ={0.25} />
             <AminoAcid code="Lys" tint="#5fb37a" p={[3.62, 2.32, 0.35]} k={0.075} />
           </group>
@@ -190,7 +202,7 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
       </Part>}
 
       {/* anticodon khớp codon: tại P lúc mở đầu (AUG–UAC), tại A khi kéo dài */}
-      {ACOD && <Part id="codon" position={[rx + 0.08 + kf(t, [0, 0.794, 0.794, 0.794]), -0.3, 0.05]}>
+      {ACOD && <Part id="codon" position={[rx + 0.08 + kf(t, [0, 0.794, 0.794, 0.794]), -0.3 + 0.5 * (1 - khop), 0.05 + 0.4 * (1 - khop)]} {...coHien(khop)}>
         <InstancedNucleotides items={[0, 1, 2].map(i => ({ p: [-0.2 + i * 0.2, 0.2, 0] as V3, q: [0, 0, Math.SQRT1_2, Math.SQRT1_2] as [number, number, number, number], c: RNA_C[ACOD[i]], s: 0.95 }))} />
       </Part>}
 
@@ -203,9 +215,9 @@ const TranslationScene: React.FC<{ stage: number; t: number }> = ({ stage, t }) 
         <Flow path={[[2.6, 1.2, 0.5], [(2.6 + rx) / 2 + 0.5, 0.95, 0.5], [rx + 0.95, 0.25, 0.3]]} n={3} c="#fbbf24" r={0.055} speed={0.45} />
       )}
 
-      {stage === 5 && (
-        <Part id="release">
-          <ReleaseFactorReal p={[rx + 0.85, kf(t, [2.6, 2.6, 2.6, 0.0]), 0.05]} />
+      {t > 2 && (
+        <Part id="release" position={[rx + 0.85, lerp(3.1, 0, hien(t, 2.3, 0.95 + 2)), 0.05]} {...coHien(hien(t, 2.2, 2.55))}>
+          <ReleaseFactorReal p={[0, 0, 0]} />
         </Part>
       )}
 

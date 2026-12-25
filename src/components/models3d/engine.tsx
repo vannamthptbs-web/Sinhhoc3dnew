@@ -8,9 +8,10 @@
 import { NHAN_TRO, THE_TRO } from './nhan-tro';
 import { XepNhan } from './xep-nhan';
 import { flushSync } from 'react-dom';
-import { chuyenCanh, vatChung, type Canh, type KieuChuyen } from './chuyen-canh';
+import { chuyenCanh, vatChung, type Canh, type KieuChuyen, lapKich } from './chuyen-canh';
 import { KIEU_CHUYEN } from './kieu-chuyen';
 import { KHUNG_NHIN } from './khung-nhin';
+import { GiuGocNhin, GocNhin, hopBoPhan, type Vua } from './goc-nhin';
 import React, { createContext, useContext, useMemo, useRef, useState, useEffect, Suspense } from 'react';
 import { Canvas, addAfterEffect, useFrame, useThree, ThreeEvent, ThreeElements } from '@react-three/fiber';
 import { OrbitControls, Html, Environment, Lightformer, ContactShadows } from '@react-three/drei';
@@ -137,6 +138,10 @@ export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 /** Easing chậm đầu – nhanh giữa – chậm cuối */
 export const smootherstep = (u: number) => { const x = clamp01(u); return x * x * x * (x * (x * 6 - 15) + 10); };
+/** 0 → 1 êm khi t đi từ a tới b: cho vật bay vào, hiện dần, rời đi trong một phần của chặng */
+export const hien = (t: number, a: number, b: number) => smootherstep((t - a) / (b - a));
+/** Phóng một nhóm theo độ hiện k (0: ẩn hẳn) */
+export const coHien = (k: number) => ({ scale: Math.max(1e-4, k), visible: k > 0.004 });
 /** Nội suy vô hướng qua các mốc: kf(t, [v0, v1, v2, …]) */
 export function kf(t: number, vals: number[]): number {
   const max = vals.length - 1;
@@ -276,8 +281,8 @@ const BioStageDecor: React.FC<{ theme: VisualTheme; showGrid: boolean }> = ({ th
 
   useFrame(({ clock }) => {
     if (pointsRef.current) {
-      pointsRef.current.rotation.y = clock.getElapsedTime() * 0.025;
-      pointsRef.current.position.y = Math.sin(clock.getElapsedTime() * 0.4) * 0.12;
+      pointsRef.current.rotation.y = clock.elapsedTime * 0.025;
+      pointsRef.current.position.y = Math.sin(clock.elapsedTime * 0.4) * 0.12;
     }
   });
 
@@ -598,21 +603,48 @@ export const Part: React.FC<{ id: string; children: React.ReactNode } & Omit<Thr
 };
 
 /** Thời gian một lần chuyển cảnh (ms). Khoảng một giây là vừa mắt: nhanh hơn thì không kịp theo, chậm hơn thì sốt ruột */
-const MS_CHUYEN = 1050;
+const MS_CHUYEN = 1250;
 
 /** Giữ bộ vẽ để chụp cảnh cũ lúc chuyển giai đoạn */
 const LuuCanh: React.FC<{ vao: React.MutableRefObject<Canh | null>; moc: number }> = ({ vao, moc }) => {
-  const gl = useThree(s => s.gl), scene = useThree(s => s.scene), camera = useThree(s => s.camera);
-  useEffect(() => { vao.current = { gl, scene, camera, moc: -1 }; return () => { vao.current = null; }; }, [gl, scene, camera, vao]);
+  const gl = useThree(s => s.gl), scene = useThree(s => s.scene), camera = useThree(s => s.camera), clock = useThree(s => s.clock);
+  useEffect(() => {
+    const goc = gl.render, dem = clock.getDelta, ve = goc.bind(gl);
+    const c: Canh = {
+      gl, scene, camera, moc: -1, ve, nghi: false,
+      dung: () => { if (c.nghi) return; c.nghi = true; clock.getDelta = () => 0; },
+      chay: () => { if (!c.nghi) return; c.nghi = false; clock.getDelta = dem; clock.oldTime = performance.now(); },
+    };
+    gl.render = ((s: THREE.Scene, k: THREE.Camera) => { if (!c.nghi) ve(s, k); }) as typeof gl.render;
+    vao.current = c;
+    { const W = window as unknown as { __thu?: boolean; __canhC?: Canh }; if (W.__thu) W.__canhC = c; }
+    return () => { c.chay(); gl.render = goc; vao.current = null; };
+  }, [gl, scene, camera, clock, vao]);
   useEffect(() => { if (vao.current) vao.current.moc = moc; }, [moc, vao, gl, scene, camera]);
   return null;
 };
 
+/** Máy yếu thì giảm độ nét từng nấc để hình chạy đều; nhớ lại cho những bài mở sau */
+const NET = [1.5, 1.15, 0.85];
+const nacNho = (): number => { try { return Math.min(NET.length - 1, Math.max(0, Number(sessionStorage.getItem('net3d')) || 0)); } catch { return 0; } };
+const TuChinhNet: React.FC<{ nac: number; doi: (n: number) => void; canh: React.MutableRefObject<Canh | null> }> = ({ nac, doi, canh }) => {
+  const d = useRef({ truoc: 0, tong: 0, n: 0, tu: performance.now() + 2500 });
+  useEffect(() => { d.current = { truoc: 0, tong: 0, n: 0, tu: performance.now() + 1500 }; }, [nac]);
+  useFrame(() => {
+    const q = d.current, now = performance.now(), dt = now - q.truoc; q.truoc = now;
+    if ((window as unknown as { __thu?: boolean }).__thu || nac >= NET.length - 1 || now < q.tu || document.hidden) return;
+    if (canh.current?.nghi || dt > 400) { q.tong = 0; q.n = 0; return; } // đang chuyển cảnh, hay vừa quay lại trang
+    q.tong += dt;
+    if (++q.n >= 50) { const tb = q.tong / q.n; q.tong = 0; q.n = 0; if (tb > 27) { try { sessionStorage.setItem('net3d', String(nac + 1)); } catch { /* không lưu được thì thôi */ } doi(nac + 1); } }
+  });
+  return null;
+};
+
 /** Xếp nhãn ngay sau khi khung hình vẽ xong (ảnh mô hình còn trong bộ đệm nên dò được chỗ trống) */
-const GiuNhan: React.FC<{ xep: XepNhan; host: React.RefObject<HTMLDivElement | null>; lop: React.RefObject<HTMLDivElement | null>; moc: number }> = ({ xep, host, lop, moc }) => {
+const GiuNhan: React.FC<{ xep: XepNhan; host: React.RefObject<HTMLDivElement | null>; lop: React.RefObject<HTMLDivElement | null>; moc: number; canh: React.MutableRefObject<Canh | null> }> = ({ xep, host, lop, moc, canh }) => {
   const gl = useThree(s => s.gl), camera = useThree(s => s.camera), m = useRef(moc);
   m.current = moc;
-  useEffect(() => addAfterEffect(() => { if (host.current && lop.current) xep.khung(host.current, lop.current, gl, camera, m.current); }), [xep, gl, camera, host, lop]);
+  useEffect(() => addAfterEffect(() => { if (host.current && lop.current && !canh.current?.nghi) xep.khung(host.current, lop.current, gl, camera, m.current); }), [xep, gl, camera, host, lop, canh]);
   return null;
 };
 
@@ -652,7 +684,7 @@ export const Label: React.FC<{ id: string; p: V3; side?: 'l' | 'r'; anchor?: V3;
 
   const portal = usePortal();
 
-  const khoa = 'n' + React.useId(), nhom = useRef<THREE.Group>(null);
+  const khoa = `n:${id}:${React.useId()}`, nhom = useRef<THREE.Group>(null);
   const gan = React.useCallback((el: HTMLElement | null) => xep?.gan(khoa, el), [xep, khoa]);
   const mau = info?.color ?? '#334155';
   useEffect(() => { if (!preload && !hidden) xep?.dat(khoa, { nhom: nhom.current, diem: anchor ?? null, mau, chon: isSel, the: false }); },
@@ -947,11 +979,14 @@ export const Flow: React.FC<{
   const refs = useRef<(THREE.Group | null)[]>([]);
   useFrame(({ clock }) => {
     if (preload) return;
-    const t = clock.getElapsedTime() * speed + offset;
+    const t = clock.elapsedTime * speed + offset;
     refs.current.forEach((g, i) => {
       if (!g) return;
       const u = (t + i / n) % 1;
-      g.position.copy(curve.getPointAt(u));
+      curve.getPointAt(u, g.position);
+      // hiện dần ở đầu đường, mờ dần ở cuối đường: hạt không nhảy từ cuối về đầu
+      const x = Math.min(1, Math.min(u, 1 - u) * 9);
+      g.scale.setScalar(Math.max(0.001, x * x * (3 - 2 * x)));
     });
   });
   return (
@@ -982,7 +1017,7 @@ export const Bob: React.FC<{ amp?: number; speed?: number; phase?: number; child
   const { preload } = useContext(SceneCtx);
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
-    if (ref.current && !preload) ref.current.position.y = Math.sin(clock.getElapsedTime() * speed + phase) * amp;
+    if (ref.current && !preload) ref.current.position.y = Math.sin(clock.elapsedTime * speed + phase) * amp;
   });
   return <group ref={ref}>{children}</group>;
 };
@@ -1088,7 +1123,7 @@ const AutoFitCamera: React.FC<{
   daVe?: boolean;
   khung?: [number, number, number, number];
   /** nơi ghi lại góc nhìn đã căn, để các nút Chuẩn, Gần, Từ trên, Nghiêng dùng chung */
-  vua: React.MutableRefObject<{ tam: THREE.Vector3; xa: number } | null>;
+  vua: React.MutableRefObject<Vua | null>;
 }> = ({ groupRef, stage, defCamera, fov, controlsRef, timeline, daVe, khung, vua }) => {
   const { camera, size } = useThree();
   const daKeo = useRef(false); // học sinh đã tự xoay thì không giật góc nhìn về nữa
@@ -1099,7 +1134,7 @@ const AutoFitCamera: React.FC<{
     const fit = () => {
       if (size.width < 50 || daKeo.current) return;
       const dat = (target: THREE.Vector3, dist: number) => {
-        vua.current = { tam: target.clone(), xa: dist };
+        vua.current = { tam: target.clone(), xa: dist, khung };
         camera.position.copy(target).add(new THREE.Vector3(...defCamera).normalize().multiplyScalar(dist));
         const ctrl = controlsRef.current;
         if (ctrl) { ctrl.target.copy(target); ctrl.update(); } else camera.lookAt(target);
@@ -1164,7 +1199,7 @@ const AutoFitCamera: React.FC<{
  *  để điện thoại chỉ phải vẽ cảnh một lượt mỗi khung thay vì ba. */
 const ShadowThrottle: React.FC = () => {
   const gl = useThree(s => s.gl), scene = useThree(s => s.scene), camera = useThree(s => s.camera);
-  useEffect(() => { const W = window as unknown as { __thu?: boolean; __canh?: unknown }; if (W.__thu) W.__canh = { scene, camera }; }, [scene, camera]);
+  useEffect(() => { const W = window as unknown as { __thu?: boolean; __canh?: unknown }; if (W.__thu) W.__canh = { scene, camera, lapKich }; }, [scene, camera]);
   const st = useRef({ n: 0, last: 0 });
   useEffect(() => { gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true; return () => { gl.shadowMap.autoUpdate = true; }; }, [gl]);
   useFrame(() => { const s = st.current, now = performance.now(); if (++s.n < 3 || now - s.last < 95) return; s.n = 0; s.last = now; gl.shadowMap.needsUpdate = true; });
@@ -1327,7 +1362,6 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     if (!host) return;
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) {
-        if (controlsRef.current) controlsRef.current.enableZoom = true;
         zoomActiveRef.current = true;
         setZoomActive(true);
         return;
@@ -1341,15 +1375,19 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
   // Điện thoại: chưa kích hoạt thì vuốt dọc trên khung vẫn cuộn trang
   useEffect(() => {
     const canvas = hostRef.current?.querySelector('canvas');
-    if (canvas) canvas.style.touchAction = zoomActive ? 'none' : 'pan-y';
-  }, [zoomActive]);
+    const cham = zoomActive ? 'none' : 'pan-y';
+    if (canvas) canvas.style.touchAction = cham;
+    if (overlayRef.current) overlayRef.current.style.touchAction = cham; // thẻ tên cũng theo, để hai ngón đặt trúng thẻ vẫn phóng và kéo được
+  }, [zoomActive, overlayReady]);
   const [playing, setPlaying] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [daVe, setDaVe] = useState('');
   const khoaVe = `${def.id}-${resetKey}`;
   const [voiceGender, setVoiceGender] = useVoiceGender();
   const controlsRef = useRef<any>(null);
-  const vuaRef = useRef<{ tam: THREE.Vector3; xa: number } | null>(null);
+  const vuaRef = useRef<Vua | null>(null);
+  const [goc] = useState(() => new GocNhin());
+  const [nac, setNac] = useState(nacNho);
   const sceneGroupRef = useRef<THREE.Group>(null);
   const canhRef = useRef<Canh | null>(null);
   const [xep] = useState(() => new XepNhan());
@@ -1464,6 +1502,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
       return;
     }
     if (tRef.current >= maxT - 1e-6) setTBoth(0); // chạy lại từ đầu
+    if (goc.lech) goc.toanCanh();
     targetRef.current = null;
     dwellRef.current = 0;
     playingRef.current = true;
@@ -1474,9 +1513,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     const tu = Math.round(sceneT(def.sceneCuts, tRef.current)), den = Math.round(toi), host = hostRef.current, canh = canhRef.current;
     const doi = () => flushSync(() => setTBoth(toi));
     if (!host || !canh || tu === den) { setTBoth(toi); return; }
-    const chung = vatChung(def.parts, tu, den), rieng = Math.abs(den - tu) === 1 ? KIEU_CHUYEN[def.id.slice(0, 7)]?.[Math.min(tu, den)] : undefined;
-    const kieu: KieuChuyen = rieng || (chung.length ? { tu: chung, vao: chung } : 'luot');
-    chuyenCanh({ host, nhan: overlayRef.current, canh, huong: den > tu ? 1 : -1, den, kieu, ms, doi, xong: () => {} });
+    const kieu = Math.abs(den - tu) === 1 ? KIEU_CHUYEN[def.id.slice(0, 7)]?.[Math.min(tu, den)] : undefined;
+    chuyenCanh({ host, nhan: overlayRef.current, canh, huong: den > tu ? 1 : -1, tu, den, chung: vatChung(def.parts, tu, den), kieu, ms, doi: () => { doi(); goc.datToanCanh(); }, xong: () => {} });
   };
   doiCanhRef.current = doiCanh;
   const goToStage = (i: number) => {
@@ -1488,11 +1526,12 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     const a = Math.min(tRef.current, dich), b = Math.max(tRef.current, dich);
     // Trên đường tới đích có chỗ sang cảnh khác: chuyển thẳng một lần, không lướt qua từng cảnh
     if (def.sceneCuts?.some(c => c + 1 > a + 1e-6 && c < b - 1e-6)) { targetRef.current = null; doiCanh(dich, MS_CHUYEN); return; }
+    if (goc.lech) goc.toanCanh();
     targetRef.current = dich;
   };
   const stepStage = (dir: 1 | -1) => {
     if (!isTl) { setStageState(s => (s + dir + stages.length) % stages.length); return; }
-    const cur = tRef.current;
+    const cur = targetRef.current ?? tRef.current; // đang trên đường tới một mốc mà bấm tiếp thì tính từ mốc đó
     const dest = dir > 0 ? Math.min(maxT, Math.floor(cur + 1e-6) + 1) : Math.max(0, Math.ceil(cur - 1e-6) - 1);
     goToStage(dest);
   };
@@ -1516,6 +1555,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     const pool = visibleParts.map(p => p.id);
     const queue = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(5, pool.length));
     setSelected(null);
+    if (goc.lech) goc.toanCanh();
     setPlaying(false);
     setQuiz({ active: true, queue, idx: 0, correct: 0, feedback: null });
     if (queue[0]) setTimeout(() => speakEnglish(partsById[queue[0]].nameEn, voiceGender), 250);
@@ -1546,27 +1586,23 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
     }
   };
 
-  const setCameraPreset = (preset: 'default' | 'top' | 'side' | 'close') => {
-    const ctrl = controlsRef.current;
-    if (!ctrl?.object) return;
-    const baseCam = def.camera || [0, 1.5, 7];
-    // dựa trên góc nhìn đã căn vừa khung, nên trên điện thoại bấm Chuẩn vẫn thấy trọn mô hình
-    const goc = Math.hypot(baseCam[0], baseCam[1], baseCam[2]) || 7.2, { tam, xa: dist } = vuaRef.current ?? { tam: new THREE.Vector3(), xa: goc };
-    ctrl.enableDamping = false; ctrl.update(); // bỏ đà xoay còn sót, nếu không góc nhìn vừa chọn sẽ trôi tiếp
-    ctrl.target.copy(tam);
-    if (preset === 'default') {
-      ctrl.object.position.set(baseCam[0], baseCam[1], baseCam[2]).multiplyScalar(dist / goc);
-    } else if (preset === 'top') {
-      ctrl.object.position.set(0, dist * 0.95, dist * 0.25);
-    } else if (preset === 'side') {
-      ctrl.object.position.set(dist * 0.85, dist * 0.25, dist * 0.45);
-    } else if (preset === 'close') {
-      ctrl.object.position.set(baseCam[0], baseCam[1], baseCam[2]).multiplyScalar(0.68 * dist / goc);
-    }
-    ctrl.object.position.add(tam);
-    ctrl.update();
-    ctrl.enableDamping = true;
+  /** Đưa bộ phận vào giữa khung. Bộ phận không có hình riêng thì lấy điểm mà nhãn trỏ tới */
+  const toiBoPhan = (id: string) => {
+    const g = sceneGroupRef.current; if (!g) return;
+    let hop = hopBoPhan(g, id);
+    if (!hop) { const q = xep.viTri(id); if (!q) return; hop = new THREE.Box3().setFromCenterAndSize(q, new THREE.Vector3(1.2, 1.2, 0)); }
+    goc.toi(hop);
   };
+  const setCameraPreset = (preset: 'default' | 'top' | 'side' | 'close') => {
+    if (preset === 'close') { if (selected && !quiz?.active) toiBoPhan(selected); else goc.toanCanh(undefined, 0.68); return; }
+    goc.toanCanh(preset === 'top' ? new THREE.Vector3(0, 0.95, 0.25) : preset === 'side' ? new THREE.Vector3(0.85, 0.25, 0.45) : new THREE.Vector3(...(def.camera || [0, 1.5, 7])));
+  };
+  // Chạm vật nào thì máy quay lướt tới vật đó; bỏ chọn thì về lại toàn cảnh
+  useEffect(() => {
+    if (quiz?.active) return;
+    if (selected) toiBoPhan(selected); else if (goc.dangGan) goc.toanCanh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
 
   const ctx: Ctx = {
     selected,
@@ -1688,7 +1724,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
               <Canvas
                 key={resetKey}
                 shadows="soft"
-                dpr={[1, 1.5]}
+                dpr={[Math.min(1, NET[nac]), NET[nac]]}
                 gl={{ antialias: true, powerPreference: 'high-performance' }}
                 camera={{ position: def.camera || [0, 1.5, 7], fov: def.fov || 44 }}
                 onPointerMissed={() => !quiz?.active && setSelected(null)}
@@ -1696,7 +1732,8 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                 <PortalCtx.Provider value={overlayRef}>
                   <SceneCtx.Provider value={ctx}>
                     <LuuCanh vao={canhRef} moc={Math.round(tScene)} />
-                    <GiuNhan xep={xep} host={hostRef} lop={overlayRef} moc={Math.round(tScene)} />
+                    <GiuNhan xep={xep} host={hostRef} lop={overlayRef} moc={Math.round(tScene)} canh={canhRef} />
+                    <TuChinhNet nac={nac} doi={setNac} canh={canhRef} />
                     <StudioLighting theme={visualTheme} />
                     <BioStageDecor theme={visualTheme} showGrid={showGrid} />
                     {/* Bóng tiếp xúc mềm dưới mô hình: neo vật vào không gian, hết cảm giác dán phẳng */}
@@ -1742,11 +1779,11 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       makeDefault
                       enableDamping
                       dampingFactor={0.07}
-                      enablePan={false}
-                      enableZoom={zoomActive}
+                      enablePan
+                      enableZoom={false /* phóng to do goc-nhin.tsx lo: êm và theo đúng chỗ đang chỉ */}
                       autoRotate={autoRotate && !hoverPause && !quiz?.active}
                       autoRotateSpeed={0.55}
-                      minDistance={2.2}
+                      minDistance={1}
                       maxDistance={26}
                       /* Sinh 11/12: nhiều vật bày ngang và cắt mở phía trước, nhìn từ cạnh hay phía
                          sau thì vật và nhãn chồng nhau. Giới hạn góc kéo tay; nút Tự xoay vẫn quay trọn vòng. */
@@ -1755,6 +1792,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
                       minPolarAngle={perf ? 0.35 : 0}
                       maxPolarAngle={perf ? 2.0 : Math.PI}
                     />
+                    <GiuGocNhin goc={goc} ctrl={controlsRef} vua={vuaRef} host={hostRef} />
                   </SceneCtx.Provider>
                 </PortalCtx.Provider>
               </Canvas>
@@ -1804,7 +1842,7 @@ export const ModelShell: React.FC<ShellProps> = ({ def, onQuizFinish }) => {
             </div>
           )}
         </div>
-        <p className="text-sm text-slate-600">Kéo để xoay. Bấm vào khung rồi cuộn, hoặc chụm hai ngón tay, để phóng to.</p>
+        <p className="text-sm text-slate-600"><span className="sm:hidden">Chạm vào vật để đưa nó vào giữa. Một ngón để xoay, hai ngón để phóng to và kéo sang bên.</span><span className="hidden sm:inline">Bấm vào vật để đưa nó vào giữa. Kéo để xoay, cuộn để phóng to chỗ đang chỉ, giữ chuột phải để kéo sang bên.</span></p>
         </div>
 
         {/* Cột bên: các giai đoạn, giải thích, danh sách bộ phận */}
