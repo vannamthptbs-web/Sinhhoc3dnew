@@ -81,5 +81,18 @@ check('HS không ghi câu hỏi', (await call('questions.save', { question: { id
 check('GV ghi câu hỏi', (await call('questions.save', { question: { id: 'q1', topicId: 'bai01', createdBy: 'x' } }, gv1)).status === 200);
 check('khách đọc câu hỏi đã ghi', (await call('questions.list')).body.questions.length === 1);
 
+// Admin khóa/mở khóa GV + HS (nút Duyệt/Khóa ở trang Quản trị)
+const accNow = (await call('accounts.list', {}, admin)).body.accounts;
+const gv2Acc = accNow.find((x: any) => x.username === 'gvtest2');
+const hs1Acc = accNow.find((x: any) => x.username === 'hstest1');
+check('accounts.list trả status cho admin', gv2Acc.status === 'approved' && hs1Acc.status === 'approved');
+await call('accounts.save', { account: { ...gv2Acc, status: 'disabled' } }, admin);
+check('GV bị khóa không đăng nhập được', (await call('auth.login', { identifier: 'gvtest2', password: 'matkhau1' })).status === 403);
+await call('accounts.save', { account: { ...gv2Acc, status: 'approved' } }, admin);
+check('GV mở khóa đăng nhập lại được', (await call('auth.login', { identifier: 'gvtest2', password: 'matkhau1' })).status === 200);
+await call('accounts.save', { account: { ...hs1Acc, status: 'disabled' } }, admin);
+check('HS bị khóa không đăng nhập được', (await call('auth.login', { identifier: 'hstest1', password: 'matkhau1' })).status === 403);
+check('GV không tự duyệt/khóa tài khoản', (await call('accounts.save', { account: { ...hs1Acc, status: 'approved' } }, gv1)).status === 403);
+
 console.log(`\n${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

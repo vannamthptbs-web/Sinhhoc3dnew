@@ -22,6 +22,7 @@ export interface UserProfile {
 
 export interface StudentAccount {
   uid: string;
+  status?: 'pending' | 'approved' | 'disabled';
   studentCode?: string; // Unique student code (e.g. HS-194820)
   fullName: string;
   username: string;

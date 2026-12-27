@@ -73,6 +73,8 @@ interface AuthContextType {
   resetTeacherPassword: (teacherUid: string, newPassword: string) => Promise<boolean>;
   deleteClass: (classId: string) => boolean;
   getAllStudents: () => StudentAccount[];
+  /** Admin duyệt/khóa/mở khóa tài khoản GV/HS; chờ máy chủ xác nhận mới đổi trên màn hình. */
+  setAccountStatus: (uid: string, status: 'pending' | 'approved' | 'disabled') => Promise<boolean>;
   updateTeacher: (teacherUid: string, data: Partial<UserAccountCredential>) => boolean;
   updateClass: (classId: string, data: Partial<ClassRoom>) => boolean;
   updateStudent: (studentUid: string, data: Partial<StudentAccount & { password?: string; classId?: string }>) => boolean;
@@ -744,6 +746,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .filter(a => a.role === 'student' && a.classIds.includes(classId))
       .map(a => ({
         uid: a.uid,
+        status: a.status,
         studentCode: a.studentCode || `HS-${a.uid.slice(-6)}`,
         fullName: a.fullName,
         username: a.username,
@@ -907,6 +910,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const assignedClass = classes.find(c => a.classIds.includes(c.id));
         return {
           uid: a.uid,
+          status: a.status,
           studentCode: a.studentCode || `HS-${a.uid.slice(-6)}`,
           fullName: a.fullName,
           username: a.username,
@@ -1071,6 +1075,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return true;
   };
 
+  /**
+   * Admin duyệt/khóa/mở khóa tài khoản giáo viên, học sinh.
+   * Gửi lên máy chủ trước (accounts.save, chỉ admin), máy chủ nhận mới đổi
+   * trạng thái trên màn hình để không báo "đã duyệt" khi lưu thất bại.
+   */
+  const setAccountStatus = async (
+    uid: string,
+    status: 'pending' | 'approved' | 'disabled',
+  ): Promise<boolean> => {
+    const target = accounts.find(a => a.uid === uid);
+    if (!target) return false;
+    const updated: UserAccountCredential = { ...target, status };
+    if (SECURE_AUTH) {
+      const okCloud = await saveSingleAccountToCloud(updated);
+      if (!okCloud) return false;
+    }
+    setAccounts(prev => prev.map(a => (a.uid === uid ? updated : a)));
+    return true;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -1099,6 +1123,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         resetTeacherPassword,
         deleteClass,
         getAllStudents,
+        setAccountStatus,
         updateTeacher,
         updateClass,
         updateStudent,

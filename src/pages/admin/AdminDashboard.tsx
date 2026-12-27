@@ -85,6 +85,25 @@ const khoiCua = (id: string) => BAI_THEO_ID[id]?.grade ?? (id.startsWith('b12_')
 /** Ví dụ: Sinh 11, bài 10 */
 const tenNgan = (id: string) => (BAI_THEO_ID[id] ? `Sinh ${BAI_THEO_ID[id].grade}, bài ${BAI_THEO_ID[id].lesson}` : id);
 
+type TrangThaiTaiKhoan = 'pending' | 'approved' | 'disabled';
+/** Tài khoản cũ không có status coi như đã duyệt (máy chủ mặc định pending khi đăng ký mới). */
+const trangThai = (a: { status?: TrangThaiTaiKhoan }): TrangThaiTaiKhoan => a.status || 'approved';
+const thuTuTrangThai: Record<TrangThaiTaiKhoan, number> = { pending: 0, approved: 1, disabled: 2 };
+const xepChoDuyetLenDau = <T extends { status?: TrangThaiTaiKhoan }>(list: T[]): T[] =>
+  [...list].sort((a, b) => thuTuTrangThai[trangThai(a)] - thuTuTrangThai[trangThai(b)]);
+
+const NhanTrangThai: React.FC<{ status?: TrangThaiTaiKhoan }> = ({ status }) => {
+  const st = status || 'approved';
+  const lop =
+    st === 'pending'
+      ? 'bg-amber-100 text-amber-800 border-amber-200'
+      : st === 'disabled'
+        ? 'bg-rose-100 text-rose-700 border-rose-200'
+        : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+  const ten = st === 'pending' ? 'Chờ duyệt' : st === 'disabled' ? 'Đã khóa' : 'Đã duyệt';
+  return <span className={`px-2 py-0.5 rounded-full text-xs font-bold border whitespace-nowrap ${lop}`}>{ten}</span>;
+};
+
 export const AdminDashboard: React.FC = () => {
   const {
     user,
@@ -95,6 +114,7 @@ export const AdminDashboard: React.FC = () => {
     resetTeacherPassword,
     deleteClass,
     getAllStudents,
+    setAccountStatus,
     updateStudentPassword,
     deleteStudent,
     addClass,
@@ -303,6 +323,67 @@ export const AdminDashboard: React.FC = () => {
   // Derived lists
   const teachersList = getAllTeachers();
   const studentsList = getAllStudents();
+  const soGvChoDuyet = teachersList.filter((t) => trangThai(t) === 'pending').length;
+  const soHsChoDuyet = studentsList.filter((t) => trangThai(t) === 'pending').length;
+
+  const [dangDoiTrangThai, setDangDoiTrangThai] = useState<string | null>(null);
+  const handleSetAccountStatus = async (
+    uid: string,
+    fullName: string,
+    status: TrangThaiTaiKhoan,
+  ) => {
+    if (status === 'disabled' && !window.confirm(`Khóa tài khoản "${fullName}"? Người này sẽ không đăng nhập được nữa.`)) return;
+    setDangDoiTrangThai(uid);
+    const ok = await setAccountStatus(uid, status);
+    setDangDoiTrangThai(null);
+    triggerToast(
+      ok
+        ? status === 'approved'
+          ? `Đã duyệt tài khoản ${fullName}. Người này đăng nhập được rồi.`
+          : `Đã khóa tài khoản ${fullName}.`
+        : `Chưa đổi được trạng thái tài khoản ${fullName}. Kiểm tra mạng rồi thử lại.`,
+    );
+  };
+
+  /** Nút Duyệt/Khóa/Mở khóa dùng chung cho bảng giáo viên và học sinh. */
+  const nutTrangThai = (uid: string, fullName: string, status?: TrangThaiTaiKhoan) => {
+    const st = status || 'approved';
+    const dangXuLy = dangDoiTrangThai === uid;
+    if (st === 'pending') {
+      return (
+        <button
+          onClick={() => handleSetAccountStatus(uid, fullName, 'approved')}
+          disabled={dangXuLy}
+          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+          title="Duyệt tài khoản này"
+        >
+          {dangXuLy ? 'Đang duyệt…' : 'Duyệt'}
+        </button>
+      );
+    }
+    if (st === 'disabled') {
+      return (
+        <button
+          onClick={() => handleSetAccountStatus(uid, fullName, 'approved')}
+          disabled={dangXuLy}
+          className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-700 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+          title="Mở khóa tài khoản này"
+        >
+          {dangXuLy ? 'Đang mở…' : 'Mở khóa'}
+        </button>
+      );
+    }
+    return (
+      <button
+        onClick={() => handleSetAccountStatus(uid, fullName, 'disabled')}
+        disabled={dangXuLy}
+        className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-rose-600 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+        title="Khóa tài khoản này"
+      >
+        {dangXuLy ? 'Đang khóa…' : 'Khóa'}
+      </button>
+    );
+  };
 
   const filteredTopics = topics.filter((t) => {
     if (topicModuleFilter !== 'all' && khoiCua(t.id) !== topicModuleFilter) return false;
@@ -317,7 +398,7 @@ export const AdminDashboard: React.FC = () => {
   });
 
   // Search filtered teachers
-  const filteredTeachers = teachersList.filter((t) => {
+  const filteredTeachers = xepChoDuyetLenDau(teachersList.filter((t) => {
     if (!teacherSearch.trim()) return true;
     const q = teacherSearch.toLowerCase();
     return (
@@ -326,7 +407,7 @@ export const AdminDashboard: React.FC = () => {
       (t.teacherCode || '').toLowerCase().includes(q) ||
       (t.schoolName || '').toLowerCase().includes(q)
     );
-  });
+  }));
 
   // Search filtered classes
   const filteredClasses = classes.filter((c) => {
@@ -341,7 +422,7 @@ export const AdminDashboard: React.FC = () => {
   });
 
   // Search filtered students
-  const filteredStudents = studentsList.filter((s) => {
+  const filteredStudents = xepChoDuyetLenDau(studentsList.filter((s) => {
     if (studentClassFilter !== 'all' && s.classId !== studentClassFilter) return false;
     if (!studentSearch.trim()) return true;
     const q = studentSearch.toLowerCase();
@@ -352,7 +433,7 @@ export const AdminDashboard: React.FC = () => {
       (s.className || '').toLowerCase().includes(q) ||
       (s.teacherCode || '').toLowerCase().includes(q)
     );
-  });
+  }));
 
   const [soCauHien, setSoCauHien] = useState(30);
   useEffect(() => { setSoCauHien(30); }, [questionTopicFilter, questionStatusFilter, questionSearch]);
@@ -652,7 +733,7 @@ export const AdminDashboard: React.FC = () => {
 
       <nav aria-label="Các mục quản trị" className="-mx-4 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0" style={{ scrollbarWidth: 'none' }}>
         <div className="flex gap-1">
-          {[['overview', 'Tổng quan'], ['topics', 'Chủ đề'], ['teachers', 'Giáo viên'], ['classes', 'Lớp học'], ['students', 'Học sinh'], ['knowledge', 'Kiến thức SGK'], ['questions', 'Ngân hàng câu hỏi'], ['google_sheets', 'Google Sheets']].map(([k, t]) => (
+          {[['overview', 'Tổng quan'], ['topics', 'Chủ đề'], ['teachers', soGvChoDuyet ? `Giáo viên (${soGvChoDuyet} chờ duyệt)` : 'Giáo viên'], ['classes', 'Lớp học'], ['students', soHsChoDuyet ? `Học sinh (${soHsChoDuyet} chờ duyệt)` : 'Học sinh'], ['knowledge', 'Kiến thức SGK'], ['questions', 'Ngân hàng câu hỏi'], ['google_sheets', 'Google Sheets']].map(([k, t]) => (
             <button key={k} onClick={() => setActiveTab(k as any)} aria-current={activeTab === k ? 'page' : undefined}
               className={`-mb-px min-h-12 shrink-0 border-b-[3px] px-3 text-[15px] ${activeTab === k ? 'border-teal-600 font-semibold text-teal-800' : 'border-transparent font-medium text-slate-600 hover:text-slate-950'}`}>{t}</button>
           ))}
@@ -692,10 +773,10 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <School className="h-5 w-5 text-purple-600" />
-                <span>Tài khoản giáo viên ({teachersList.length})</span>
+                <span>Tài khoản giáo viên ({teachersList.length}){soGvChoDuyet ? ` — ${soGvChoDuyet} chờ duyệt` : ''}</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Mỗi giáo viên có một mã GV riêng (<code className="font-mono text-purple-700">GV-XXXXXX</code>) đã đăng ký và đồng bộ lên Google Sheet.
+                Giáo viên tự đăng ký sẽ ở trạng thái Chờ duyệt và chưa đăng nhập được. Bấm Duyệt để cho dùng, Khóa để chặn đăng nhập.
               </p>
             </div>
 
@@ -734,13 +815,14 @@ export const AdminDashboard: React.FC = () => {
                   <th className="py-3 px-4">Email / trường</th>
                   <th className="py-3 px-4">Số lớp</th>
                   <th className="py-3 px-4">Ngày tạo</th>
+                  <th className="py-3 px-4">Trạng thái</th>
                   <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredTeachers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-500 italic">
+                    <td colSpan={9} className="py-8 text-center text-slate-500 italic">
                       Chưa có giáo viên nào hoặc không tìm thấy kết quả phù hợp.
                     </td>
                   </tr>
@@ -782,8 +864,12 @@ export const AdminDashboard: React.FC = () => {
                         <td className="py-3 px-4 text-slate-500 text-xs">
                           {t.createdAt ? new Date(t.createdAt).toLocaleDateString('vi-VN') : '—'}
                         </td>
+                        <td className="py-3 px-4">
+                          <NhanTrangThai status={t.status} />
+                        </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1.5">
+                            {nutTrangThai(t.uid, t.fullName, t.status)}
                             <button
                               onClick={() => setEditingTeacherData(t)}
                               className="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors cursor-pointer"
@@ -941,10 +1027,10 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <GraduationCap className="h-5 w-5 text-emerald-600" />
-                <span>Tất cả học sinh ({studentsList.length})</span>
+                <span>Tất cả học sinh ({studentsList.length}){soHsChoDuyet ? ` — ${soHsChoDuyet} chờ duyệt` : ''}</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Mỗi học sinh có một mã HS riêng (<code className="font-mono text-emerald-700">HS-XXXXXX</code>) không trùng lặp và ghi nhận vào Google Sheet.
+                Học sinh tự đăng ký sẽ ở trạng thái Chờ duyệt và chưa đăng nhập được. Bấm Duyệt để cho dùng, Khóa để chặn đăng nhập. Học sinh do giáo viên cấp tài khoản thì đã duyệt sẵn.
               </p>
             </div>
 
@@ -1000,13 +1086,14 @@ export const AdminDashboard: React.FC = () => {
                   <th className="py-3 px-4">Lớp học</th>
                   <th className="py-3 px-4">Mã GV quản lý</th>
                   <th className="py-3 px-4">XP / Level</th>
+                  <th className="py-3 px-4">Trạng thái</th>
                   <th className="py-3 px-4 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredStudents.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-500 italic">
+                    <td colSpan={9} className="py-8 text-center text-slate-500 italic">
                       Chưa có học sinh nào phù hợp với bộ lọc.
                     </td>
                   </tr>
@@ -1040,8 +1127,12 @@ export const AdminDashboard: React.FC = () => {
                         <td className="py-3 px-4 text-amber-600 font-bold">
                           {s.xp || 0} XP (Lv {s.level || 1})
                         </td>
+                        <td className="py-3 px-4">
+                          <NhanTrangThai status={s.status} />
+                        </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1.5">
+                            {nutTrangThai(s.uid, s.fullName, s.status)}
                             <button
                               onClick={() => setEditingStudentData(s)}
                               className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors cursor-pointer"
